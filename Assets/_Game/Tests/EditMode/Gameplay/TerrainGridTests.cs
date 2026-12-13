@@ -1,4 +1,5 @@
 using Game.Gameplay.Battle.Terrain;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -13,6 +14,70 @@ namespace Game.Tests.EditMode.Gameplay
             grid.StampRect(new Vector2(0f, -2.5f), new Vector2(10f, 5f), true, out _);
             surfaceY = 0f;
             return grid;
+        }
+
+        [Test]
+        public void CraterColorsAVariedSurvivingRimAcrossOverlappingCuts()
+        {
+            const int size = 128;
+            var texture = new Texture2D(size, size);
+            var rock = new Color32(201, 128, 70, 255);
+            texture.SetPixels32(Enumerable.Repeat(rock, size * size).ToArray());
+            texture.Apply();
+            var art = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, 64f, 0, SpriteMeshType.FullRect);
+            var surface = new GameObject("Test Ore");
+            var renderer = surface.AddComponent<SpriteRenderer>();
+            renderer.sprite = art;
+            var terrain = BattleTerrain.CreateFromSprite(renderer, art, new Rect(-1, -1, 2, 2));
+            var cutArt = renderer.sprite;
+            var cut = cutArt.texture;
+            try
+            {
+                Assert.That(terrain.ApplyCrater(Vector2.zero, .4f), Is.True);
+                var pixels = cut.GetPixels32();
+                Color32 Pixel(int x) => pixels[64 * size + x];
+                const float cutRadiusInPixels = .4f * 64f + 2f;
+                int opacityMismatches = 0;
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x + .5f - size * .5f;
+                    float dy = y + .5f - size * .5f;
+                    byte expected = dx * dx + dy * dy <= cutRadiusInPixels * cutRadiusInPixels ? (byte)0 : (byte)255;
+                    if (pixels[y * size + x].a != expected) opacityMismatches++;
+                }
+                Assert.That(opacityMismatches, Is.Zero, "The tint must preserve the complete circular alpha silhouette.");
+                Assert.That(Pixel(64).a, Is.Zero, "The hole remains transparent.");
+                Assert.That(Pixel(94).a, Is.EqualTo(255), "The rim retains its original opacity.");
+                Assert.That(Pixel(94).r, Is.LessThan(rock.r - 30), "The surviving rim should show scorched rock.");
+                Assert.That(Pixel(116), Is.EqualTo(rock), "The texture beyond the scorched band is untouched.");
+                var rimWidths = Enumerable.Range(0, 48).Select(angle =>
+                {
+                    var direction = Quaternion.Euler(0f, 0f, angle * 7.5f) * Vector3.right;
+                    return Enumerable.Range(28, 20).Count(radius =>
+                    {
+                        int x = Mathf.FloorToInt(64 + direction.x * radius);
+                        int y = Mathf.FloorToInt(64 + direction.y * radius);
+                        var sample = pixels[y * size + x];
+                        return sample.a == 255 && Mathf.Abs(sample.r - rock.r) > 20;
+                    });
+                }).ToArray();
+                Assert.That(rimWidths.Max() - rimWidths.Min(), Is.GreaterThanOrEqualTo(4),
+                    "Scorched patches have visibly different widths around the cut.");
+                Assert.That(terrain.Grid.IsSolidWorld(new Vector2(.48f, 0f)), Is.True);
+                Assert.That(terrain.ApplyCrater(Vector2.right * .42f, .23f), Is.True);
+                pixels = cut.GetPixels32();
+                Assert.That(Pixel(94).a, Is.Zero, "A second cut must erase the old rim inside its hole.");
+                Assert.That(Pixel(108).r, Is.LessThan(rock.r - 30), "The new cut forms its own connected rim.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(surface);
+                UnityEngine.Object.DestroyImmediate(cutArt);
+                UnityEngine.Object.DestroyImmediate(cut);
+                UnityEngine.Object.DestroyImmediate(art);
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
         }
 
         [Test]

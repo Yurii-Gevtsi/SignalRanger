@@ -82,6 +82,9 @@ namespace Game.Gameplay.Battle.Terrain
         {
             if (!WorldBounds.Overlaps(new Rect(center - Vector2.one * radius, Vector2.one * radius * 2f))) return;
             var radiusSquared = radius * radius;
+            var rimRadius = radius + CraterRimColor.MaxWidth;
+            var rimSquared = rimRadius * rimRadius;
+            var scorch = new System.Collections.Generic.List<(int Index, Color32 Color)>();
             var changed = false;
             for (var y = 0; y < _texture.height; y++)
                 for (var x = 0; x < _texture.width; x++)
@@ -90,13 +93,22 @@ namespace Game.Gameplay.Battle.Terrain
                     if (_pixels[index].a == 0) continue;
                     var point = Center + _axisX * (((x + 0.5f) / _texture.width - 0.5f) * Size.x)
                         + _axisY * (((y + 0.5f) / _texture.height - 0.5f) * Size.y);
-                    if ((point - center).sqrMagnitude <= radiusSquared)
+                    var offset = point - center;
+                    float distanceSquared = offset.sqrMagnitude;
+                    if (distanceSquared <= radiusSquared)
                     {
-                        _pixels[index] = new Color32(0, 0, 0, 0);
+                        _pixels[index] = default;
                         changed = true;
+                    }
+                    else if (distanceSquared < rimSquared)
+                    {
+                        float distance = Mathf.Sqrt(distanceSquared);
+                        Vector2 edge = center + offset * (radius / distance);
+                        scorch.Add((index, CraterRimColor.Scorch(_pixels[index], distance - radius, radius, edge.x, edge.y)));
                     }
                 }
             if (!changed) return;
+            foreach (var (index, color) in scorch) _pixels[index] = color;
             _texture.SetPixels32(_pixels);
             _pendingUpload = true;
         }

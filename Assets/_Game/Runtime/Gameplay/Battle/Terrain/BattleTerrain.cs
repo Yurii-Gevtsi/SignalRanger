@@ -557,12 +557,16 @@ namespace Game.Gameplay.Battle.Terrain
 
                 var centerX = (worldCenter.x - WorldMin.x) / WorldSize.x * PixelWidth;
                 var centerY = (worldCenter.y - WorldMin.y) / WorldSize.y * PixelHeight;
-                var radiusX = worldRadius / WorldSize.x * PixelWidth + VisualCraterEdgePaddingPixels;
-                var radiusY = worldRadius / WorldSize.y * PixelHeight + VisualCraterEdgePaddingPixels;
-                var minX = Mathf.Max(Mathf.FloorToInt(centerX - radiusX), 0);
-                var maxX = Mathf.Min(Mathf.CeilToInt(centerX + radiusX), PixelWidth - 1);
-                var minY = Mathf.Max(Mathf.FloorToInt(centerY - radiusY), 0);
-                var maxY = Mathf.Min(Mathf.CeilToInt(centerY + radiusY), PixelHeight - 1);
+                float pixelsPerUnitX = PixelWidth / WorldSize.x;
+                float pixelsPerUnitY = PixelHeight / WorldSize.y;
+                var radiusX = worldRadius * pixelsPerUnitX + VisualCraterEdgePaddingPixels;
+                var radiusY = worldRadius * pixelsPerUnitY + VisualCraterEdgePaddingPixels;
+                var rimX = radiusX + CraterRimColor.MaxWidth * pixelsPerUnitX;
+                var rimY = radiusY + CraterRimColor.MaxWidth * pixelsPerUnitY;
+                var minX = Mathf.Max(Mathf.FloorToInt(centerX - rimX), 0);
+                var maxX = Mathf.Min(Mathf.CeilToInt(centerX + rimX), PixelWidth - 1);
+                var minY = Mathf.Max(Mathf.FloorToInt(centerY - rimY), 0);
+                var maxY = Mathf.Min(Mathf.CeilToInt(centerY + rimY), PixelHeight - 1);
                 if (minX > maxX || minY > maxY)
                 {
                     return;
@@ -571,27 +575,51 @@ namespace Game.Gameplay.Battle.Terrain
                 var width = maxX - minX + 1;
                 var height = maxY - minY + 1;
                 var region = new Color32[width * height];
+                bool removed = false;
+                float inverseRadiusX = 1f / radiusX;
+                float inverseRadiusY = 1f / radiusY;
+                float worldRadiusX = radiusX / pixelsPerUnitX;
+                float worldRadiusY = radiusY / pixelsPerUnitY;
+                float rimLimit = 1f + CraterRimColor.MaxWidth / Mathf.Min(worldRadiusX, worldRadiusY);
+                float rimLimitSquared = rimLimit * rimLimit;
                 for (var y = 0; y < height; y++)
                 {
                     var pixelRow = (TextureRectY + minY + y) * Texture.width + TextureRectX + minX;
+                    var normalizedY = (minY + y + 0.5f - centerY) * inverseRadiusY;
                     for (var x = 0; x < width; x++)
                     {
-                        var normalizedX = (minX + x + 0.5f - centerX) / radiusX;
-                        var normalizedY = (minY + y + 0.5f - centerY) / radiusY;
-                        var pixel = Pixels[pixelRow + x];
-                        if (normalizedX * normalizedX + normalizedY * normalizedY <= 1f)
+                        var normalizedX = (minX + x + 0.5f - centerX) * inverseRadiusX;
+                        var distanceSquared = normalizedX * normalizedX + normalizedY * normalizedY;
+                        int index = pixelRow + x;
+                        var pixel = Pixels[index];
+                        if (distanceSquared <= 1f)
                         {
-                            pixel = new Color32(0, 0, 0, 0);
-                            Pixels[pixelRow + x] = pixel;
+                            removed |= pixel.a != 0;
+                            pixel = default;
                             if (HasExactMask)
                             {
-                                MaskPixels[pixelRow + x] = 0;
+                                removed |= MaskPixels[index] != 0;
+                                MaskPixels[index] = 0;
                             }
+                        }
+                        else if (pixel.a != 0 && distanceSquared < rimLimitSquared)
+                        {
+                            float inverseDistance = 1f / Mathf.Sqrt(distanceSquared);
+                            float offsetX = normalizedX * worldRadiusX;
+                            float offsetY = normalizedY * worldRadiusY;
+                            float worldDistance = new Vector2(offsetX, offsetY).magnitude;
+                            float depth = worldDistance * (1f - inverseDistance);
+                            pixel = CraterRimColor.Scorch(pixel, depth, worldRadius, worldCenter.x + offsetX * inverseDistance,
+                                worldCenter.y + offsetY * inverseDistance);
                         }
 
                         region[y * width + x] = pixel;
                     }
                 }
+                if (!removed) return;
+                for (int y = 0; y < height; y++)
+                    System.Array.Copy(region, y * width, Pixels,
+                        (TextureRectY + minY + y) * Texture.width + TextureRectX + minX, width);
 
                 Texture.SetPixels32(TextureRectX + minX, TextureRectY + minY, width, height, region);
                 // Uploading the whole texture per crater stalled the drill rocket, which cuts a crater every
