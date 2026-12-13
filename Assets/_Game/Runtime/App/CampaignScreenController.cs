@@ -25,12 +25,6 @@ namespace Game.App
         private const string CheckmarkResource = "UI/Menu/Rewards/Icons/check";
 
         private static readonly Color TextShadowColor = new(0.02f, 0.03f, 0.05f, 0.9f);
-        private static readonly Vector2 BackButtonSize = new(118f, 118f);
-        private static readonly Vector2 BackButtonPosition = new(30f, 0f);
-        private static readonly Vector2 TitlePanelSize = new(560f, 110f);
-        private static readonly Vector2 TitlePanelPosition = new(128f, 0f);
-        private static readonly Vector2 SettingsButtonSize = new(104f, 104f);
-        private static readonly Vector2 SettingsButtonPosition = new(-26f, -10f);
         private static readonly Vector2 LockSize = new(118f, 118f);
         private static readonly Vector2 FirstClusterPosition = new(-750f, -250f);
         private static readonly Vector2 FirstClusterLabelPosition = new(100f, 0f);
@@ -146,18 +140,8 @@ namespace Game.App
                 Vector2.zero, Vector2.zero, MenuResourceRoot + "campaign_menu", false, Color.white);
 
             BuildClusters(root);
-            var backButton = CreateImageButton("Campaign Back", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                BackButtonSize, BackButtonPosition, ShopResourceRoot + "back_btn", Close);
-            EnlargeForPhone(backButton);
-
-            var titlePanel = CreateImage("Campaign Title Panel", root, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), TitlePanelSize, TitlePanelPosition, ShopResourceRoot + "info_panel", true, Color.white);
-            EnlargeForPhone(titlePanel);
-            CreateText("Campaign Title", titlePanel, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(-60f, -12f), new Vector2(-70f, 0f), 38, TextAlignmentOptions.Center, GameText.CampaignMapTitle());
-            var settingsButton = CreateImageButton("Campaign Settings", root, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                SettingsButtonSize, SettingsButtonPosition, ShopResourceRoot + "settings_btn", () => SettingsScreenController.Open(null));
-            EnlargeForPhone(settingsButton);
+            GlassMenuHeader.Create(root, "Campaign", GameText.CampaignMapTitle(), Close)
+                .BindCommanderBalances("Campaign Coins", "Campaign Premium", _resourceInfoPopup, () => ShopScreenController.Open(null));
 
             BuildMissionCard(root);
             RefreshMap();
@@ -661,11 +645,6 @@ namespace Game.App
                 colorMultiplier = 1f,
                 fadeDuration = 0.08f
             };
-        }
-
-        private static void EnlargeForPhone(RectTransform element)
-        {
-            element.localScale = Vector3.one * 1.2f;
         }
 
         private static RectTransform CreateRect(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,

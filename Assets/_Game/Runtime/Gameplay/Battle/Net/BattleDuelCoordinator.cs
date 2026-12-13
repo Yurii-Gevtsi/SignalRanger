@@ -21,6 +21,9 @@ namespace Game.Gameplay.Battle.Net
         private readonly BattleUnitAuthority _authority;
         private readonly Func<BattleTurnSnapshot> _captureSnapshot;
         private readonly Action<BattleTurnSnapshot> _reconcile;
+        private readonly Func<string> _activeUnitId;
+        private BattleTurnSnapshot _pendingSnapshot;
+        private int _peerReadyTurn = 1;
         private int _sequence;
 
         public BattleDuelCoordinator(
@@ -28,12 +31,14 @@ namespace Game.Gameplay.Battle.Net
             IBattleCommandTarget target,
             BattleUnitAuthority authority,
             Func<BattleTurnSnapshot> captureSnapshot,
-            Action<BattleTurnSnapshot> reconcile)
+            Action<BattleTurnSnapshot> reconcile,
+            Func<string> synchronizedActiveUnitId = null)
         {
             _session = session ?? throw new ArgumentNullException(nameof(session));
             _authority = authority ?? throw new ArgumentNullException(nameof(authority));
             _captureSnapshot = captureSnapshot ?? throw new ArgumentNullException(nameof(captureSnapshot));
             _reconcile = reconcile ?? throw new ArgumentNullException(nameof(reconcile));
+            _activeUnitId = synchronizedActiveUnitId;
             _dispatcher = new BattleCommandDispatcher(
                 target ?? throw new ArgumentNullException(nameof(target)),
                 authority);
@@ -53,6 +58,8 @@ namespace Game.Gameplay.Battle.Net
 
         public bool IsHost => _session.Role == PvpSessionRole.Host;
 
+        public bool CanPlayTurn(int turnNumber) => _session.IsConnected && _peerReadyTurn >= turnNumber;
+
         /// <summary>
         /// False while a command from the other side is being applied. Local input
         /// hooks read this before sending, so replaying a remote command never
@@ -64,6 +71,23 @@ namespace Game.Gameplay.Battle.Net
         {
             _dispatcher.CurrentTurnNumber = currentTurnNumber;
             _session.Tick(deltaSeconds);
+            if (_pendingSnapshot != null && _pendingSnapshot.TurnNumber <= currentTurnNumber)
+            {
+                var snapshot = _pendingSnapshot;
+                _pendingSnapshot = null;
+                if (snapshot.TurnNumber == currentTurnNumber)
+                {
+                    _reconcile(snapshot);
+                }
+            }
+        }
+
+        public void NotifyTurnReady(int turnNumber)
+        {
+            if (_activeUnitId != null && _session.IsConnected)
+            {
+                _session.Send(PvpMessageKind.TurnReady, BitConverter.GetBytes(turnNumber));
+            }
         }
 
         /// <summary>
@@ -105,6 +129,14 @@ namespace Game.Gameplay.Battle.Net
             _session.Send(PvpMessageKind.TurnSnapshot, BattleTurnSnapshotCodec.Encode(_captureSnapshot()));
         }
 
+        public void Forfeit()
+        {
+            if (_session.IsConnected)
+            {
+                _session.Send(PvpMessageKind.Forfeit, Array.Empty<byte>());
+            }
+        }
+
         public void Dispose()
         {
             _session.MessageReceived -= OnMessageReceived;
@@ -120,6 +152,12 @@ namespace Game.Gameplay.Battle.Net
                     break;
                 case PvpMessageKind.TurnSnapshot:
                     ApplyTurnSnapshot(message);
+                    break;
+                case PvpMessageKind.TurnReady:
+                    if (_activeUnitId != null && message.Payload.Length == sizeof(int))
+                    {
+                        _peerReadyTurn = Math.Max(_peerReadyTurn, BitConverter.ToInt32(message.Payload, 0));
+                    }
                     break;
                 case PvpMessageKind.Forfeit:
                     OpponentLeft?.Invoke(message.SenderPlayerId);
@@ -137,7 +175,8 @@ namespace Game.Gameplay.Battle.Net
             // Translate the sender's reference into whichever unit it is on this
             // machine before the authority check runs against it.
             var localUnitId = BattleUnitReference.ResolveLocalUnitId(_authority, command.ActorUnitId);
-            if (string.IsNullOrEmpty(localUnitId))
+            if (string.IsNullOrEmpty(localUnitId)
+                || _activeUnitId != null && (localUnitId != _activeUnitId() || command.TurnNumber != _dispatcher.CurrentTurnNumber))
             {
                 return;
             }
@@ -163,6 +202,16 @@ namespace Game.Gameplay.Battle.Net
             // impostor, so it is ignored rather than trusted.
             if (IsHost || !BattleTurnSnapshotCodec.TryDecode(message.Payload, out var snapshot))
             {
+                return;
+            }
+
+            if (_activeUnitId != null && snapshot.TurnNumber != _dispatcher.CurrentTurnNumber)
+            {
+                if (snapshot.TurnNumber > _dispatcher.CurrentTurnNumber)
+                {
+                    _pendingSnapshot = snapshot;
+                }
+
                 return;
             }
 

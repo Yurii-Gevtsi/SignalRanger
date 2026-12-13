@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Game.Core.Localization;
 using Game.Progression;
 using Game.UI;
@@ -9,109 +10,88 @@ using UnityEngine.UI;
 
 namespace Game.App
 {
-    /// <summary>
-    /// Daily and weekly task hub with a separate seven-day login reward track.
-    /// Reward persistence and authoritative grants remain the responsibility of the reward service.
-    /// </summary>
     public sealed class RewardsScreenController : MonoBehaviour
     {
-        private enum RewardPeriod
-        {
-            Daily,
-            Weekly
-        }
-
-        private enum RewardKind
-        {
-            Credits,
-            Crystals,
-            Chip,
-            Chest,
-            SuperChest
-        }
+        private enum Category { Daily, Weekly, Bosses, Arena, Dungeons }
 
         private sealed class QuestRowView
         {
             public RectTransform Root;
             public string QuestId;
-            public TMP_Text Number;
+            public Image Frame;
             public TMP_Text Title;
             public TMP_Text Progress;
-            public TMP_Text RewardAmount;
+            public TMP_Text Amount;
             public Image TaskIcon;
+            public Image IconWell;
             public Image RewardIcon;
             public Image ProgressFill;
-            public RectTransform ClaimRoot;
-            public Image ClaimBackground;
-            public Button ClaimButton;
-            public TMP_Text ClaimLabel;
-            public Image Check;
+            public RectTransform Action;
+            public Image ActionBackground;
+            public TMP_Text ActionLabel;
+            public RectTransform Check;
+            public RectTransform ClaimedStatus;
         }
 
-        private const string MenuResourceRoot = "UI/Menu/";
-        private const string ShopResourceRoot = "UI/Shop/";
-        private const string RewardIconRoot = "UI/Menu/Rewards/Icons/";
-        private const string QuestIconRoot = "UI/Menu/Rewards/QuestIcons/";
-        private const int RewardRowCapacity = 10;
-        private const int VisibleRewardRowCount = 5;
-        private const float RewardRowStep = 128f;
-        private const int DailyLoginRewardDayCount = 7;
+        private sealed class TabView
+        {
+            public Image Plate;
+            public Image Medallion;
+            public TMP_Text Count;
+            public RectTransform Badge;
+        }
 
-        private static readonly Vector2 BackButtonSize = new(118f, 118f);
-        private static readonly Vector2 BackButtonPosition = new(30f, 0f);
-        private static readonly Vector2 TitlePanelSize = new(560f, 110f);
-        private static readonly Vector2 TitlePanelPosition = new(128f, 0f);
-        private static readonly Vector2 SettingsButtonSize = new(104f, 104f);
-        private static readonly Vector2 SettingsButtonPosition = new(-26f, -10f);
-        // The central section (tabs, quest list, login card) sits low enough to
-        // clear the top bar with the player level and balances on wide screens.
-        private const float CentralSectionY = -65f;
-        private static readonly Vector2 MainPanelSize = new(1440f, 750f);
-        private static readonly Vector2 MainPanelPosition = new(-200f, CentralSectionY);
-        private static readonly Vector2 LongCardSize = new(500f, 750f);
-        private static readonly Vector2 LongCardPosition = new(720f, CentralSectionY);
-        private static readonly Vector2 RewardRowSize = new(1320f, 110f);
-        private static readonly Vector2 RewardViewportSize = new(1340f, VisibleRewardRowCount * RewardRowStep - 2f);
-        private static readonly Vector2 RewardViewportPosition = new(0f, -15f);
-        private static readonly Vector2 RewardTabSize = new(300f, 92f);
-        private static readonly Vector2 DailyTabPosition = new(-160f, CentralSectionY + 375f);
-        private static readonly Vector2 WeeklyTabPosition = new(145f, CentralSectionY + 375f);
+        private static readonly (string Name, Func<string> Label, string Icon, ActivityPeriod? Period)[] Categories =
+        {
+            ("Daily", GameText.DailyRewards, "UI/Generated/Arena/arena_clock", ActivityPeriod.Daily),
+            ("Weekly", GameText.WeeklyRewards, "UI/Generated/Arena/arena_calendar", ActivityPeriod.Weekly),
+            ("Bosses", GameText.ModeBosses, "UI/Generated/Bosses/quarry_miner_portrait", null),
+            ("Arena", GameText.ModeArena, "UI/Generated/Arena/arena_cup", null),
+            ("Dungeons", GameText.DungeonTitle, "UI/Generated/Portal/portal_gate_open", null)
+        };
 
-        private readonly Dictionary<string, Sprite> _sprites = new(StringComparer.Ordinal);
-        private readonly List<QuestRowView> _questRows = new();
-        private RectTransform _questContent;
-        private ScrollRect _questScrollRect;
-        private Sprite _whiteSprite;
-        private Sprite _circleSprite;
-        private Sprite _roundedRectSprite;
-        private Action _onClosed;
-        private Image _dailyTabImage;
-        private Image _weeklyTabImage;
-        private Image _dailyTabRewardAvailableBadge;
-        private Image _weeklyTabRewardAvailableBadge;
-        private TMP_Text _dailyTabLabel;
-        private TMP_Text _weeklyTabLabel;
-        private RewardPeriod _selectedRewardPeriod;
-        private Image _dailyLoginDayRewardIcon;
-        private TMP_Text _dailyLoginDayRewardAmount;
-        private Image _dailyLoginDayRewardCheck;
-        private Button _dailyLoginClaimButton;
-        private TMP_Text _dailyLoginClaimLabel;
-        private readonly TMP_Text[] _dailyLoginDayLabels = new TMP_Text[DailyLoginRewardDayCount + 1];
-        private readonly TMP_Text[] _dailyLoginDayNumbers = new TMP_Text[DailyLoginRewardDayCount + 1];
-        private bool _dailyLoginClaimed;
-        private int _currentStreakDay = 1;
-        private TMP_Text _coinsValueText;
-        private TMP_Text _crystalsValueText;
+        private const string Backdrop = "UI/Generated/rewards_vault";
+        private const string RewardIcons = "UI/Menu/Rewards/Icons/";
+        private const int RowCount = ActivityQuestCatalog.VisibleQuestCount;
+        private const float RowStep = 91f;
+        private const float ProgressWidth = 165f;
+        private static readonly Vector2 Center = Vector2.one * .5f;
+        private static readonly Vector2 WindowSize = new(1557f, 870f);
+        private static readonly Vector2 RowSize = new(1464f, 81f);
+        private static readonly Vector2 ViewportSize = new(1470f, 640f);
+        private static readonly Color Ink = new Color32(0x14, 0x33, 0x53, 255);
+        private static readonly Color ProgressInk = new Color32(0x35, 0x58, 0x77, 255);
+        private static readonly Color ClaimedInk = new Color32(0x19, 0x4d, 0x45, 255);
+        private static readonly Color ReadyInk = new Color32(0x80, 0x54, 0x10, 255);
+        private static readonly Color TrackColor = new Color32(0xa2, 0xc3, 0xdd, 255);
+        private static RewardsScreenArt _art;
+
+        private readonly QuestRowView[] _rows = new QuestRowView[RowCount];
+        private readonly TabView[] _tabs = new TabView[Categories.Length];
+        private readonly Image[] _dots = new Image[RowCount];
+        private RectTransform _layout;
+        private RectTransform _canvasRect;
+        private Image _windowAccent;
+        private RectTransform _summary;
+        private RectTransform _emptyState;
+        private Image _emptyIcon;
+        private ScrollRect _scroll;
+        private TMP_Text _title;
+        private TMP_Text _summaryLabel;
+        private TMP_Text _timer;
+        private Image _summaryFill;
         private ResourceInfoPopupController _resourceInfoPopup;
-        private (RewardKind Kind, int Amount) _dailyLoginCurrentReward;
+        private Rect _lastSafe;
+        private Vector2 _lastCanvasSize;
+        private Action _onClosed;
+        private Category _category;
+        private float _nextRefresh;
+        private long _displayedPeriodStart;
 
         public static void Open(Action onClosed)
         {
             if (FindAnyObjectByType<RewardsScreenController>() != null)
-            {
                 return;
-            }
 
             var root = new GameObject("Rewards Screen");
             root.AddComponent<RewardsScreenController>()._onClosed = onClosed;
@@ -119,880 +99,439 @@ namespace Game.App
 
         private void Awake()
         {
-            _whiteSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f),
-                new Vector2(0.5f, 0.5f), 1f);
-            _circleSprite = CreateCircleSprite();
-            _roundedRectSprite = CreateRoundedRectSprite();
+            _art ??= new RewardsScreenArt();
             Build();
+            Select(Category.Daily);
+        }
+
+        private void OnEnable() => Canvas.preWillRenderCanvases += FitToScreen;
+        private void OnDisable() => Canvas.preWillRenderCanvases -= FitToScreen;
+
+        private void LateUpdate()
+        {
+            if (Time.unscaledTime < _nextRefresh) return;
+            _nextRefresh = Time.unscaledTime + 1f;
+            RefreshQuestRows();
         }
 
         private void Build()
         {
-            var canvasObject = new GameObject("Rewards Canvas");
+            var canvasObject = new GameObject("Rewards Canvas", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasObject.transform.SetParent(transform, false);
-            var canvas = canvasObject.AddComponent<Canvas>();
+            _canvasRect = (RectTransform)canvasObject.transform;
+            var canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 125;
-
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
+            var scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
-            canvasObject.AddComponent<GraphicRaycaster>();
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-            var root = canvasObject.transform;
-            MenuScreenInputShield.Create(root, "Rewards Input Shield");
-            _resourceInfoPopup = ResourceInfoPopupController.Create(root);
-            CreateImage("Rewards Background", root, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, MenuResourceRoot + "rewards_menu", false);
+            MenuScreenInputShield.Create(_canvasRect, "Rewards Input Shield");
+            var background = Stretch("Rewards Background", _canvasRect, GlassUiStyle.Sprite(Backdrop), Color.white);
+            var fit = background.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = background.sprite.rect.width / background.sprite.rect.height;
+            Stretch("Rewards Background Shade", _canvasRect, null, new Color(.015f, .043f, .105f, .23f));
+            _resourceInfoPopup = ResourceInfoPopupController.Create(_canvasRect, workshopStyle: true);
+            _layout = Rect("Rewards Layout", _canvasRect, Vector2.zero, Vector2.zero);
+            var panel = Picture("Rewards Main Panel", _layout, WindowSize, new Vector2(85f, -28f), _art.Window).rectTransform;
+            _windowAccent = Picture("Rewards Window Accent", panel, WindowSize, Vector2.zero, _art.WindowAccent);
 
-            var mainPanel = CreateImage("Rewards Main Panel", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), MainPanelSize, MainPanelPosition,
-                MenuResourceRoot + "Rewards/rewards_main_panel", false);
-            BuildRewardRows(mainPanel);
-            BuildLongCard(root);
-            BuildRewardTabs(root);
-            BuildTopNavigation(root);
+            _title = Label("Quest Screen Title", panel, new(1225f, 72f), new(-118f, 355f), 56,
+                GameText.RewardsTitle(), TextAlignmentOptions.MidlineLeft, GameTextRole.ScreenTitle);
+            var close = Picture("Rewards Close", panel, new(70f, 70f), new(710f, 378f), GlassUiStyle.Sprite(GlassUiStyle.RoundButton));
+            var closeGlyph = Label("Close Glyph", close.rectTransform, new(70f, 70f), Vector2.zero, 38,
+                GameText.CloseGlyph(), TextAlignmentOptions.Center, GameTextRole.ScreenTitle);
+            GlassUiStyle.ApplyClose(close, closeGlyph);
+            BindButton(close, Close);
+
+            BuildSummary(panel);
+            BuildRows(panel);
+            BuildEmptyState(panel);
+            BuildTabs(panel);
+            GlassMenuHeader.Create(_canvasRect, "Rewards", GameText.RewardsTitle(), Close)
+                .BindCommanderBalances("Rewards Coins", "Rewards Crystals", _resourceInfoPopup, () => ShopScreenController.Open(null));
+            _resourceInfoPopup.transform.SetAsLastSibling();
+            FitToScreen();
         }
 
-        private void BuildTopNavigation(Transform root)
+        private void FitToScreen()
         {
-            var back = CreateImageButton("Rewards Back", root, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), BackButtonSize, BackButtonPosition, ShopResourceRoot + "back_btn", Close);
-            back.localScale = Vector3.one * 1.2f;
-
-            var titlePanel = CreateImage("Rewards Title Panel", root, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), TitlePanelSize, TitlePanelPosition, ShopResourceRoot + "info_panel", true);
-            titlePanel.localScale = Vector3.one * 1.2f;
-            CreateText("Rewards Title", titlePanel, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(-60f, -12f), new Vector2(-70f, 0f), 38, TextAlignmentOptions.Center,
-                GameText.RewardsTitle(), GameTextRole.DisplayTitle);
-            MenuPlayerLevelPanel.Create(root, "Rewards Player Level Panel", new Vector2(0f, 10f), new Vector2(520f, 172f));
-
-            var saveData = AppServices.SaveService.Current;
-            var credits = Mathf.Max(0, saveData?.economy.softCurrency ?? 0);
-            var crystals = Mathf.Max(0, saveData?.economy.premiumCurrency ?? 0);
-
-            var coins = CreateImage("Rewards Coins", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(372f, 155f), new Vector2(-486f, 0f),
-                ShopResourceRoot + "Coin_panel", true);
-            _resourceInfoPopup.BindResourceIcon(coins.GetComponent<Image>(), ResourceInfoKind.Coins);
-            _coinsValueText = CreateText("Rewards Coins Value", coins, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center,
-                credits.ToString(), GameTextRole.CurrencyGold);
-            CurrencyBalanceText.Bind(_coinsValueText, false);
-
-            var premium = CreateImage("Rewards Crystals", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(372f, 155f), new Vector2(-166f, 0f),
-                ShopResourceRoot + "vip_coins_panel", true);
-            _resourceInfoPopup.BindResourceIcon(premium.GetComponent<Image>(), ResourceInfoKind.Crystals);
-            _crystalsValueText = CreateText("Rewards Crystals Value", premium, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center,
-                crystals.ToString(), GameTextRole.CurrencyCrystal);
-            CurrencyBalanceText.Bind(_crystalsValueText, true);
-
-            var settings = CreateImageButton("Rewards Settings", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), SettingsButtonSize, SettingsButtonPosition, ShopResourceRoot + "settings_btn",
-                () => SettingsScreenController.Open(null));
-            settings.localScale = Vector3.one * 1.2f;
+            if (_layout == null) return;
+            var safe = Screen.safeArea;
+            var size = _canvasRect.rect.size;
+            if (_lastSafe == safe && _lastCanvasSize == size) return;
+            _lastSafe = safe;
+            _lastCanvasSize = size;
+            var screen = new Vector2(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+            var safeFraction = safe.size / screen;
+            var center = safe.center / screen;
+            _layout.anchorMin = _layout.anchorMax = center;
+            var available = Vector2.Scale(size, safeFraction);
+            var scale = Mathf.Min(1f, available.x / 2110f, available.y / 1030f);
+            _layout.localScale = new Vector3(scale, scale, 1f);
         }
 
-        private void BuildRewardRows(RectTransform panel)
+        private void BuildSummary(RectTransform panel)
         {
-            var viewport = CreateRect("Quest Scroll Viewport", panel, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), RewardViewportSize,
-                RewardViewportPosition);
-            var viewportImage = viewport.gameObject.AddComponent<Image>();
-            viewportImage.sprite = _whiteSprite;
-            viewportImage.color = new Color(1f, 1f, 1f, 0f);
-            viewportImage.raycastTarget = true;
+            _summary = Picture("Quest Summary", panel, new(1468f, 60f), new(0f, 289f), _art.Summary).rectTransform;
+            _summaryLabel = Label("Completed Quest Count", _summary, new(218f, 44f), new(-600f, 0f), 24, string.Empty);
+            const float firstDot = -480f;
+            const float spacing = 39f;
+            var trackWidth = spacing * (RowCount - 1);
+            Picture("Quest Summary Track", _summary, new(trackWidth, 3f), new(firstDot + trackWidth * .5f, 0f),
+                color: TrackColor);
+            _summaryFill = Picture("Completed Quest Track", _summary, new(trackWidth, 3f), new(firstDot, 0f),
+                color: new Color32(0x3b, 0xbd, 0xdd, 255));
+            _summaryFill.rectTransform.pivot = new Vector2(0f, .5f);
+            for (var i = 0; i < _dots.Length; i++)
+                _dots[i] = Picture($"Quest Progress Dot {i + 1}", _summary, new(23f, 23f),
+                    new(firstDot + spacing * i, 0f), _art.DarkDot);
+
+            var timer = Rect("Quest Reset Timer", _summary, new(454f, 44f), new(490f, 0f));
+            Picture("Timer Divider", timer, new(2f, 35f), new(-220f, 0f), color: TrackColor);
+            Picture("Timer Icon", timer, new(31f, 31f), new(-190f, 0f),
+                GlassUiStyle.Sprite("UI/Generated/Arena/arena_clock"), preserveAspect: true);
+            _timer = Label("Reset Countdown", timer, new(391f, 44f), new(22f, 0f), 23,
+                string.Empty, TextAlignmentOptions.MidlineRight);
+        }
+
+        private void BuildRows(RectTransform panel)
+        {
+            var viewport = Picture("Quest Scroll Viewport", panel, ViewportSize, new(0f, -75f),
+                color: Color.clear).rectTransform;
+            viewport.GetComponent<Image>().raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
 
-            _questContent = CreateRect("Quest Scroll Content", viewport, new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(RewardRowSize.x, RewardRowCapacity * RewardRowStep - 2f), Vector2.zero);
-
-            _questScrollRect = viewport.gameObject.AddComponent<ScrollRect>();
-            _questScrollRect.content = _questContent;
-            _questScrollRect.viewport = viewport;
-            _questScrollRect.horizontal = false;
-            _questScrollRect.vertical = true;
-            _questScrollRect.movementType = ScrollRect.MovementType.Clamped;
-            _questScrollRect.inertia = true;
-            _questScrollRect.decelerationRate = 0.12f;
-            _questScrollRect.scrollSensitivity = 48f;
-
-            BuildQuestScrollbar(panel);
-
-            for (var i = 0; i < RewardRowCapacity; i++)
+            var content = Rect("Quest Scroll Content", viewport, ViewportSize, Vector2.zero);
+            content.anchorMin = content.anchorMax = content.pivot = new Vector2(.5f, 1f);
+            _scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            _scroll.viewport = viewport;
+            _scroll.content = content;
+            _scroll.horizontal = false;
+            _scroll.movementType = ScrollRect.MovementType.Clamped;
+            _scroll.scrollSensitivity = 48f;
+            for (var i = 0; i < _rows.Length; i++)
             {
-                var row = CreateImage($"Reward Row {i + 1}", _questContent, new Vector2(0.5f, 1f),
-                    new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), RewardRowSize,
-                    new Vector2(0f, -RewardRowSize.y * 0.5f - i * RewardRowStep),
-                    MenuResourceRoot + "Rewards/reward_card_row_ui_v6", false);
-                _questRows.Add(BuildQuestRowContent(row, i));
+                var frame = Picture($"Reward Row {i + 1}", content, RowSize, Vector2.zero, _art.ActiveRow);
+                var row = frame.rectTransform;
+                row.anchorMin = row.anchorMax = new Vector2(.5f, 1f);
+                row.anchoredPosition = new Vector2(0f, -RowSize.y * .5f - i * RowStep);
+                _rows[i] = BuildRow(frame);
             }
         }
 
-        private void BuildQuestScrollbar(RectTransform panel)
+        private QuestRowView BuildRow(Image frame)
         {
-            var track = CreateSolidImage("Quest Scrollbar", panel, new Vector2(10f, RewardViewportSize.y),
-                RewardViewportPosition + new Vector2(680f, 0f), new Color32(0x09, 0x34, 0x5D, 0xB8),
-                _roundedRectSprite);
-            track.raycastTarget = true;
+            var row = frame.rectTransform;
+            var view = new QuestRowView { Root = row, Frame = frame };
+            view.IconWell = Pill("Task Icon Frame", row, new(66f, 62f), new(-683f, 0f), new(.15f, .34f, .54f));
+            view.TaskIcon = Picture("Task Icon", row, new(59f, 58f), new(-683f, 0f), preserveAspect: true);
+            view.Title = Label("Task Title", row, new(537f, 72f), new(-352f, 0f), 28, string.Empty);
+            view.Title.textWrappingMode = TextWrappingModes.Normal;
 
-            var slidingArea = CreateRect("Sliding Area", track.rectTransform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), new Vector2(-2f, -4f), Vector2.zero);
-            var handle = CreateRect("Handle", slidingArea, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            var handleImage = handle.gameObject.AddComponent<Image>();
-            handleImage.sprite = _roundedRectSprite;
-            handleImage.type = Image.Type.Sliced;
-            handleImage.fillCenter = true;
-            handleImage.color = new Color32(0x29, 0xD8, 0xFF, 0xFF);
-            handleImage.raycastTarget = true;
+            Pill("Progress Background", row, new(ProgressWidth, 10f), new(18f, 0f), TrackColor);
+            view.ProgressFill = Pill("Progress Fill", row, new(ProgressWidth, 10f), new(18f - ProgressWidth / 2f, 0f),
+                new Color32(0x0d, 0x83, 0xa6, 255));
+            view.ProgressFill.rectTransform.pivot = new Vector2(0f, .5f);
+            view.Progress = Label("Task Progress", row, new(175f, 54f), new(201f, 0f), 22, string.Empty,
+                TextAlignmentOptions.MidlineRight);
 
-            var scrollbar = track.gameObject.AddComponent<Scrollbar>();
-            scrollbar.handleRect = handle;
-            scrollbar.targetGraphic = handleImage;
-            scrollbar.direction = Scrollbar.Direction.BottomToTop;
-            scrollbar.numberOfSteps = 0;
-
-            _questScrollRect.verticalScrollbar = scrollbar;
-            _questScrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
-            _questScrollRect.verticalScrollbarSpacing = 0f;
-        }
-
-        private QuestRowView BuildQuestRowContent(RectTransform row, int index)
-        {
-            var view = new QuestRowView
-            {
-                Root = row
-            };
-
-            var numberCircle = CreateSolidImage("Number Circle", row, new Vector2(46f, 46f), new Vector2(-600f, 0f),
-                new Color32(0x0B, 0x46, 0x77, 0xFF), _circleSprite);
-            view.Number = CreateText("Number", numberCircle.rectTransform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 24, TextAlignmentOptions.Center,
-                (index + 1).ToString(), GameTextRole.ScreenTitle);
-
-            view.TaskIcon = CreateImage("Task Icon", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(88f, 88f), new Vector2(-535f, 0f),
-                QuestIconRoot + "quest_login", true)
-                .GetComponent<Image>();
-
-            view.Title = CreateText("Task Title", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(630f, 44f), new Vector2(-150f, 18f), 28,
-                TextAlignmentOptions.MidlineLeft, string.Empty, GameTextRole.Body);
-            view.Title.color = new Color32(0x0A, 0x2B, 0x51, 0xFF);
-            view.Title.fontStyle = FontStyles.Bold;
-
-            CreateSolidImage("Progress Outer", row, new Vector2(480f, 17f), new Vector2(-230f, -20f),
-                new Color32(0x12, 0x2F, 0x49, 0xFF), _roundedRectSprite);
-            CreateSolidImage("Progress Background", row, new Vector2(476f, 13f), new Vector2(-230f, -20f),
-                new Color32(0x8A, 0xA1, 0xB5, 0xFF), _roundedRectSprite);
-            var fill = CreateSolidImage("Progress Fill", row, new Vector2(476f, 13f), new Vector2(-468f, -20f),
-                new Color32(0x29, 0xCE, 0x62, 0xFF), _roundedRectSprite);
-            fill.rectTransform.anchorMin = fill.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            fill.rectTransform.pivot = new Vector2(0f, 0.5f);
-            view.ProgressFill = fill;
-            view.Progress = CreateText("Task Progress", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(132f, 34f), new Vector2(85f, -20f), 22,
-                TextAlignmentOptions.Center, string.Empty, GameTextRole.Caption);
-            view.Progress.color = new Color32(0x0A, 0x2B, 0x51, 0xFF);
-
-            view.RewardIcon = CreateImage("Reward Icon", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(72f, 72f), new Vector2(295f, 0f),
-                ShopResourceRoot + "coin", true).GetComponent<Image>();
+            Picture("Reward Divider", row, new(2f, 46f), new(314f, 0f), color: TrackColor);
+            view.RewardIcon = Picture("Reward Icon", row, new(52f, 47f), new(378f, 0f), preserveAspect: true);
             _resourceInfoPopup.BindRewardIcon(view.RewardIcon, ResourceInfoKind.TaskReward);
-            view.RewardAmount = CreateText("Reward Amount", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(110f, 64f), new Vector2(376f, 0f), 32,
-                TextAlignmentOptions.Center, string.Empty, GameTextRole.Numeric);
-            view.RewardAmount.color = Color.white;
+            view.Amount = Label("Reward Amount", row, new(92f, 56f), new(445f, 0f), 26,
+                string.Empty, TextAlignmentOptions.Center);
 
-            view.ClaimRoot = CreateImageButton("Quest Action", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(174f, 84f), new Vector2(555f, 0f),
-                RewardIconRoot + "quest_button_go", () => HandleQuestAction(view));
-            view.ClaimBackground = view.ClaimRoot.GetComponent<Image>();
-            view.ClaimBackground.preserveAspect = true;
-            view.ClaimButton = view.ClaimRoot.GetComponent<Button>();
-            view.ClaimLabel = CreateText("Claim Label", view.ClaimRoot, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 25,
-                TextAlignmentOptions.Center, GameText.ClaimReward(), GameTextRole.Button);
-            view.Check = CreateImage("Claimed Check", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(66f, 66f), new Vector2(494f, 0f),
-                RewardIconRoot + "check", true).GetComponent<Image>();
+            view.ActionBackground = Picture("Quest Action", row, new(208f, 58f), new(611f, 0f), GlassUiStyle.Sprite(GlassUiStyle.Button));
+            view.Action = view.ActionBackground.rectTransform;
+            BindButton(view.ActionBackground, () => HandleQuestAction(view));
+            view.ActionLabel = Label("Claim Label", view.Action, new(170f, 46f), Vector2.zero, 26,
+                string.Empty, TextAlignmentOptions.Center, GameTextRole.Button);
+
+            var badge = Picture("Claimed Check", row, new(32f, 32f), new(-661f, -16f),
+                _art.RoundMask, new Color32(0x2a, 0x7c, 0x64, 255));
+            view.Check = badge.rectTransform;
+            Picture("Check Icon", view.Check, new(22f, 22f), Vector2.zero,
+                GlassUiStyle.Sprite(RewardIcons + "check"), preserveAspect: true);
+            view.ClaimedStatus = Pill("Claimed Stamp", row, new(172f, 43f), new(611f, 0f),
+                new Color32(0xd6, 0xf3, 0xdf, 255)).rectTransform;
+            Label("Claimed Status", view.ClaimedStatus, new(148f, 38f), Vector2.zero, 22,
+                GameText.RewardClaimed(), TextAlignmentOptions.Center).color = ClaimedInk;
             return view;
         }
 
-        private void BuildLongCard(Transform root)
+        private void BuildEmptyState(RectTransform panel)
         {
-            var card = CreateImage("Rewards Long Card", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), LongCardSize, LongCardPosition,
-                MenuResourceRoot + "Rewards/rewards_long_card", false);
-
-            var description = CreateText("Login Reward Description", card, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(440f, 64f), new Vector2(0f, -48f), 20,
-                TextAlignmentOptions.Center, GameText.DailyLoginDescription(), GameTextRole.Caption);
-            description.textWrappingMode = TextWrappingModes.Normal;
-            description.overflowMode = TextOverflowModes.Overflow;
-
-            var dayRewards = new[]
-            {
-                (RewardKind.Credits, 500), (RewardKind.Crystals, 10), (RewardKind.Chest, 1),
-                (RewardKind.Credits, 500), (RewardKind.Crystals, 20), (RewardKind.Chip, 20),
-                (RewardKind.SuperChest, 1)
-            };
-
-            _currentStreakDay = AppServices.ActivityProgress?.GetDailyLoginStreakDay() ?? 1;
-
-            BuildLoginDay(card, 7, dayRewards[6], new Vector2(430f, 250f), new Vector2(15f, 190f), true);
-            BuildLoginDay(card, 6, dayRewards[5], new Vector2(202f, 202f), new Vector2(-90f, 60f), false);
-            BuildLoginDay(card, 5, dayRewards[4], new Vector2(202f, 202f), new Vector2(100f, 60f), false);
-            BuildLoginDay(card, 4, dayRewards[3], new Vector2(202f, 202f), new Vector2(-90f, -58f), false);
-            BuildLoginDay(card, 3, dayRewards[2], new Vector2(202f, 202f), new Vector2(100f, -58f), false);
-            BuildLoginDay(card, 2, dayRewards[1], new Vector2(202f, 202f), new Vector2(-90f, -176f), false);
-            BuildLoginDay(card, 1, dayRewards[0], new Vector2(202f, 202f), new Vector2(100f, -176f), false);
-
-            _dailyLoginCurrentReward = dayRewards[_currentStreakDay - 1];
-
-            var claimRoot = CreateImageButton("Login Reward Claim", card, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(410f, 88f),
-                new Vector2(0f, -275f), RewardIconRoot + "claim_button_yellow", ClaimDailyLoginReward);
-            _dailyLoginClaimButton = claimRoot.GetComponent<Button>();
-            _dailyLoginClaimLabel = CreateText("Login Reward Claim Label", claimRoot, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 30,
-                TextAlignmentOptions.Center, GameText.ClaimReward(), GameTextRole.Button);
-
-            _dailyLoginClaimed = AppServices.ActivityProgress?.IsDailyLoginRewardClaimed() ?? false;
-            RefreshDailyLoginState();
+            _emptyState = Picture("Quest Category Empty State", panel, new(1468f, 665f), new(0f, -72f),
+                _art.Summary).rectTransform;
+            _emptyIcon = Picture("Quest Category Icon", _emptyState, new(110f, 110f), new(0f, 34f), preserveAspect: true);
+            Label("Quest Category Empty Label", _emptyState, new(1215f, 61f), new(0f, -64f), 27,
+                GameText.QuestCategoryEmpty(), TextAlignmentOptions.Center);
         }
 
-        private void BuildLoginDay(
-            RectTransform card,
-            int day,
-            (RewardKind Kind, int Amount) reward,
-            Vector2 size,
-            Vector2 position,
-            bool isFinalReward)
+        private void BuildTabs(RectTransform panel)
         {
-            var isCurrent = day == _currentStreakDay;
-            var isPast = day < _currentStreakDay;
-            var row = CreateRect($"Login Day {day}", card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), size, position);
-            CreateImage("Login Reward Card", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), size, Vector2.zero, "UI/Common/card2", false);
-            var dayLabelPosition = isFinalReward ? new Vector2(110f, -70f) : new Vector2(30f, -50f);
-            var dayLabelFontSize = isFinalReward ? 28 : 25;
-            var dayLabel = CreateText("Day Label", row, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(size.x - 24f, 34f), dayLabelPosition, dayLabelFontSize,
-                TextAlignmentOptions.Center, $"{GameText.RewardDayLabel()} {day}", GameTextRole.Body);
-            _dailyLoginDayLabels[day] = dayLabel;
-            dayLabel.color = isPast ? SciFiTextStyle.SuccessText : SciFiTextStyle.MainText;
-
-            var iconSize = isFinalReward
-                ? new Vector2(200f, 200f)
-                : reward.Kind == RewardKind.Chip
-                    ? new Vector2(70f, 70f)
-                    : new Vector2(80f, 80f);
-            var iconPosition = isFinalReward ? new Vector2(-20f, 0f) : new Vector2(-45f, 0f);
-            var rewardIcon = CreateImage("Day Reward Icon", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), iconSize, iconPosition,
-                isFinalReward ? RewardIconRoot + "super_chest_clean" : RewardSpritePath(reward.Kind), true).GetComponent<Image>();
-            _resourceInfoPopup.BindRewardIcon(rewardIcon, ResolveResourceInfoKind(reward.Kind));
-            if (isPast)
+            for (var i = 0; i < _tabs.Length; i++)
             {
-                rewardIcon.color = new Color(1f, 1f, 1f, 0.45f);
-                CreateImage("Past Day Reward Claimed", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(0.5f, 0.5f), new Vector2(46f, 46f), new Vector2(0f, -10f), RewardIconRoot + "check", true);
+                var category = (Category)i;
+                var definition = Categories[i];
+                var button = Picture(definition.Name + " Rewards Tab", panel, new(316f, 88f),
+                    new(-954f, 270f - 101f * i), color: Color.clear);
+                BindButton(button, () => Select(category));
+                var tab = new TabView();
+                _tabs[i] = tab;
+                tab.Plate = Picture("Tab Plate", button.rectTransform, new(272f, 58f), new(20f, 0f), _art.Tabs[i].Idle);
+                tab.Medallion = Picture("Tab Medallion", button.rectTransform, new(81f, 81f), new(-109f, 0f), _art.Tabs[i].Medallion);
+                var iconSize = category is Category.Bosses or Category.Dungeons ? 65f : 54f;
+                Picture("Tab Icon", tab.Medallion.rectTransform, Vector2.one * iconSize, Vector2.zero,
+                    GlassUiStyle.Sprite(definition.Icon), preserveAspect: true);
+                Label("Tab Label", button.rectTransform, new(205f, 70f), new(41f, 0f), 25, definition.Label())
+                    .color = SciFiTextStyle.MainText;
+                tab.Badge = Picture(definition.Name + " Rewards Available Badge", button.rectTransform, new(32f, 32f),
+                    new(119f, 33f), _art.RoundMask, new Color32(0x65, 0xf5, 0x9a, 255)).rectTransform;
+                tab.Count = Label("Ready Quest Count", tab.Badge, new(31f, 31f), Vector2.zero, 17,
+                    string.Empty, TextAlignmentOptions.Center);
+                tab.Badge.gameObject.SetActive(false);
             }
-
-            if (isFinalReward)
-            {
-                if (isCurrent)
-                {
-                    _dailyLoginDayRewardIcon = rewardIcon;
-                    _dailyLoginDayRewardAmount = null;
-                    _dailyLoginDayRewardCheck = CreateImage("Current Day Reward Claimed", row,
-                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                        new Vector2(80f, 80f), new Vector2(-20f, 0f), RewardIconRoot + "check", true).GetComponent<Image>();
-                }
-
-                return;
-            }
-
-            var amountPosition = new Vector2(35f, -12f);
-            var rewardAmount = CreateText("Day Reward Amount", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(64f, 46f), amountPosition, 28,
-                TextAlignmentOptions.Center, reward.Amount.ToString(), GameTextRole.Numeric);
-            if (!isCurrent)
-            {
-                return;
-            }
-
-            _dailyLoginDayRewardIcon = rewardIcon;
-            _dailyLoginDayRewardAmount = rewardAmount;
-            _dailyLoginDayRewardCheck = CreateImage("Current Day Reward Claimed", row,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(58f, 58f), new Vector2(0f, -10f), RewardIconRoot + "check", true).GetComponent<Image>();
         }
 
-        private void BuildRewardTabs(Transform root)
+        private void Select(Category category)
         {
-            var daily = CreateImageButton("Daily Rewards Tab", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), RewardTabSize, DailyTabPosition, "UI/Common/reward_tab_active",
-                () => SelectRewardPeriod(RewardPeriod.Daily));
-            _dailyTabImage = daily.GetComponent<Image>();
-            CreateImage("Daily Calendar", daily, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(0f, 0.5f), new Vector2(48f, 48f), new Vector2(38f, 0f), RewardIconRoot + "calendar", true);
-            _dailyTabLabel = CreateText("Daily Rewards Tab Label", daily, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), new Vector2(-58f, -12f), new Vector2(24f, 0f), 28,
-                TextAlignmentOptions.Center, GameText.DailyRewards(), GameTextRole.ScreenTitle);
-            _dailyTabRewardAvailableBadge = CreateSolidImage("Daily Rewards Available Badge", daily,
-                new Vector2(24f, 24f), new Vector2(130f, 32f), SciFiTextStyle.SuccessText, _circleSprite);
-
-            var weekly = CreateImageButton("Weekly Rewards Tab", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), RewardTabSize, WeeklyTabPosition, "UI/Common/reward_tab_inactive",
-                () => SelectRewardPeriod(RewardPeriod.Weekly));
-            _weeklyTabImage = weekly.GetComponent<Image>();
-            CreateImage("Weekly Calendar", weekly, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(0f, 0.5f), new Vector2(48f, 48f), new Vector2(38f, 0f), RewardIconRoot + "calendar", true);
-            _weeklyTabLabel = CreateText("Weekly Rewards Tab Label", weekly, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), new Vector2(-58f, -12f), new Vector2(24f, 0f), 28,
-                TextAlignmentOptions.Center, GameText.WeeklyRewards(), GameTextRole.ScreenTitle);
-            _weeklyTabRewardAvailableBadge = CreateSolidImage("Weekly Rewards Available Badge", weekly,
-                new Vector2(24f, 24f), new Vector2(130f, 32f), SciFiTextStyle.SuccessText, _circleSprite);
-
-            SelectRewardPeriod(RewardPeriod.Daily);
-        }
-
-        private void SelectRewardPeriod(RewardPeriod period)
-        {
-            _selectedRewardPeriod = period;
-            var dailyIsActive = period == RewardPeriod.Daily;
-            if (_dailyTabImage != null)
+            _category = category;
+            _windowAccent.color = _art.Tabs[(int)category].WindowAccent;
+            for (var i = 0; i < _tabs.Length; i++)
             {
-                _dailyTabImage.sprite = LoadSprite(dailyIsActive ? "UI/Common/reward_tab_active" : "UI/Common/reward_tab_inactive");
-            }
-
-            if (_weeklyTabImage != null)
-            {
-                _weeklyTabImage.sprite = LoadSprite(dailyIsActive ? "UI/Common/reward_tab_inactive" : "UI/Common/reward_tab_active");
-            }
-
-            if (_dailyTabLabel != null)
-            {
-                _dailyTabLabel.color = dailyIsActive ? SciFiTextStyle.GoldText : SciFiTextStyle.CyanText;
-            }
-
-            if (_weeklyTabLabel != null)
-            {
-                _weeklyTabLabel.color = dailyIsActive ? SciFiTextStyle.CyanText : SciFiTextStyle.GoldText;
+                var active = i == (int)category;
+                var tab = _tabs[i];
+                tab.Plate.sprite = active ? _art.Tabs[i].Selected : _art.Tabs[i].Idle;
+                tab.Plate.rectTransform.sizeDelta = new Vector2(active ? 287f : 272f, active ? 66f : 58f);
+                tab.Plate.rectTransform.anchoredPosition = new Vector2(active ? 26f : 20f, 0f);
+                tab.Medallion.sprite = active ? _art.Tabs[i].SelectedMedallion : _art.Tabs[i].Medallion;
+                tab.Medallion.rectTransform.localScale = Vector3.one * (active ? 1.11f : 1f);
             }
 
             RefreshQuestRows();
+            Canvas.ForceUpdateCanvases();
+            _scroll.StopMovement();
+            _scroll.content.anchoredPosition = Vector2.zero;
         }
 
         private void RefreshQuestRows()
         {
-            var period = ToActivityPeriod(_selectedRewardPeriod);
             var progress = AppServices.ActivityProgress;
-            if (progress == null)
+            var definition = Categories[(int)_category];
+            var showQuests = progress != null && definition.Period.HasValue;
+            _title.text = definition.Period.HasValue ? GameText.RewardsTitle() : definition.Label();
+            _summary.gameObject.SetActive(showQuests);
+            _scroll.gameObject.SetActive(showQuests);
+            _emptyState.gameObject.SetActive(!showQuests);
+            _emptyIcon.sprite = GlassUiStyle.Sprite(definition.Icon);
+
+            if (progress == null) return;
+            var dailyStart = progress.GetPeriodStartUtcTicks(ActivityPeriod.Daily);
+            var weeklyStart = progress.GetPeriodStartUtcTicks(ActivityPeriod.Weekly);
+            var daily = ActivityQuestCatalog.GetVisibleQuests(ActivityPeriod.Daily, dailyStart);
+            var weekly = ActivityQuestCatalog.GetVisibleQuests(ActivityPeriod.Weekly, weeklyStart);
+            UpdateBadge(Category.Daily, CountClaimable(daily, ActivityPeriod.Daily, progress));
+            UpdateBadge(Category.Weekly, CountClaimable(weekly, ActivityPeriod.Weekly, progress));
+            if (!showQuests) return;
+
+            var period = definition.Period.Value;
+            var list = period == ActivityPeriod.Daily ? daily : weekly;
+            _displayedPeriodStart = period == ActivityPeriod.Daily ? dailyStart : weeklyStart;
+            var count = Mathf.Min(_rows.Length, list.Length);
+            var completedCount = 0;
+            for (var i = 0; i < _rows.Length; i++)
             {
-                SetRewardTabBadges(false, false);
-                return;
-            }
-
-            SetRewardTabBadges(
-                HasClaimableQuest(ActivityPeriod.Daily, progress),
-                HasClaimableQuest(ActivityPeriod.Weekly, progress));
-
-            var quests = ActivityQuestCatalog.GetVisibleQuests(period, progress.GetPeriodStartUtcTicks(period));
-            var orderedQuests = OrderQuestsForDisplay(quests, period, progress);
-            var visibleCount = Mathf.Min(_questRows.Count, orderedQuests.Count);
-            if (_questContent != null)
-            {
-                var contentHeight = Mathf.Max(RewardViewportSize.y, visibleCount * RewardRowStep - 2f);
-                _questContent.sizeDelta = new Vector2(RewardRowSize.x, contentHeight);
-            }
-
-            for (var i = 0; i < _questRows.Count; i++)
-            {
-                var view = _questRows[i];
-                var isVisible = i < visibleCount;
-                view.Root.gameObject.SetActive(isVisible);
-                if (!isVisible)
-                {
-                    view.QuestId = string.Empty;
-                    continue;
-                }
-
-                var quest = orderedQuests[i];
-                var current = progress.GetProgress(quest.Metric, period);
-                var completed = current >= quest.Target;
+                _rows[i].Root.gameObject.SetActive(i < count);
+                if (i >= count) continue;
+                var quest = list[i];
+                var current = Mathf.Min(progress.GetProgress(quest.Metric, period), quest.Target);
                 var claimed = progress.IsClaimed(period, quest.Id);
-                view.QuestId = quest.Id;
-                view.Number.text = (i + 1).ToString();
-                view.Title.text = GameText.RewardQuest(quest.Id, string.Empty);
-                view.Progress.text = $"{Mathf.Min(current, quest.Target)}/{quest.Target}";
-                var progressWidth = 476f * Mathf.Clamp01((float)current / quest.Target);
-                view.ProgressFill.rectTransform.sizeDelta = new Vector2(progressWidth, 13f);
-                view.ProgressFill.enabled = progressWidth > 0f;
-                view.TaskIcon.sprite = LoadSprite(QuestIconRoot + quest.IconId);
-                view.RewardIcon.sprite = LoadSprite(RewardSpritePath(quest.RewardKind));
-                view.RewardAmount.text = quest.RewardAmount.ToString();
-                view.ClaimRoot.gameObject.SetActive(!claimed);
-                view.Check.gameObject.SetActive(claimed);
-                view.RewardIcon.gameObject.SetActive(!claimed);
-                view.RewardAmount.gameObject.SetActive(!claimed);
-                view.ClaimButton.interactable = true;
-                view.ClaimBackground.sprite = LoadSprite(RewardIconRoot + (completed ? "quest_button_claim" : "quest_button_go"));
-                view.ClaimLabel.text = completed ? GameText.ClaimReward() : GameText.GoToQuest();
-                view.ClaimLabel.color = Color.white;
+                if (claimed || current >= quest.Target) completedCount++;
+                UpdateRow(_rows[i], quest, current, claimed);
             }
 
-            if (_questScrollRect != null)
+            _summaryLabel.text = GameText.QuestCompletedCount(completedCount, count);
+            _summaryFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(0, completedCount - 1) * 39f, 3f);
+            for (var i = 0; i < _dots.Length; i++)
             {
-                Canvas.ForceUpdateCanvases();
-                _questScrollRect.StopMovement();
-                _questScrollRect.verticalNormalizedPosition = 1f;
+                _dots[i].gameObject.SetActive(i < count);
+                _dots[i].sprite = i < completedCount ? _art.LitDot : _art.DarkDot;
             }
+
+            var remaining = progress.GetTimeUntilReset(period);
+            var time = remaining.ToString(remaining.Days > 0 ? @"hh\:mm" : @"hh\:mm\:ss", CultureInfo.InvariantCulture);
+            _timer.text = GameText.RewardsRefresh(remaining.Days > 0 ? GameText.QuestMultiDayTime(remaining.Days, time) : time);
         }
 
-        private static List<ActivityQuestDefinition> OrderQuestsForDisplay(
-            IReadOnlyList<ActivityQuestDefinition> quests,
-            ActivityPeriod period,
-            ActivityProgressService progress)
+        private void UpdateRow(QuestRowView view, ActivityQuestDefinition quest, int current, bool claimed)
         {
-            var ordered = new List<ActivityQuestDefinition>(quests.Count);
-            for (var i = 0; i < quests.Count; i++)
-            {
-                if (!progress.IsClaimed(period, quests[i].Id))
-                {
-                    ordered.Add(quests[i]);
-                }
-            }
+            var ready = !claimed && current >= quest.Target;
+            view.QuestId = quest.Id;
+            view.Frame.sprite = claimed ? _art.ClaimedRow : ready ? _art.ReadyRow : _art.ActiveRow;
+            view.Title.text = GameText.RewardQuest(quest.Id, string.Empty);
+            view.Title.color = claimed ? ClaimedInk : Ink;
+            view.Progress.text = GameText.CampaignSectorMissionProgress(current, quest.Target);
+            view.Progress.color = claimed ? ClaimedInk : ready ? ReadyInk : ProgressInk;
+            view.ProgressFill.enabled = current > 0;
+            view.ProgressFill.color = claimed ? new Color32(0x28, 0x86, 0x66, 255) :
+                ready ? new Color32(0xd4, 0x96, 0x2c, 255) : new Color32(0x13, 0x9e, 0xb4, 255);
+            view.ProgressFill.rectTransform.sizeDelta = new Vector2(ProgressWidth * current / quest.Target, 10f);
 
-            for (var i = 0; i < quests.Count; i++)
-            {
-                if (progress.IsClaimed(period, quests[i].Id))
-                {
-                    ordered.Add(quests[i]);
-                }
-            }
+            view.IconWell.color = claimed ? new Color32(0x33, 0x79, 0x63, 255) : new Color32(0x26, 0x57, 0x8a, 255);
+            view.TaskIcon.sprite = GlassUiStyle.Sprite("UI/Menu/Rewards/QuestIcons/" + quest.IconId);
+            view.TaskIcon.color = claimed ? new Color(1f, 1f, 1f, .76f) : Color.white;
+            view.RewardIcon.sprite = GlassUiStyle.Sprite(RewardSpritePath(quest.RewardKind));
+            view.RewardIcon.color = claimed ? new Color(1f, 1f, 1f, .80f) : Color.white;
+            var singleChest = quest.RewardKind == ActivityRewardKind.Chest && quest.RewardAmount == 1;
+            view.RewardIcon.rectTransform.anchoredPosition = new Vector2(singleChest ? 411f : 378f, 0f);
+            view.Amount.gameObject.SetActive(!singleChest);
+            view.Amount.text = quest.RewardAmount.ToString("N0", CultureInfo.CurrentCulture);
+            view.Amount.color = claimed ? ClaimedInk : Ink;
 
-            return ordered;
+            view.Action.gameObject.SetActive(!claimed);
+            view.ActionBackground.sprite = ready ? _art.GoldButton : GlassUiStyle.Sprite(GlassUiStyle.Button);
+            view.ActionLabel.text = ready ? GameText.ClaimReward() : GameText.GoToQuest();
+            view.ActionLabel.color = ready ? new Color32(0xff, 0xec, 0xb2, 255) : Color.white;
+            view.Check.gameObject.SetActive(claimed);
+            view.ClaimedStatus.gameObject.SetActive(claimed);
         }
 
-        private static bool HasClaimableQuest(ActivityPeriod period, ActivityProgressService progress)
+        private void UpdateBadge(Category category, int count)
         {
-            var quests = ActivityQuestCatalog.GetVisibleQuests(period, progress.GetPeriodStartUtcTicks(period));
-            for (var i = 0; i < quests.Length; i++)
-            {
-                var quest = quests[i];
-                if (!progress.IsClaimed(period, quest.Id)
-                    && progress.GetProgress(quest.Metric, period) >= quest.Target)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            var tab = _tabs[(int)category];
+            tab.Count.text = count.ToString(CultureInfo.CurrentCulture);
+            tab.Badge.gameObject.SetActive(count > 0);
         }
 
-        private void SetRewardTabBadges(bool hasDailyReward, bool hasWeeklyReward)
+        internal static bool HasClaimableQuest(ActivityPeriod period, ActivityProgressService progress) =>
+            CountClaimable(VisibleQuests(period, progress), period, progress) > 0;
+
+        private static int CountClaimable(IReadOnlyList<ActivityQuestDefinition> quests, ActivityPeriod period, ActivityProgressService progress)
         {
-            if (_dailyTabRewardAvailableBadge != null)
-            {
-                _dailyTabRewardAvailableBadge.gameObject.SetActive(hasDailyReward);
-            }
-
-            if (_weeklyTabRewardAvailableBadge != null)
-            {
-                _weeklyTabRewardAvailableBadge.gameObject.SetActive(hasWeeklyReward);
-            }
+            var count = 0;
+            foreach (var quest in quests)
+                if (!progress.IsClaimed(period, quest.Id) && progress.GetProgress(quest.Metric, period) >= quest.Target)
+                    count++;
+            return count;
         }
+
+        private static ActivityQuestDefinition[] VisibleQuests(ActivityPeriod period, ActivityProgressService progress) =>
+            ActivityQuestCatalog.GetVisibleQuests(period, progress.GetPeriodStartUtcTicks(period));
 
         private void HandleQuestAction(QuestRowView view)
         {
-            var period = ToActivityPeriod(_selectedRewardPeriod);
+            var selectedPeriod = Categories[(int)_category].Period;
             var progress = AppServices.ActivityProgress;
-            if (progress == null || view == null || string.IsNullOrWhiteSpace(view.QuestId))
+            if (!selectedPeriod.HasValue || progress == null || string.IsNullOrEmpty(view.QuestId)) return;
+
+            var period = selectedPeriod.Value;
+            var periodStart = progress.GetPeriodStartUtcTicks(period);
+            if (periodStart != _displayedPeriodStart)
             {
+                RefreshQuestRows();
                 return;
             }
 
-            var quests = ActivityQuestCatalog.GetVisibleQuests(period, progress.GetPeriodStartUtcTicks(period));
-            if (!TryFindQuest(quests, view.QuestId, out var quest))
+            foreach (var quest in ActivityQuestCatalog.GetVisibleQuests(period, periodStart))
             {
+                if (!string.Equals(quest.Id, view.QuestId, StringComparison.Ordinal)) continue;
+                if (progress.IsClaimed(period, quest.Id)) return;
+
+                if (progress.GetProgress(quest.Metric, period) >= quest.Target)
+                {
+                    if (ActivityQuestRewards.TryClaim(period, periodStart, quest))
+                        RefreshQuestRows();
+                    return;
+                }
+
+                if (quest.Metric == ActivityMetric.RewardedAdsWatched)
+                    AppServices.Ads?.ShowRewardedAd("reward.default");
+                else
+                {
+                    Close();
+                    MenuSceneController.OpenBattleModeSelection();
+                }
                 return;
             }
 
-            if (progress.GetProgress(quest.Metric, period) >= quest.Target)
-            {
-                ClaimQuest(quest.Id);
-                return;
-            }
-
-            OpenQuestTarget(quest);
-        }
-
-        private void OpenQuestTarget(ActivityQuestDefinition quest)
-        {
-            if (quest.Metric == ActivityMetric.RewardedAdsWatched)
-            {
-                AppServices.Ads?.ShowRewardedAd("reward.default");
-                return;
-            }
-
-            Close();
-            MenuSceneController.OpenBattleModeSelection();
-        }
-
-        private void ClaimQuest(string questId)
-        {
-            var period = ToActivityPeriod(_selectedRewardPeriod);
-            var progress = AppServices.ActivityProgress;
-            if (progress == null || string.IsNullOrWhiteSpace(questId))
-            {
-                return;
-            }
-
-            var quests = ActivityQuestCatalog.GetVisibleQuests(period, progress.GetPeriodStartUtcTicks(period));
-            if (!TryFindQuest(quests, questId, out var quest))
-            {
-                return;
-            }
-
-            if (!progress.TryClaim(period, quest.Id, quest.Metric, quest.Target))
-            {
-                return;
-            }
-
-            AppServices.SaveService?.Save(AppServices.SaveService.Current);
             RefreshQuestRows();
         }
 
-        private static bool TryFindQuest(
-            IReadOnlyList<ActivityQuestDefinition> quests,
-            string questId,
-            out ActivityQuestDefinition quest)
+        private static string RewardSpritePath(ActivityRewardKind kind) => kind switch
         {
-            for (var i = 0; i < quests.Count; i++)
-            {
-                if (string.Equals(quests[i].Id, questId, StringComparison.Ordinal))
-                {
-                    quest = quests[i];
-                    return true;
-                }
-            }
-
-            quest = default;
-            return false;
-        }
-
-        private void RefreshDailyLoginState()
-        {
-            if (_dailyLoginDayRewardIcon != null)
-            {
-                _dailyLoginDayRewardIcon.gameObject.SetActive(true);
-            }
-
-            if (_dailyLoginDayRewardAmount != null)
-            {
-                _dailyLoginDayRewardAmount.gameObject.SetActive(true);
-            }
-
-            if (_dailyLoginClaimButton != null)
-            {
-                _dailyLoginClaimButton.interactable = !_dailyLoginClaimed;
-            }
-
-            if (_dailyLoginClaimLabel != null)
-            {
-                _dailyLoginClaimLabel.text = _dailyLoginClaimed
-                    ? GameText.RewardClaimed()
-                    : GameText.ClaimReward();
-                _dailyLoginClaimLabel.color = _dailyLoginClaimed
-                    ? SciFiTextStyle.SuccessText
-                    : Color.white;
-            }
-
-            if (_dailyLoginDayRewardCheck != null)
-            {
-                _dailyLoginDayRewardCheck.gameObject.SetActive(_dailyLoginClaimed);
-            }
-
-            for (var day = 1; day < _dailyLoginDayLabels.Length; day++)
-            {
-                var isPastOrClaimedCurrent = day < _currentStreakDay
-                    || (day == _currentStreakDay && _dailyLoginClaimed);
-                if (_dailyLoginDayLabels[day] != null)
-                {
-                    _dailyLoginDayLabels[day].color = isPastOrClaimedCurrent
-                        ? SciFiTextStyle.SuccessText
-                        : SciFiTextStyle.MainText;
-                }
-
-                if (_dailyLoginDayNumbers[day] != null)
-                {
-                    _dailyLoginDayNumbers[day].color = isPastOrClaimedCurrent
-                        ? SciFiTextStyle.SuccessText
-                        : SciFiTextStyle.MainText;
-                }
-            }
-        }
-
-        private void ClaimDailyLoginReward()
-        {
-            var progress = AppServices.ActivityProgress;
-            if (progress == null || !progress.TryClaimDailyLoginReward())
-            {
-                return;
-            }
-
-            GrantDailyLoginReward(_dailyLoginCurrentReward);
-            AppServices.SaveService?.Save(AppServices.SaveService.Current);
-
-            _dailyLoginClaimed = true;
-            RefreshDailyLoginState();
-            RefreshTopCurrency();
-        }
-
-        private static void GrantDailyLoginReward((RewardKind Kind, int Amount) reward)
-        {
-            switch (reward.Kind)
-            {
-                case RewardKind.Credits:
-                    AppServices.Economy?.Grant(reward.Amount, "rewards.dailyLogin", "day.1", null);
-                    break;
-                case RewardKind.Crystals:
-                    AppServices.Economy?.GrantPremium(reward.Amount, "rewards.dailyLogin", "day.1", null);
-                    break;
-                case RewardKind.Chip:
-                    AppServices.GrantWeaponBlueprintReward(reward.Amount, "rewards.dailyLogin", "day.1");
-                    break;
-            }
-        }
-
-        private void RefreshTopCurrency()
-        {
-            var saveData = AppServices.SaveService?.Current;
-            if (_coinsValueText != null)
-            {
-                _coinsValueText.text = Mathf.Max(0, saveData?.economy.softCurrency ?? 0).ToString();
-            }
-
-            if (_crystalsValueText != null)
-            {
-                _crystalsValueText.text = Mathf.Max(0, saveData?.economy.premiumCurrency ?? 0).ToString();
-            }
-        }
-
-        private static string RewardSpritePath(RewardKind kind)
-        {
-            return kind switch
-            {
-                RewardKind.Crystals => RewardIconRoot + "reward_crystal",
-                RewardKind.Chip => "UI/Common/chip_2",
-                RewardKind.Chest => "UI/Weapons/bonus_box",
-                RewardKind.SuperChest => RewardIconRoot + "super_chest",
-                _ => ShopResourceRoot + "coin"
-            };
-        }
-
-        private static ResourceInfoKind ResolveResourceInfoKind(RewardKind kind)
-        {
-            return kind switch
-            {
-                RewardKind.Credits => ResourceInfoKind.Coins,
-                RewardKind.Crystals => ResourceInfoKind.Crystals,
-                RewardKind.Chip => ResourceInfoKind.Chips,
-                _ => ResourceInfoKind.TaskReward
-            };
-        }
-
-        private static string RewardSpritePath(ActivityRewardKind kind)
-        {
-            return kind switch
-            {
-                ActivityRewardKind.Crystals => RewardIconRoot + "reward_crystal",
-                ActivityRewardKind.Chip => "UI/Common/chip_2",
-                ActivityRewardKind.Chest => "UI/Weapons/bonus_box",
-                _ => ShopResourceRoot + "coin"
-            };
-        }
-
-        private static ActivityPeriod ToActivityPeriod(RewardPeriod period)
-        {
-            return period == RewardPeriod.Daily ? ActivityPeriod.Daily : ActivityPeriod.Weekly;
-        }
+            ActivityRewardKind.Crystals => RewardIcons + "reward_crystal",
+            ActivityRewardKind.Chip => "UI/Common/chip_2",
+            ActivityRewardKind.Chest => "UI/Weapons/bonus_box",
+            _ => "UI/Shop/coin"
+        };
 
         private void Close()
         {
             var callback = _onClosed;
+            _onClosed = null;
             Destroy(gameObject);
             callback?.Invoke();
         }
 
-        private RectTransform CreateImage(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 pivot, Vector2 sizeDelta, Vector2 anchoredPosition, string resourceName, bool preserveAspect)
+        private static RectTransform Rect(string name, Transform parent, Vector2 size, Vector2 position)
         {
-            var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = LoadSprite(resourceName);
-            image.color = Color.white;
-            image.preserveAspect = preserveAspect;
-            image.raycastTarget = false;
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = Center;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = position;
             return rect;
         }
 
-        private Image CreateSolidImage(string name, Component parent, Vector2 size, Vector2 position, Color color, Sprite sprite)
+        private static Image Picture(string name, Transform parent, Vector2 size, Vector2 position,
+            Sprite sprite = null, Color? color = null, bool preserveAspect = false)
         {
-            var rect = CreateRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), size, position);
-            var image = rect.gameObject.AddComponent<Image>();
+            var image = Rect(name, parent, size, position).gameObject.AddComponent<Image>();
             image.sprite = sprite;
-            if (sprite == _roundedRectSprite)
-            {
-                image.type = Image.Type.Sliced;
-                image.fillCenter = true;
-            }
-
-            image.color = color;
+            image.preserveAspect = preserveAspect;
+            image.color = color ?? Color.white;
             image.raycastTarget = false;
             return image;
         }
 
-        private RectTransform CreateImageButton(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 pivot, Vector2 sizeDelta, Vector2 anchoredPosition, string resourceName, Action onClick)
+        private static Image Stretch(string name, Transform parent, Sprite sprite, Color color)
         {
-            var rect = CreateImage(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition,
-                resourceName, true);
-            var image = rect.GetComponent<Image>();
-            image.raycastTarget = true;
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.ColorTint;
-            button.colors = CreateButtonColors();
-            button.onClick.AddListener(() => onClick?.Invoke());
-            return rect;
+            var image = Picture(name, parent, Vector2.zero, Vector2.zero, sprite, color);
+            image.rectTransform.anchorMin = Vector2.zero;
+            image.rectTransform.anchorMax = Vector2.one;
+            return image;
         }
 
-        private TMP_Text CreateText(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 pivot, Vector2 sizeDelta, Vector2 anchoredPosition, int fontSize,
-            TextAlignmentOptions alignment, string value, GameTextRole role = GameTextRole.DisplayTitle)
+        private static Image Pill(string name, Transform parent, Vector2 size, Vector2 position, Color color)
         {
-            var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition);
-            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            var image = Picture(name, parent, size, position, _art.RoundedMask, color);
+            image.type = Image.Type.Sliced;
+            return image;
+        }
+
+        private static TMP_Text Label(string name, Transform parent, Vector2 size, Vector2 position, int fontSize,
+            string value, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft, GameTextRole role = GameTextRole.Body)
+        {
+            var text = Rect(name, parent, size, position).gameObject.AddComponent<TextMeshProUGUI>();
             SciFiTextStyle.Apply(text, role, fontSize, alignment);
-            text.enableAutoSizing = false;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Truncate;
             text.text = value;
-            text.raycastTarget = false;
+            text.color = Ink;
+            text.fontStyle |= FontStyles.Bold;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             return text;
         }
 
-        private Sprite LoadSprite(string resourceName)
+        private static void BindButton(Image image, Action onClick)
         {
-            if (_sprites.TryGetValue(resourceName, out var cached))
-            {
-                return cached;
-            }
-
-            var texture = Resources.Load<Texture2D>(resourceName);
-            if (texture == null)
-            {
-                return _whiteSprite;
-            }
-
-            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f), 100f);
-            _sprites[resourceName] = sprite;
-            return sprite;
-        }
-
-        private static Sprite CreateCircleSprite()
-        {
-            const int size = 96;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            var pixels = new Color32[size * size];
-            var center = (size - 1) * 0.5f;
-            var radius = center - 1f;
-            for (var y = 0; y < size; y++)
-            {
-                for (var x = 0; x < size; x++)
-                {
-                    var distance = Vector2.Distance(new Vector2(x, y), new Vector2(center, center));
-                    var alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(radius + 1f - distance) * 255f);
-                    pixels[y * size + x] = new Color32(255, 255, 255, alpha);
-                }
-            }
-
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
-        }
-
-        private static Sprite CreateRoundedRectSprite()
-        {
-            const int width = 64;
-            const int height = 32;
-            const float radius = 8f;
-            const float border = radius + 1f;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            var pixels = new Color32[width * height];
-            var center = new Vector2((width - 1) * 0.5f, (height - 1) * 0.5f);
-            var halfSize = new Vector2(width * 0.5f - 1f, height * 0.5f - 1f);
-
-            for (var y = 0; y < height; y++)
-            {
-                for (var x = 0; x < width; x++)
-                {
-                    var local = new Vector2(Mathf.Abs(x - center.x), Mathf.Abs(y - center.y));
-                    var corner = local - (halfSize - Vector2.one * radius);
-                    var outside = new Vector2(Mathf.Max(corner.x, 0f), Mathf.Max(corner.y, 0f)).magnitude;
-                    var inside = Mathf.Min(Mathf.Max(corner.x, corner.y), 0f);
-                    var signedDistance = outside + inside - radius;
-                    var alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(0.5f - signedDistance) * 255f);
-                    pixels[y * width + x] = new Color32(255, 255, 255, alpha);
-                }
-            }
-
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f),
-                100f, 0u, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
-        }
-
-        private static ColorBlock CreateButtonColors()
-        {
-            return new ColorBlock
-            {
-                normalColor = Color.white,
-                highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f),
-                pressedColor = new Color(0.88f, 0.92f, 0.95f, 1f),
-                selectedColor = Color.white,
-                disabledColor = new Color(0.58f, 0.62f, 0.66f, 0.65f),
-                colorMultiplier = 1f,
-                fadeDuration = 0.08f
-            };
-        }
-
-        private static RectTransform CreateRect(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 pivot, Vector2 sizeDelta, Vector2 anchoredPosition)
-        {
-            var rectObject = new GameObject(name, typeof(RectTransform));
-            var rect = (RectTransform)rectObject.transform;
-            rect.SetParent(parent.transform, false);
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.pivot = pivot;
-            rect.sizeDelta = sizeDelta;
-            rect.anchoredPosition = anchoredPosition;
-            return rect;
+            image.raycastTarget = true;
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(() => onClick());
         }
     }
 }

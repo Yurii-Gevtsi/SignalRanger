@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Боси · Голографічний стіл</title>
+<style>
+@font-face{font-family:Exo;src:url('../../../../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf')}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#040c16;color:white;font-family:Exo,system-ui,sans-serif}
+main{width:min(100vw,213svh);container-type:inline-size}
+nav{display:flex;align-items:stretch;justify-content:center;gap:1%;padding:.7% 4%;background:#051b31;border-bottom:2px solid #45ccff}
+nav span{display:grid;place-items:center;width:18%;padding:.5cqw;color:#92f3ff;font-size:2.1cqw;font-weight:700;background:url('../../../../../Assets/_Game/Content/Resources/UI/Generated/campaign_mode_tab_inactive.png') center/100% 100%}
+nav [aria-current]{color:#ffd078;background-image:url('../../../../../Assets/_Game/Content/Resources/UI/Generated/campaign_mode_tab_active.png')}
+</style>
+<link rel="stylesheet" href="table.css">
+<main><nav aria-label="Режими гри"><span>Мапа</span><span>Рейд</span><span>Арена</span><span aria-current="page">Боси</span><span>Портал</span></nav>
+<section aria-label="Голографічний стіл із десятьма світами">
+  <img id="table" src="roster_table.png" alt="Десять арен із бойовими дроїдами на голографічному столі">
+  <canvas id="projection" aria-hidden="true"></canvas>
+  <div id="targets"></div>
+  <article id="brief" aria-labelledby="boss-name" aria-live="polite">
+    <div class="surface">
+      <div class="identity"><img id="portrait" alt=""><canvas id="miniature" hidden></canvas><h1 id="boss-name"></h1></div>
+      <p id="tactics"></p>
+      <button class="close" aria-label="Закрити картку">×</button>
+    </div>
+  </article>
+  <button id="launch" aria-label="Почати бій — переглянути кадр арени"></button>
+  <div class="arena" hidden><img alt="Кадр бойової сцени Unity"><button class="close" aria-label="До столу">×</button></div>
+</section></main>
+<script src="table.js"></script>
+</html>

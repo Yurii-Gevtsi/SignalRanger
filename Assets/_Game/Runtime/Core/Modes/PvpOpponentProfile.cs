@@ -19,7 +19,8 @@ namespace Game.Core.Modes
             int[] loadoutWeaponRanks,
             int[] loadoutWeaponBranches,
             string archetypeId,
-            bool isBotBackfill)
+            bool isBotBackfill,
+            string droidId = null)
         {
             PlayerId = playerId ?? string.Empty;
             DisplayName = displayName ?? string.Empty;
@@ -31,6 +32,7 @@ namespace Game.Core.Modes
             LoadoutWeaponBranches = loadoutWeaponBranches ?? Array.Empty<int>();
             ArchetypeId = archetypeId ?? string.Empty;
             IsBotBackfill = isBotBackfill;
+            DroidId = droidId ?? string.Empty;
         }
 
         public string PlayerId { get; }
@@ -53,6 +55,7 @@ namespace Game.Core.Modes
         /// <summary>Evolution branch per loadout entry, aligned the same way; 0 below rank 5.</summary>
         public int[] LoadoutWeaponBranches { get; }
         public string ArchetypeId { get; }
+        public string DroidId { get; }
 
         /// <summary>
         /// True when the queue found nobody in time and filled the match with a bot.

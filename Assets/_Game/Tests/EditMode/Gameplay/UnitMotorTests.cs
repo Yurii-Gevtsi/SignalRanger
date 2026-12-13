@@ -275,9 +275,25 @@ namespace Game.Tests.EditMode.Gameplay
             }
 
             Assert.AreEqual(WalkOutcome.StartedFalling, falling);
+            Assert.That(motor.Position.x, Is.LessThan(2.23f), "The torso's outer edge cannot support dangling feet.");
             var outcome = Simulate(motor, 10f, out _);
             Assert.AreEqual(MotorStepOutcome.Landed, outcome);
             Assert.Less(motor.Position.y, -3f, "unit landed on the lower floor");
+        }
+
+        [Test]
+        public void WakeIfUnsupported_TerrainPastTheFeetCannotHoldTheTorso()
+        {
+            var grid = CreateFlatGround();
+            grid.StampRect(new Vector2(5f, -3f), new Vector2(6f, 6.2f), false, out _);
+            var motor = new UnitMotor(grid, CreateProfile(), new Vector2(2.25f, .5f), KillY);
+            var before = motor.Position;
+
+            Assert.That(grid.IsSolidWorld(new Vector2(before.x - motor.Profile.HalfWidth, -.01f)), Is.True);
+            motor.WakeIfUnsupported();
+            Assert.That(motor.IsStable, Is.False);
+            motor.Step(.05f);
+            Assert.That(motor.Position.y, Is.LessThan(before.y));
         }
 
         [Test]

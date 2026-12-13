@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Амуніція екіпажу · 15 комплектів</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark}
+  body{max-width:1280px;margin:0 auto;padding:24px clamp(12px,3vw,40px) 48px;background:#16202c;color:#eff5fa;font:16px/1.5 system-ui,sans-serif}
+  h1{font-size:clamp(28px,4vw,46px);margin:0 0 8px;line-height:1.08}
+  p{max-width:80ch}
+  .controls{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:20px 0 12px}
+  select{padding:5px 10px;background:#293a50;color:inherit;border:1px solid #899bad;border-radius:6px;font:inherit}
+  label{display:flex;align-items:center;gap:8px}
+  input{width:18px;height:18px}
+  #gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  figure{background:#39495d;border-radius:10px;margin:0;text-align:center;overflow:hidden}
+  canvas{width:100%;height:auto;display:block}
+  figcaption{padding:0 4px 8px;line-height:1.2;font-size:14px}
+  body:not(.labels) figcaption{display:none}
+  summary{cursor:pointer}
+  @media(max-width:720px){#gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:430px){#gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main>
+  <h1>Амуніція екіпажу</h1>
+  <p>П’ятнадцять комплектів. Роздивіться їх без назв або виберіть одного бійця для всієї примірки.</p>
+  <div class="controls">
+    <label>Боєць <select id="species"><option value="">Увесь екіпаж</option><option value="raccoon">Єнот</option><option value="alien">Прибулець</option><option value="golem">Голем</option><option value="robot">Робот</option><option value="dragon">Дракон</option></select></label>
+    <label><input id="labels" type="checkbox">Показати назви</label>
+  </div>
+  <div id="gallery"></div>
+  <p id="status" role="status"></p>
+  <details><summary>Правила посадки та перевірки</summary>
+    <p>Вінок і циліндр займають тільки верхівку. У немеса та кабуто відкриті щоки й обличчя, у скафандра підняте забрало. Важкі шоломи залишають видимими очі або нижню смугу корпуса. У комплекті пірата ремінь проходить під рукою.</p>
+    <p>Кожен головний убір і кожен ручний артефакт мають по одному спрайту на всі види. Боєць зберігає власні очі, кінцівки, хвіст або крила. Артефакт лежить під ближньою кистю. Образ задає вигляд звичайної атаки та зберігає її шкоду.</p>
+    <p>Це художня примірка на шарах персонажів із проєкту. Для перевірки впізнаваності покажіть мініатюри без назв новим гравцям і запишіть першу відповідь про героя та його костюм. Після підключення в Unity потрібні кадри гардероба та бою і запис хвату під час атаки.</p>
+  </details>
+</main>
+<script>
+const speciesRoot = '../../Assets/_Game/Content/Resources/Visuals/Species/';
+const costumeRoot = '../../art_source/characters/crew_costumes/';
+// Positions are expressed in the game's 500 × 450 portrait space.
+// Each species has one set of fit points, shared by the whole collection.
+const actors = {
+  "raccoon": {"name": "Єнот", "fit": [324, 210, 347], "body": [250, 215, 441, 380], "feet": [[337.0, 397.0, 66.0, 28.0], [226.0, 398.0, 70.0, 29.0]], "far": [412.0, 332.0, 67.64, 54.7884], "paw": [166.0, 344.0, 76.0, 61.56]},
+  "alien": {"name": "Прибулець", "fit": [324, 210, 347], "body": [295.0, 233.0, 348.0, 340.0], "feet": [[356.3, 397.2, 66.0, 28.0], [256.33, 398.09, 70.0, 29.0]], "far": [411.94, 345.44, 67.64, 54.7884], "paw": [176.17, 351.69, 76.0, 61.56]},
+  "golem": {"name": "Голем", "fit": [336, 192, 365], "body": [251, 214, 393, 384], "feet": [[306.0, 397.0, 66.0, 28.0], [194.0, 398.0, 70.0, 29.0]], "far": [379.0, 341.0, 72.09, 58.3929], "paw": [110.0, 343.0, 81.0, 65.61]},
+  "robot": {"name": "Робот", "fit": [318, 195, 373], "body": [249, 223, 415, 369], "feet": [[320.0, 397.0, 66.0, 28.0], [178.0, 398.0, 70.0, 29.0]], "far": [405.0, 337.0, 68.53, 55.5093], "paw": [93.0, 342.0, 77.0, 62.370000000000005]},
+  "dragon": {"name": "Дракон", "fit": [318, 216, 302], "body": [250, 235, 458, 341], "feet": [[307.0, 397.0, 66.0, 28.0], [219.0, 398.0, 70.0, 29.0]], "far": [362.0, 343.0, 60.52, 49.02120000000001], "paw": [187.0, 353.0, 68.0, 55.080000000000005]},
+};
+const designs = [
+  // id, label, artifact, model, width relative to head, anchor on art,
+  // vertical offset from eye line in head widths, artifact height, hilt X/Y, tilt.
+  ['centurion','Центуріон','Гладіус','raccoon',1.12,.69,.64,-.19,265,.50,.82,-20],
+  ['pharaoh','Фараон','Жезл-посох','alien',1.08,.63,.41,-.20,276,.57,.82,-13],
+  ['trickster','Локі','Жезл зі змієм','golem',.90,.58,.83,-.19,257,.44,.83,-15],
+  ['stovepipe','Циліндр Лінкольна','Тростина','robot',.83,.53,.91,-.28,261,.53,.82,-18],
+  ['samurai','Самурай','Катана','dragon',1.22,.65,.64,-.13,307,.40,.81,-20],
+  ['pirate','Пірат','Абордажна шабля','robot',1.19,.60,.84,-.18,263,.60,.84,-23],
+  ['astronaut','Астронавт','Геологічний молоток','raccoon',1.16,.68,.58,-.03,207,.43,.82,-14],
+  ['caesar','Цезар','Жезл з орлом','dragon',.93,.57,.76,-.23,222,.50,.82,-18],
+  ['crusader','Лицар-хрестоносець','Прямий меч','golem',1.08,.58,.47,0,293,.5,.82,-17],
+  ['wizard','Чарівник','Аметистовий посох','alien',1.22,.59,.84,-.21,314,.50,.82,-13],
+  ['cowboy','Ковбой','Ласо','golem',1.13,.57,.80,-.19,206,.49,.83,-13],
+  ['ninja','Ніндзя','Сюрикен','dragon',1.36,.70,.53,0,157,.50,.85,-13],
+  ['thunder','Тор','Громовий молот','alien',1.17,.58,.71,-.15,234,.49,.83,-20],
+  ['infernal','Демонічний вартовий','Обсидіанова сокира','robot',1.25,.66,.64,0,261,.38,.83,-18],
+  ['druid','Лісовий друїд','Посох із жолудем','raccoon',1.18,.59,.64,-.03,296,.52,.81,-16]
+];
+const images = new Map();
+function load(url) {
+  if (!images.has(url)) images.set(url, new Promise((resolve,reject)=>{
+    const im = new Image(); im.onload=()=>resolve(im); im.onerror=()=>reject(new Error(url)); im.src=url;
+  }));
+  return images.get(url);
+}
+function drawPart(ctx, image, rect) {
+  const [cx,cy,w,h] = rect;
+  ctx.drawImage(image,cx-w/2,cy-h/2,w,h);
+}
+async function drawLook(canvas, design, actorId) {
+  const [id,, , ,width,u,v,offset,weaponHeight,hiltX,hiltY,angle] = design;
+  const actor = actors[actorId];
+  const layers = ['foot','idle_far','body','fire_near'];
+  const [foot,far,body,hand,hat,weapon,belt] = await Promise.all([
+    ...layers.map(layer=>load(speciesRoot+actorId+'/'+layer+'.png')),
+    load(costumeRoot+id+'_head.png'),load(costumeRoot+id+'_hand.png'),
+    id==='pirate' ? load(costumeRoot+'pirate_belt.png') : null
+  ]);
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();
+  ctx.translate(80,210);
+  const [eyeX,eyeY,headWidth] = actor.fit;
+  drawPart(ctx,foot,actor.feet[0]); drawPart(ctx,foot,actor.feet[1]);
+  drawPart(ctx,far,actor.far); drawPart(ctx,body,actor.body);
+  if (belt) {
+    const w=headWidth*.94;
+    ctx.drawImage(belt,actor.body[0]-w*.45,305,w,w*.18);
+  }
+  const w=headWidth*width;
+  const h=w*hat.height/hat.width*(id==='crusader'?.84:1);
+  ctx.drawImage(hat,eyeX-u*w,eyeY+offset*headWidth-v*h,w,h);
+  const [px,py,pw,ph]=actor.paw;
+  const x=px-7,y=py-8;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(angle*Math.PI/180);
+  const ww=weaponHeight*weapon.width/weapon.height;
+  ctx.drawImage(weapon,-ww*hiltX,-weaponHeight*hiltY,ww,weaponHeight);
+  ctx.restore();
+  drawPart(ctx,hand,[x,y,pw*.95,ph*1.10]);
+  ctx.restore();
+}
+const gallery=document.getElementById('gallery');
+const chooser=document.getElementById('species');
+const labels=document.getElementById('labels');
+const statusEl=document.getElementById('status');
+let revision=0;
+async function render() {
+  const current=++revision;
+  const figures=await Promise.all(designs.map(async d=>{
+    const actor=chooser.value||d[3];
+    const figure=document.createElement('figure');
+    const canvas=document.createElement('canvas');
+    canvas.width=646; canvas.height=646;
+    canvas.setAttribute('role','img');
+    canvas.setAttribute('aria-label',actors[actor].name+' · '+d[1]+' · '+d[2]);
+    await drawLook(canvas,d,actor);
+    const caption=document.createElement('figcaption');
+    caption.textContent=d[1]+' · '+d[2];
+    figure.append(canvas,caption); return figure;
+  }));
+  if(current===revision){gallery.replaceChildren(...figures);statusEl.textContent='';}
+}
+function redraw(){window.galleryReady=render().catch(err=>{statusEl.textContent='Помилка завантаження арту '+err.message;throw err;});}
+labels.addEventListener('change',()=>document.body.classList.toggle('labels',labels.checked));
+chooser.addEventListener('change',redraw);
+redraw();
+</script>
+</html>

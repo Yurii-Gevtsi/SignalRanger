@@ -20,13 +20,10 @@ namespace Game.Gameplay.Battle.Assembly
             ChooseFirstWeapon = 5,
             FirstAim = 6,
             FirstFire = 7,
-            OpponentTurn = 8,
-            FinalInstruction = 9,
-            WaitingForRetry = 10,
-            Done = 11
+            WaitingForRetry = 8,
+            Done = 9
         }
 
-        public const string FirstWeaponId = "weapon.impulse";
         private const string FirstMissionId = "mission.training.01";
 
         public static bool IsFirstMission(string missionId) => missionId == FirstMissionId && !GameSessionContext.IsTrainingSkirmish;
@@ -38,29 +35,13 @@ namespace Game.Gameplay.Battle.Assembly
 
         public GuidePhase CurrentPhase { get; private set; }
         public bool IsActive => CurrentPhase != GuidePhase.None && CurrentPhase != GuidePhase.Done;
-        public bool IsFinalInstruction => CurrentPhase == GuidePhase.FinalInstruction;
-        public bool PausesPlayerTimer => CurrentPhase == GuidePhase.MoveLeft
-            || CurrentPhase == GuidePhase.MoveRight
-            || CurrentPhase == GuidePhase.JumpLeft
-            || CurrentPhase == GuidePhase.JumpRight
-            || CurrentPhase == GuidePhase.ChooseFirstWeapon
-            || CurrentPhase == GuidePhase.FirstAim
-            || CurrentPhase == GuidePhase.FirstFire
-            || CurrentPhase == GuidePhase.WaitingForRetry;
-        public bool ShowTurnTimer => !PausesPlayerTimer;
-        public bool AllowsAimInput => CurrentPhase == GuidePhase.FirstAim
-            || CurrentPhase == GuidePhase.FirstFire
-            || IsFinalInstruction
-            || CurrentPhase == GuidePhase.Done;
-        public bool AllowsArsenal => CurrentPhase == GuidePhase.ChooseFirstWeapon
-            || IsFinalInstruction
-            || CurrentPhase == GuidePhase.Done;
-        public bool AllowsFire => CurrentPhase == GuidePhase.FirstFire
-            || IsFinalInstruction
-            || CurrentPhase == GuidePhase.Done;
-        public bool BlocksWeaponSwitch => CurrentPhase == GuidePhase.ChooseFirstWeapon;
+        public bool SuspendsTurnClock(TurnState turn) => IsActive
+            && turn.TurnNumber == 1 && turn.ActiveTeam == BattleTeamId.Player;
+        public bool AllowsAimInput => !IsActive || CurrentPhase is GuidePhase.FirstAim or GuidePhase.FirstFire;
+        public bool AllowsArsenal => !IsActive || CurrentPhase == GuidePhase.ChooseFirstWeapon;
+        public bool AllowsFire => !IsActive || CurrentPhase == GuidePhase.FirstFire;
+        public bool BlocksWeaponSwitch => IsActive && !AllowsArsenal;
         public bool BlocksCancelAim => CurrentPhase == GuidePhase.FirstAim || CurrentPhase == GuidePhase.FirstFire;
-        public bool BlocksRestartShortcut => false;
 
         public string TargetId => CurrentPhase switch
         {
@@ -68,25 +49,22 @@ namespace Game.Gameplay.Battle.Assembly
             GuidePhase.MoveRight => "battle.move-right",
             GuidePhase.JumpLeft => "battle.jump-left",
             GuidePhase.JumpRight => "battle.jump-right",
-            GuidePhase.ChooseFirstWeapon => "battle.arsenal-impulse",
+            GuidePhase.ChooseFirstWeapon => "battle.arsenal",
             GuidePhase.FirstAim => "battle.aim-area",
             GuidePhase.FirstFire => "battle.fire-button",
-            GuidePhase.OpponentTurn => "battle.turn-label",
             _ => string.Empty
         };
 
         public string Message => CurrentPhase switch
         {
-            GuidePhase.MoveLeft => Text("tutorial.firstBattle.moveLeft", "Navigation: hold the highlighted left arrow and drive left."),
-            GuidePhase.MoveRight => Text("tutorial.firstBattle.moveRight", "Now hold the right arrow and drive right."),
-            GuidePhase.JumpLeft => Text("tutorial.firstBattle.jumpLeft", "Obstacle on the left: press the jump button. Reactive boosters let the droid jump even on tracks."),
-            GuidePhase.JumpRight => Text("tutorial.firstBattle.jumpRight", "Jump over the obstacle on the right. Reactive boosters help the droid clear the gap."),
-            GuidePhase.ChooseFirstWeapon => Text("tutorial.firstBattle.chooseFirstWeapon", "First shot\nOpen the arsenal and select the Impulse Cannon to fire."),
-            GuidePhase.FirstAim => Text("tutorial.firstBattle.firstAim", "Aiming: touch an open area and drag. Drag direction sets the angle; drag length sets shot power. Release to lock the arc."),
-            GuidePhase.FirstFire => Text("tutorial.firstBattle.firstFire", "Trajectory locked. Press the highlighted fire button."),
-            GuidePhase.OpponentTurn => Text("tutorial.firstBattle.opponentTurn", "Advance: Sigma always seeks to destroy you and preserve control of the Galaxy. Watch its turn and prepare to respond."),
-            GuidePhase.FinalInstruction => Text("tutorial.firstBattle.finalInstruction", "You have learned navigation, jumping, and aiming. Finish the battle by destroying Sigma."),
-            GuidePhase.WaitingForRetry => Text("tutorial.firstBattle.retry", "The turn ended. Wait for the next turn; the lesson will restart with navigation."),
+            GuidePhase.MoveLeft => Text("tutorial.firstBattle.moveLeft"),
+            GuidePhase.MoveRight => Text("tutorial.firstBattle.moveRight"),
+            GuidePhase.JumpLeft => Text("tutorial.firstBattle.jumpLeft"),
+            GuidePhase.JumpRight => Text("tutorial.firstBattle.jumpRight"),
+            GuidePhase.ChooseFirstWeapon => Text("tutorial.firstBattle.chooseFirstWeapon"),
+            GuidePhase.FirstAim => Text("tutorial.firstBattle.firstAim"),
+            GuidePhase.FirstFire => Text("tutorial.firstBattle.firstFire"),
+            GuidePhase.WaitingForRetry => Text("tutorial.firstBattle.retry"),
             _ => string.Empty
         };
 
@@ -94,7 +72,7 @@ namespace Game.Gameplay.Battle.Assembly
         {
             GuidePhase.MoveLeft => direction < 0,
             GuidePhase.MoveRight => direction > 0,
-            GuidePhase.FinalInstruction => direction != 0,
+            GuidePhase.None => direction != 0,
             GuidePhase.Done => direction != 0,
             _ => false
         };
@@ -103,14 +81,10 @@ namespace Game.Gameplay.Battle.Assembly
         {
             GuidePhase.JumpLeft => direction < 0,
             GuidePhase.JumpRight => direction > 0,
-            GuidePhase.FinalInstruction => direction != 0,
+            GuidePhase.None => direction != 0,
             GuidePhase.Done => direction != 0,
             _ => false
         };
-
-        public bool AllowsWeapon(string weaponId) => CurrentPhase == GuidePhase.ChooseFirstWeapon
-            ? weaponId == FirstWeaponId
-            : !IsActive || IsFinalInstruction;
 
         public void ObserveWalk(int direction)
         {
@@ -121,10 +95,6 @@ namespace Game.Gameplay.Battle.Assembly
             else if (CurrentPhase == GuidePhase.MoveRight && direction > 0)
             {
                 CurrentPhase = GuidePhase.JumpLeft;
-            }
-            else if (IsFinalInstruction)
-            {
-                CurrentPhase = GuidePhase.Done;
             }
         }
 
@@ -138,21 +108,13 @@ namespace Game.Gameplay.Battle.Assembly
             {
                 CurrentPhase = GuidePhase.ChooseFirstWeapon;
             }
-            else if (IsFinalInstruction)
-            {
-                CurrentPhase = GuidePhase.Done;
-            }
         }
 
-        public void ObserveWeaponSelected(string weaponId)
+        public void ObserveWeaponSelected()
         {
-            if (CurrentPhase == GuidePhase.ChooseFirstWeapon && weaponId == FirstWeaponId)
+            if (CurrentPhase == GuidePhase.ChooseFirstWeapon)
             {
                 CurrentPhase = GuidePhase.FirstAim;
-            }
-            else if (IsFinalInstruction)
-            {
-                CurrentPhase = GuidePhase.Done;
             }
         }
 
@@ -167,46 +129,24 @@ namespace Game.Gameplay.Battle.Assembly
             {
                 CurrentPhase = GuidePhase.FirstFire;
             }
-            else if (IsFinalInstruction)
-            {
-                CurrentPhase = GuidePhase.Done;
-            }
         }
 
         public void ObservePlayerShotFired()
         {
             if (CurrentPhase == GuidePhase.FirstFire)
             {
-                CurrentPhase = GuidePhase.OpponentTurn;
-            }
-            else if (IsFinalInstruction)
-            {
                 CurrentPhase = GuidePhase.Done;
-            }
-        }
-
-        public void ObserveProjectileImpact()
-        {
-        }
-
-        public void ObservePlayerTurnExpired()
-        {
-            if (IsActive && PausesPlayerTimer)
-            {
-                CurrentPhase = GuidePhase.WaitingForRetry;
             }
         }
 
         public void ObserveTurnAdvanced(BattleTeamId activeTeam)
         {
-            if (CurrentPhase == GuidePhase.WaitingForRetry && activeTeam == BattleTeamId.Player)
+            if (!IsActive)
             {
-                CurrentPhase = GuidePhase.MoveLeft;
+                return;
             }
-            else if (CurrentPhase == GuidePhase.OpponentTurn && activeTeam == BattleTeamId.Player)
-            {
-                CurrentPhase = GuidePhase.FinalInstruction;
-            }
+
+            CurrentPhase = activeTeam == BattleTeamId.Player ? GuidePhase.MoveLeft : GuidePhase.WaitingForRetry;
         }
 
         public void ObserveBattleFinished()
@@ -222,6 +162,6 @@ namespace Game.Gameplay.Battle.Assembly
             CurrentPhase = GuidePhase.Done;
         }
 
-        private static string Text(string key, string fallback) => GameText.Localized(key, fallback);
+        private static string Text(string key) => GameText.Localized(key, string.Empty);
     }
 }

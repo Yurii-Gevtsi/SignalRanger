@@ -12,13 +12,15 @@ namespace Game.Tests.EditMode.Economy
         {
             var data = SaveData.CreateNew();
             data.profile.commanderExperience = CommanderProgressionTable.GetExperienceRequiredForLevel(2);
-            data.inventory.unlockedWeaponIds.Add("weapon.bur");
+            data.inventory.unlockedWeaponIds.Clear();
+            data.inventory.unlockedWeaponIds.AddRange(new[] { "weapon.rope", "weapon.impulse", "weapon.bur" });
             var impulse = data.inventory.GetOrCreateWeaponProgress("weapon.impulse");
-            impulse.rank = 3;
+            impulse.rank = 5;
             impulse.branch = (int)WeaponUpgradeBranch.A;
             data.inventory.droneUpgradePower = 100;
 
-            Assert.That(HistoricalPowerService.CalculateCurrentAccountPower(data), Is.EqualTo(1_350));
+            const int expected = 2 * 100 + 3 * 250 + 4 * 75 + 150 + 100;
+            Assert.That(HistoricalPowerService.CalculateCurrentAccountPower(data), Is.EqualTo(expected));
         }
 
         [Test]
@@ -37,6 +39,22 @@ namespace Game.Tests.EditMode.Economy
 
             Assert.That(service.Refresh(), Is.EqualTo(highWaterMark));
             Assert.That(service.HistoricalPower, Is.EqualTo(highWaterMark));
+        }
+
+        [Test]
+        public void HiringAfterLosingPowerDoesNotRetroactivelyIncreaseThePeak()
+        {
+            var data = SaveData.CreateNew();
+            var service = new HistoricalPowerService(data);
+            data.inventory.droneUpgradePower = 1000;
+            long basePeak = service.Refresh();
+            long crewPeak = data.profile.peakCrewCombatPower;
+            data.inventory.droneUpgradePower = 0;
+            data.inventory.crew.hired.Add("robot");
+
+            Assert.That(service.Refresh(), Is.EqualTo(basePeak));
+            Assert.That(HistoricalPowerService.CalculateCrewCombatPower(data), Is.LessThan(crewPeak));
+            Assert.That(data.profile.peakCrewCombatPower, Is.EqualTo(crewPeak));
         }
 
         [Test]

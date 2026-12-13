@@ -62,17 +62,55 @@ namespace Game.App
                 TrainingArenaId);
         }
 
+        public void SelectSalvageBoss()
+        {
+            GameSessionContext.ConfigureSalvageBoss();
+            GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
+        }
+
+        public void SelectDroidBoss(string rig, string nameKey, string bossId)
+        {
+            GameSessionContext.ConfigureDroidBoss(rig, nameKey, bossId);
+            GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
+        }
+
+        public void SelectQuarryMinerBoss()
+        {
+            GameSessionContext.ConfigureQuarryMinerBoss();
+            GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
+        }
+
+        public void SelectHunterBoss()
+        {
+            GameSessionContext.ConfigureHunterBoss();
+            GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
+        }
+
+        public void RecordBossResult(bool playerWon)
+        {
+            var id = GameSessionContext.SelectedBossId;
+            if (!playerWon || GameSessionContext.SelectedBattleMode != BattleMode.Bosses || string.IsNullOrEmpty(id))
+                return;
+            var defeated = _saveData.campaign.defeatedBossIds;
+            if (!defeated.Contains(id)) defeated.Add(id);
+        }
+
         /// <summary>
         /// Builds a raid without starting it, so a screen can show the arena, the
         /// opponent and the stakes before the player commits.
         /// </summary>
         public RaidBattleSetup PrepareRaid(RaidDifficulty difficulty, string seed)
         {
+            // The test tier is usable even on a fresh profile.
+            string testArena = difficulty == RaidDifficulty.Test && AppServices.IsAdminModeEnabled
+                ? UnlockedArenaIds.FirstOrDefault() ?? TrainingArenaId
+                : null;
             return _raids.CreateSetup(
                 _saveData?.campaign?.completedMissionIds,
                 CommanderLevel,
                 difficulty,
-                seed);
+                seed,
+                adminTestArenaId: testArena);
         }
 
         /// <summary>
@@ -82,7 +120,8 @@ namespace Game.App
         /// </summary>
         public bool SelectRaid(RaidBattleSetup setup)
         {
-            if (!setup.IsAvailable)
+            bool adminTest = setup.Rules.Difficulty == RaidDifficulty.Test;
+            if (!setup.IsAvailable || (adminTest && !AppServices.IsAdminModeEnabled))
             {
                 return false;
             }
@@ -96,7 +135,8 @@ namespace Game.App
                 setup.OpponentWeaponIds,
                 setup.OpponentWeaponRanks,
                 setup.OpponentWeaponBranches,
-                setup.Rules.AiDifficultyTier);
+                setup.Rules.AiDifficultyTier,
+                adminTest: adminTest);
             GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
             return true;
         }
@@ -105,12 +145,13 @@ namespace Game.App
         public MatchmakingRequest CreateMatchmakingRequest()
         {
             return new MatchmakingRequest(
-                _saveData?.profile?.profileId,
+                DuelPlayerId,
                 _saveData?.profile?.playerName,
                 CommanderLevel,
                 _saveData?.profile?.historicalPower ?? 0,
                 UnlockedArenaIds,
-                _saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
+                _saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray(),
+                RoundFighterRig.PlayableId(_saveData?.inventory?.selectedSpecies));
         }
 
         public PvpBattleSetup PrepareDuel(MatchmakingRequest request, MatchmakingResult match)
@@ -129,7 +170,7 @@ namespace Game.App
                 _content?.ResolveArenaIndexById(setup.ArenaId) ?? 0,
                 setup.ArenaId,
                 setup.MatchId,
-                _saveData?.profile?.profileId,
+                DuelPlayerId,
                 setup.Opponent,
                 setup.Opponent.ArchetypeId,
                 setup.OpponentWeaponIds,
@@ -139,6 +180,10 @@ namespace Game.App
             GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
             return true;
         }
+
+        private string DuelPlayerId => AppServices.Auth?.IsSignedIn == true
+            ? AppServices.Auth.PlayerId
+            : _saveData?.profile?.profileId;
 
         private string ResolveArchetypeId(string difficultyProfileId)
         {

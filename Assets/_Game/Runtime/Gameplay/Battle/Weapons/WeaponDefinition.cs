@@ -55,6 +55,13 @@ namespace Game.Gameplay.Battle.Weapons
             && MaxPower > 0f
             && Damage >= 0;
 
+        internal WeaponDefinition WithDamageBonus(int amount)
+        {
+            var copy = Instantiate(this);
+            copy._damage += amount;
+            return copy;
+        }
+
         public AimSettings CreateAimSettings(AimSettings baseSettings)
         {
             return new AimSettings(MinPower, MaxPower, baseSettings.MaxInputDistance, baseSettings.MinInputDistance, baseSettings.FallbackDirection);

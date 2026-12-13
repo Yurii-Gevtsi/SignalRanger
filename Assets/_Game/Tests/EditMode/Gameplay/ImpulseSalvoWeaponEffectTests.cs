@@ -126,7 +126,7 @@ namespace Game.Tests.EditMode.Gameplay
 
         [TestCase("weapon.bur", WeaponUpgradePath.Radius, 4.875f)]
         [TestCase("weapon.impulse", WeaponUpgradePath.Aim, 70f)]
-        [TestCase("weapon.rope", WeaponUpgradePath.Aim, 45f)]
+        [TestCase("weapon.rope", WeaponUpgradePath.Aim, 70f)]
         [TestCase("weapon.rope", WeaponUpgradePath.Radius, 8f)]
         [TestCase("weapon.plasma-sword", WeaponUpgradePath.Core, 45f)]
         [TestCase("weapon.ion-shotgun", WeaponUpgradePath.Radius, 0.1f)]
@@ -535,6 +535,44 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(enhancedProtective.RepairProtectionTurns, Is.EqualTo(2));
             Assert.That(regenerative.RepairRegenerationTurns, Is.EqualTo(1));
             Assert.That(longRegenerative.RepairRegenerationTurns, Is.EqualTo(2));
+        }
+
+        [TestCase(WeaponUpgradeBranch.A, "protective-repair", "regenerative-repair")]
+        [TestCase(WeaponUpgradeBranch.B, "regenerative-repair", "protective-repair")]
+        public void Repair_LegacyMigrationPreservesTheChoiceAndPaidDurationSteps(
+            WeaponUpgradeBranch branch, string chosen, string other)
+        {
+            var kit = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), weapon => weapon.WeaponId == "weapon.heal");
+            var save = SaveData.CreateNew();
+            save.inventory.unlockedWeaponIds.Add(kit.WeaponId);
+            var progress = save.inventory.GetOrCreateWeaponProgress(kit.WeaponId);
+            progress.branch = (int)branch;
+            progress.rank = 5;
+            progress.blueprints = 10000;
+            var economy = new Game.Economy.EconomyService(save);
+            economy.Grant(new ProgressionReward(900000, 900000, 10000, "test"), "test", string.Empty,
+                System.Guid.NewGuid().ToString());
+            var service = new Game.Progression.WeaponUpgradeService(save, economy);
+            var lateLegacy = new SaveWeaponProgressData { weaponId = kit.WeaponId, rank = 10, branch = (int)branch };
+            lateLegacy.EnsureDefaults();
+            Assert.That(lateLegacy.specialUpgrades[0].purchaseCount, Is.EqualTo(2));
+
+            for (var steps = 1; steps <= 3; steps++)
+            {
+                if (steps > 1) Assert.That(service.TryPurchaseEvolution(kit.WeaponId, 5, chosen).Applied, Is.True);
+                progress.EnsureDefaults();
+                var restored = JsonUtility.FromJson<SaveWeaponProgressData>(JsonUtility.ToJson(progress));
+                restored.EnsureDefaults();
+                Assert.That(restored.evolutionChoices.Count, Is.EqualTo(1));
+                Assert.That(restored.evolutionChoices[0].optionId, Is.EqualTo(chosen));
+                Assert.That(restored.specialUpgrades.Count, Is.EqualTo(1));
+                Assert.That(restored.specialUpgrades[0].purchaseCount, Is.EqualTo(steps));
+                var profile = WeaponEvolutionRuntimeResolver.Resolve(kit, restored);
+                Assert.That(profile.RepairProtectionTurns, Is.EqualTo(branch == WeaponUpgradeBranch.A ? steps : 0));
+                Assert.That(profile.RepairRegenerationTurns, Is.EqualTo(branch == WeaponUpgradeBranch.B ? steps : 0));
+                Assert.That(service.TryPurchaseEvolution(kit.WeaponId, 5, other).Applied, Is.False);
+            }
+            Assert.That(service.TryPurchaseEvolution(kit.WeaponId, 5, chosen).Applied, Is.False);
         }
 
         [Test]

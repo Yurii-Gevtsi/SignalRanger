@@ -18,7 +18,10 @@ namespace Game.Core.Modes
         Raid = 2,
 
         /// <summary>Online 1v1 against another commander; difficulty comes from the match.</summary>
-        Pvp = 3
+        Pvp = 3,
+
+        /// <summary>Offline boss encounter on its dedicated arena.</summary>
+        Bosses = 4
     }
 
     public static class BattleModeRules
@@ -33,6 +36,7 @@ namespace Game.Core.Modes
         /// Support drops hand out random weapons and currency mid-battle, which is fine
         /// against the AI and unacceptable against a real opponent.
         /// </summary>
-        public static bool AllowsSupportDrops(this BattleMode mode) => mode != BattleMode.Pvp;
+        public static bool AllowsSupportDrops(this BattleMode mode) =>
+            mode != BattleMode.Pvp && mode != BattleMode.Bosses;
     }
 }

@@ -25,7 +25,7 @@ using Game.Gameplay.Battle.Terrain;
 
 namespace Game.Tests.PlayMode
 {
-    public sealed class StarterWeaponsBattleSmokeTests
+    public sealed partial class StarterWeaponsBattleSmokeTests
     {
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
         private static readonly string[] StarterIds =
@@ -46,7 +46,68 @@ namespace Game.Tests.PlayMode
             _previousProgress = WeaponProgressionBridge.Resolver;
             WeaponProgressionBridge.UnlockedResolver = id => Array.IndexOf(StarterIds, id) >= 0;
             WeaponProgressionBridge.Resolver = _ => null;
-            yield return SceneManager.LoadSceneAsync(GameSceneNames.Battle, LoadSceneMode.Single);
+            var startScene = TestContext.CurrentContext.Test.MethodName is nameof(SurfaceFire_ContactFilmBuildsAndCoolsInBattle)
+                or nameof(FireGun_CampaignTargetHopsOnBurningGround)
+                or nameof(FireGun_BossTargetHopsOnBurningGround)
+                ? GameSceneNames.Menu : GameSceneNames.Battle;
+            yield return SceneManager.LoadSceneAsync(startScene, LoadSceneMode.Single);
+        }
+
+        [UnityTest]
+        public IEnumerator CampaignRaccoonReactsToNearbyBlast()
+        {
+            yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
+            MenuSceneController.EnsureCreated();
+            yield return EnterFirstCampaignMission();
+            float deadline = Time.realtimeSinceStartup + 45f;
+            while (SceneManager.GetActiveScene().name != GameSceneNames.Battle && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            yield return null;
+            var scene = UnityEngine.Object.FindAnyObjectByType<BattleSceneController>();
+            var sim = Get<BattleSimulation>(scene, "_simulation");
+            var unit = sim.State.GetUnit(sim.State.Turn.ActiveUnitId);
+            var rig = GameObject.Find(unit.UnitId).GetComponentInChildren<RoundFighterRig>();
+            var before = unit.Health;
+            var inventory = Get<WeaponInventoryRuntime>(scene, "_inventory");
+            int slot = inventory.Weapons.ToList().FindIndex(w => w.WeaponId == "weapon.impulse");
+            Assert.That(slot, Is.GreaterThanOrEqualTo(0));
+            Set(scene, "_firstBattleGuide", null);
+            Invoke(scene, "OnHudWeaponSelected", slot);
+            var camera = Get<Camera>(scene, "_camera");
+            var capture = Environment.GetEnvironmentVariable("RACCOON_CAPTURE") == "1";
+            var oldDelta = Time.captureDeltaTime;
+            try
+            {
+                Time.captureDeltaTime = 1f / 24f;
+                int impact = -1;
+                var faces = new HashSet<Sprite>();
+                for (int frame = 0; frame < 100; frame++)
+                {
+                    if (frame == 7)
+                    {
+                        Set(scene, "_aimState", new AimState(unit.Position, Vector2.down, 3f, true));
+                        Invoke(scene, "Fire");
+                    }
+                    yield return null;
+                    if (impact < 0 && unit.Health < before) impact = frame;
+                    foreach (var part in rig.Body.GetComponentsInChildren<SpriteRenderer>())
+                        if (part != rig.Body && part.enabled && part.sprite) faces.Add(part.sprite);
+                    if (capture)
+                    {
+                        var pos = camera.transform.position;
+                        var size = camera.orthographicSize;
+                        camera.orthographicSize = 1.65f;
+                        camera.transform.position = new Vector3(unit.Position.x, unit.Position.y + .30f, pos.z);
+                        try { DungeonCombatPreviewTests.Capture(camera, $"raccoon-arena/{frame:D3}", 800, 450); }
+                        finally { camera.orthographicSize = size; camera.transform.position = pos; }
+                    }
+                    if (impact >= 0 && frame >= impact + 22) break;
+                }
+                Assert.That(impact, Is.GreaterThanOrEqualTo(0), "Splash damage must reach the ally.");
+                Assert.That(faces.Count, Is.GreaterThanOrEqualTo(2), "The hit animates the ally's face.");
+                Assert.That(rig.Body.GetComponentsInChildren<SpriteRenderer>().All(r => r == rig.Body || !r.enabled), Is.True);
+            }
+            finally { Time.captureDeltaTime = oldDelta; }
         }
 
         [UnityTearDown]
@@ -132,7 +193,7 @@ namespace Game.Tests.PlayMode
                 Assert.That(visuals.Count, Is.EqualTo(expected));
                 foreach (var projectile in simulation.Projectiles)
                 {
-                    // Straight shots fly at the shared V0; arcing ones at the pulled power kept inside their 7-18 range.
+                    // Straight shots fly at the shared V0; arcing ones at the pulled power kept inside their configured range.
                     var selected = inventory.Selected;
                     var expectedSpeed = Mathf.Approximately(selected.MinPower, selected.MaxPower)
                         ? selected.MinPower : Mathf.Clamp(1f, selected.MinPower, selected.MaxPower);
@@ -140,18 +201,29 @@ namespace Game.Tests.PlayMode
                         Is.EqualTo(expectedSpeed).Within(0.001f));
                     var renderer = visuals[projectile.Id].GetComponentInChildren<SpriteRenderer>();
                     Assert.That(renderer.sprite, Is.Not.Null);
-                    if (weaponId == "weapon.ion-shotgun") Assert.That(renderer.color, Is.EqualTo(Color.black), "black pellets");
+                    if (weaponId == "weapon.ion-shotgun")
+                    {
+                        Assert.That(renderer.color, Is.EqualTo(Color.black), "black pellets");
+                        var coreWidth = renderer.transform.TransformVector(Vector3.right * renderer.sprite.bounds.size.x).magnitude;
+                        var coreHeight = renderer.transform.TransformVector(Vector3.up * renderer.sprite.bounds.size.y).magnitude;
+                        Assert.That(coreWidth, Is.EqualTo(0.08f).Within(0.001f));
+                        Assert.That(coreHeight, Is.EqualTo(coreWidth).Within(0.001f));
+                        var rim = renderer.transform.Find("Pellet Rim").GetComponent<SpriteRenderer>();
+                        Assert.That(rim.sortingOrder, Is.LessThan(renderer.sortingOrder));
+                        var rimWidth = rim.transform.TransformVector(Vector3.right * rim.sprite.bounds.size.x).magnitude;
+                        Assert.That(rimWidth, Is.EqualTo(1.30f * coreWidth).Within(0.001f));
+                    }
                     if (weaponId == "weapon.mine") Assert.That(renderer.sprite.texture,
                         Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/mine_off")));
                     if (weaponId == "weapon.titanium-disc")
                     {
                         Assert.That(renderer.sprite.texture,
-                            Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/titanium_disc")));
-                        Assert.That(renderer.GetComponent<WeaponProjectileSpinVisual>(), Is.Null, "the disc does not spin");
+                            Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/titanium_shuriken")));
+                        Assert.That(renderer.GetComponent<WeaponProjectileSpinVisual>(), Is.Not.Null, "the shuriken spins");
                         var initialAngle = renderer.transform.eulerAngles.z;
                         yield return null;
                         Assert.That(Mathf.Abs(Mathf.DeltaAngle(initialAngle,
-                            renderer.transform.eulerAngles.z)), Is.LessThan(0.01f), "it keeps its pose in flight");
+                            renderer.transform.eulerAngles.z)), Is.GreaterThan(0.01f), "it rotates in flight");
                     }
                     if (weaponId == "weapon.bur-rocket")
                     {
@@ -213,7 +285,7 @@ namespace Game.Tests.PlayMode
             Invoke(controller, "Fire");
             Assert.That(simulation.ProjectilesInFlight, Is.EqualTo(1));
             Assert.That(simulation.Projectiles[0].Velocity.magnitude,
-                Is.EqualTo(PrototypeWeaponLibrary.ArcMinPower).Within(0.001f), "a weak pull is the bottom of the 7-18 range");
+                Is.EqualTo(PrototypeWeaponLibrary.ArcMinPower).Within(0.001f), "a weak pull is the configured minimum");
             for (var frame = 0; frame < 30 && shards == 0; frame++)
             {
                 for (var tick = 0; tick < 60; tick++) simulation.Tick(1f / 120f);
@@ -361,9 +433,15 @@ namespace Game.Tests.PlayMode
             Assert.That(shown, Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/" + body)));
             if (weaponId == "weapon.missle")
             {
-                // missle_fly already contains its tail: no second exhaust layer may be added on top.
                 foreach (var pair2 in visuals)
-                    Assert.That(pair2.Value.transform.Find("Visual/Rocket Trail"), Is.Null);
+                {
+                    var shell = pair2.Value.transform.Find("Visual");
+                    Assert.That(shell.childCount, Is.EqualTo(1), "one separate exhaust layer follows the shell");
+                    var trail = shell.Find("Rocket Trail");
+                    Assert.That(trail, Is.Not.Null);
+                    Assert.That(trail.GetComponent<SpriteRenderer>().sprite.texture,
+                        Is.EqualTo(Resources.Load<Texture2D>("UI/Generated/missle_tail_clean")));
+                }
             }
             for (var frame = 0; frame < 120 && simulation.HasProjectilesInFlight; frame++)
             {
@@ -533,13 +611,18 @@ namespace Game.Tests.PlayMode
             Assert.That(shown, Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/sky_hook")));
             var visual = body.transform.Find("Visual");
             Assert.That(visual, Is.Not.Null);
-            Assert.That(visual.Find("Rocket Trail"), Is.Not.Null, "the shared exhaust tail is attached");
+            var trail = visual.Find("Rocket Trail");
+            Assert.That(trail, Is.Not.Null);
+            Assert.That(trail.gameObject.activeSelf, Is.False, "no exhaust while the rocket stands on the ground");
             Assert.That(Vector2.Dot(visual.up, Vector2.up), Is.GreaterThan(0.99f), "the art points up, the way it flies");
             Assert.That(visual.localScale.x, Is.EqualTo(0.049f).Within(0.001f));
             for (var tick = 0; tick < 6; tick++) simulation.Tick(1f / 120f);
             Invoke(controller, "SyncProjectileVisuals");
             Assert.That(Vector2.Dot(visual.up, Vector2.up), Is.GreaterThan(0.99f),
                 "the per-frame sync keeps the nose pointing the way it flies");
+            for (var tick = 0; tick < 360; tick++) simulation.Tick(1f / 120f);
+            Invoke(controller, "SyncProjectileVisuals");
+            Assert.That(trail.gameObject.activeSelf, Is.True, "exhaust starts after ignition");
             for (var frame = 0; frame < 120 && simulation.HasProjectilesInFlight; frame++)
             {
                 for (var tick = 0; tick < 30; tick++) simulation.Tick(1f / 120f);
@@ -591,12 +674,12 @@ namespace Game.Tests.PlayMode
             var start = (Vector2)spider.transform.position;
             var blasted = false;
             simulation.ProjectileExploded += (_, impact) => blasted |= impact.ProjectileId == "projectile.weapon.spider-mine";
-            for (var frame = 0; frame < 20 && !blasted; frame++)
+            for (var frame = 0; frame < 58 && !blasted; frame++)
             {
                 for (var tick = 0; tick < 12; tick++) simulation.Tick(1f / 120f);
                 yield return null;
             }
-            // The crawler moves along the ground until it reaches an enemy, a wall or a deep drop, then blasts.
+            // Allow the crawler to finish its five-second search if it cannot reach an enemy.
             Assert.That(crawled.Count, Is.GreaterThan(1), "it crawls");
             Assert.That(Vector2.Distance(start, crawled[crawled.Count - 1]), Is.GreaterThan(0.05f));
             Assert.That(blasted, Is.True, "and it blasts");
@@ -625,8 +708,9 @@ namespace Game.Tests.PlayMode
             Invoke(controller, "Fire");
             Assert.That(simulation.HasPlayerCopter, Is.True);
             var copter = shown[0].visual.transform.Find("Visual");
-            Assert.That(copter.GetComponent<SpriteRenderer>().sprite.texture, Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/bomber")));
+            Assert.That(copter.GetComponent<SpriteRenderer>().sprite.texture, Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/bomber_body")));
             Assert.That(copter.localScale.x, Is.EqualTo(0.085f).Within(0.001f));
+            Assert.That(copter.childCount, Is.EqualTo(4), "each pod is a separate visual");
 
             simulation.SetControlledProjectileInput(Vector2.left);
             for (var tick = 0; tick < 30; tick++) simulation.Tick(1f / 120f);
@@ -636,11 +720,13 @@ namespace Game.Tests.PlayMode
             Invoke(controller, "Fire");
             Assert.That(shown.Count, Is.EqualTo(2));
             var bomb = shown[1].visual.transform.Find("Visual");
-            Assert.That(bomb.GetComponent<SpriteRenderer>().sprite.texture, Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/blaster_shot")));
-            Assert.That(Vector2.Dot(bomb.right, Vector2.down), Is.GreaterThan(0.99f), "the bolt stands vertically along the fall");
+            Assert.That(bomb.GetComponent<SpriteRenderer>().sprite.texture, Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/bomber_pod")));
+            Assert.That(Vector2.Dot(bomb.up, Vector2.up), Is.GreaterThan(0.99f), "the upright capsule faces down as authored");
             for (var tick = 0; tick < 20; tick++) simulation.Tick(1f / 120f);
             Invoke(controller, "SyncProjectileVisuals");
-            Assert.That(Vector2.Dot(bomb.right, Vector2.down), Is.GreaterThan(0.99f));
+            Assert.That(Vector2.Dot(bomb.up, Vector2.up), Is.GreaterThan(0.99f));
+            Assert.That(Enumerable.Range(0, copter.childCount).Count(i => copter.GetChild(i).gameObject.activeSelf),
+                Is.EqualTo(3), "the corresponding hung pod disappears");
             for (var frame = 0; frame < 25; frame++)
             {
                 for (var tick = 0; tick < 20; tick++) simulation.Tick(1f / 120f);
@@ -687,7 +773,10 @@ namespace Game.Tests.PlayMode
             Assert.That(copter.GetComponent<WeaponProjectileSpriteAnimator>(), Is.Null, "no old rotor frames");
             Assert.That(copter.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
             Assert.That(copter.GetComponent<SpriteRenderer>().sprite.texture,
-                Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/ufo_carrier")), "the carrier flies with its own skin");
+                Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/ufo_carrier_body")), "the carrier flies with its own skin");
+            Assert.That(copter.Find("Carrier Claw")?.GetComponent<SpriteRenderer>().sprite.texture.name,
+                Is.EqualTo("ufo_carrier_claw"));
+            Assert.That(copter.Find("Carrier Cable")?.GetComponent<LineRenderer>(), Is.Not.Null);
 
             // Fly down beside the mine and grab it.
             var mine = simulation.Projectiles.Count;
@@ -769,6 +858,7 @@ namespace Game.Tests.PlayMode
             Invoke(controller, "Fire");
             Assert.That(state.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Opponent), "the strike is deferred");
             Assert.That(inventory.GetSelectedRemainingAmmo(), Is.Zero, "one use");
+            Assert.That(body, Is.Null, "no flight visual at target confirmation");
             simulation.AdvanceTurnDueToNoUsableWeapon();
             Assert.That(body, Is.Not.Null, "the bomb falls after the enemy turn");
             for (var tick = 0; tick < 10; tick++) simulation.Tick(1f / 120f);
@@ -779,6 +869,13 @@ namespace Game.Tests.PlayMode
             var nose = (Vector2)(visual.rotation * new Vector3(Mathf.Cos(225f * Mathf.Deg2Rad), Mathf.Sin(225f * Mathf.Deg2Rad), 0f));
             Assert.That(Vector2.Dot(nose, Vector2.down), Is.GreaterThan(0.98f), "nose down along the fall");
             Assert.That(visual.localScale.x, Is.EqualTo(0.06f).Within(0.001f));
+            var trail = visual.Find("Rocket Trail");
+            Assert.That(trail, Is.Not.Null);
+            Assert.That(trail.gameObject.activeInHierarchy, Is.True);
+            var behindBody = ((Vector2)(trail.position - visual.position)).normalized;
+            Assert.That(Vector2.Dot(behindBody, -nose), Is.GreaterThan(0.99f), "the exhaust trails behind the descending body");
+            Assert.That(visual.childCount, Is.EqualTo(1), "one flight trail");
+
             for (var frame = 0; frame < 60 && simulation.HasProjectilesInFlight; frame++)
             {
                 for (var tick = 0; tick < 30; tick++) simulation.Tick(1f / 120f);
@@ -807,12 +904,29 @@ namespace Game.Tests.PlayMode
             Invoke(controller, "OnHudWeaponSelected", index);
             var nodes = new List<LaserFenceNodeDeployedEvent>();
             simulation.LaserFenceNodeDeployed += nodes.Add;
-            var floor = owner.Position + new Vector2(0f, -0.5f);
+            // Land the second hull outside the blast and beyond the former 1.8-unit link range.
+            // Resolve its height against this scene's terrain so slopes cannot shorten the separation.
+            const float blastRadius = 1.5f;
+            var grid = Get<BattleTerrain>(controller, "_battleTerrain").Grid;
             Set(controller, "_aimState", new AimState(owner.Position, Vector2.down, 4f, true));
             Invoke(controller, "Fire");
             for (var tick = 0; tick < 600 && nodes.Count < 1; tick++) simulation.Tick(1f / 120f);
-            Set(controller, "_aimState", new AimState(owner.Position, new Vector2(1f, -0.35f), 6f, true));
-            for (var tick = 0; tick < 600 && simulation.HasProjectilesInFlight; tick++) simulation.Tick(1f / 120f);
+            Assert.That(nodes.Count, Is.EqualTo(1), "first hull landed");
+            Vector2? secondSurface = null;
+            foreach (var offset in new[] { 3.5f, -3.5f, 3f, -3f, 2.5f, -2.5f })
+            {
+                var x = nodes[0].Point.x + offset;
+                if (x <= grid.WorldMinX || x >= grid.WorldMaxX
+                    || !grid.TryFindSurfaceBelow(x, nodes[0].Point.y + 3f, 6f, out var y)) continue;
+                var candidate = new Vector2(x, y);
+                if (Vector2.Distance(candidate, nodes[0].Point) < BattleSimulation.LaserFenceLinkRange - 0.3f)
+                {
+                    secondSurface = candidate;
+                    break;
+                }
+            }
+            Assert.That(secondSurface.HasValue, Is.True, "a floor surface within beam reach and outside the blast");
+            Set(controller, "_aimState", new AimState(secondSurface.Value + Vector2.up * 1.2f, Vector2.down, 4f, true));
             Invoke(controller, "Fire");
             for (var tick = 0; tick < 900 && nodes.Count < 2; tick++) simulation.Tick(1f / 120f);
             yield return null;
@@ -826,16 +940,21 @@ namespace Game.Tests.PlayMode
             foreach (var go in UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Exclude))
                 if (go.name == "Laser Fence Link") beams.Add(go);
             var distance = Vector2.Distance(nodes[0].Point, nodes[1].Point);
-            Assert.That(beams.Count, Is.EqualTo(distance <= BattleSimulation.LaserFenceLinkRange ? 1 : 0), "the beam is drawn within the 5.4 reach");
+            Assert.That(distance, Is.GreaterThan(1.8f));
+            Assert.That(distance, Is.LessThanOrEqualTo(BattleSimulation.LaserFenceLinkRange));
+            Assert.That(beams.Count, Is.EqualTo(1), "the long beam connects the two surviving hulls");
+            var removed = new List<int>();
+            simulation.LaserFenceNodeRemoved += removed.Add;
 
             simulation.Spawn(new ProjectileSpawnRequest(
-                Game.Gameplay.Battle.Projectiles.ProjectileDefinition.CreateRuntime("projectile.weapon.granata", 0.1f, 0f, 0.05f, 60, 1.5f),
+                Game.Gameplay.Battle.Projectiles.ProjectileDefinition.CreateRuntime("projectile.weapon.granata", 0.1f, 0f, 0.05f, 60, blastRadius),
                 state.GetTeam(BattleTeamId.Opponent).Units[0].UnitId, nodes[0].Point + Vector2.up * 0.3f, Vector2.zero, 0.2f, Color.white));
             for (var tick = 0; tick < 30; tick++) simulation.Tick(1f / 120f);
             yield return null;
             var remaining = 0;
             foreach (var go in UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Exclude))
                 if (go.name == "Laser Fence Node") remaining++;
+            Assert.That(removed, Is.EqualTo(new[] { nodes[0].NodeId }), "the blast destroys only its target hull");
             Assert.That(remaining, Is.EqualTo(1), "the wrecked hull's visual is gone");
             var beamsAfter = 0;
             foreach (var go in UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsInactive.Exclude))
@@ -921,8 +1040,17 @@ namespace Game.Tests.PlayMode
             var hook = GameObject.Find("Electric Harpoon Hook");
             Assert.That(hook, Is.Not.Null);
             var expected = Resources.Load<Texture2D>(purchased
-                ? "UI/Weapons/electric_harpoon_5A_shot" : "UI/Weapons/electric_harpoon_shot");
-            Assert.That(hook.GetComponent<SpriteRenderer>().sprite.texture, Is.EqualTo(expected));
+                ? "UI/Weapons/electric_harpoon_5A" : "UI/Weapons/electric_harpoon");
+            var barb = hook.GetComponent<SpriteRenderer>().sprite;
+            var wielder = (BattleUnitPresenter)typeof(BattleSceneController).GetMethod("GetActivePresenter", PrivateInstance)
+                .Invoke(controller, null);
+            var hand = (SpriteRenderer)typeof(BattleUnitView).GetField("_weaponRenderer", PrivateInstance)
+                .GetValue(wielder.View);
+            Assert.That(hand.enabled, Is.True);
+            Assert.That(hand.sprite.texture, Is.EqualTo(expected));
+            Assert.That(barb.texture, Is.EqualTo(expected));
+            Assert.That(hand.sprite.rect.xMax, Is.EqualTo(barb.rect.xMin).Within(1f));
+            Assert.That(barb.rect.width, Is.LessThan(.3f * expected.width));
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -1048,7 +1176,7 @@ namespace Game.Tests.PlayMode
             var visible = 0;
             foreach (var renderer in icons)
                 if (renderer.name == "Repair Jammer Status Icon" && renderer.enabled
-                    && renderer.sprite != null && renderer.sprite.texture.name == "no-repair-2") visible++;
+                    && renderer.sprite != null && renderer.sprite.texture.name == "repair_jammer") visible++;
             Assert.That(visible, Is.EqualTo(1), "exactly one no-repair icon, on the jammed droid");
             LogAssert.NoUnexpectedReceived();
         }
@@ -1199,7 +1327,7 @@ namespace Game.Tests.PlayMode
             var center = new Vector2(0f, terrain.Grid.WorldMaxY - 2f);
             Invoke(controller, "SetTitaniumBarrierPlacement", center, Vector2.right);
             var previewSize = renderer.bounds.size;
-            var selectedSize = simulation.TitaniumBarrierBaseSize * Get<float>(controller, "_barrierPlacementScale");
+            var selectedSize = TitaniumBarrierRules.Size(Get<float>(controller, "_barrierPlacementScale"));
             Assert.That(previewSize.x, Is.EqualTo(selectedSize.x).Within(0.001f));
             Assert.That(previewSize.y, Is.EqualTo(selectedSize.y).Within(0.001f));
             camera.orthographicSize *= 0.75f;

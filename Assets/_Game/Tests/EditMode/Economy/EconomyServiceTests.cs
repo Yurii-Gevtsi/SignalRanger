@@ -171,5 +171,29 @@ namespace Game.Tests.EditMode.Economy
             Assert.That(saveData.economy.softCurrency, Is.EqualTo(300));
             Assert.That(saveData.inventory.GetOrCreateWeaponProgress("weapon.impulse").blueprints, Is.EqualTo(9));
         }
+
+        [Test]
+        public void PremiumWeaponUpgradeRequiresAndSpendsChipsAtomically()
+        {
+            var saveData = SaveData.CreateNew();
+            var service = new EconomyService(saveData);
+            service.GrantPremium(10, "test", "", "premium-grant");
+            service.Grant(new ProgressionReward(0, 0, 9, "weapon.impulse"), "test", "", "chips-grant");
+
+            var blocked = service.TrySpendWeaponUpgrade(3, "weapon.impulse", 10, "upgrade", "rank.2", "premium-upgrade", true);
+            Assert.That(blocked.Success, Is.False);
+            Assert.That(saveData.economy.premiumCurrency, Is.EqualTo(10));
+            Assert.That(saveData.inventory.GetOrCreateWeaponProgress("weapon.impulse").blueprints, Is.EqualTo(9));
+
+            service.Grant(new ProgressionReward(0, 0, 1, "weapon.impulse"), "test", "", "last-chip");
+            var applied = service.TrySpendWeaponUpgrade(3, "weapon.impulse", 10, "upgrade", "rank.2", "premium-upgrade", true);
+            var duplicate = service.TrySpendWeaponUpgrade(3, "weapon.impulse", 10, "upgrade", "rank.2", "premium-upgrade", true);
+            Assert.That(applied.Success, Is.True);
+            Assert.That(duplicate.WasDuplicate, Is.True);
+            Assert.That(saveData.economy.premiumCurrency, Is.EqualTo(7));
+            Assert.That(saveData.inventory.GetOrCreateWeaponProgress("weapon.impulse").blueprints, Is.EqualTo(0));
+            Assert.That(saveData.ledger.entries[saveData.ledger.entries.Count - 1].premiumCurrencyDelta, Is.EqualTo(-3));
+            Assert.That(saveData.ledger.entries[saveData.ledger.entries.Count - 1].blueprintDelta, Is.EqualTo(-10));
+        }
     }
 }

@@ -42,6 +42,7 @@ namespace Game.Gameplay.Battle.Simulation
                     var second = nodes[secondIndex];
                     var distanceSquared = (first.Point - second.Point).sqrMagnitude;
                     if (!string.Equals(first.OwnerUnitId, second.OwnerUnitId, StringComparison.Ordinal)
+                        || !CanConnect(first, second)
                         || rangeSquared <= 0f || distanceSquared > rangeSquared)
                     {
                         continue;
@@ -78,6 +79,17 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             return links;
+        }
+
+        private static bool CanConnect(LaserFenceNodeDeployedEvent first, LaserFenceNodeDeployedEvent second)
+        {
+            if (first.CageCorner < 0 || second.CageCorner < 0)
+            {
+                return first.CageCorner < 0 && second.CageCorner < 0;
+            }
+
+            var separation = Math.Abs(first.CageCorner - second.CageCorner);
+            return separation is 1 or 3;
         }
     }
 

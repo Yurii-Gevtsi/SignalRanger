@@ -50,8 +50,8 @@ namespace Game.Gameplay.Battle.Visuals
                 -27);
 
             CreateCloud("Cloud 1 Near", "cloud1", new Vector3(-5.2f, 2.15f, 0f), new Vector2(0.34f, 0.25f), 0.20f, -25, false, 0f);
-            CreateCloud("Cloud 2 Near", "cloud2", new Vector3(4.4f, 2.75f, 0f), new Vector2(0.29f, 0.22f), -0.14f, -24, true, -5f);
-            CreateCloud("Cloud 1 Far", "cloud1", new Vector3(8.6f, 3.75f, 0f), new Vector2(0.20f, 0.14f), -0.08f, -26, true, 0f);
+            CreateCloud("Cloud 2 Near", "cloud2", new Vector3(4.4f, 2.75f, 0f), new Vector2(0.29f, 0.22f), 0.14f, -24, true, -5f);
+            CreateCloud("Cloud 1 Far", "cloud1", new Vector3(8.6f, 3.75f, 0f), new Vector2(0.20f, 0.14f), 0.08f, -26, true, 0f);
             CreateCloud("Cloud 2 Far", "cloud2", new Vector3(-9.3f, 1.35f, 0f), new Vector2(0.18f, 0.13f), 0.11f, -26, false, -5f);
         }
 
@@ -66,10 +66,11 @@ namespace Game.Gameplay.Battle.Visuals
 
             if (_smallPlanet != null)
             {
-                var angle = _elapsed * 0.21f;
+                // The ringed giant is painted at (36%, 86%) of the sky plate.
+                var angle = Mathf.PI + _elapsed * .067f;
                 _smallPlanet.localPosition = new Vector3(
-                    -8.55f + Mathf.Cos(angle) * 1.38f,
-                    4.35f + Mathf.Sin(angle) * 0.87f,
+                    -2.84f + Mathf.Cos(angle) * 5.6f,
+                    4.24f + Mathf.Sin(angle) * 1.25f,
                     0f);
             }
 
@@ -112,6 +113,9 @@ namespace Game.Gameplay.Battle.Visuals
                 cameraFrame.center.x + worldOffset.x,
                 cameraFrame.center.y + _baseLocalPosition.y + worldOffset.y,
                 transform.position.z);
+            // The decorative layers follow the authored offset. The opaque sky
+            // must cover the camera's actual pan rectangle on every viewport.
+            _backdrop.position = new Vector3(cameraFrame.center.x, cameraFrame.center.y, _backdrop.position.z);
         }
 
         /// <summary>

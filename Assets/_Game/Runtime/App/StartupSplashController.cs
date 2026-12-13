@@ -91,7 +91,7 @@ namespace Game.App
                 yield return null;
             }
 
-            yield return new WaitForEndOfFrame();
+            // The overlay may close even when the editor is not rendering Game View.
         }
 
         private void Build()

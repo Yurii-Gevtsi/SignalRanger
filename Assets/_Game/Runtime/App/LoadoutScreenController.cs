@@ -88,8 +88,8 @@ namespace Game.App
             var panel = CreatePanel("Loadout Panel", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(840f, 1180f), Vector2.zero, PanelColor);
 
-            CreateText("Title", panel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(-80f, 80f), new Vector2(0f, -64f), 44, TextAlignmentOptions.MidlineLeft, GameText.LoadoutTitle(), GameTextRole.DisplayTitle);
+            GlassMenuHeader.Create(root, "Loadout", GameText.LoadoutTitle(), Close)
+                .BindCommanderBalances("Loadout Coins", "Loadout Premium", _resourceInfoPopup, () => ShopScreenController.Open(null));
             CreateText("Hint", panel.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(-80f, 60f), new Vector2(0f, -132f), 24, TextAlignmentOptions.MidlineLeft,
                 GameText.LoadoutHint());

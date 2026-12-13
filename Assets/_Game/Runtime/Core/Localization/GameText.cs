@@ -144,10 +144,19 @@ namespace Game.Core.Localization
         public static string GoToQuest() => T("rewardsScreen.go", string.Empty);
         public static string ClaimDailyLoginReward() => T("rewardsScreen.claimDaily", string.Empty);
         public static string DailyLoginTitle() => T("rewardsScreen.dailyLoginTitle", string.Empty);
+        public static string FestiveRewardTitle() => T("rewardsScreen.festiveRewardTitle", string.Empty);
         public static string DailyLoginDescription() => T("rewardsScreen.dailyLoginDescription", string.Empty);
         public static string RewardsHint() => T("rewardsScreen.hint", string.Empty);
         public static string RewardsRefresh(string time) => T("rewardsScreen.refresh", string.Empty, Arg("time", time));
+        public static string QuestCompletedCount(int completed, int total) =>
+            T("rewardsScreen.completedCount", string.Empty, Arg("completed", completed), Arg("total", total));
+        public static string QuestMultiDayTime(int days, string time) =>
+            T("rewardsScreen.multiDayTime", string.Empty, Arg("days", days), Arg("time", time));
+        public static string QuestCategoryEmpty() => T("rewardsScreen.categoryEmpty", string.Empty);
+        public static string DungeonTitle() => T("shop.dungeon", string.Empty);
         public static string RewardDay(int day) => T("rewardsScreen.day", string.Empty, Arg("day", day));
+        public static string RewardDayProgress(int day, int total) =>
+            T("rewardsScreen.dayProgress", string.Empty, Arg("day", day), Arg("total", total));
         public static string RewardDayLabel() => T("rewardsScreen.dayLabel", string.Empty);
         public static string RewardQuest(string questId, string fallback) => T("rewardsScreen.quest." + questId, fallback);
         public static string ResourceChipsTitle() => T("resourceInfo.chipsTitle", string.Empty);
@@ -213,6 +222,7 @@ namespace Game.Core.Localization
         public static string RaidDifficultyEasy() => T("raid.difficultyEasy", string.Empty);
         public static string RaidDifficultyNormal() => T("raid.difficultyNormal", string.Empty);
         public static string RaidDifficultyHard() => T("raid.difficultyHard", string.Empty);
+        public static string RaidDifficultyTest() => T("raid.difficultyTest", string.Empty);
         public static string MissionDifficulty(int difficulty) => difficulty switch
         {
             0 => RaidDifficultyEasy(),

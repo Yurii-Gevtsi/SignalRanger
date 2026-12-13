@@ -42,7 +42,7 @@ namespace Game.Gameplay.Battle.Simulation
             // A multi-shot cassette blaster owns the rest of the turn once its
             // first round has been fired. Other weapons remain selectable after
             // any number of mine placements.
-            return !CanContinueBlasterBurst || weapon.WeaponId == BlasterWeaponId;
+            return !CanContinueRepeatedShot || weapon.WeaponId == _repeatedShotWeapon.WeaponId;
         }
 
         public static bool IsBattleMechanicAvailable(WeaponDefinition weapon)
@@ -91,13 +91,14 @@ namespace Game.Gameplay.Battle.Simulation
         /// intentionally free: ammo and the action are committed only by the
         /// subsequent fire-button confirmation.
         /// </summary>
-        public bool TrySetOrbitalTarget(Vector2 target)
+        public bool TrySetOrbitalTarget(Vector2 target) => _state.Turn.ActiveTeam == BattleTeamId.Player && TryMarkActiveOrbitalTarget(target);
+
+        internal bool TryMarkActiveOrbitalTarget(Vector2 target)
         {
             if (Result.IsFinished || HasProjectilesInFlight || HasActiveMotion || HasActiveWeaponEffect
                 || HasPendingGroundAction || _state.Turn.ActionSpent
-                || _state.Turn.ActiveTeam != BattleTeamId.Player
-                || !IsMarkedStrikeWeapon(_playerInventory.Selected)
-                || !CanUsePlayerWeapon(_playerInventory.Selected))
+                || !IsMarkedStrikeWeapon(ActiveInventory.Selected) || !ActiveInventory.CanFireSelected
+                || !CanActiveUnitUseWeapon(ActiveInventory.Selected))
             {
                 return false;
             }
@@ -246,19 +247,7 @@ namespace Game.Gameplay.Battle.Simulation
 
             if (weapon.WeaponId == RopeWeaponId)
             {
-                var rank = ResolveRankFor(unit.TeamId, weapon);
-                var radiusPurchases = ProgressionFor(unit.TeamId).ResolveUpgradeCount(
-                    weapon.WeaponId, WeaponUpgradePath.Radius);
-                var aimPurchases = ProgressionFor(unit.TeamId).ResolveUpgradeCount(
-                    weapon.WeaponId, WeaponUpgradePath.Aim);
-                _ropeTraversal = new RopeTraversal(
-                    unit.UnitId,
-                    effectiveAim.Origin,
-                    effectiveAim.Direction,
-                    WeaponUpgradeChoiceResolver.ResolveRopeLength(radiusPurchases),
-                    RopeHookSpeed,
-                    WeaponUpgradeChoiceResolver.ResolveRopeAimSectorDegrees(aimPurchases),
-                    RopeBaseSwingAcceleration + (rank - 1) * 0.65f);
+                _ropeTraversal = CreateRopeTraversal(unit, weapon, effectiveAim);
                 ShotFired?.Invoke(unit.TeamId, weapon, false);
                 UnitsMoved?.Invoke();
                 return new BattleFireResult(BattleFireOutcome.Fired, unit.TeamId, weapon);
@@ -374,7 +363,8 @@ namespace Game.Gameplay.Battle.Simulation
 
             _activeShotWeapon = weapon;
             var isHoppingGrenade = weapon.WeaponId == HoppingGrenadeWeaponId;
-            _activeShotEndsTurn = !isHoppingGrenade;
+            _activeShotEndsTurn = weapon.WeaponId == TitaniumDiscWeaponId
+                ? SpendRepeatedShot(unit, activeInventory, weapon) : !isHoppingGrenade;
             if (_activeShotEndsTurn)
             {
                 _turnService.SpendAction(_state);
@@ -507,8 +497,7 @@ namespace Game.Gameplay.Battle.Simulation
 
         private BattleFireResult UseBlasterShot(BattleUnitState unit, WeaponInventoryRuntime inventory, WeaponDefinition weapon, AimState aim)
         {
-            var shotsPerTurn = GetBlasterShotsPerTurn(unit.TeamId);
-            if (_blasterShotsThisTurn >= shotsPerTurn || !inventory.TryConsumeSelectedAmmo())
+            if (!inventory.TryConsumeSelectedAmmo())
             {
                 return new BattleFireResult(BattleFireOutcome.OutOfAmmo, unit.TeamId, weapon);
             }
@@ -524,13 +513,7 @@ namespace Game.Gameplay.Battle.Simulation
                 ProjectileWeaponEffect.GetProjectileColor(weapon.Role));
 
             _activeShotWeapon = weapon;
-            _blasterShotsThisTurn++;
-            // The turn ends on the final shot, when the magazine runs dry
-            // mid-burst (otherwise the turn would never resolve), and always for
-            // the bot - it fires a single planned shot per turn.
-            _activeShotEndsTurn = _blasterShotsThisTurn >= shotsPerTurn
-                || !inventory.CanFireSelected
-                || unit.TeamId == BattleTeamId.Opponent;
+            _activeShotEndsTurn = SpendRepeatedShot(unit, inventory, weapon);
             if (_activeShotEndsTurn)
             {
                 _turnService.SpendAction(_state);
@@ -541,17 +524,27 @@ namespace Game.Gameplay.Battle.Simulation
             return new BattleFireResult(BattleFireOutcome.Fired, unit.TeamId, weapon);
         }
 
-        private int GetBlasterShotsPerTurn(BattleTeamId teamId)
+        private bool SpendRepeatedShot(BattleUnitState unit, WeaponInventoryRuntime inventory, WeaponDefinition weapon)
         {
-            if (teamId != BattleTeamId.Player || _playerInventory.Selected?.WeaponId != BlasterWeaponId)
-            {
-                return BaseBlasterShotsPerTurn;
-            }
-
-            return Mathf.Max(
-                BaseBlasterShotsPerTurn,
-                ResolveEvolutionFor(teamId, _playerInventory.Selected).BlasterBurstShotCount);
+            _repeatedShotWeapon = weapon;
+            _repeatedShotsThisTurn++;
+            return _repeatedShotsThisTurn >= GetRepeatedShotsPerTurn(weapon, unit.TeamId)
+                || !inventory.CanFireSelected || unit.TeamId == BattleTeamId.Opponent;
         }
+
+        public int GetVisibleBlasterCharges(WeaponDefinition weapon, BattleTeamId team)
+        {
+            var fired = _state.Turn.ActiveTeam == team && _repeatedShotWeapon?.WeaponId == BlasterWeaponId
+                ? _repeatedShotsThisTurn : 0;
+            var inventory = GetInventoryFor(team);
+            var inSequence = Mathf.Max(0, GetRepeatedShotsPerTurn(weapon, team) - fired);
+            if (inventory == null || inventory.UnlimitedStock || !weapon.HasLimitedAmmo) return inSequence;
+            return Mathf.Min(inSequence, inventory.GetRemainingAmmo(weapon));
+        }
+
+        private int GetRepeatedShotsPerTurn(WeaponDefinition weapon, BattleTeamId teamId) =>
+            weapon.WeaponId == TitaniumDiscWeaponId ? ShurikenThrowsPerTurn
+                : Mathf.Max(BaseBlasterShotsPerTurn, ResolveEvolutionFor(teamId, weapon).BlasterBurstShotCount);
 
         private BattleFireResult StartDrillLaser(BattleUnitState unit, WeaponInventoryRuntime inventory, WeaponDefinition weapon, AimState aim)
         {
@@ -801,10 +794,10 @@ namespace Game.Gameplay.Battle.Simulation
 
                 if (effect.Kind == ActiveTimedEffectKind.FireStream)
                 {
-                    effect.TickAccumulator += deltaTime;
-                    while (effect.TickAccumulator >= FireStreamSpawnIntervalSeconds)
+                    var shotCount = Mathf.Max(1, Mathf.RoundToInt(effect.StreamDurationSeconds / FireStreamSpawnIntervalSeconds));
+                    var due = Mathf.Min(shotCount, 1 + Mathf.FloorToInt(effect.Elapsed / FireStreamSpawnIntervalSeconds));
+                    while (effect.SpawnedBlobs < due)
                     {
-                        effect.TickAccumulator -= FireStreamSpawnIntervalSeconds;
                         SpawnFireBlob(effect);
                     }
 
@@ -817,6 +810,50 @@ namespace Game.Gameplay.Battle.Simulation
                     CompleteInstantAction();
                 }
             }
+        }
+
+        public int ActiveFireBlobCount => _activeFirePuddles.Count;
+        internal event Action<Vector2, float, int> FireCutSurface;
+        internal float SurfaceFireTime => _fireSurfaceTime;
+
+        internal bool IsDischarging(WeaponDefinition weapon, string owner)
+        {
+            if (weapon == null || _activeShotWeapon != weapon) return false;
+            if (_electricHarpoonTraversal?.OwnerUnitId == owner && weapon.WeaponId == ElectricHarpoonWeaponId) return true;
+            foreach (var effect in _activeTimedEffects)
+                if (effect.OwnerUnitId == owner && effect.Weapon == weapon) return true;
+            foreach (var round in _projectiles)
+                if (round.OwnerUnitId == owner && ResolveWeaponFromProjectileId(round.Definition.ProjectileId)?.WeaponId == weapon.WeaponId) return true;
+            return false;
+        }
+
+        internal bool IsPlayerEmittingFireStream => _activeTimedEffects.Exists(effect =>
+            effect.Kind == ActiveTimedEffectKind.FireStream && effect.TeamId == BattleTeamId.Player);
+
+        public FireBlobPose GetFireBlobPose(int index)
+        {
+            var drop = _activeFirePuddles[index];
+            var shot = drop.Spawn;
+            var t = shot.TravelSeconds - drop.DelayRemaining;
+            var velocity = shot.InitialVelocity + shot.Gravity * t;
+            var point = drop.Point;
+            if (drop.DelayRemaining > 0f)
+            {
+                // Match the semi-implicit flight trace and its clipped final collision step.
+                const float step = 1f / 60f;
+                var last = Mathf.Max(0f, shot.TravelSeconds - step);
+                var sample = Mathf.Min(t, last);
+                point = shot.Origin + (shot.InitialVelocity + 0.5f * shot.Gravity * (sample + step)) * sample;
+                if (t > last) point = Vector2.Lerp(point, shot.ImpactPoint, (t - last) / step);
+            }
+            else if (drop.FallSpeed > 0f)
+                velocity = Vector2.down * drop.FallSpeed;
+            var heat = Mathf.Clamp01((drop.LifetimeSeconds - drop.Elapsed) / 0.45f);
+            var reach = drop.Weapon.WeaponId == IncendiaryGrenadeWeaponId
+                ? IncendiaryScorchRadius : StreamScorchRadius + StreamLobeOffset;
+            return new FireBlobPose(drop.Id, drop.StreamId, shot.Origin, drop.IsMuzzlePulse, drop.LaunchDelay > 0f, drop.DelayRemaining > 0f,
+                point, velocity, shot.InitialVelocity.x < 0f, reach, drop.ContactBlend,
+                drop.WetStart?.x ?? point.x, heat, t + drop.Elapsed, drop.IgnitionTurn);
         }
 
         private void StepFirePuddles(float deltaTime)
@@ -832,50 +869,70 @@ namespace Game.Gameplay.Battle.Simulation
                 _streamHits.Clear();
             }
 
+            if (_activeFirePuddles.Count == 0)
+            {
+                _recentFireScorches.Clear();
+                _fireSurfaceTime = 0f;
+                return;
+            }
+            _fireSurfaceTime += deltaTime;
+            for (var i = _recentFireScorches.Count - 1; i >= 0; i--)
+                if (_fireSurfaceTime - _recentFireScorches[i].time >= FirePuddleTickSeconds)
+                    _recentFireScorches.RemoveAt(i);
+
+            var terrainChanged = false;
             for (var i = _activeFirePuddles.Count - 1; i >= 0; i--)
             {
                 var puddle = _activeFirePuddles[i];
+                if (puddle.LaunchDelay > 0f)
+                {
+                    puddle.LaunchDelay -= deltaTime;
+                    if (puddle.LaunchDelay > 0f) continue;
+                    FireBlobSpawned?.Invoke(puddle.Spawn);
+                }
+                var wasFlying = puddle.DelayRemaining > 0f;
                 puddle.DelayRemaining = Mathf.Max(0f, puddle.DelayRemaining - deltaTime);
                 if (puddle.DelayRemaining > 0f)
                 {
                     continue;
                 }
 
+                if (wasFlying && puddle.IsMuzzlePulse && puddle.Point.y > _settings.FallDeathY)
+                    ScatterContactFlames(puddle);
                 puddle.Elapsed += deltaTime;
                 puddle.TickAccumulator += deltaTime;
                 puddle.DamageTickAccumulator += deltaTime;
                 var startPoint = puddle.Point;
-                var hasSupport = true;
-                while (puddle.TickAccumulator >= FirePuddleTickSeconds)
+                while (puddle.TickAccumulator >= FireFlowTickSeconds)
                 {
-                    puddle.TickAccumulator -= FirePuddleTickSeconds;
-                    hasSupport &= TryDropFirePuddleToSurface(puddle);
-                    puddle.Point += Vector2.down * 0.045f;
-                    // Small scorch bites: about a third of the flame sprite's
-                    // area per bite - the fire chews through slowly instead of
-                    // demolishing the ground. A deterministic sideways wobble
-                    // (hashed from puddle id + burn time) keeps the burn holes
-                    // ragged instead of drilling perfectly vertical shafts.
-                    var wobble = Mathf.Sin(puddle.Id * 12.9898f + puddle.Elapsed * 9.7f) * 0.09f;
-                    var terrainChanged = ApplyTerrainCrater(
-                        puddle.Point + new Vector2(wobble, -0.08f),
-                        FirePuddleTerrainBurnRadius,
-                        ResolveTeamForOwner(puddle.OwnerUnitId));
-                    if (terrainChanged)
+                    puddle.TickAccumulator -= FireFlowTickSeconds;
+                    var contact = AdvanceSurfaceFire(puddle);
+                    if (contact.HasValue && puddle.Elapsed >= puddle.NextScorch)
                     {
-                        // The fire just burned through its own floor - chase the
-                        // new surface below instead of burning in mid-air.
-                        hasSupport &= TryDropFirePuddleToSurface(puddle);
+                        terrainChanged |= ScorchFireSurface(puddle, contact.Value);
+                        // Settled paste also coats the path behind its leading edge.
+                        // Retain a trailing contact on its own layer when the front flows away.
+                        if (puddle.WetStart.HasValue && Mathf.Abs(contact.Value.x - puddle.WetStart.Value.x) > 0.24f)
+                        {
+                            var tail = puddle.WetStart.Value;
+                            if (_terrain.Grid.TryFindSurfaceBelow(tail.x, tail.y + 0.10f, 0.62f, out tail.y))
+                            {
+                                puddle.WetStart = tail;
+                                terrainChanged |= ScorchFireSurface(puddle, tail);
+                            }
+                        }
+                        puddle.NextScorch = puddle.Elapsed + FirePuddleTickSeconds;
                     }
-
-                    UnitsMoved?.Invoke();
                 }
 
+                var touching = puddle.SurfaceAge > 0f && puddle.FallSpeed < 2f;
+                puddle.ContactBlend = Mathf.MoveTowards(puddle.ContactBlend, touching ? 1f : 0f, deltaTime * 5.5f);
                 while (puddle.DamageTickAccumulator >= FirePuddleDamageTickSeconds)
                 {
                     puddle.DamageTickAccumulator -= FirePuddleDamageTickSeconds;
                     var tickDamage = GetFirePuddleDamagePerTick(puddle);
-                    if (tickDamage > 0)
+                    var groundedStream = touching && puddle.StreamId != 0;
+                    if (tickDamage > 0 || groundedStream)
                     {
                         ApplyPointDamage(
                             puddle.Point,
@@ -884,13 +941,14 @@ namespace Game.Gameplay.Battle.Simulation
                             FirePuddleDamageRadius,
                             tickDamage,
                             applyLavaOverlay: true,
-                            attackId: puddle.StreamId);
+                            attackId: puddle.StreamId,
+                            groundedStream: groundedStream);
                     }
 
                     UnitsMoved?.Invoke();
                 }
 
-                if (!hasSupport || puddle.Point.y < _settings.FallDeathY)
+                if (puddle.Point.y < _settings.FallDeathY)
                 {
                     // Nothing left underneath anywhere - the fire drains out of
                     // the world instead of hovering.
@@ -899,7 +957,7 @@ namespace Game.Gameplay.Battle.Simulation
                     continue;
                 }
 
-                if ((puddle.Point - startPoint).sqrMagnitude > 0.0004f)
+                if (puddle.Point != startPoint)
                 {
                     FirePuddleMoved?.Invoke(puddle.Id, puddle.Point);
                 }
@@ -910,41 +968,94 @@ namespace Game.Gameplay.Battle.Simulation
                     FirePuddleExtinguished?.Invoke(puddle.Id);
                 }
             }
+            if (terrainChanged) WakeUnitsWithoutSupport();
         }
 
-        /// <summary>
-        /// Keeps a burning puddle glued to the terrain surface. Returns false
-        /// when no surface exists anywhere below - the puddle has nothing to
-        /// burn on and should be removed.
-        /// </summary>
-        private bool TryDropFirePuddleToSurface(ActiveFirePuddle puddle)
+        private Vector2? AdvanceSurfaceFire(ActiveFirePuddle puddle)
         {
-            if (_terrain == null)
+            if (_terrain == null) return null;
+            var grid = _terrain.Grid;
+            var point = puddle.Point;
+            const float clearance = 0.06f;
+            puddle.FallSpeed += Mathf.Abs(_projectileGravityPerScale.y) * FireFlowTickSeconds;
+            var fall = puddle.FallSpeed * FireFlowTickSeconds;
+            if (!grid.TryFindSurfaceBelow(point.x, point.y + clearance, fall + clearance * 2f, out var floor))
             {
-                return true;
+                if (puddle.SurfaceAge < FireSpreadSeconds) puddle.WetStart = null;
+                puddle.Point = point + Vector2.down * fall;
+                return null;
             }
-
-            var probePoint = puddle.Point + Vector2.down * 0.12f;
-            if (_terrain.Grid.IsSolidWorld(probePoint))
+            puddle.FallSpeed = 0f;
+            var surface = new Vector2(point.x, floor);
+            puddle.WetStart ??= surface;
+            // Compare the two connected exits. A solid riser blocks the flow; an open lip lets it spill.
+            puddle.SurfaceAge += FireFlowTickSeconds;
+            if (puddle.SurfaceAge < FireSpreadSeconds)
             {
-                return true;
-            }
-
-            if (_terrain.Grid.TryFindSurfaceBelow(
-                    puddle.Point.x,
-                    puddle.Point.y - 0.08f,
-                    FirePuddleDropSearchDistance,
-                    out var surfaceY))
-            {
-                if (puddle.Point.y - surfaceY > 0.12f)
+                var right = SurfaceHeightBeside(surface, FireSurfaceStep);
+                var left = SurfaceHeightBeside(surface, -FireSurfaceStep);
+                var downhillStep = Mathf.Max(Mathf.Abs(puddle.FlowStep), FireSurfaceStep * 0.72f);
+                if (right < left - grid.CellSize.y) puddle.FlowStep = downhillStep;
+                else if (left < right - grid.CellSize.y) puddle.FlowStep = -downhillStep;
+                const float flowStepsPerSecond = 6.7f;
+                var dx = puddle.FlowStep * FireFlowTickSeconds * flowStepsPerSecond
+                    * (1f - Mathf.SmoothStep(0f, 1f, puddle.SurfaceAge / FireSpreadSeconds));
+                var nextFloor = SurfaceHeightBeside(surface, dx);
+                if (!float.IsPositiveInfinity(nextFloor))
                 {
-                    puddle.Point = new Vector2(puddle.Point.x, surfaceY + 0.08f);
+                    surface.x += dx;
+                    if (!float.IsNegativeInfinity(nextFloor)) surface.y = nextFloor;
                 }
-
-                return true;
+                puddle.Point = surface + Vector2.up * clearance;
+                return puddle.SurfaceAge >= 0.44f ? (Vector2?)surface : null;
             }
+            puddle.Point = surface + Vector2.up * clearance;
+            return surface;
+        }
 
-            return false;
+        private bool ScorchFireSurface(ActiveFirePuddle puddle, Vector2 surface)
+        {
+            var grid = _terrain.Grid;
+            var incendiary = puddle.Weapon.WeaponId == IncendiaryGrenadeWeaponId;
+            var radius = incendiary ? IncendiaryScorchRadius : StreamScorchRadius;
+            var depth = incendiary ? IncendiaryScorchDepth : StreamScorchDepth;
+            var spacing = incendiary ? radius * 0.8f : 0.33f;
+            foreach (var previous in _recentFireScorches)
+                if (Mathf.Abs(previous.point.x - surface.x) < spacing
+                    && Mathf.Abs(previous.point.y - surface.y) < depth * 2f)
+                    return false;
+
+            // The lower cap of the circle cuts a wide shallow slice. In a low tunnel
+            // limit its height to the available clearance so the roof stays intact.
+            var probe = surface + Vector2.up * grid.CellSize.y;
+            if (grid.Raycast(probe, surface + Vector2.up * (2f * radius), out var roof))
+                radius = Mathf.Clamp((roof.y - surface.y) * 0.5f, grid.CellSize.y, radius);
+            var center = surface + Vector2.up * Mathf.Max(0f, radius - depth);
+            var team = ResolveTeamForOwner(puddle.OwnerUnitId);
+            // The stream flattens into two overlapping lobes at the same height.
+            // A shared cooldown prevents neighboring drops from digging twice as fast.
+            var shift = incendiary ? Vector2.zero : Vector2.right * StreamLobeOffset;
+            var changed = CutFireLobe(center - shift, radius, team, puddle.IgnitionTurn);
+            if (!incendiary) changed |= CutFireLobe(center + shift, radius, team, puddle.IgnitionTurn);
+            if (!changed) return false;
+            _recentFireScorches.Add((surface, _fireSurfaceTime));
+            return true;
+        }
+
+        private bool CutFireLobe(Vector2 center, float radius, BattleTeamId team, int ignitionTurn)
+        {
+            if (!ApplyTerrainCrater(center, radius, team)) return false;
+            FireCutSurface?.Invoke(center, radius, ignitionTurn);
+            return true;
+        }
+
+        private float SurfaceHeightBeside(Vector2 surface, float step)
+        {
+            var grid = _terrain.Grid;
+            var start = surface + Vector2.up * (grid.CellSize.y * 1.5f);
+            if (grid.Raycast(start, start + Vector2.right * step, out _)) return float.PositiveInfinity;
+            return grid.TryFindSurfaceBelow(start.x + step, start.y, FireSurfaceStep * 2f, out var floor)
+                ? floor : float.NegativeInfinity;
         }
 
         private static int GetFirePuddleDamagePerTick(ActiveFirePuddle puddle)
@@ -955,26 +1066,23 @@ namespace Game.Gameplay.Battle.Simulation
         private void SpawnIncendiaryPuddles(ProjectileImpact impact, WeaponDefinition weapon)
         {
             var ownerTeam = ResolveTeamForOwner(impact.OwnerUnitId);
-            // The ground flames are presentation only: the blast and the shared fire status carry the
-            // damage, so the puddles neither hurt nor ignite anyone who walks in later.
-            var totalDamage = 0;
-            var baseDamage = totalDamage / IncendiaryPuddleCount;
-            var remainder = totalDamage % IncendiaryPuddleCount;
-
-            // The drops shoot out of the blast at once, sideways and down, and reach the crater's ground within a
-            // fraction of a second: no rise and no pause in the air before they fall.
+            // The blast and its burn status own all unit damage. These drops erode terrain only.
             var gravity = _projectileGravityPerScale * IncendiaryDropGravityScale;
+            var origin = impact.Point + Vector2.up * 0.06f;
             for (var index = 0; index < IncendiaryPuddleCount; index++)
             {
-                // Owner decision 2026-10-09: twice as many, smaller drops that fall nearly straight down in a tight bunch.
-                var side = index % 2 == 0 ? -1f : 1f;
-                var reach = 0.04f + (index / 2) * 0.05f;
-                var initialVelocity = new Vector2(side * IncendiaryDropSpeed * reach, -IncendiaryDropSpeed * 0.6f);
-                var origin = impact.Point + Vector2.up * 0.05f;
-                TraceFireBlobTrajectory(impact.OwnerUnitId, origin, initialVelocity, gravity,
+                var side = index % 2 == 0 ? -1 : 1;
+                // Distribute pairs around the blast. Low arcs pool near the center,
+                // while the upward half clears the lip and lands on neighboring ledges.
+                var angle = (-80f + (index / 2) * 20f) * Mathf.Deg2Rad;
+                var speed = Mathf.Sqrt(1.35f * impact.ImpactRadius * Mathf.Abs(gravity.y));
+                const float horizontalSpread = 0.85f;
+                var initialVelocity = new Vector2(side * Mathf.Cos(angle) * horizontalSpread, Mathf.Sin(angle)) * speed;
+                initialVelocity.y += speed * 0.16f;
+                TraceFireBlobTrajectory(impact.OwnerUnitId, origin, initialVelocity, gravity, false,
                     out var endpoint, out var travelSeconds);
                 var puddleId = ++_nextProjectileId;
-                FireBlobSpawned?.Invoke(new FireBlobEvent(
+                var spawn = new FireBlobEvent(
                     puddleId,
                     weapon,
                     ownerTeam,
@@ -983,15 +1091,26 @@ namespace Game.Gameplay.Battle.Simulation
                     gravity,
                     endpoint,
                     travelSeconds,
-                    IncendiaryPuddleLifetimeSeconds));
-                _activeFirePuddles.Add(new ActiveFirePuddle(
-                    puddleId,
-                    impact.OwnerUnitId,
-                    weapon,
-                    endpoint,
-                    travelSeconds,
-                    IncendiaryPuddleLifetimeSeconds,
-                    baseDamage + (index < remainder ? 1 : 0)));
+                    IncendiaryPuddleLifetimeSeconds);
+                AddFireBlob(spawn, impact.OwnerUnitId, side * FireSurfaceStep * Mathf.Cos(angle), launchDelay: (index / 6) * 0.045f);
+            }
+        }
+
+        private void ScatterContactFlames(ActiveFirePuddle pulse)
+        {
+            // The pulse stays at its contact. Three shorter arcs seed neighboring surfaces.
+            var origin = pulse.Point + Vector2.up * 0.04f;
+            var gravity = _projectileGravityPerScale * IncendiaryDropGravityScale;
+            for (var i = 0; i < 3; i++)
+            {
+                var seed = Mathf.Repeat((pulse.Id + i) * 0.618034f, 1f);
+                var vx = (i - 1) * 2.1f + (seed - 0.5f) * 1.2f;
+                var velocity = new Vector2(vx, Mathf.Lerp(1.7f, 3.2f, seed));
+                TraceFireBlobTrajectory(pulse.OwnerUnitId, origin, velocity, gravity, false, out var end, out var flight);
+                var spawn = new FireBlobEvent(++_nextProjectileId, pulse.Weapon, pulse.Spawn.Team, origin,
+                    velocity, gravity, end, flight, pulse.LifetimeSeconds);
+                AddFireBlob(spawn, pulse.OwnerUnitId, Mathf.Sign(vx) * FireSurfaceStep, streamId: pulse.StreamId,
+                    ignitionTurn: pulse.IgnitionTurn);
             }
         }
 
@@ -1018,11 +1137,12 @@ namespace Game.Gameplay.Battle.Simulation
                 effect.Origin,
                 initialVelocity,
                 gravity,
+                true,
                 out var endpoint,
                 out var travelSeconds);
             var evolution = ResolveEvolutionFor(effect.TeamId, effect.Weapon);
             var puddleLifetime = FirePuddleLifetimeSeconds * evolution.FireGunBurnDurationMultiplier;
-            FireBlobSpawned?.Invoke(new FireBlobEvent(
+            var spawn = new FireBlobEvent(
                 puddleId,
                 effect.Weapon,
                 effect.TeamId,
@@ -1031,19 +1151,21 @@ namespace Game.Gameplay.Battle.Simulation
                 gravity,
                 endpoint,
                 travelSeconds,
-                puddleLifetime));
-            var baseDamageBudget = effect.TotalDamage / totalBlobs;
-            var remainingDamageBudget = effect.TotalDamage % totalBlobs;
-            var damageBudget = baseDamageBudget + (blobIndex < remainingDamageBudget ? 1 : 0);
-            _activeFirePuddles.Add(new ActiveFirePuddle(
-                puddleId,
-                effect.OwnerUnitId,
-                effect.Weapon,
-                endpoint,
-                travelSeconds,
-                puddleLifetime,
+                puddleLifetime);
+            var damageBudget = (blobIndex + 1) * effect.TotalDamage / totalBlobs
+                - blobIndex * effect.TotalDamage / totalBlobs;
+            AddFireBlob(spawn, effect.OwnerUnitId,
+                Mathf.Lerp(-1f, 1f, (blobIndex * 5 % 11) / 10f) * Mathf.Sign(effect.Direction.x) * FireSurfaceStep,
                 damageBudget,
-                effect.StreamId));
+                effect.StreamId, muzzlePulse: true);
+        }
+
+        private void AddFireBlob(FireBlobEvent spawn, string owner, float flowStep, int damage = 0, int streamId = 0,
+            bool muzzlePulse = false, float launchDelay = 0f, int? ignitionTurn = null)
+        {
+            _activeFirePuddles.Add(new ActiveFirePuddle(spawn, owner, flowStep, damage, streamId, ignitionTurn ?? _state.Turn.TurnNumber)
+                { IsMuzzlePulse = muzzlePulse, LaunchDelay = launchDelay });
+            if (launchDelay <= 0f) FireBlobSpawned?.Invoke(spawn);
         }
 
         private void TraceFireBlobTrajectory(
@@ -1051,6 +1173,7 @@ namespace Game.Gameplay.Battle.Simulation
             Vector2 origin,
             Vector2 initialVelocity,
             Vector2 gravity,
+            bool hitsUnits,
             out Vector2 impactPoint,
             out float travelSeconds)
         {
@@ -1067,10 +1190,11 @@ namespace Game.Gameplay.Battle.Simulation
 
                 if (_terrain != null && _terrain.Grid.Raycast(position, next, out impactPoint))
                 {
+                    impactPoint = Vector2.MoveTowards(impactPoint, position, _terrain.Grid.CellSize.magnitude);
                     return;
                 }
 
-                if (TryHitUnit(next, 0.08f, ownerUnitId, out impactPoint))
+                if (hitsUnits && TryHitUnit(next, 0.08f, ownerUnitId, out impactPoint))
                 {
                     return;
                 }
@@ -1088,6 +1212,7 @@ namespace Game.Gameplay.Battle.Simulation
         private sealed class StreamHit
         {
             public bool Boosted { get; set; }
+            public int BaseDamage { get; set; }
             public int Total { get; set; }
         }
 
@@ -1195,32 +1320,40 @@ namespace Game.Gameplay.Battle.Simulation
         private sealed class ActiveFirePuddle
         {
             public ActiveFirePuddle(
-                int id,
+                FireBlobEvent spawn,
                 string ownerUnitId,
-                WeaponDefinition weapon,
-                Vector2 point,
-                float delaySeconds,
-                float lifetimeSeconds = FirePuddleLifetimeSeconds,
-                int damageBudget = 0,
-                int streamId = 0)
+                float flowStep,
+                int damageBudget,
+                int streamId,
+                int ignitionTurn)
             {
                 StreamId = streamId;
-                Id = id;
+                IgnitionTurn = ignitionTurn;
+                Spawn = spawn;
                 OwnerUnitId = ownerUnitId;
-                Weapon = weapon;
-                Point = point;
-                DelayRemaining = Mathf.Max(0f, delaySeconds);
-                LifetimeSeconds = lifetimeSeconds > 0f ? lifetimeSeconds : FirePuddleLifetimeSeconds;
+                Point = spawn.ImpactPoint;
+                FlowStep = flowStep;
+                DelayRemaining = spawn.TravelSeconds;
                 DamageBudget = Mathf.Max(0, damageBudget);
             }
 
             public int StreamId { get; }
-            public int Id { get; }
+            public int IgnitionTurn { get; }
+            public FireBlobEvent Spawn { get; }
+            public int Id => Spawn.PuddleId;
             public string OwnerUnitId { get; }
-            public WeaponDefinition Weapon { get; }
+            public WeaponDefinition Weapon => Spawn.Weapon;
             public Vector2 Point { get; set; }
+            public float FlowStep { get; set; }
+            public Vector2? WetStart { get; set; }
+            public float FallSpeed { get; set; }
+            public float SurfaceAge { get; set; }
+            public bool IsMuzzlePulse { get; set; }
+            public float LaunchDelay { get; set; }
+            public float NextScorch { get; set; }
             public float DelayRemaining { get; set; }
-            public float LifetimeSeconds { get; }
+            public float LifetimeSeconds => Spawn.LifetimeSeconds;
+            public float ContactBlend { get; set; }
             public float Elapsed { get; set; }
             public float TickAccumulator { get; set; }
             public float DamageTickAccumulator { get; set; }

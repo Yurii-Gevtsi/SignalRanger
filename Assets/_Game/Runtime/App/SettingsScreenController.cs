@@ -14,23 +14,22 @@ namespace Game.App
     /// <summary>
     /// Modal settings screen built on demand from the menu. Adjusts music/SFX
     /// volume through <see cref="Game.Audio.IAudioService"/> and persists to save.
-    /// Uses stepped +/- controls (touch-friendly, no slider wiring needed).
     /// </summary>
     public sealed class SettingsScreenController : MonoBehaviour
     {
-        private const string BattleResourceRoot = "UI/Battle/";
-        private const string ButtonBlueResource = "UI/Shop/btn_blue";
-        private const string ButtonGreenResource = "UI/Shop/btn_green";
-        private const string ButtonRedResource = "UI/Shop/btn_red";
-        private const string ButtonYellowResource = "UI/Shop/btn_yellow";
         private const string FlagResourceRoot = "UI/Flags/CircleFlags/";
-
-        private static readonly Color OverlayColor = new(0.04f, 0.06f, 0.08f, 0.92f);
-        private static readonly Color PanelColor = new(0.10f, 0.13f, 0.16f, 1f);
-        private static readonly Color StepColor = new(0.20f, 0.26f, 0.32f);
-        private static readonly Color BackColor = new(0.30f, 0.20f, 0.22f);
-        private static readonly Color ResetColor = new(0.58f, 0.20f, 0.18f);
-        private static readonly Color ConfirmationOverlayColor = new(0.02f, 0.03f, 0.04f, 0.88f);
+        private const string ConsoleArt = "UI/Generated/SettingsConsole/";
+        private static readonly Color OverlayColor = new(.01f, .027f, .058f, .62f);
+        private static readonly Color ConfirmationOverlayColor = new(.01f, .027f, .058f, .72f);
+        private static readonly Color Seal = new Color32(94, 173, 225, 103);
+        private static readonly Color TextInk = new Color32(222, 239, 255, 255);
+        private static readonly Color SignalInk = new Color32(111, 255, 230, 255);
+        private static readonly Color NeutralTint = new Color32(186, 210, 235, 255);
+        private static readonly Color ActionTint = Color.white;
+        private static readonly Color ActiveTint = new Color32(120, 255, 237, 255);
+        private static readonly Color WarningTint = new Color32(255, 212, 168, 255);
+        private static readonly Color ResetTint = new Color32(255, 140, 133, 255);
+        private static Sprite _actionPlate;
 
         private Sprite _whiteSprite;
         private Action _onClosed;
@@ -42,18 +41,18 @@ namespace Game.App
         private GameObject _canvasObject;
         private ResourceInfoPopupController _resourceInfoPopup;
         private bool _isLanguagePickerOnly;
+        private bool _workshopStyle;
 
         private float _music;
         private float _sfx;
         private bool _adminMode;
-        private TMP_Text _musicValue;
-        private TMP_Text _sfxValue;
-        private TMP_Text _adminModeValue;
-        private Image _musicToggleImage;
-        private Image _sfxToggleImage;
-        private Image _adminModeToggleImage;
+        private bool _vibrationEnabled;
+        private Button _musicToggle;
+        private Button _soundsToggle;
+        private Button _vibrationToggle;
+        private Button _adminToggle;
 
-        public static void Open(Action onClosed, Action onRestart = null, Action onMenu = null)
+        public static void Open(Action onClosed, Action onRestart = null, Action onMenu = null, bool workshopStyle = true)
         {
             if (FindAnyObjectByType<SettingsScreenController>() != null)
             {
@@ -66,6 +65,7 @@ namespace Game.App
             controller._onClosed = onClosed;
             controller._onRestart = onRestart;
             controller._onMenu = onMenu;
+            controller._workshopStyle = workshopStyle;
             root.SetActive(true);
         }
 
@@ -80,6 +80,7 @@ namespace Game.App
             root.SetActive(false);
             var controller = root.AddComponent<SettingsScreenController>();
             controller._isLanguagePickerOnly = true;
+            controller._workshopStyle = true;
             controller._onLanguageSelected = onLanguageSelected;
             root.SetActive(true);
         }
@@ -89,7 +90,9 @@ namespace Game.App
             _whiteSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
             _music = Mathf.Clamp01(AppServices.Audio.MusicVolume);
             _sfx = Mathf.Clamp01(AppServices.Audio.SfxVolume);
-            _adminMode = AppServices.SaveService?.Current?.settings?.adminModeEnabled ?? false;
+            var settings = AppServices.SaveService.Current.settings;
+            _adminMode = settings.adminModeEnabled;
+            _vibrationEnabled = settings.vibrationEnabled;
             if (_isLanguagePickerOnly)
             {
                 BuildLanguagePickerCanvas();
@@ -149,7 +152,7 @@ namespace Game.App
             canvasObject.AddComponent<GraphicRaycaster>();
 
             var root = canvasObject.transform;
-            _resourceInfoPopup = ResourceInfoPopupController.Create(root);
+            _resourceInfoPopup = ResourceInfoPopupController.Create(root, workshopStyle: _workshopStyle);
             var overlay = CreatePanel("Overlay", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero, OverlayColor);
             var overlayButton = overlay.gameObject.AddComponent<Button>();
@@ -158,60 +161,93 @@ namespace Game.App
             overlayButton.onClick.AddListener(Close);
 
             var panel = CreatePanel("Settings Panel", overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(980f, 1080f), new Vector2(0f, -20f), Color.white,
-                LoadResourceSprite(BattleResourceRoot + "card", new Vector4(250f, 250f, 250f, 250f)));
-            panel.type = Image.Type.Sliced;
+                Vector2.one * 0.5f, new Vector2(1180f, 670f), Vector2.zero, Color.white, ConsoleFrame());
             panel.preserveAspect = false;
-            if (!_isLanguagePickerOnly)
-            {
-                var panelBlocker = panel.gameObject.AddComponent<Button>();
-                panelBlocker.targetGraphic = panel;
-                panelBlocker.transition = Selectable.Transition.None;
-            }
+            var panelBlocker = panel.gameObject.AddComponent<Button>();
+            panelBlocker.targetGraphic = panel;
+            panelBlocker.transition = Selectable.Transition.None;
 
-            CreateText("Title", panel.transform, new Vector2(0.18f, 0.70f), new Vector2(0.82f, 0.78f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 48, TextAlignmentOptions.Center, T("ui.settings"), GameTextRole.DisplayTitle);
-            CreateCloseButton(panel.transform);
+            var title = CreateText("Title", panel.transform, new Vector2(.16f, .815f),
+                new Vector2(.84f, .947f), Vector2.one * .5f, Vector2.zero, Vector2.zero,
+                48, TextAlignmentOptions.Center, T("ui.settings"), GameTextRole.ScreenTitle);
+            title.color = TextInk;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            FitLabel(title, 26f, 48f);
+            CreateConsoleClose("Close Settings", panel.transform, Close);
 
-            CreateToggleRow(panel.transform, 0.64f, T("ui.music"), out _musicValue, out _musicToggleImage, ToggleMusic);
-            CreateToggleRow(panel.transform, 0.53f, T("ui.sounds"), out _sfxValue, out _sfxToggleImage, ToggleSfx);
+            SatinMenuStyle.Detail(panel.transform, "Settings Header Divider", new Vector2(.067f, .793f),
+                new Vector2(.933f, .796f), Seal);
 
-            CreateLanguageRow(panel.transform);
-            CreateToggleRow(panel.transform, 0.32f, T("ui.adminMode"), out _adminModeValue, out _adminModeToggleImage, ToggleAdminMode);
+            _musicToggle = CreateCard(panel.transform, new Vector2(.047f, .525f), T("ui.music"),
+                ConsoleSprite("settings_music"), ToggleMusic);
+            var soundBadge = ConsoleSprite("settings_sound");
+            _soundsToggle = CreateCard(panel.transform, new Vector2(.507f, .525f), T("ui.sounds"),
+                soundBadge, ToggleSfx);
+            _vibrationToggle = CreateCard(panel.transform, new Vector2(.047f, .253f), T("ui.vibration"),
+                ConsoleSprite("settings_vibration"), ToggleVibration);
+            CreateCard(panel.transform, new Vector2(.507f, .253f), T("ui.languageName"), soundBadge,
+                ToggleLanguageOptions, AppServices.Localization.GetLanguageDisplayName(), AppServices.Localization.LanguageCode);
 
-            if (_onRestart != null || _onMenu != null)
-            {
-                CreateButton("Restart Battle", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                    new Vector2(252f, 125f), new Vector2(-138f, 275f), ResetColor, T("ui.restart"), 30,
-                    RestartBattle, ButtonYellowResource);
-                CreateButton("Exit To Menu", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                    new Vector2(252f, 125f), new Vector2(138f, 275f), BackColor, T("ui.menu"), 30,
-                    ExitBattleToMenu, ButtonBlueResource);
-            }
-            else
-            {
-                CreateButton("Reset Progression", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                    new Vector2(480f, 125f), new Vector2(0f, 260f), ResetColor, T("ui.resetProgression"), 28,
-                    () => ShowResetConfirmation(panel.transform), ButtonRedResource);
-            }
-
+            SatinMenuStyle.Detail(panel.transform, "Settings Footer Divider", new Vector2(.067f, .221f),
+                new Vector2(.933f, .224f), Seal);
+            var footer = CreateRect("Settings Footer", panel.transform, new Vector2(.065f, .077f), new Vector2(.935f, .197f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero);
+            BuildFooter(footer);
             RefreshValues();
         }
 
-        private void CreateToggleRow(Transform parent, float centerY, string label, out TMP_Text valueText, out Image buttonImage, Action onToggle)
+        private Button CreateCard(Transform parent, Vector2 lowerLeft, string label, Sprite icon,
+            Action onClick, string value = "", string languageCode = null)
         {
-            CreateText($"{label} Label", parent, new Vector2(0.24f, centerY - 0.045f), new Vector2(0.49f, centerY + 0.045f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 34, TextAlignmentOptions.MidlineLeft, label);
+            var card = CreatePanel(label + " Card", parent, lowerLeft, lowerLeft + new Vector2(.446f, .248f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, Color.white, ConsoleSprite("settings_card"));
+            card.raycastTarget = false;
+            var iconMin = new Vector2(.052f, .133f);
+            var iconMax = new Vector2(.30f, .867f);
+            var badge = CreatePanel("Icon", card.transform, iconMin, iconMax, Vector2.one * .5f,
+                Vector2.zero, Vector2.zero, Color.white, icon);
+            badge.preserveAspect = true;
+            badge.raycastTarget = false;
+            if (languageCode != null)
+            {
+                // The circular flag covers the center of the existing badge and leaves its metal rim visible.
+                var inset = Vector2.one * .116f;
+                var flag = CreateRect($"Flag {languageCode}", badge, inset, Vector2.one - inset,
+                    Vector2.one * .5f, Vector2.zero, Vector2.zero);
+                DrawFlag(flag, languageCode);
+            }
 
-            var buttonPanel = CreatePanel($"{label} Toggle", parent, new Vector2(0.50f, centerY - 0.065f), new Vector2(0.74f, centerY + 0.065f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white, LoadResourceSprite(ButtonGreenResource, Vector4.zero));
-            buttonPanel.preserveAspect = false;
-            buttonImage = buttonPanel;
-            var button = buttonPanel.gameObject.AddComponent<Button>();
-            button.targetGraphic = buttonPanel;
-            button.onClick.AddListener(() => onToggle?.Invoke());
-            valueText = CreateText($"{label} Value", buttonPanel.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Center, string.Empty);
+            var heading = CreateText(label + " Label", card.transform, new Vector2(.325f, .115f),
+                new Vector2(.609f, .885f), Vector2.one * .5f, Vector2.zero, Vector2.zero,
+                32, TextAlignmentOptions.MidlineLeft, label, GameTextRole.Button);
+            SatinMenuStyle.ApplyInk(heading);
+            FitLabel(heading, 18f, 32f);
+            heading.raycastTarget = false;
+            return CreateButton(label + " Value", card.transform, new Vector2(.617f, .217f),
+                new Vector2(.956f, .783f), Vector2.zero, Vector2.zero, Color.white, value, 26, onClick);
+        }
+
+        private void BuildFooter(RectTransform footer)
+        {
+            var center = Vector2.one * .5f;
+            bool bothBattleActions = _onRestart != null && _onMenu != null;
+            if (_onRestart == null && _onMenu == null)
+            {
+                CreateButton("Reset Progression", footer, center, center, new Vector2(411f, 70f),
+                    new Vector2(-111f, 0f), ResetTint, T("ui.resetProgression"), 29, ShowResetConfirmation);
+            }
+            else
+            {
+                if (_onRestart != null)
+                    CreateButton("Restart Battle", footer, center, center, new Vector2(244f, 66f),
+                        new Vector2(bothBattleActions ? -247f : -114f, 0f), WarningTint, T("ui.restart"), 28, RestartBattle);
+                if (_onMenu != null)
+                    CreateButton("Exit To Menu", footer, center, center, new Vector2(244f, 66f),
+                        new Vector2(bothBattleActions ? 12f : -114f, 0f), ActionTint, T("ui.menu"), 28, ExitBattleToMenu);
+            }
+
+            _adminToggle = CreateButton(T("ui.adminMode") + " Value", footer, center, center, new Vector2(214f, 50f),
+                new Vector2(bothBattleActions ? 259f : 220f, 0f), NeutralTint, T("ui.adminMode"), 21, ToggleAdminMode);
         }
 
         private void ToggleMusic()
@@ -228,6 +264,13 @@ namespace Game.App
             SaveSettings();
         }
 
+        private void ToggleVibration()
+        {
+            _vibrationEnabled = !_vibrationEnabled;
+            RefreshValues();
+            SaveSettings();
+        }
+
         private void ToggleAdminMode()
         {
             _adminMode = !_adminMode;
@@ -237,60 +280,53 @@ namespace Game.App
 
         private void RefreshValues()
         {
-            if (_musicValue != null)
-            {
-                var enabled = _music > 0f;
-                _musicValue.text = enabled ? T("ui.enabled") : T("ui.disabled");
-                if (_musicToggleImage != null)
-                {
-                    _musicToggleImage.sprite = LoadResourceSprite(enabled ? ButtonGreenResource : ButtonRedResource, Vector4.zero);
-                }
-            }
-
-            if (_sfxValue != null)
-            {
-                var enabled = _sfx > 0f;
-                _sfxValue.text = enabled ? T("ui.enabled") : T("ui.disabled");
-                if (_sfxToggleImage != null)
-                {
-                    _sfxToggleImage.sprite = LoadResourceSprite(enabled ? ButtonGreenResource : ButtonRedResource, Vector4.zero);
-                }
-            }
-
-            if (_adminModeValue != null)
-            {
-                _adminModeValue.text = _adminMode ? T("ui.enabled") : T("ui.disabled");
-                if (_adminModeToggleImage != null)
-                {
-                    _adminModeToggleImage.sprite = LoadResourceSprite(_adminMode ? ButtonGreenResource : ButtonRedResource, Vector4.zero);
-                }
-            }
+            SetToggle(_musicToggle, _music > 0f);
+            SetToggle(_soundsToggle, _sfx > 0f);
+            SetToggle(_vibrationToggle, _vibrationEnabled);
+            var admin = (Image)_adminToggle.targetGraphic;
+            admin.sprite = ConsoleSprite(_adminMode ? "settings_rocker_on" : "settings_rocker_off");
+            admin.type = Image.Type.Simple;
+            admin.color = _adminMode ? Color.white : NeutralTint;
+            _adminToggle.GetComponentInChildren<TMP_Text>().color = _adminMode ? SignalInk : TextInk;
         }
 
-        private void ShowResetConfirmation(Transform parent)
+        private static void SetToggle(Button button, bool enabled)
+        {
+            var image = (Image)button.targetGraphic;
+            image.sprite = ConsoleSprite(enabled ? "settings_rocker_on" : "settings_rocker_off");
+            image.type = Image.Type.Simple;
+            var text = button.GetComponentInChildren<TMP_Text>();
+            text.text = T(enabled ? "ui.enabled" : "ui.disabled");
+            text.color = enabled ? SignalInk : TextInk;
+        }
+
+        private void ShowResetConfirmation()
         {
             if (_resetConfirmationRoot != null)
             {
                 return;
             }
 
-            var overlay = CreatePanel("Reset Confirmation", parent, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+            var overlay = CreatePanel("Reset Confirmation", _canvasObject.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero, ConfirmationOverlayColor);
             _resetConfirmationRoot = overlay.gameObject;
 
             var dialog = CreatePanel("Confirmation Dialog", overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(700f, 430f), Vector2.zero, PanelColor);
-            CreateText("Confirmation Title", dialog.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(-80f, 64f), new Vector2(0f, -52f), 34, TextAlignmentOptions.Center, T("ui.resetProgressionTitle"), GameTextRole.DisplayTitle);
-            CreateText("Confirmation Warning", dialog.transform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(780f, 440f), Vector2.zero, Color.white, ConsoleFrame());
+            var title = CreateText("Confirmation Title", dialog.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(-80f, 64f), new Vector2(0f, -52f), 34, TextAlignmentOptions.Center, T("ui.resetProgressionTitle"), GameTextRole.ScreenTitle);
+            title.color = TextInk;
+            FitLabel(title, 22f, 34f);
+            var warning = CreateText("Confirmation Warning", dialog.transform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(-100f, 150f), new Vector2(0f, 16f), 24, TextAlignmentOptions.Center, T("ui.resetProgressionWarning"));
+            warning.color = TextInk;
 
             CreateButton("Confirm Reset", dialog.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(336f, 101f), new Vector2(-182f, 62f), ResetColor, T("ui.confirmReset"), 26,
-                ConfirmResetProgression, ButtonRedResource);
+                new Vector2(322f, 78f), new Vector2(-172f, 69f), ResetTint, T("ui.confirmReset"), 26,
+                ConfirmResetProgression);
             CreateButton("Cancel Reset", dialog.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(336f, 101f), new Vector2(182f, 62f), StepColor, T("ui.cancel"), 26,
-                HideResetConfirmation, ButtonBlueResource);
+                new Vector2(322f, 78f), new Vector2(172f, 69f), NeutralTint, T("ui.cancel"), 26,
+                HideResetConfirmation);
         }
 
         private void HideResetConfirmation()
@@ -311,24 +347,6 @@ namespace Game.App
             _onClosed = null;
             Destroy(gameObject);
             AppServices.SceneLoader.Load(GameSceneNames.Menu);
-        }
-
-        private void CreateLanguageRow(Transform parent)
-        {
-            CreateText("Language Label", parent, new Vector2(0.24f, 0.385f), new Vector2(0.49f, 0.475f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 34, TextAlignmentOptions.MidlineLeft,
-                T("ui.languageName"));
-
-            var languageButton = CreatePanel("Language Value", parent, new Vector2(0.50f, 0.365f), new Vector2(0.74f, 0.495f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white,
-                LoadResourceSprite(ButtonBlueResource, Vector4.zero));
-            languageButton.preserveAspect = false;
-            var button = languageButton.gameObject.AddComponent<Button>();
-            button.targetGraphic = languageButton;
-            button.onClick.AddListener(ToggleLanguageOptions);
-            CreateText("Language Value Label", languageButton.transform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 27, TextAlignmentOptions.Center,
-                AppServices.Localization.GetLanguageDisplayName());
         }
 
         private void ToggleLanguageOptions()
@@ -355,7 +373,7 @@ namespace Game.App
             }
 
             var overlay = CreatePanel("Language Picker Overlay", _canvasObject.transform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.clear);
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, _isLanguagePickerOnly ? Color.clear : ConfirmationOverlayColor);
             _languageOptionsRoot = overlay.gameObject;
             if (!_isLanguagePickerOnly)
             {
@@ -366,25 +384,24 @@ namespace Game.App
             }
 
             var panel = CreatePanel("Language Picker Panel", overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(1470f, 1080f), new Vector2(0f, 80f), Color.white,
-                LoadResourceSprite(BattleResourceRoot + "card", new Vector4(250f, 250f, 250f, 250f)));
-            panel.type = Image.Type.Sliced;
+                new Vector2(0.5f, 0.5f), new Vector2(1190f, _isLanguagePickerOnly ? 820f : 665f), Vector2.zero, Color.white,
+                _isLanguagePickerOnly ? WorkshopDialogStyle.Frame : ConsoleFrame());
+            panel.type = _isLanguagePickerOnly ? Image.Type.Sliced : Image.Type.Simple;
             panel.preserveAspect = false;
             var panelBlocker = panel.gameObject.AddComponent<Button>();
             panelBlocker.targetGraphic = panel;
             panelBlocker.transition = Selectable.Transition.None;
             var languagePickerTitle = CreateText("Language Picker Title", panel.transform,
-                new Vector2(0.18f, 0.66f), new Vector2(0.82f, 0.80f),
+                new Vector2(0.10f, 0.79f), new Vector2(0.90f, 0.94f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 48, TextAlignmentOptions.Center,
                 T("ui.selectLanguage"), GameTextRole.DisplayTitle);
-            languagePickerTitle.rectTransform.offsetMax = new Vector2(
-                languagePickerTitle.rectTransform.offsetMax.x,
-                70f);
             languagePickerTitle.textWrappingMode = TextWrappingModes.Normal;
             languagePickerTitle.maxVisibleLines = 2;
             if (!_isLanguagePickerOnly)
             {
-                CreateLanguagePickerCloseButton(panel.transform);
+                languagePickerTitle.color = TextInk;
+                FitLabel(languagePickerTitle, 27f, 46f);
+                CreateConsoleClose("Close Language Picker", panel.transform, HideLanguageOptions);
             }
 
             var languages = AppServices.Localization.AvailableLanguageCodes;
@@ -393,10 +410,8 @@ namespace Game.App
 
         private void CreateLanguageScrollList(Transform parent, IReadOnlyList<string> languages)
         {
-            var viewport = CreatePanel("Language Scroll Viewport", parent, new Vector2(0.13f, 0.16f), new Vector2(0.87f, 0.65f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.14f));
-            viewport.rectTransform.offsetMin = new Vector2(100f, 60f);
-            viewport.rectTransform.offsetMax = new Vector2(-100f, 60f);
+            var viewport = CreatePanel("Language Scroll Viewport", parent, new Vector2(.072f, .105f), new Vector2(.928f, .775f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, Color.clear);
             viewport.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
 
@@ -407,33 +422,37 @@ namespace Game.App
             scrollRect.scrollSensitivity = 34f;
             scrollRect.viewport = viewport.rectTransform;
 
-            const int columns = 2;
+            const int columns = 3;
+            const float rowHeight = 78f;
             var rowCount = Mathf.CeilToInt(languages.Count / (float)columns);
             var content = CreateRect("Language Scroll Content", viewport.transform, new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, Mathf.Max(viewport.rectTransform.rect.height, rowCount * 90f + 24f)), Vector2.zero);
+                new Vector2(0.5f, 1f), new Vector2(0f, Mathf.Max(viewport.rectTransform.rect.height, rowCount * rowHeight)), Vector2.zero);
             scrollRect.content = content;
 
             for (var index = 0; index < languages.Count; index++)
             {
                 var row = index / columns;
                 var column = index % columns;
-                var y = -54f - row * 90f;
-                CreateLanguageLink(content, languages[index], column, y);
+                var y = -(row + .5f) * rowHeight;
+                CreateLanguageLink(content, languages[index], column, columns, y);
             }
         }
 
-        private void CreateLanguageLink(Transform parent, string languageCode, int column, float y)
+        private void CreateLanguageLink(Transform parent, string languageCode, int column, int columns, float y)
         {
-            var columnMin = column == 0 ? 0.03f : 0.51f;
-            var columnMax = column == 0 ? 0.49f : 0.97f;
+            var columnMin = (column + .035f) / columns;
+            var columnMax = (column + .965f) / columns;
             var link = CreateRect($"Language Link {languageCode}", parent, new Vector2(columnMin, 1f), new Vector2(columnMax, 1f),
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 68f), new Vector2(0f, y));
             var hitArea = link.gameObject.AddComponent<Image>();
-            hitArea.sprite = _whiteSprite;
-            hitArea.color = new Color(0.1f, 0.55f, 0.85f, 0.01f);
+            bool selected = string.Equals(languageCode, AppServices.Localization.LanguageCode, StringComparison.OrdinalIgnoreCase);
+            hitArea.sprite = _isLanguagePickerOnly ? _whiteSprite : ActionPlate();
+            hitArea.type = _isLanguagePickerOnly ? Image.Type.Simple : Image.Type.Sliced;
+            hitArea.pixelsPerUnitMultiplier = 3.4f;
+            hitArea.color = _isLanguagePickerOnly ? Color.clear : selected ? ActiveTint : NeutralTint;
             var button = link.gameObject.AddComponent<Button>();
             button.targetGraphic = hitArea;
-            button.transition = Selectable.Transition.ColorTint;
+            button.transition = Selectable.Transition.None;
             button.colors = new ColorBlock
             {
                 normalColor = new Color(0.1f, 0.55f, 0.85f, 0.01f),
@@ -447,24 +466,35 @@ namespace Game.App
             button.onClick.AddListener(() => SelectLanguage(languageCode));
 
             CreateFlag(link, languageCode);
+            var displayName = AppServices.Localization.GetLanguageDisplayName(languageCode);
             var label = CreateText($"Language Link Label {languageCode}", link, new Vector2(0.25f, 0.5f), new Vector2(0.96f, 0.5f),
                 new Vector2(0f, 0.5f), new Vector2(0f, 54f), Vector2.zero, 24, TextAlignmentOptions.MidlineLeft,
-                $"<u>{AppServices.Localization.GetLanguageDisplayName(languageCode)}</u>", GameTextRole.Button);
+                _isLanguagePickerOnly ? $"<u>{displayName}</u>" : displayName, GameTextRole.Button);
             label.raycastTarget = false;
             label.overflowMode = TextOverflowModes.Ellipsis;
-            label.color = string.Equals(languageCode, AppServices.Localization.LanguageCode, StringComparison.OrdinalIgnoreCase)
-                ? new Color(1f, 0.78f, 0.24f, 1f)
-                : new Color(0.40f, 0.85f, 1f, 1f);
+            if (_isLanguagePickerOnly)
+                label.color = selected ? new Color(1f, 0.78f, 0.24f, 1f) : new Color(0.40f, 0.85f, 1f, 1f);
+            else
+            {
+                FitLabel(label, 19f, 24f);
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.color = selected ? SignalInk : TextInk;
+            }
         }
 
         private void CreateFlag(Transform parent, string languageCode)
         {
             var flag = CreateRect($"Flag {languageCode}", parent, new Vector2(0.06f, 0.5f), new Vector2(0.06f, 0.5f),
                 new Vector2(0f, 0.5f), new Vector2(34f, 34f), Vector2.zero);
+            DrawFlag(flag, languageCode);
+        }
+
+        private void DrawFlag(RectTransform flag, string languageCode)
+        {
             var flagResourceName = GetFlagResourceName(languageCode);
             var flagSprite = string.IsNullOrWhiteSpace(flagResourceName)
                 ? null
-                : LoadResourceSprite(FlagResourceRoot + flagResourceName, Vector4.zero);
+                : GlassUiStyle.Sprite(FlagResourceRoot + flagResourceName);
             if (flagSprite != null)
             {
                 var image = flag.gameObject.AddComponent<Image>();
@@ -616,7 +646,9 @@ namespace Game.App
         private void SaveSettings()
         {
             AppServices.Audio.SetVolumes(_music, _sfx);
-            AppServices.SaveService.Save(AppServices.SaveService.Current);
+            var save = AppServices.SaveService.Current;
+            save.settings.vibrationEnabled = _vibrationEnabled;
+            AppServices.SaveService.Save(save);
         }
 
         private void Close()
@@ -654,73 +686,66 @@ namespace Game.App
             return text;
         }
 
+        private static Sprite ConsoleSprite(string name) => GlassUiStyle.Sprite(ConsoleArt + name);
+
+        private static Sprite ConsoleFrame() => ConsoleSprite("settings_frame_balanced");
+
+        private static Sprite ActionPlate()
+            => _actionPlate ??= LoadResourceSprite(ConsoleArt + "settings_action", new Vector4(160f, 0f, 160f, 0f));
+
         private Button CreateButton(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 size, Vector2 anchoredPosition, Color color, string label, int fontSize, Action onClick,
-            string resourcePath = ButtonBlueResource)
+            Vector2 size, Vector2 anchoredPosition, Color tint, string label, int fontSize, Action onClick)
         {
-            var useStandardButton = name != "Close Settings";
-            var image = CreatePanel(name, parent, anchorMin, anchorMax, new Vector2(0.5f, 0.5f), size, anchoredPosition,
-                useStandardButton ? Color.white : color,
-                useStandardButton ? LoadResourceSprite(resourcePath, Vector4.zero) : null);
-            image.preserveAspect = false;
+            var image = CreatePanel(name, parent, anchorMin, anchorMax, Vector2.one * .5f, size,
+                anchoredPosition, tint, ActionPlate());
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 3.4f;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() => onClick?.Invoke());
-            CreateText($"{name} Label", image.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, fontSize, TextAlignmentOptions.Center, label);
+            var text = CreateText($"{name} Label", image.transform, new Vector2(.1f, 0f), new Vector2(.9f, 1f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, fontSize, TextAlignmentOptions.Center, label,
+                GameTextRole.Button);
+            FitLabel(text, 17f, fontSize);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.color = tint == ResetTint ? new Color32(255, 201, 198, 255) : TextInk;
+            text.raycastTarget = false;
             return button;
         }
 
-        private void CreateCloseButton(Transform parent)
+        private static void FitLabel(TMP_Text label, float minimum, float maximum)
         {
-            var rect = CreateRect("Close Settings", parent, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            rect.offsetMin = new Vector2(450f, 620f);
-            rect.offsetMax = new Vector2(0f, 0f);
-            var hitArea = rect.gameObject.AddComponent<Image>();
-            hitArea.sprite = _whiteSprite;
-            hitArea.color = new Color(1f, 1f, 1f, 0f);
-            hitArea.raycastTarget = true;
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = hitArea;
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(Close);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = minimum;
+            label.fontSizeMax = maximum;
+        }
 
-            var label = CreateText("Close Settings Label", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 72, TextAlignmentOptions.Center, "×");
-            label.rectTransform.localScale = new Vector3(1.5f, 1.5f, 1f);
-            label.color = new Color(1f, 0.18f, 0.16f, 1f);
+        private void CreateConsoleClose(string name, Transform parent, Action onClose)
+        {
+            var corner = Vector2.one;
+            var image = CreatePanel(name, parent, corner, corner, Vector2.one * .5f,
+                new Vector2(67f, 67f), new Vector2(-92f, -76f), Color.white, ConsoleSprite("settings_close"));
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(() => onClose());
+            var label = CreateText($"{name} Label", image.transform, Vector2.zero, Vector2.one, Vector2.one * .5f,
+                Vector2.zero, Vector2.zero, 42, TextAlignmentOptions.Center, GameText.CloseGlyph(), GameTextRole.Button);
+            label.color = SatinMenuStyle.Ink;
             label.raycastTarget = false;
         }
 
-        private void CreateLanguagePickerCloseButton(Transform parent)
-        {
-            var rect = CreateRect("Close Language Picker", parent, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            rect.offsetMin = new Vector2(900f, 600f);
-            rect.offsetMax = new Vector2(0f, 0f);
-            var hitArea = rect.gameObject.AddComponent<Image>();
-            hitArea.sprite = _whiteSprite;
-            hitArea.color = new Color(1f, 1f, 1f, 0f);
-            hitArea.raycastTarget = true;
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = hitArea;
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(HideLanguageOptions);
-
-            var label = CreateText("Close Language Picker Label", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 72, TextAlignmentOptions.Center, "×");
-            label.rectTransform.localScale = new Vector3(1.5f, 1.5f, 1f);
-            label.color = new Color(1f, 0.18f, 0.16f, 1f);
-            label.raycastTarget = false;
-        }
-
-        private static Sprite LoadResourceSprite(string path, Vector4 border)
+        private static Sprite LoadResourceSprite(string path, Vector4 border, Rect? normalizedBounds = null)
         {
             var texture = Resources.Load<Texture2D>(path);
-            return texture == null
-                ? null
-                : Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+            if (texture == null)
+            {
+                return null;
+            }
+
+            var bounds = normalizedBounds ?? new Rect(0f, 0f, 1f, 1f);
+            var pixels = new Rect(bounds.x * texture.width, bounds.y * texture.height,
+                bounds.width * texture.width, bounds.height * texture.height);
+            return Sprite.Create(texture, pixels, Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, border);
         }
 
         private static RectTransform CreateRect(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
@@ -738,6 +763,6 @@ namespace Game.App
         }
 
         private static string T(string key, params LocalizationArgument[] arguments) =>
-            AppServices.Localization?.Translate(key, arguments) ?? $"[{key}]";
+            AppServices.Localization.Translate(key, arguments);
     }
 }

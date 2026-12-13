@@ -32,6 +32,7 @@ namespace Game.Economy
             int blueprints,
             string sourceType,
             string sourceId,
-            string transactionId);
+            string transactionId,
+            bool usePremium = false);
     }
 }

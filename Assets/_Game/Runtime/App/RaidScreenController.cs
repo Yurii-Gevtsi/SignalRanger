@@ -25,7 +25,6 @@ namespace Game.App
         private static readonly Color SelectedDifficultyColor = new(0.22f, 0.62f, 0.40f);
         private static readonly Color UnselectedDifficultyColor = new(0.20f, 0.26f, 0.32f);
         private static readonly Vector2 PanelSize = new(880f, 1220f);
-        private static readonly Vector4 CardSliceBorder = new(220f, 220f, 220f, 220f);
 
         private readonly List<(RaidDifficulty Difficulty, Image Image)> _difficultyButtons = new();
 
@@ -83,10 +82,9 @@ namespace Game.App
 
             var panel = CreateSlicedPanel("Raid Panel", root, PanelSize, Vector2.zero);
 
-            CreateText("Title", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(700f, 90f), new Vector2(0f, -120f), 52, TextAlignmentOptions.Center,
-                GameText.RaidTitle(), GameTextRole.DisplayTitle);
-            if (AppServices.Session == null || !AppServices.Session.AreRepeatableModesUnlocked)
+            GlassMenuHeader.Create(root, "Raid", GameText.RaidTitle(), Close)
+                .BindCommanderBalances("Raid Coins", "Raid Premium", _resourceInfoPopup, () => ShopScreenController.Open(null));
+            if (AppServices.Session == null || (!AppServices.Session.AreRepeatableModesUnlocked && !AppServices.IsAdminModeEnabled))
             {
                 BuildLockedState(panel);
                 return;
@@ -105,13 +103,13 @@ namespace Game.App
                 new Vector2(660f, 300f), new Vector2(0f, 60f), 30, TextAlignmentOptions.Center,
                 GameText.RaidLocked());
 
-            CreateImageButton("Open Campaign", panel.transform, "UI/Shop/btn_green", new Vector2(0f, -280f),
+            CreateImageButton("Open Campaign", panel.transform, GlassUiStyle.Button, new Vector2(0f, -280f),
                 GameText.RaidOpenCampaign(), () =>
                 {
                     Close();
                     MenuSceneController.OpenBattleModeSelection();
                 });
-            CreateImageButton("Back", panel.transform, "UI/Shop/btn_blue", new Vector2(0f, -420f),
+            CreateImageButton("Back", panel.transform, GlassUiStyle.Button, new Vector2(0f, -420f),
                 GameText.Back, Close);
         }
 
@@ -125,9 +123,13 @@ namespace Game.App
                 GameText.RaidDifficultyLabel());
 
             var difficultyY = -380f;
-            CreateDifficultyButton(panel, RaidDifficulty.Easy, new Vector2(-240f, difficultyY), GameText.RaidDifficultyEasy());
-            CreateDifficultyButton(panel, RaidDifficulty.Normal, new Vector2(0f, difficultyY), GameText.RaidDifficultyNormal());
-            CreateDifficultyButton(panel, RaidDifficulty.Hard, new Vector2(240f, difficultyY), GameText.RaidDifficultyHard());
+            bool admin = AppServices.IsAdminModeEnabled;
+            float width = admin ? 188f : 220f;
+            CreateDifficultyButton(panel, RaidDifficulty.Easy, new Vector2(admin ? -300f : -240f, difficultyY), GameText.RaidDifficultyEasy(), width);
+            CreateDifficultyButton(panel, RaidDifficulty.Normal, new Vector2(admin ? -100f : 0f, difficultyY), GameText.RaidDifficultyNormal(), width);
+            CreateDifficultyButton(panel, RaidDifficulty.Hard, new Vector2(admin ? 100f : 240f, difficultyY), GameText.RaidDifficultyHard(), width);
+            if (admin)
+                CreateDifficultyButton(panel, RaidDifficulty.Test, new Vector2(300f, difficultyY), GameText.RaidDifficultyTest(), width);
 
             CreateText("Opponent Label", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(700f, 50f), new Vector2(0f, -480f), 26, TextAlignmentOptions.Center,
@@ -139,18 +141,18 @@ namespace Game.App
             _rewardText = CreateText("Reward", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(700f, 110f), new Vector2(0f, 320f), 24, TextAlignmentOptions.Center, string.Empty);
 
-            CreateImageButton("Start", panel.transform, "UI/Shop/btn_green", new Vector2(0f, -520f),
+            CreateImageButton("Start", panel.transform, GlassUiStyle.Button, new Vector2(0f, -520f),
                 GameText.EnterBattle(), StartRaid);
-            CreateImageButton("Back", panel.transform, "UI/Shop/btn_blue", new Vector2(0f, -660f),
+            CreateImageButton("Back", panel.transform, GlassUiStyle.Button, new Vector2(0f, -660f),
                 GameText.Back, Close);
 
-            SelectDifficulty(_difficulty);
+            SelectDifficulty(admin && !AppServices.Session.AreRepeatableModesUnlocked ? RaidDifficulty.Test : _difficulty);
         }
 
-        private void CreateDifficultyButton(Component panel, RaidDifficulty difficulty, Vector2 position, string label)
+        private void CreateDifficultyButton(Component panel, RaidDifficulty difficulty, Vector2 position, string label, float width)
         {
             var image = CreatePanel($"Difficulty {difficulty}", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 0.5f), new Vector2(220f, 96f), position, UnselectedDifficultyColor, _whiteSprite);
+                new Vector2(0.5f, 0.5f), new Vector2(width, 96f), position, UnselectedDifficultyColor, _whiteSprite);
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(() => SelectDifficulty(difficulty));
@@ -161,6 +163,8 @@ namespace Game.App
 
         private void SelectDifficulty(RaidDifficulty difficulty)
         {
+            if (difficulty == RaidDifficulty.Test && !AppServices.IsAdminModeEnabled)
+                difficulty = RaidDifficulty.Normal;
             _difficulty = difficulty;
             for (var i = 0; i < _difficultyButtons.Count; i++)
             {
@@ -193,7 +197,7 @@ namespace Game.App
 
             if (_rewardText != null)
             {
-                _rewardText.text = DescribeReward(_setup);
+                _rewardText.text = _difficulty == RaidDifficulty.Test ? string.Empty : DescribeReward(_setup);
             }
         }
 
@@ -264,12 +268,7 @@ namespace Game.App
             var rect = CreateRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), size, position);
             var image = rect.gameObject.AddComponent<Image>();
-            var texture = Resources.Load<Texture2D>("UI/Common/rect_card");
-            image.sprite = texture != null
-                ? Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-                    new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect, CardSliceBorder)
-                : _whiteSprite;
-            image.type = Image.Type.Sliced;
+            GlassUiStyle.ApplyFrame(image);
             image.raycastTarget = true;
             return image;
         }

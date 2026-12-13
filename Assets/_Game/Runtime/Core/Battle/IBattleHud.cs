@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace Game.Core.Battle
 {
@@ -17,6 +18,7 @@ namespace Game.Core.Battle
         event Action MoveLeftStopped;
         event Action MoveRightStarted;
         event Action MoveRightStopped;
+        event Action JumpReleased;
         event Action JumpLeftRequested;
         event Action JumpRightRequested;
         event Action RopeUpStarted;
@@ -29,5 +31,6 @@ namespace Game.Core.Battle
         event Action TutorialSkipRequested;
 
         void Render(in BattleHudState state);
+        void SetAimTouchPosition(Vector2? screenPosition);
     }
 }

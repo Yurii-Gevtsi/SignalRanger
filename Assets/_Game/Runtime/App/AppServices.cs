@@ -21,9 +21,48 @@ namespace Game.App
     {
         private static bool _pendingLoadoutReviewConsumed;
         private static IAdsService _activityAdsSource;
+        private const string ShopAdPlacementPrefix = "reward.shop.";
+        private static (string Id, SaveData Save, ShopAdCurrency Currency, int Amount) _shopAd;
+        internal static event Action ShopAdRewardGranted;
+
+        internal enum ShopAdCurrency { Coins, ArenaTokens, DungeonDarkMatter }
+        internal enum ShopAdStatus { Started, Unavailable, DailyLimit }
+
+        internal static int ShopAdAmount(ShopAdCurrency currency) => currency switch
+        {
+            ShopAdCurrency.Coins => 100,
+            ShopAdCurrency.ArenaTokens => 10,
+            _ => 20
+        };
+
+        internal static ShopAdStatus ShowShopAd(ShopAdCurrency currency)
+        {
+            var save = SaveService?.Current;
+            if (save == null || Ads == null)
+                return ShopAdStatus.Unavailable;
+            if (AdDailyLimitReached(save, DateTime.UtcNow))
+                return ShopAdStatus.DailyLimit;
+
+            var placement = ShopAdPlacementPrefix + Guid.NewGuid().ToString("N");
+            if (!Ads.IsRewardedAdReady(placement))
+                return ShopAdStatus.Unavailable;
+
+            _shopAd = (placement, save, currency, ShopAdAmount(currency));
+            Ads.ShowRewardedAd(placement);
+            return ShopAdStatus.Started;
+        }
+
+        private static bool AdDailyLimitReached(SaveData save, DateTime utcNow) =>
+            save.activity.rewardedAdUtcDayTicks == utcNow.Date.Ticks &&
+            save.activity.rewardedAdCompletions >= RewardedAdPolicy.MaxRewardedCompletionsPerUtcDay;
 
         public static bool IsInitialized { get; private set; }
-        public static bool IsFirstLoginToday { get; private set; }
+        internal static bool IsDailyLoginTerminalPending { get; private set; }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal const bool PreviewDailyLoginTerminalOnEveryLaunch = true;
+#else
+        internal const bool PreviewDailyLoginTerminalOnEveryLaunch = false;
+#endif
         public static ISceneLoadingService SceneLoader { get; private set; }
         public static bool IsAdminModeEnabled => SaveService?.Current?.settings?.adminModeEnabled == true;
         public static ILocalizationService Localization { get; private set; }
@@ -72,6 +111,23 @@ namespace Game.App
         public static event Action OnlineServicesAttached;
         public static MissionCompletionResult LastMissionCompletionResult { get; set; }
 
+#if UNITY_EDITOR
+        internal static void PrepareDuelPlayMode()
+        {
+            if (!EditorDuelScenario.IsActive && SaveService is not EditorDuelSaveService)
+            {
+                return;
+            }
+
+            _cloudSyncCoordinator?.Dispose();
+            _cloudSyncCoordinator = null;
+            AreOnlineServicesAttached = false;
+            OnlineServicesAttached = null;
+            PvpSession = null;
+            IsInitialized = false;
+        }
+#endif
+
         public static void Initialize()
         {
             if (IsInitialized)
@@ -90,8 +146,13 @@ namespace Game.App
 
             SceneLoader = new UnitySceneLoadingService();
             SceneLoadingBridge.LoadHandler = SceneLoader.Load;
+#if UNITY_EDITOR
+            SaveService = EditorDuelScenario.IsActive ? new EditorDuelSaveService() : new JsonFileSaveService();
+#else
             SaveService = new JsonFileSaveService();
+#endif
             LastSaveLoadResult = SaveService.LoadOrCreate();
+            GameSessionContext.SelectDroid(RoundFighterRig.PlayableId(SaveService.Current.inventory.selectedSpecies));
             Localization = new JsonLocalizationService(SaveService.Current.settings.languageCode);
             LocalizationRuntime.Service = Localization;
             Economy = new EconomyService(SaveService.Current);
@@ -101,7 +162,7 @@ namespace Game.App
             BattleRewards = new BattleRewardService(Economy);
             RepeatableBattleRewards = new RepeatableBattleRewardService(SaveService.Current, BattleRewards);
             ActivityProgress = new ActivityProgressService(SaveService.Current);
-            IsFirstLoginToday = ActivityProgress.RecordLogin();
+            IsDailyLoginTerminalPending |= ActivityProgress.RecordLogin();
             var loginPeriod = SaveService.Current.activity.dailyPeriodStartUtcTicks;
             Economy.Grant(
                 200,
@@ -126,12 +187,18 @@ namespace Game.App
             PremiumStatus = new NoOpPremiumStatusService();
             Matchmaking = new LocalPvpMatchmakingService();
             InitializeRuntimeContent();
-            Game.Core.BattleFeedbackBridge.Sink = new AppBattleFeedbackSink(Audio);
+            GameSessionContext.AdminModeEnabled = () => IsAdminModeEnabled;
+            Game.Core.BattleFeedbackBridge.Sink = new AppBattleFeedbackSink(Audio,
+                () => UnityEngine.Application.isMobilePlatform && SaveService.Current.settings.vibrationEnabled,
+                UnityEngine.Handheld.Vibrate);
             Game.Core.Battle.BattleHudFactoryBridge.Factory = new Game.UI.Battle.BattleHudViewFactory();
             Game.Core.Battle.BattleSettingsBridge.OpenHandler =
                 (onClosed, onRestart, onMenu) => SettingsScreenController.Open(onClosed, onRestart, onMenu);
             Game.Data.Save.WeaponProgressionBridge.Resolver =
                 weaponId => SaveService.Current.inventory.GetOrCreateWeaponProgress(weaponId);
+            Game.Data.Save.WeaponProgressionBridge.EquippedGearResolver = () =>
+                (string[])SaveService.Current.inventory.portalGear.LoadoutFor(
+                    RoundFighterRig.PlayableId(GameSessionContext.SelectedDroidId)).Clone();
             Game.Data.Save.WeaponProgressionBridge.UnlockedResolver = Inventory.IsWeaponUnlocked;
             Game.Core.BattleRewardBridge.WeaponBlueprintsGranted =
                 (amount, sourceType, sourceId) => GrantWeaponBlueprintReward(amount, sourceType, sourceId);
@@ -204,6 +271,10 @@ namespace Game.App
             }
 
             SaveService.Current.settings.adminModeEnabled = enabled;
+            if (!enabled)
+            {
+                GameSessionContext.SelectDroid(RoundFighterRig.PlayableId(SaveService.Current.inventory.selectedSpecies));
+            }
             Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel = enabled;
             SaveService.Save(SaveService.Current);
         }
@@ -230,7 +301,7 @@ namespace Game.App
             ICloudSyncService cloudSync,
             IRemoteConfigService remoteConfig)
         {
-            if (!IsInitialized)
+            if (!IsInitialized || EditorDuelScenario.IsActive)
             {
                 return;
             }
@@ -300,6 +371,7 @@ namespace Game.App
 
         private static void SubscribeActivityProgressToAds()
         {
+            _shopAd = default;
             if (_activityAdsSource != null)
             {
                 _activityAdsSource.RewardedAdCompleted -= OnRewardedAdCompleted;
@@ -338,6 +410,7 @@ namespace Game.App
             Game.Core.BattleActivityBridge.BattleFinished = (playerWon, isStoryBattle, isArenaBattle) =>
             {
                 ActivityProgress.RecordBattleFinished(playerWon, isStoryBattle, isArenaBattle);
+                Session.RecordBossResult(playerWon);
                 if (playerWon && isStoryBattle)
                 {
                     ActivityProgress.RecordStoryMissionCompleted();
@@ -348,39 +421,85 @@ namespace Game.App
 
         private static void OnRewardedAdCompleted(string placementId)
         {
+            var save = SaveService?.Current;
+            if (save == null)
+                return;
+
+            bool isShopAd = placementId?.StartsWith(ShopAdPlacementPrefix, StringComparison.Ordinal) == true;
+            var reward = _shopAd;
+            if (isShopAd)
+            {
+                if (reward.Id != placementId || reward.Save != save)
+                    return;
+                _shopAd = default;
+            }
+
+            var now = DateTime.UtcNow;
+            if (AdDailyLimitReached(save, now))
+            {
+                Analytics?.TrackEvent("rewarded_ad_denied.DailyCapReached");
+                return;
+            }
+
             var decision = RewardedAdsPolicy?.TryClaim(
                 RewardedAdBenefit.Generic,
                 placementId,
                 false,
                 false,
-                DateTime.UtcNow);
+                now);
             if (decision.HasValue && !decision.Value.Allowed)
             {
                 Analytics?.TrackEvent($"rewarded_ad_denied.{decision.Value.Denial}");
                 return;
             }
 
+            var activity = save.activity;
+            if (activity.rewardedAdUtcDayTicks != now.Date.Ticks)
+            {
+                activity.rewardedAdUtcDayTicks = now.Date.Ticks;
+                activity.rewardedAdCompletions = 0;
+            }
+            activity.rewardedAdCompletions++;
+
+            if (isShopAd)
+            {
+                switch (reward.Currency)
+                {
+                    case ShopAdCurrency.Coins:
+                        Economy.Grant(reward.Amount, "reward.shop", "coins", reward.Id);
+                        break;
+                    case ShopAdCurrency.ArenaTokens:
+                        save.economy.arenaGlory += reward.Amount;
+                        break;
+                    case ShopAdCurrency.DungeonDarkMatter:
+                        save.economy.dungeonDarkMatter += reward.Amount;
+                        break;
+                }
+            }
+
             ActivityProgress?.RecordRewardedAdCompleted();
-            SaveService?.Save(SaveService.Current);
-            Analytics?.TrackEvent($"rewarded_ad_completed.{placementId}");
+            SaveService.Save(save);
+            if (isShopAd)
+                ShopAdRewardGranted?.Invoke();
+            Analytics?.TrackEvent(isShopAd
+                ? $"rewarded_ad_completed.shop.{reward.Currency}"
+                : $"rewarded_ad_completed.{placementId}");
         }
 
         private static CloudSaveSyncCoordinator _cloudSyncCoordinator;
 
-        /// <summary>
-        /// True only once per app session, the first time the menu checks after
-        /// launch. Consuming it prevents the daily rewards screen from popping up
-        /// again every time the menu scene reloads (e.g. after returning from battle).
-        /// </summary>
-        public static bool TryConsumeFirstLoginToday()
+        // The editor can retain static services when Play Mode starts without a domain reload.
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void PrepareDailyLoginTerminalForLaunch()
         {
-            if (!IsFirstLoginToday)
-            {
-                return false;
-            }
+            IsDailyLoginTerminalPending = PreviewDailyLoginTerminalOnEveryLaunch;
+        }
 
-            IsFirstLoginToday = false;
-            return true;
+        internal static bool TryConsumeDailyLoginTerminal()
+        {
+            var pending = IsDailyLoginTerminalPending;
+            IsDailyLoginTerminalPending = false;
+            return pending;
         }
 
         public static bool TryConsumePendingLoadoutReview()

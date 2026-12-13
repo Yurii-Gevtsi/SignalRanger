@@ -1,8 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using Game.Core;
-using Game.Core.Localization;
-using Game.Progression.Missions;
 using Game.UI;
 using TMPro;
 using UnityEngine;
@@ -19,15 +16,6 @@ namespace Game.App
         private const float MinimumDisplaySeconds = 0.85f;
 
         private static readonly Color TextShadowColor = new(0.02f, 0.03f, 0.05f, 0.92f);
-        // TMP wraps by rendered glyph width rather than by a language-specific
-        // character count, so every supported language uses the same card layout.
-        private static readonly Vector2 MissionDescriptionPosition = new(-420f, 270f);
-        private static readonly Vector2 MissionDescriptionSize = new(590f, 150f);
-        private static readonly Vector2 MissionCardPosition = new(-420f, 245f);
-        private static readonly Vector2 MissionCardSize = new(720f, 480f);
-        private static readonly Vector2 MissionRewardRowPosition = new(-640f, 160f);
-        private static readonly Vector2 MissionRewardIconSize = new(53f, 53f);
-        private static readonly Vector2 MissionRewardValueSize = new(86f, 53f);
         private static readonly Vector2 LoaderPosition = new(0f, -400f);
         private static readonly Vector2 LoaderSize = new(224f, 224f);
         private static readonly Vector2 PercentSize = new(210f, 100f);
@@ -57,7 +45,7 @@ namespace Game.App
 
         public void InitializeForPreview(string sceneName)
         {
-            Build(sceneName);
+            Build();
             SetProgress(0f);
         }
 
@@ -72,7 +60,7 @@ namespace Game.App
             var root = new GameObject("Loading Screen");
             DontDestroyOnLoad(root);
             _active = root.AddComponent<LoadingScreenController>();
-            _active.Build(sceneName);
+            _active.Build();
             return _active;
         }
 
@@ -87,7 +75,7 @@ namespace Game.App
             UpdatePercentText();
         }
 
-        private void Build(string sceneName)
+        private void Build()
         {
             if (_whiteSprite == null)
             {
@@ -110,23 +98,6 @@ namespace Game.App
             var backgroundIndex = UnityEngine.Random.Range(1, BackgroundCount + 1);
             CreateImage("Loading Background", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero, backgroundIndex.ToString(), false);
-
-            var missionDescription = ResolveMissionDescription(sceneName);
-            CreateImage("Mission Description Card", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), MissionCardSize, MissionCardPosition, "UI/Common/card2", false);
-            var description = CreateText("Mission Description", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), MissionDescriptionSize, MissionDescriptionPosition, 27,
-                TextAlignmentOptions.TopLeft, missionDescription, GameTextRole.Body);
-            // Keep the intended 27 pt mission text. Longer localized copy wraps by
-            // its rendered width into the available lines instead of shrinking.
-            description.enableAutoSizing = false;
-            description.textWrappingMode = TextWrappingModes.Normal;
-            description.overflowMode = TextOverflowModes.Truncate;
-
-            if (sceneName == GameSceneNames.Battle && AppServices.IsInitialized && AppServices.Session?.SelectedMission != null)
-            {
-                CreateMissionRewardRow(root, AppServices.Session.SelectedMission);
-            }
 
             _loaderRing = CreateImage("Loading Ring", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), LoaderSize, LoaderPosition, "loader3", true);
@@ -185,64 +156,6 @@ namespace Game.App
 
             var progress = forcedProgress ?? _displayProgress;
             _percentText.text = $"{Mathf.RoundToInt(Mathf.Clamp01(progress) * 100f)}%";
-        }
-
-        private static string ResolveMissionDescription(string sceneName)
-        {
-            if (sceneName == GameSceneNames.Battle && AppServices.IsInitialized)
-            {
-                var mission = AppServices.Session?.SelectedMission;
-                if (mission != null)
-                {
-                    return GameText.Localized(mission.DescriptionKey, mission.Description);
-                }
-            }
-
-            if (sceneName == GameSceneNames.Battle)
-            {
-                return GameText.Tip("trainingMission", string.Empty);
-            }
-
-            if (sceneName == GameSceneNames.Menu)
-            {
-            return GameText.Tip("returnBaseDescription", string.Empty);
-            }
-
-            return GameText.Tip("loadingDescription", string.Empty);
-        }
-
-        private void CreateMissionRewardRow(Transform parent, MissionDefinition mission)
-        {
-            var reward = mission.Reward;
-            CreateMissionReward(parent, "Loading Mission Coins", "UI/Shop/coin", reward.softCurrency,
-                MissionRewardRowPosition, SciFiTextStyle.GoldText);
-            CreateMissionReward(parent, "Loading Mission Crystals", "UI/Menu/Rewards/Icons/reward_crystal", reward.blueprints,
-                MissionRewardRowPosition + new Vector2(195f, 0f), SciFiTextStyle.CyanText);
-
-            var experience = CreateText("Loading Mission Experience Label", parent, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(72f, 53f),
-                MissionRewardRowPosition + new Vector2(355f, 0f), 36, TextAlignmentOptions.MidlineLeft,
-                GameText.CampaignExperienceAbbreviation(), GameTextRole.Body);
-            experience.fontWeight = FontWeight.Bold;
-            experience.color = new Color(1f, 0.25f, 0.2f, 1f);
-
-            var experienceAmount = CreateText("Loading Mission Experience Amount", parent, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), MissionRewardValueSize,
-                MissionRewardRowPosition + new Vector2(425f, 0f), 24, TextAlignmentOptions.MidlineLeft,
-                reward.commanderExperience.ToString(), GameTextRole.Body);
-            experienceAmount.color = SciFiTextStyle.MainText;
-        }
-
-        private void CreateMissionReward(Transform parent, string name, string iconResource, int amount, Vector2 position, Color color)
-        {
-            var icon = CreateImage(name + " Icon", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), MissionRewardIconSize, position, iconResource, true);
-            icon.GetComponent<Image>().color = color;
-
-            var value = CreateText(name + " Amount", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), MissionRewardValueSize, position + new Vector2(62f, 0f), 24,
-                TextAlignmentOptions.MidlineLeft, amount.ToString(), GameTextRole.Body);
-            value.color = SciFiTextStyle.MainText;
         }
 
         private RectTransform CreateImage(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,

@@ -21,11 +21,11 @@ namespace Game.App
     public sealed class DuelScreenController : MonoBehaviour
     {
         private static readonly Color OverlayColor = new(0.04f, 0.06f, 0.08f, 0.92f);
-        private static readonly Vector2 PanelSize = new(880f, 1220f);
-        private static readonly Vector4 CardSliceBorder = new(220f, 220f, 220f, 220f);
+        private static readonly Vector2 PanelSize = new(880f, 960f);
 
         private Sprite _whiteSprite;
         private Action _onClosed;
+        private IMatchmakingService _matchmaking;
         private MatchmakingRequest _request;
         private PvpBattleSetup _setup;
         private bool _searching;
@@ -53,10 +53,7 @@ namespace Game.App
 
         private void OnDestroy()
         {
-            if (_searching)
-            {
-                AppServices.Matchmaking?.CancelSearch();
-            }
+            CancelMatchmaking();
         }
 
         private void Update()
@@ -66,16 +63,10 @@ namespace Game.App
                 return;
             }
 
-            var matchmaking = AppServices.Matchmaking;
-            if (matchmaking == null)
-            {
-                return;
-            }
-
-            matchmaking.Tick(Time.unscaledDeltaTime);
+            _matchmaking.Tick(Time.unscaledDeltaTime);
             if (_searching && _statusText != null)
             {
-                _statusText.text = GameText.DuelSearching(Mathf.FloorToInt(matchmaking.SearchElapsedSeconds));
+                _statusText.text = GameText.DuelSearching(Mathf.FloorToInt(_matchmaking.SearchElapsedSeconds));
             }
         }
 
@@ -89,9 +80,8 @@ namespace Game.App
 
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080f, 1920f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             canvasObject.AddComponent<GraphicRaycaster>();
 
             var root = canvasObject.transform;
@@ -102,20 +92,19 @@ namespace Game.App
 
             var panel = CreateSlicedPanel("Duel Panel", root, PanelSize, Vector2.zero);
 
-            CreateText("Title", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(700f, 90f), new Vector2(0f, -120f), 52, TextAlignmentOptions.Center,
-                GameText.DuelTitle(), GameTextRole.DisplayTitle);
+            GlassMenuHeader.Create(root, "Duel", GameText.DuelTitle(), Close)
+                .BindCommanderBalances("Duel Coins", "Duel Premium", _resourceInfoPopup, () => ShopScreenController.Open(null));
             _statusText = CreateText("Status", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(700f, 120f), new Vector2(0f, -240f), 28, TextAlignmentOptions.Center, string.Empty);
+                new Vector2(700f, 98f), new Vector2(0f, -168f), 28, TextAlignmentOptions.Center, string.Empty);
 
             _opponentText = CreateText("Opponent", panel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(700f, 380f), new Vector2(0f, -380f), 26, TextAlignmentOptions.Top, string.Empty);
+                new Vector2(700f, 320f), new Vector2(0f, -280f), 26, TextAlignmentOptions.Top, string.Empty);
 
-            _startButton = CreateImageButton("Start", panel.transform, "UI/Shop/btn_green", new Vector2(0f, -520f),
+            _startButton = CreateImageButton("Start", panel.transform, GlassUiStyle.Button, 248f,
                 GameText.EnterBattle(), StartDuel);
             _startButton.gameObject.SetActive(false);
 
-            CreateImageButton("Back", panel.transform, "UI/Shop/btn_blue", new Vector2(0f, -660f),
+            CreateImageButton("Back", panel.transform, GlassUiStyle.Button, 112f,
                 GameText.Back, Close);
 
             if (AppServices.Session == null || !AppServices.Session.AreRepeatableModesUnlocked)
@@ -129,8 +118,9 @@ namespace Game.App
 
         private void StartSearch()
         {
-            var matchmaking = AppServices.Matchmaking;
-            if (matchmaking == null)
+            // Online sign-in can replace the global adapter while this request is running.
+            _matchmaking = AppServices.Matchmaking;
+            if (_matchmaking == null)
             {
                 _statusText.text = GameText.DuelUnavailable();
                 return;
@@ -139,11 +129,16 @@ namespace Game.App
             _request = AppServices.Session.CreateMatchmakingRequest();
             _searching = true;
             _statusText.text = GameText.DuelSearching(0);
-            matchmaking.FindOpponent(_request, OnMatchmakingCompleted);
+            _matchmaking.FindOpponent(_request, OnMatchmakingCompleted);
         }
 
         private void OnMatchmakingCompleted(MatchmakingResult result)
         {
+            if (!_searching)
+            {
+                return;
+            }
+
             _searching = false;
             if (!result.Matched)
             {
@@ -205,22 +200,28 @@ namespace Game.App
                 return;
             }
 
+            _startButton.interactable = false;
+            // The battle owns the matched session once the player commits to it.
+            _matchmaking = null;
             _onClosed = null;
             AppServices.SceneLoader.Load(GameSceneNames.Battle);
         }
 
         private void Close()
         {
-            if (_searching)
-            {
-                AppServices.Matchmaking?.CancelSearch();
-                _searching = false;
-            }
-
+            CancelMatchmaking();
             var callback = _onClosed;
             _onClosed = null;
             Destroy(gameObject);
             callback?.Invoke();
+        }
+
+        private void CancelMatchmaking()
+        {
+            var matchmaking = _matchmaking;
+            _matchmaking = null;
+            _searching = false;
+            matchmaking?.CancelSearch();
         }
 
         private Image CreateSlicedPanel(string name, Transform parent, Vector2 size, Vector2 position)
@@ -228,12 +229,7 @@ namespace Game.App
             var rect = CreateRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), size, position);
             var image = rect.gameObject.AddComponent<Image>();
-            var texture = Resources.Load<Texture2D>("UI/Common/rect_card");
-            image.sprite = texture != null
-                ? Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-                    new Vector2(0.5f, 0.5f), 100f, 0u, SpriteMeshType.FullRect, CardSliceBorder)
-                : _whiteSprite;
-            image.type = Image.Type.Sliced;
+            GlassUiStyle.ApplyFrame(image);
             image.raycastTarget = true;
             return image;
         }
@@ -248,11 +244,12 @@ namespace Game.App
             return image;
         }
 
-        private Button CreateImageButton(string name, Transform parent, string resourcePath, Vector2 position,
+        private Button CreateImageButton(string name, Transform parent, string resourcePath, float bottomOffset,
             string label, Action onClick)
         {
-            var rect = CreateRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(360f, 120f), position);
+            var bottomCenter = new Vector2(0.5f, 0f);
+            var rect = CreateRect(name, parent, bottomCenter, bottomCenter,
+                new Vector2(0.5f, 0.5f), new Vector2(360f, 120f), new Vector2(0f, bottomOffset));
             var image = rect.gameObject.AddComponent<Image>();
             var texture = Resources.Load<Texture2D>(resourcePath);
             image.sprite = texture != null

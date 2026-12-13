@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 248eee57d16cedf45979b74acbd707cf, type: 3}
+  m_Name: arena.quarry-miner
+  m_EditorClassIdentifier:
+  _arenaId: arena.quarry-miner
+  _displayName:
+  _cameraPosition: {x: 0, y: 0, z: -10}
+  _cameraSize: 8.27051
+  _playerSpawn: {x: -0.210938, y: -5.47559}
+  _playerSpawnBelowAnchor: 1
+  _opponentSpawn: {x: 6.22266, y: 4.40332}
+  _terrainBlocks: []
+  _spriteSurfaces:
+  - _instanceId: quarry_west_flank
+    _visualResourcePath: Visuals/Arenas/QuarryMiner/west_flank_visual
+    _maskResourcePath: Visuals/Arenas/QuarryMiner/west_flank_mask
+    _position: {x: -18.3516, y: -2.31152}
+    _scale: 4.5
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: quarry_west
+    _visualResourcePath: Visuals/Arenas/QuarryMiner/west_visual
+    _maskResourcePath: Visuals/Arenas/QuarryMiner/west_mask
+    _position: {x: -10.916, y: -2.13574}
+    _scale: 4.5
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: quarry_central_west
+    _visualResourcePath: Visuals/Arenas/QuarryMiner/central_west_visual
+    _maskResourcePath: Visuals/Arenas/QuarryMiner/central_west_mask
+    _position: {x: -3.57715, y: -2.44336}
+    _scale: 4.5
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: quarry_central_east
+    _visualResourcePath: Visuals/Arenas/QuarryMiner/central_east_visual
+    _maskResourcePath: Visuals/Arenas/QuarryMiner/central_east_mask
+    _position: {x: 3.49805, y: -2.12695}
+    _scale: 4.5
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: quarry_east
+    _visualResourcePath: Visuals/Arenas/QuarryMiner/east_visual
+    _maskResourcePath: Visuals/Arenas/QuarryMiner/east_mask
+    _position: {x: 10.8545, y: -2.11816}
+    _scale: 4.5
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: quarry_east_flank
+    _visualResourcePath: Visuals/Arenas/QuarryMiner/east_flank_visual
+    _maskResourcePath: Visuals/Arenas/QuarryMiner/east_flank_mask
+    _position: {x: 18.3516, y: -2.0918}
+    _scale: 4.5
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: quarry_ore_cart
+    _visualResourcePath: Visuals/Arenas/QuarryMiner/ore_cart_visual
+    _maskResourcePath: Visuals/Arenas/QuarryMiner/ore_cart_mask
+    _position: {x: 12.9375, y: -3.91992}
+    _scale: 4.5
+    _sortingOrder: -4
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  _initialMineSites:
+  - {x: -16.2598, y: -2.36426}
+  - {x: 6.53906, y: -2.59277}
+  - {x: -2.6543, y: -2.87402}
+  _reserveMineSites:
+  - {x: -6.75, y: -1.16895}
+  - {x: 7.45312, y: -3.89355}
+  _limitZoomOutToSpriteBounds: 0
+  _spriteArenaVerticalAnchor: 0
+  _spriteArenaVerticalScreenOffset: 0
+  _lockCameraAtZoomOutLimit: 0

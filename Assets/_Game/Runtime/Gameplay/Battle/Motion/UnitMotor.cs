@@ -40,8 +40,14 @@ namespace Game.Gameplay.Battle.Motion
         private const int SideSnagRecoveryLateralCells = 3;
         // Lateral offset of the outer foot/edge samples, as a fraction of half width.
         private const float BodySampleSpread = 0.7f;
-        // Ground-support columns across the body, as fractions of half width.
-        private static readonly float[] FootColumnOffsets = { -1f, -BodySampleSpread, 0f, BodySampleSpread, 1f };
+        // The stance fits inside the body. Flanks can hit walls but cannot hold the unit up.
+        private const float FootSampleSpread = .48f;
+        private const float ReverseLiftPhase = .28f;
+        private const float ReverseDriftFraction = .06f;
+        // SmoothStep has a peak derivative of 1.5 at the midpoint of its ramp.
+        internal const float ReverseJumpPeakSpeedFactor = ReverseDriftFraction +
+            (1f - ReverseDriftFraction) * 1.5f / (1f - ReverseLiftPhase);
+        private static readonly float[] FootColumnOffsets = { -FootSampleSpread, 0f, FootSampleSpread };
 
         private readonly TerrainGrid _terrain;
         private readonly UnitMotionProfile _profile;
@@ -50,6 +56,8 @@ namespace Game.Gameplay.Battle.Motion
         private float _climbDebt;
         private float _jumpElapsed;
         private float _jumpDuration;
+        private float _reverseJumpSpeed;
+        private bool _reverseJump;
         private bool _hasRope;
         private Vector2 _ropeAnchor;
         private float _ropeLength;
@@ -83,6 +91,8 @@ namespace Game.Gameplay.Battle.Motion
 
         /// <summary>True only for a player or bot initiated jump, not a fall or knockback.</summary>
         public bool IsJumping { get; private set; }
+        public int BackflipStartFacing { get; private set; }
+        public float JumpProgress => IsJumping && _jumpDuration > 0 ? Mathf.Clamp01(_jumpElapsed / _jumpDuration) : 0;
         public bool HasRope => _hasRope;
         public bool IsHovering => _hovering;
 
@@ -136,6 +146,11 @@ namespace Game.Gameplay.Battle.Motion
             {
                 return false;
             }
+
+            var footY = Position.y - _profile.HalfHeight - _terrain.CellSize.y * .5f;
+            var stanceWidth = _profile.HalfWidth * FootSampleSpread;
+            if (!_terrain.IsSolidWorld(new Vector2(Position.x - stanceWidth, footY)) &&
+                !_terrain.IsSolidWorld(new Vector2(Position.x + stanceWidth, footY))) return false;
 
             var probeDelta = _terrain.CellSize.x / _profile.WalkSpeed + 0.0001f;
             return CanWalkOneStep(-1, probeDelta) || CanWalkOneStep(1, probeDelta);
@@ -266,12 +281,42 @@ namespace Game.Gameplay.Battle.Motion
         /// Converts the archetype's designed jump arc (distance + apex height on
         /// flat ground) into a launch velocity and hands control to physics.
         /// </summary>
-        public void StartJump(float horizontalDistance, float apexHeight)
+        public bool TouchesWall(int side)
         {
+            float x = Position.x + side * (_profile.HalfWidth + _terrain.CellSize.x);
+            return _terrain.IsSolidWorld(new Vector2(x, Position.y)) ||
+                   _terrain.IsSolidWorld(new Vector2(x, Position.y - _profile.HalfHeight * .6f));
+        }
+
+        public bool TrySpeciesStep(Vector2 displacement)
+        {
+            // Each probe spans at most one terrain cell, even on very fine grids.
+            int steps = Mathf.Max(1, Mathf.CeilToInt(displacement.magnitude / Mathf.Min(_terrain.CellSize.x, _terrain.CellSize.y)));
+            var step = displacement / steps;
+            for (int i = 0; i < steps; i++)
+            {
+                if (IsBodyBlocked(Position + step)) return false;
+                Position += step;
+            }
+            return true;
+        }
+
+        public void SetAirVelocity(Vector2 velocity)
+        {
+            IsStable = false;
+            Velocity = velocity;
+        }
+
+        public void StartJump(float horizontalDistance, float apexHeight, int takeoffFacing = 0, bool animateBackflip = true)
+        {
+            _reverseJump = horizontalDistance * takeoffFacing < 0;
+            BackflipStartFacing = _reverseJump && animateBackflip ? takeoffFacing : 0;
             var height = Mathf.Max(0.15f, apexHeight);
             var verticalSpeed = Mathf.Sqrt(2f * _profile.Gravity * height);
             var flightTime = 2f * verticalSpeed / _profile.Gravity;
-            Velocity = new Vector2(horizontalDistance / flightTime, verticalSpeed);
+            float horizontalSpeed = horizontalDistance / flightTime;
+            _reverseJumpSpeed = _reverseJump ? horizontalSpeed : 0f;
+            Velocity = new Vector2(_reverseJump ? horizontalSpeed * ReverseDriftFraction : horizontalSpeed, verticalSpeed);
             IsStable = false;
             IsJumping = true;
             _jumpElapsed = 0f;
@@ -312,8 +357,7 @@ namespace Game.Gameplay.Battle.Motion
         /// <summary>
         /// A body wedged against a ledge corner can keep bouncing between blocked positions without ever falling
         /// or landing, which would hold the turn forever. A real flight or fall leaves a small area quickly; when an
-        /// airborne body has stayed inside one for too long it is put down on the nearest free spot that has
-        /// support (or, failing that, where it is).
+        /// airborne body has stayed inside one for too long it is put down on the nearest free spot that has support.
         /// </summary>
         private MotorStepOutcome GuardAgainstSnag(float deltaTime)
         {
@@ -370,7 +414,7 @@ namespace Game.Gameplay.Battle.Motion
                 }
             }
 
-            return Settle(Position);
+            return MotorStepOutcome.Airborne;
         }
 
         // A free fall leaves this area in about a quarter of a second and a jump arc in about half of one.
@@ -381,13 +425,21 @@ namespace Game.Gameplay.Battle.Motion
 
         private MotorStepOutcome StepAirborne(float deltaTime)
         {
-
+            var velocity = Velocity;
             if (IsJumping)
             {
+                float before = _jumpElapsed;
                 _jumpElapsed = Mathf.Min(_jumpDuration, _jumpElapsed + Mathf.Max(0f, deltaTime));
+                if (_reverseJumpSpeed != 0f && deltaTime > 0f)
+                {
+                    // Ease in the backward movement after lift-off. Integrate travel across the tick
+                    // so different step sizes preserve the designed horizontal reach.
+                    float easedTravel = ReverseTravelAt(_jumpElapsed) - ReverseTravelAt(before);
+                    velocity.x = _reverseJumpSpeed * (ReverseDriftFraction +
+                        (1f - ReverseDriftFraction) * easedTravel * _jumpDuration / deltaTime);
+                }
             }
 
-            var velocity = Velocity;
             if (_hasRope)
             {
                 velocity.x += _ropeHorizontalInput * _ropeSwingAcceleration * deltaTime;
@@ -438,6 +490,9 @@ namespace Game.Gameplay.Battle.Motion
 
             return MotorStepOutcome.Airborne;
         }
+
+        private float ReverseTravelAt(float elapsed) => Mathf.SmoothStep(0f, 1f,
+            Mathf.InverseLerp(ReverseLiftPhase, 1f, elapsed / _jumpDuration));
 
         private MotorStepOutcome StepHover(float deltaTime)
         {
@@ -557,8 +612,8 @@ namespace Game.Gameplay.Battle.Motion
             var stepHeight = _profile.WalkStepHeight;
 
             // Where would the feet stand at the next column? The highest
-            // footing within one step up or down, under any body column: the
-            // leading edge counts, so a stair lip catches the front foot the
+            // footing within one step up or down under the stance: the
+            // leading edge of the stance counts, so a stair lip catches the front foot the
             // same way it would block the body. Feet then snap exactly onto
             // the surface top, which keeps the body aligned to the grid no
             // matter how the last landing ended — flat ground can never read
@@ -574,6 +629,18 @@ namespace Game.Gameplay.Battle.Motion
             }
 
             var newFeetY = surfaceY + Skin;
+            var target = new Vector2(candidateX, newFeetY + _profile.HalfHeight);
+            if (IsBodyBlocked(target))
+            {
+                // A shoulder meets a step slightly before the feet do. Allow the
+                // leading edge to lift the body only when the stance still has ground.
+                float leadingX = candidateX + direction * _profile.HalfWidth;
+                if (!_terrain.TryFindSurfaceBelow(leadingX, feetY + stepHeight + Skin, stepHeight, out float lip) ||
+                    lip <= surfaceY) return WalkOutcome.Blocked;
+                newFeetY = lip + Skin;
+                target.y = newFeetY + _profile.HalfHeight;
+                if (IsBodyBlocked(target)) return WalkOutcome.Blocked;
+            }
 
             // Leaky-bucket slope rule: rising steeper than the walkable slope
             // accumulates debt, walking flat or downhill pays it back. A single
@@ -587,14 +654,6 @@ namespace Game.Gameplay.Battle.Motion
                 return WalkOutcome.Blocked;
             }
 
-            var target = new Vector2(candidateX, newFeetY + _profile.HalfHeight);
-            if (IsBodyBlocked(target))
-            {
-                // Standing on that footing leaves the body inside terrain: a
-                // wall taller than the step, or a gap shorter than the unit.
-                return WalkOutcome.Blocked;
-            }
-
             Position = target;
             _climbDebt = debt;
             return WalkOutcome.Moved;
@@ -602,7 +661,7 @@ namespace Game.Gameplay.Battle.Motion
 
         /// <summary>
         /// Finds the highest surface top below <paramref name="scanStartY"/>
-        /// under any of the five body columns (center, hips, edges) within
+        /// under any of the three stance columns within
         /// <paramref name="maxDrop"/>, mirroring <see cref="IsGrounded"/>.
         /// </summary>
         private bool TryFindFooting(float centerX, float scanStartY, float maxDrop, out float surfaceY)
@@ -628,7 +687,14 @@ namespace Game.Gameplay.Battle.Motion
         private MotorStepOutcome ResolveCollision(Vector2 previous)
         {
             var falling = Velocity.y <= 0f;
-            if (!falling && IsBottomBlocked(Position) && !IsTopBlocked(Position))
+            var verticalOnly = new Vector2(previous.x, Position.y);
+            if (!falling && _reverseJump && !IsTopBlocked(Position) && !IsBodyBlocked(verticalOnly))
+            {
+                // A reverse jump can rise along a nearby wall until the feet clear its lip.
+                Position = verticalOnly;
+                return MotorStepOutcome.Airborne;
+            }
+            if (!falling && IsBottomBlocked(previous) && IsBottomBlocked(Position) && !IsTopBlocked(Position))
             {
                 // Launching with feet still clipped into the surface (jump or
                 // knockback from a slope): surface out and keep flying.
@@ -649,6 +715,7 @@ namespace Game.Gameplay.Battle.Motion
 
             if (falling && IsBottomBlocked(Position))
             {
+                _reverseJumpSpeed = 0f;
                 // Soft ground contact: crawl up out of the surface and settle.
                 var lifted = Position;
                 var lift = 0f;
@@ -688,6 +755,7 @@ namespace Game.Gameplay.Battle.Motion
 
             if (!falling && IsTopBlocked(Position))
             {
+                _reverseJumpSpeed = 0f;
                 // Ceiling: reflect downwards, keep horizontal motion.
                 Position = previous;
                 Velocity = new Vector2(Velocity.x, -Mathf.Abs(Velocity.y) * _profile.BounceDampingY);
@@ -696,7 +764,6 @@ namespace Game.Gameplay.Battle.Motion
 
             // Side hit (or an overhang snag): never hang on it — revert the
             // horizontal motion, dampen, and keep falling past it.
-            var verticalOnly = new Vector2(previous.x, Position.y);
             if (!IsBodyBlocked(verticalOnly))
             {
                 Position = verticalOnly;
@@ -797,15 +864,17 @@ namespace Game.Gameplay.Battle.Motion
 
         private MotorStepOutcome Settle(Vector2 position)
         {
-            if (_hasRope)
+            var snapped = SnapFeetToSurface(position);
+            if (_hasRope || !IsGrounded(snapped))
             {
                 Position = position;
                 IsStable = false;
                 IsJumping = false;
                 ResetJumpPhase();
+                if (!_hasRope) Velocity = new Vector2(Velocity.x, Mathf.Min(Velocity.y, -MinimumFallingSpeed));
                 return MotorStepOutcome.Airborne;
             }
-            Position = SnapFeetToSurface(position);
+            Position = snapped;
             Velocity = Vector2.zero;
             IsStable = true;
             IsJumping = false;
@@ -816,6 +885,9 @@ namespace Game.Gameplay.Battle.Motion
 
         private void ResetJumpPhase()
         {
+            _reverseJump = false;
+            _reverseJumpSpeed = 0f;
+            BackflipStartFacing = 0;
             _jumpElapsed = 0f;
             _jumpDuration = 0f;
         }
@@ -860,6 +932,10 @@ namespace Game.Gameplay.Battle.Motion
             return IsBodyBlocked(snapped) ? position : snapped;
         }
 
+        internal bool CanStandAt(Vector2 center) => !IsBodyBlocked(center) && IsGrounded(center);
+        internal bool NeedsLift(int direction) =>
+            direction != 0 && IsBodyBlocked(Position + Vector2.right * (direction * _terrain.CellSize.x * 3f));
+
         private bool IsBodyBlocked(Vector2 center)
         {
             var halfWidth = _profile.HalfWidth;
@@ -881,8 +957,8 @@ namespace Game.Gameplay.Battle.Motion
         {
             var footY = center.y - _profile.HalfHeight;
             return _terrain.IsSolidWorld(new Vector2(center.x, footY))
-                || _terrain.IsSolidWorld(new Vector2(center.x - _profile.HalfWidth * BodySampleSpread, footY))
-                || _terrain.IsSolidWorld(new Vector2(center.x + _profile.HalfWidth * BodySampleSpread, footY));
+                || _terrain.IsSolidWorld(new Vector2(center.x - _profile.HalfWidth * FootSampleSpread, footY))
+                || _terrain.IsSolidWorld(new Vector2(center.x + _profile.HalfWidth * FootSampleSpread, footY));
         }
 
         private bool IsTopBlocked(Vector2 center)

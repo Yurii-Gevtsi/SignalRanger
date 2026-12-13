@@ -1,144 +1,146 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Game.App.Dungeon;
 using Game.Core.Localization;
 using Game.Data.Progression;
 using Game.Data.Save;
 using Game.Gameplay.Battle.Weapons;
+using Game.Economy;
 using Game.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace Game.App
 {
-    public sealed class ShopScreenController : MonoBehaviour
+    public sealed partial class ShopScreenController : MonoBehaviour
     {
         private const string ShopResourceRoot = "UI/Shop/";
+        private const string ShopChromeRoot = "UI/Generated/Shop/";
+        private const float CatalogFiltersTop = .975f;
         private const string WeaponResourceRoot = "UI/Weapons/";
-        private const string SelectedCarouselCardResource = "UI/Common/card_lighted";
         private const string ShopStatIconsResource = "UI/Menu/Architect/icons";
-        private const string CurrentWeaponCardResource = "UI/Common/rect_card";
-        private const float PhoneElementScale = 1.2f;
+        private const int Columns = 4;
+        private const int VisibleRows = 3;
+        private const float Gap = 18f;
+        private static readonly Color TextShadowColor = new(.02f, .03f, .05f, .9f);
+        private static readonly Vector2 Center = Vector2.one * .5f;
+        private static readonly string[] WeaponFilterKeys = { "shop.filterAll", "shop.filterEngineering", "shop.filterCombat" };
 
-        private static readonly Color TextShadowColor = new(0.02f, 0.03f, 0.05f, 0.9f);
-        private static readonly Color NormalSlotColor = new(0.72f, 0.82f, 0.92f, 0.88f);
-        private static readonly Color LockedLevelColor = SciFiTextStyle.WarningText;
-        private static readonly Color HologramColor = Color.white;
-        // Layout uses the Canvas reference resolution (1920 x 1080).
-        private static readonly Vector2 SettingsSize = new(104f, 104f);
-        private static readonly Vector2 SettingsPosition = new(-26f, -10f);
-        private static readonly Vector2 PreviewPosition = new(-35f, -18f);
-        private static readonly Vector2 DetailCardSize = new(754f, 750f);
-        private static readonly Vector2 DetailCardPosition = new(713f, 80f);
-        private static readonly Vector2 PurchaseButtonSize = new(300f, 78f);
-        private static readonly Vector2 PurchaseConfirmationButtonSize = new(324f, 132f);
-        private static readonly Vector2 PurchaseIconSize = new(60f, 60f);
-        private static readonly Vector2 CarouselArrowSize = new(200f, 250f);
-        private static readonly Vector2 CarouselArrowOffset = new(46f, 135f);
-        private static readonly Vector2 WeaponStripPosition = new(120f, -128f);
-        private static readonly Vector2 WeaponSlotSize = new(266f, 266f);
-        private static readonly Vector2 WeaponArtSize = new(170f, 170f);
-        private static readonly Vector2 ShopStatIconSize = new(50f, 50f);
-        private static readonly Vector2 PurchaseResourceIconSize = new(70f, 70f);
-        private static readonly Color ShopBarOuter = new Color32(0x12, 0x2F, 0x49, 0xFF);
-        private static readonly Color ShopBarTrack = new Color32(0x09, 0x34, 0x5D, 0xFF);
-        private static readonly Color ShopBarFill = new Color32(0x29, 0xD8, 0xFF, 0xFF);
-        private const float CarouselSpacing = 240f;
-        private const float CarouselStartCenter = -120f;
-        private const float CarouselEdgeAllowance = 100f;
-        private const int MinimumVisibleCarouselCards = 3;
-        private const int WeaponsPerPage = 7;
+        private enum Store { Core, Arena, Dungeon }
+        private enum Currency { Coins, Crystals, Glory, Trophies, DarkMatter, DungeonTokens }
+        private enum WeaponCategory { All, Engineering, Combat }
+
+        private readonly struct Price
+        {
+            public Price(Currency currency, int amount) => (Currency, Amount) = (currency, amount);
+            public Currency Currency { get; }
+            public int Amount { get; }
+        }
+
+        private sealed class Offer
+        {
+            public Store Source;
+            public WeaponDefinition Weapon;
+            public WeaponProgressionDefinition Progression;
+            public Sprite Art;
+            public Sprite CatalogArt;
+            public string Name;
+            public PortalGearSet Gear;
+            public int Slot;
+            public Price Primary;
+            public Price Secondary;
+
+            public bool Owned => Gear != null
+                ? Save.inventory.portalGear.Owns(Gear.id, Slot)
+                : AppServices.Inventory.IsWeaponUnlocked(Weapon.WeaponId);
+            public int RequiredLevel => Progression?.RequiredCommanderLevel ?? 1;
+        }
+
+        private readonly struct PaymentButton
+        {
+            public PaymentButton(Button button, Image icon, TMP_Text label, TMP_Text caption, Image lockIcon)
+                => (Button, Icon, Label, Caption, LockIcon) = (button, icon, label, caption, lockIcon);
+            public Button Button { get; }
+            public Image Icon { get; }
+            public TMP_Text Label { get; }
+            public TMP_Text Caption { get; }
+            public Image LockIcon { get; }
+        }
 
         private readonly Dictionary<string, Sprite> _sprites = new();
-        private readonly List<SlotView> _slots = new();
-        private readonly List<ShopWeaponItem> _items = new();
-
+        private readonly List<Offer> _offers = new();
+        private readonly List<(Offer Offer, RectTransform Status)> _cards = new();
+        private readonly Image[] _tabs = new Image[2];
+        private readonly Image[] _filters = new Image[EquipmentCategories.DisplayOrder.Length + 1];
+        private readonly Image[] _weaponFilters = new Image[3];
         private Sprite _whiteSprite;
         private Sprite _roundedBarSprite;
+        private WeaponDefinition[] _weapons;
+        private IEconomyService _economy;
         private Action _onClosed;
-        private RectTransform _previewRoot;
-        private Image _previewImage;
-        private TMP_Text _nameText;
-        private TMP_Text _descriptionText;
-        private TMP_Text _damageText;
-        private TMP_Text _usesText;
+        private RectTransform _safeBounds;
+        private RectTransform _catalogFrame;
+        private Image _adRewardIcon;
+        private TMP_Text _adRewardAmount;
+        private TMP_Text _watchAdLabel;
+        private RectTransform _filterStrip;
+        private RectTransform _weaponFilterStrip;
+        private Image _storeArtwork;
+        private RectTransform _catalogColumn;
+        private ScrollRect _scroll;
+        private GridLayoutGroup _grid;
+        private TMP_Text _empty;
+        private ResourceInfoPopupController _resourceInfoPopup;
+        private RectTransform _detailPanel;
+        private RectTransform _previewPanel;
+        private TMP_Text _backToCatalogLabel;
+        private VideoPlayer _videoPlayer;
+        private RenderTexture _videoTarget;
+        private TMP_Text _description;
+        private TMP_Text _detailStatus;
+        private RectTransform _statsSection;
         private ShopStatRow[] _ownedStats;
-        private GameObject _purchaseSectionRoot;
-        private Button _purchaseButton;
-        private TMP_Text _coinPriceText;
-        private TMP_Text _crystalPriceText;
+        private RectTransform _actions;
+        private PaymentButton _primaryButton;
+        private PaymentButton _secondaryButton;
         private GameObject _purchaseConfirmationRoot;
         private TMP_Text _purchaseConfirmationTitle;
-        private TMP_Text _purchaseConfirmationMessage;
-        private TMP_Text _confirmationCoinPriceText;
-        private TMP_Text _confirmationCrystalPriceText;
-        private Button _confirmationCoinButton;
-        private Button _confirmationCrystalButton;
-        private ResourceInfoPopupController _resourceInfoPopup;
-        private Button _leftArrowButton;
-        private Button _rightArrowButton;
-        private RectTransform _weaponStrip;
-        private int _selectedIndex;
-        private int _pageStart;
-        private Vector2 _carouselDragStart;
-        private float _carouselScroll;
-        private float _carouselDragStartScroll;
-        private int _visibleCarouselCount = WeaponsPerPage;
-        private bool _carouselDragMoved;
-        private bool _suppressNextCarouselClick;
+        private PaymentButton _confirmButton;
+        private Offer _selected;
+        private Price _pending;
+        private Store _store;
+        private bool _directDungeonEntry;
+        private RectTransform _screen;
+        private RectTransform _deck;
+        private RectTransform _catalog;
+        private WeaponCategory _weaponCategory;
+        private int _gearFilter = -1;
+        private Rect _safeArea;
+        private Vector2 _screenSize;
+        private Vector2 _shopCanvasSize;
+        private Vector2 _viewportSize;
+        private bool _buying;
 
-        private readonly struct ShopWeaponItem
-        {
-            public ShopWeaponItem(
-                WeaponDefinition definition,
-                string art,
-                string displayName,
-                int requiredLevel,
-                string description,
-                int coinPrice,
-                int crystalPrice)
-            {
-                Definition = definition;
-                Art = art;
-                DisplayName = displayName;
-                RequiredLevel = requiredLevel;
-                Description = description;
-                CoinPrice = coinPrice;
-                CrystalPrice = crystalPrice;
-            }
+        private static SaveData Save => AppServices.SaveService.Current;
 
-            public WeaponDefinition Definition { get; }
-            public string Art { get; }
-            public string DisplayName { get; }
-            public int RequiredLevel { get; }
-            public string Description { get; }
-            public int CoinPrice { get; }
-            public int CrystalPrice { get; }
-        }
-
-        private struct SlotView
-        {
-            public string WeaponId;
-            public Image Frame;
-            public RectTransform Weapon;
-            public TMP_Text Label;
-            public Image Lock;
-            public Image Purchased;
-        }
+        private void OnEnable() => Canvas.preWillRenderCanvases += RefreshGridLayout;
+        private void OnDisable() => Canvas.preWillRenderCanvases -= RefreshGridLayout;
 
         private sealed class ShopStatRow
         {
-            public RectTransform Row;
-            public Image Icon;
             public TMP_Text Label;
-            public Image Outer;
-            public Image Bar;
-            public Image Fill;
             public TMP_Text Value;
         }
 
-        public static void Open(Action onClosed)
+        public static void Open(Action onClosed) => Open(onClosed, directDungeonEntry: false);
+
+        internal static void OpenDungeonShop(Action onClosed) => Open(onClosed, directDungeonEntry: true);
+
+        private static void Open(Action onClosed, bool directDungeonEntry)
         {
             if (FindAnyObjectByType<ShopScreenController>() != null)
             {
@@ -146,75 +148,137 @@ namespace Game.App
             }
 
             var root = new GameObject("Shop Screen");
-            root.AddComponent<ShopScreenController>()._onClosed = onClosed;
+            root.SetActive(false);
+            var shop = root.AddComponent<ShopScreenController>();
+            shop._onClosed = onClosed;
+            shop._directDungeonEntry = directDungeonEntry;
+            root.SetActive(true);
         }
 
         private void Awake()
         {
-            _whiteSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
-            _roundedBarSprite = CreateRoundedRectSprite();
-            BuildItems();
+            _whiteSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), Center, 1f);
+            _economy = AppServices.Economy;
             Build();
-            SelectWeapon(0);
-            ApplyPage();
+            if (!_directDungeonEntry)
+                BuildTradingDeck();
+            BuildShopHeader();
+            if (_directDungeonEntry)
+                OpenCatalog(Store.Dungeon);
+            _economy.BalanceChanged += RefreshWallet;
+            AppServices.ShopAdRewardGranted += RefreshWallet;
+            if (AppServices.Localization != null)
+                AppServices.Localization.LanguageChanged += RefreshShopLanguage;
         }
 
-        private void BuildItems()
+        private void OnDestroy()
         {
-            var weapons = PrototypeWeaponLibrary.CreateAll();
-            for (var catalogIndex = 0; catalogIndex < WeaponProgressionCatalog.All.Count; catalogIndex++)
+            if (_economy != null)
+                _economy.BalanceChanged -= RefreshWallet;
+            AppServices.ShopAdRewardGranted -= RefreshWallet;
+            if (AppServices.Localization != null)
+                AppServices.Localization.LanguageChanged -= RefreshShopLanguage;
+            if (_weapons != null)
+                foreach (var weapon in _weapons)
+                    Destroy(weapon);
+            foreach (var sprite in _sprites.Values)
+                Destroy(sprite);
+            if (_roundedBarSprite != null)
             {
-                var progression = WeaponProgressionCatalog.All[catalogIndex];
-                if (!AppServices.IsAdminModeEnabled
-                    && !WeaponCatalogAvailability.IsVisibleInBaseShop(progression))
-                {
-                    continue;
-                }
+                Destroy(_roundedBarSprite.texture);
+                Destroy(_roundedBarSprite);
+            }
+            Destroy(_whiteSprite);
+            if (_videoTarget != null)
+            {
+                _videoTarget.Release();
+                Destroy(_videoTarget);
+            }
+        }
 
-                for (var weaponIndex = 0; weaponIndex < weapons.Length; weaponIndex++)
+        [Serializable] private sealed class CatalogCrop
+        {
+            public string name;
+            public float x, y, width, height;
+            public Rect Bounds => new Rect(x, y, width, height);
+        }
+        [Serializable] private sealed class CatalogCrops { public CatalogCrop[] entries; }
+
+        private Sprite CatalogSprite(Sprite source, Dictionary<string, Rect> crops)
+        {
+            if (!source || !crops.TryGetValue(source.texture.name, out var bounds)) return source;
+            var texture = source.texture;
+            var key = "Catalog/" + texture.name;
+            if (_sprites.TryGetValue(key, out var cached)) return cached;
+            var rect = Rect.MinMaxRect(Mathf.Round(bounds.xMin * texture.width), Mathf.Round(bounds.yMin * texture.height),
+                Mathf.Round(bounds.xMax * texture.width), Mathf.Round(bounds.yMax * texture.height));
+            var sprite = Sprite.Create(texture, rect, Center, 100f);
+            _sprites.Add(key, sprite);
+            return sprite;
+        }
+
+        private void BuildOffers()
+        {
+            var crops = new Dictionary<string, Rect>();
+            var framing = Resources.Load<TextAsset>("UI/Shop/catalog_art_bounds");
+            if (framing)
+                foreach (var crop in JsonUtility.FromJson<CatalogCrops>(framing.text).entries)
+                    crops[crop.name] = crop.Bounds;
+            _weapons = PrototypeWeaponLibrary.CreateAll();
+            foreach (var progression in WeaponProgressionCatalog.All)
+            {
+                var source = WeaponCatalogAvailability.GetSource(progression.WeaponId);
+                var store = source switch
                 {
-                    var weapon = weapons[weaponIndex];
-                    if (weapon == null || weapon.WeaponId != progression.WeaponId)
+                    WeaponAcquisitionSource.ArenaShop => Store.Arena,
+                    WeaponAcquisitionSource.DungeonShop => Store.Dungeon,
+                    _ => Store.Core
+                };
+                bool ownedStarter = source == WeaponAcquisitionSource.Starter && AppServices.Inventory.IsWeaponUnlocked(progression.WeaponId);
+                if (source != WeaponAcquisitionSource.CoreShop && store == Store.Core && !ownedStarter && !AppServices.IsAdminModeEnabled)
+                    continue;
+
+                var weapon = Array.Find(_weapons, entry => entry != null && entry.WeaponId == progression.WeaponId);
+                if (weapon == null)
+                    continue;
+
+                var progress = Save.inventory.weaponProgress.Find(entry => entry.weaponId == weapon.WeaponId);
+                var art = WeaponEvolutionIconResolver.ResolveCurrentIconResource(weapon.IconId, progression, progress);
+                var sprite = LoadSprite(art == "ion_shotgun" || art == "UI/Weapons/ion_shotgun" ? "UI/Generated/ion_catalog" : art, true);
+                _offers.Add(new Offer
+                {
+                    Source = store,
+                    Weapon = weapon,
+                    Progression = progression,
+                    Name = WeaponDisplayNames.Get(weapon.WeaponId),
+                    Art = sprite,
+                    CatalogArt = CatalogSprite(sprite, crops),
+                    Primary = store switch
                     {
-                        continue;
+                        Store.Arena => new Price(Currency.Glory, progression.ModeShopPrice),
+                        Store.Dungeon => new Price(Currency.DungeonTokens, progression.ModeShopPrice),
+                        _ => new Price(Currency.Coins, progression.CreditPrice)
+                    },
+                    Secondary = store switch
+                    {
+                        Store.Arena => new Price(Currency.Trophies, progression.ModeShopAlternatePrice),
+                        Store.Dungeon => new Price(Currency.DarkMatter, progression.ModeShopAlternatePrice),
+                        _ => new Price(Currency.Crystals, progression.PremiumPrice)
                     }
-
-                    var progress = AppServices.SaveService.Current.inventory.GetOrCreateWeaponProgress(weapon.WeaponId);
-                    var art = WeaponEvolutionIconResolver.ResolveCurrentIconResource(
-                        weapon.IconId, progression, progress);
-                    _items.Add(new ShopWeaponItem(
-                        weapon,
-                        art,
-                        WeaponDisplayNames.Get(weapon.WeaponId),
-                        progression.RequiredCommanderLevel,
-                        WeaponPresentationText.Describe(weapon),
-                        progression.CreditPrice,
-                        progression.PremiumPrice));
-                    break;
-                }
+                });
             }
-        }
 
-        private void Add(
-            IReadOnlyList<WeaponDefinition> weapons,
-            string weaponId,
-            string art,
-            string displayName,
-            int requiredLevel,
-            string description,
-            int coinPrice,
-            int crystalPrice)
-        {
-            for (var i = 0; i < weapons.Count; i++)
-            {
-                if (weapons[i] == null || weapons[i].WeaponId != weaponId)
+            foreach (var set in PortalGearCatalog.Current.sets)
+            foreach (var (slot, _, _, _) in EquipmentCategories.DisplayOrder)
+                _offers.Add(new Offer
                 {
-                    continue;
-                }
-
-                _items.Add(new ShopWeaponItem(weapons[i], art, displayName, requiredLevel, description, coinPrice, crystalPrice));
-                return;
-            }
+                    Source = Store.Dungeon,
+                    Gear = set,
+                    Slot = slot,
+                    Name = Text(PortalGearCatalog.NameKey(set.id, slot)),
+                    Art = PortalGearArt.Icon(PortalGearCatalog.Key(set.id, slot)),
+                    Primary = new Price(Currency.DungeonTokens, set.Price(slot))
+                });
         }
 
         private void Build()
@@ -224,1056 +288,1052 @@ namespace Game.App
             var canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 130;
-
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            // Landscape layout: match height so the canvas is always exactly 1080
-            // reference units tall. Phones wider than 16:9 (19.5:9 etc.) gain extra
-            // horizontal room instead of shrinking the vertical space, which kept
-            // the fixed-height details card from fitting between the bars.
             scaler.matchWidthOrHeight = 1f;
             canvasObject.AddComponent<GraphicRaycaster>();
 
-            var root = canvasObject.transform;
-            MenuScreenInputShield.Create(root, "Shop Input Shield");
-            _resourceInfoPopup = ResourceInfoPopupController.Create(root);
-            CreateImage("Shop Background", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, "shop_scr_light", false, null, false);
-
-            BuildTopBar(root);
-            BuildPreview(root);
-            BuildDetails(root);
-            BuildWeaponStrip(root);
+            _screen = (RectTransform)canvasObject.transform;
+            MenuScreenInputShield.Create(_screen, "Shop Input Shield");
         }
 
-        private void BuildTopBar(Transform root)
+        private void OpenCatalog(Store store)
         {
-            var saveData = AppServices.SaveService.Current;
-            var softCurrency = Mathf.Max(0, saveData?.economy.softCurrency ?? 0);
-            var premiumCurrency = Mathf.Max(0, saveData?.economy.premiumCurrency ?? 0);
-
-            var backButton = CreateImageButton("Back Button", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(118f, 118f), new Vector2(30f, 0f), "back_btn", Close);
-            EnlargeForPhone(backButton);
-
-            var titlePanel = CreateImage("Shop Title Panel", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(560f, 110f), new Vector2(128f, 0f), "info_panel", true, null, false);
-            EnlargeForPhone(titlePanel);
-            CreateText("Shop Title", titlePanel.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(-60f, -12f), new Vector2(-70f, 0f), 38, TextAlignmentOptions.Center, GameText.ShopTitle(), GameTextRole.DisplayTitle);
-            MenuPlayerLevelPanel.Create(root, "Shop Player Level Panel", new Vector2(0f, 10f), new Vector2(520f, 172f));
-
-            var coins = CreateImage("Coins Panel", root, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(372f, 155f), new Vector2(-486f, 0f), "Coin_panel", true, null, false);
-            _resourceInfoPopup.BindResourceIcon(coins.GetComponent<Image>(), ResourceInfoKind.Coins);
-            var coinsValue = CreateText("Coins Value", coins.transform, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center, softCurrency.ToString(), GameTextRole.CurrencyGold);
-            CurrencyBalanceText.Bind(coinsValue, false);
-
-            var premium = CreateImage("Premium Panel", root, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(372f, 155f), new Vector2(-166f, 0f), "vip_coins_panel", true, null, false);
-            _resourceInfoPopup.BindResourceIcon(premium.GetComponent<Image>(), ResourceInfoKind.Crystals);
-            var premiumValue = CreateText("Premium Value", premium.transform, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center, premiumCurrency.ToString(), GameTextRole.CurrencyCrystal);
-            CurrencyBalanceText.Bind(premiumValue, true);
-
-            var settingsButton = CreateImageButton("Settings Button", root, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                SettingsSize, SettingsPosition, "settings_btn", () => SettingsScreenController.Open(null));
-            EnlargeForPhone(settingsButton);
-        }
-
-        private void BuildPreview(Transform root)
-        {
-            _previewRoot = CreateRect("Weapon Preview Root", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(620f, 520f), PreviewPosition);
-
-            _previewImage = CreateImage("Selected Weapon", _previewRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(470f, 470f), new Vector2(0f, 62f), "bazooka", true, HologramColor, false)
-                .GetComponent<Image>();
-        }
-
-        private void BuildDetails(Transform root)
-        {
-            var card = CreateImage("Weapon Details", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                DetailCardSize, DetailCardPosition, CurrentWeaponCardResource, false, Color.white, false);
-
-            _nameText = CreateText("Weapon Name", card.transform,
-                new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.89f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.Center, string.Empty, GameTextRole.DisplayTitle);
-            _nameText.enableAutoSizing = true;
-            _nameText.fontSizeMin = 24f;
-            _nameText.fontSizeMax = 32f;
-
-            _descriptionText = CreateText("Weapon Description", card.transform,
-                new Vector2(0.20f, 0.60f), new Vector2(0.80f, 0.76f), new Vector2(0.5f, 1f),
-                Vector2.zero, new Vector2(0f, 40f), 22, TextAlignmentOptions.TopLeft, string.Empty, GameTextRole.Body);
-            _descriptionText.enableAutoSizing = false;
-            _descriptionText.fontSizeMin = 20f;
-            _descriptionText.fontSizeMax = 22f;
-            _descriptionText.textWrappingMode = TextWrappingModes.Normal;
-            _descriptionText.overflowMode = TextOverflowModes.Truncate;
-
-            _damageText = CreateStatLine(card.transform, "Damage Stat", Vector2.zero, Vector2.zero, GameText.Damage());
-            _usesText = CreateStatLine(card.transform, "Uses Stat", Vector2.zero, Vector2.zero, GameText.UsesPerBattle());
-            _damageText.transform.parent.gameObject.SetActive(false);
-            _usesText.transform.parent.gameObject.SetActive(false);
-
-            _ownedStats = new[]
+            _store = store;
+            _gearFilter = -1;
+            _weaponCategory = WeaponCategory.All;
+            if (_catalog == null)
             {
-                CreateShopStatRow(card.transform, "Owned Damage Stat", "architect.detail.statDamage", 0.5967f, 0),
-                CreateShopStatRow(card.transform, "Owned Accuracy Stat", "architect.detail.statAccuracy", 0.5192f, 1),
-                CreateShopStatRow(card.transform, "Owned Ammo Stat", "architect.detail.statAmmo", 0.4417f, 2),
-                CreateShopStatRow(card.transform, "Owned Radius Stat", "architect.detail.statRadius", 0.3642f, 3)
+                _roundedBarSprite = CreateRoundedRectSprite();
+                BuildOffers();
+                BuildCatalog();
+            }
+            _catalog.gameObject.SetActive(true);
+            _deckHeader.SetShopSection(Text(StoreKey(store)));
+            HidePurchaseConfirmation();
+            CloseDetails();
+            var mode = store switch
+            {
+                Store.Arena => "arena",
+                Store.Dungeon => "dungeon",
+                _ => "core"
             };
-            for (var i = 0; i < _ownedStats.Length; i++)
+            _storeArtwork.sprite = LoadSprite("UI/Generated/Shop/shop_panorama_" + mode, false)
+                ?? LoadSprite("UI/Generated/Shop/shop_scene_" + mode, false);
+            SelectCategory(false);
+        }
+
+        private void BuildCatalog()
+        {
+            var root = _catalog = Area("Shop Catalog Page", _screen, 0f, 0f, 1f, 1f);
+            root.SetSiblingIndex(_deckHeader.transform.GetSiblingIndex());
+            var shade = MenuScreenInputShield.Create(root, "Catalog Shade");
+            shade.GetComponent<Image>().color = new Color(.015f, .028f, .06f, .29f);
+            _safeBounds = CreateRect("Shop Safe Area", root, Vector2.zero, Vector2.one, Center, Vector2.zero, Vector2.zero);
+            _catalogFrame = Area("Shop Catalog Modal", _safeBounds, 0f, 0f, 1f, 1f);
+            ShopChrome(_catalogFrame, "shop_preview_mask", 40f, .76f).color = new Color32(4, 20, 40, 255);
+            var artMask = Area("Shop Panorama Mask", _catalogFrame, .002f, .004f, .998f, .996f);
+            ShopChrome(artMask, "shop_preview_mask", 40f, .76f);
+            artMask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            _storeArtwork = Picture("Shop Mode Artwork", artMask, Vector2.zero, Vector2.one, _whiteSprite, false);
+            _catalogColumn = Area("Shop Catalog Column", _catalogFrame, .011f, .032f, .649f, CatalogFiltersTop);
+            var cards = Area("Shop Product Grid", _catalogColumn, .066f, 0f, 1f, 1f);
+            BuildTabs(_catalogColumn);
+            BuildGrid(cards);
+            BuildPreview(_catalogFrame);
+            var sidebar = Area("Shop Mode Panel", _catalogFrame, .665f, .033f, .986f, .922f);
+            BuildAdRewardRow(sidebar);
+            BuildDetails(sidebar);
+            var rim = ShopChrome(Area("Shop Outer Rim", _catalogFrame, 0f, 0f, 1f, 1f), "shop_preview_rim", 40f, .76f);
+            rim.fillCenter = false;
+            CloseButton("Back Button", _catalogFrame, BackFromCatalog);
+
+            _resourceInfoPopup = ResourceInfoPopupController.Create(root);
+            BuildPurchaseConfirmation(root);
+            UpdateSafeArea();
+        }
+
+        private Image FrameSurface(RectTransform rect, Color color, float scale)
+        {
+            var image = Picture(rect, _roundedBarSprite, false);
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = scale;
+            image.color = color;
+            return image;
+        }
+
+        private Image ShopChrome(RectTransform rect, string name, float border, float scale = 1f)
+        {
+            if (!_sprites.TryGetValue(name, out var sprite))
             {
-                _ownedStats[i].Row.gameObject.SetActive(false);
+                var texture = Resources.Load<Texture2D>(ShopChromeRoot + name);
+                if (texture != null)
+                {
+                    sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Center,
+                        100f, 0, SpriteMeshType.FullRect, Vector4.one * border);
+                    sprite.name = name;
+                    _sprites.Add(name, sprite);
+                }
             }
 
-            var purchaseSection = CreateRect("Weapon Purchase Section", card.transform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            _purchaseSectionRoot = purchaseSection.gameObject;
+            var image = Picture(rect, sprite ?? _roundedBarSprite, false);
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = scale;
+            return image;
+        }
 
-            var costLabel = CreateText("Weapon Purchase Cost", purchaseSection,
-                new Vector2(0.10f, 0.20f), new Vector2(0.90f, 0.25f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(10f, 65f), 20, TextAlignmentOptions.Center,
-                GameText.Localized("architect.cost", string.Empty), GameTextRole.Body);
-            costLabel.enableAutoSizing = true;
-            costLabel.fontSizeMin = 16f;
-            costLabel.fontSizeMax = 20f;
+        private Currency RewardCurrency => AdCurrency switch
+        {
+            AppServices.ShopAdCurrency.ArenaTokens => Currency.Glory,
+            AppServices.ShopAdCurrency.DungeonDarkMatter => Currency.DarkMatter,
+            _ => Currency.Coins
+        };
 
-            var purchaseCoinIcon = CreateImage("Weapon Purchase Coin Icon", purchaseSection, new Vector2(0.25f, 0.5f),
-                new Vector2(0.25f, 0.5f), new Vector2(0.5f, 0.5f), PurchaseResourceIconSize,
-                new Vector2(20f, -195f), "coin", true, Color.white, false);
-            _resourceInfoPopup.BindResourceIcon(purchaseCoinIcon.GetComponent<Image>(), ResourceInfoKind.Coins);
-            _coinPriceText = CreateText("Weapon Purchase Coin Amount", purchaseSection,
-                new Vector2(0.29f, 0.13f), new Vector2(0.43f, 0.19f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(40f, 65f), 25, TextAlignmentOptions.MidlineLeft,
-                string.Empty, GameTextRole.CurrencyGold);
+        private AppServices.ShopAdCurrency AdCurrency => _store switch
+        {
+            Store.Arena => AppServices.ShopAdCurrency.ArenaTokens,
+            Store.Dungeon => AppServices.ShopAdCurrency.DungeonDarkMatter,
+            _ => AppServices.ShopAdCurrency.Coins
+        };
 
-            CreateText("Weapon Purchase Or", purchaseSection,
-                new Vector2(0.44f, 0.13f), new Vector2(0.56f, 0.19f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(10f, 65f), 23, TextAlignmentOptions.Center,
-                GameText.Localized("architect.or", string.Empty), GameTextRole.Caption);
+        private void BuildAdRewardRow(RectTransform sidebar)
+        {
+            var row = Area("Shop Ad Reward Row", sidebar, .024f, .022f, .976f, .124f);
+            ShopChrome(row, "shop_ad_banner", 24f, .92f);
+            _adRewardIcon = Picture("Shop Ad Currency", row, new Vector2(.05f, .15f), new Vector2(.155f, .85f), _whiteSprite);
+            _adRewardAmount = Label("Shop Ad Amount", row, .17f, .08f, .38f, .92f, 37, string.Empty,
+                GameTextRole.CurrencyGold, TextAlignmentOptions.MidlineLeft);
+            var hitArea = CreatePanel("Shop Watch Ad", row, new Vector2(.395f, 0f), Vector2.one,
+                Center, Vector2.zero, Vector2.zero, Color.clear);
+            var watchButton = BindButton(hitArea, WatchRewardedAd);
+            watchButton.targetGraphic = Picture("Video Icon", hitArea.transform,
+                new Vector2(.068f, .13f), new Vector2(.255f, .87f),
+                LoadSprite(ShopChromeRoot + "shop_ad_video", false));
+            _watchAdLabel = Label("Shop Watch Ad Label", hitArea.transform, .277f, .10f, .935f, .90f, 30, Text("shop.watchVideo"),
+                GameTextRole.Button);
+            _watchAdLabel.textWrappingMode = TextWrappingModes.NoWrap;
+        }
 
-            var purchaseCrystalIcon = CreateImage("Weapon Purchase Crystal Icon", purchaseSection, new Vector2(0.61f, 0.5f),
-                new Vector2(0.61f, 0.5f), new Vector2(0.5f, 0.5f), PurchaseResourceIconSize,
-                new Vector2(20f, -190f), "vip_coin", true, Color.white, false);
-            _resourceInfoPopup.BindResourceIcon(purchaseCrystalIcon.GetComponent<Image>(), ResourceInfoKind.Crystals);
-            _crystalPriceText = CreateText("Weapon Purchase Crystal Amount", purchaseSection,
-                new Vector2(0.67f, 0.13f), new Vector2(0.90f, 0.19f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(20f, 65f), 25, TextAlignmentOptions.MidlineLeft,
-                string.Empty, GameTextRole.CurrencyCrystal);
+        private void WatchRewardedAd()
+        {
+            var status = AppServices.ShowShopAd(AdCurrency);
+            if (status == AppServices.ShopAdStatus.Started)
+                return;
 
-            var purchaseButton = CreateImageButton("Weapon Purchase Action", purchaseSection,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f),
-                new Vector2(PurchaseButtonSize.x, 100f), new Vector2(10f, 120f), "btn_green", ShowPurchaseConfirmation);
-            purchaseButton.GetComponent<Image>().preserveAspect = false;
-            _purchaseButton = purchaseButton.GetComponent<Button>();
-            var purchaseLabel = CreateText("Weapon Purchase Action Label", purchaseButton,
-                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
-                25, TextAlignmentOptions.Center, GameText.Localized("shop.buy", string.Empty), GameTextRole.Button);
-            purchaseLabel.raycastTarget = false;
+            _resourceInfoPopup.ShowMessage(Text("shop.watchAd"),
+                Text(status == AppServices.ShopAdStatus.DailyLimit ? "shop.adDailyLimit" : "shop.adUnavailable"));
+        }
 
-            BuildPurchaseConfirmation(root);
+        private void RefreshWallet()
+        {
+            if (_arenaBalance != null)
+                _arenaBalance.text = Balance(Currency.Glory).ToString();
+            if (_matterBalance != null)
+                _matterBalance.text = Balance(Currency.DarkMatter).ToString();
+            if (_catalog == null)
+                return;
+            var rewardCurrency = RewardCurrency;
+            _adRewardIcon.sprite = CurrencyIcon(rewardCurrency);
+            _adRewardAmount.color = PriceColor(rewardCurrency);
+            _adRewardAmount.text = AppServices.ShopAdAmount(AdCurrency).ToString("'+'0");
+        }
+
+        private void BuildTabs(RectTransform column)
+        {
+            var bar = Area("Shop Tabs", column, 0f, 0f, .06f, .868f);
+            _tabs[0] = BuildTab("Shop Tab Weapons", bar, .51f, 1f, "shop.weapons", () => SelectCategory(false));
+            _tabs[1] = BuildTab("Shop Tab Equipment", bar, 0f, .49f, "shop.artifacts", () => SelectCategory(true));
+
+            _weaponFilterStrip = Area("Weapon Types", column, .023f, .884f, 1f, 1f);
+            var allIcon = CropSprite(ShopChromeRoot + "filter_all", new Rect(.23f, .24f, .54f, .53f));
+            var combatIcon = CropSprite("UI/Weapons/impulse", new Rect(.234f, .367f, .544f, .526f));
+            var engineeringIcon = CropSprite("UI/Weapons/titanium_barrier", new Rect(.28f, .03f, .44f, .94f));
+            var weaponIcons = new[] { allIcon, engineeringIcon, combatIcon };
+            for (int index = 0; index < _weaponFilters.Length; index++)
+            {
+                var category = (WeaponCategory)index;
+                var rect = Area("Weapon Type " + category, _weaponFilterStrip,
+                    index / 3f + .008f, .07f, (index + 1) / 3f - .008f, 1f);
+                var frame = ShopChrome(rect, "shop_filter_plate", 26f, 1.10f);
+                BindButton(frame, () =>
+                {
+                    _weaponCategory = category;
+                    SelectCategory(false);
+                });
+                float labelStart = category == WeaponCategory.All ? .46f : .38f;
+                Picture("Filter Icon", rect, new Vector2(labelStart - .235f, .15f),
+                    new Vector2(labelStart - .026f, .85f), weaponIcons[index]);
+                var label = Label("Filter Label", rect, labelStart, .09f, .94f, .91f, 31, Text(WeaponFilterKeys[index]),
+                    GameTextRole.Button, TextAlignmentOptions.MidlineLeft);
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                _weaponFilters[index] = frame;
+            }
+
+            _filterStrip = Area("Equipment Types", column, .023f, .884f, 1f, 1f);
+            for (var index = 0; index < _filters.Length; index++)
+            {
+                int slot = index == 0 ? -1 : EquipmentCategories.DisplayOrder[index - 1].Slot;
+                var icon = index == 0 ? allIcon :
+                    LoadSprite(EquipmentCategories.IconResource(EquipmentCategories.DisplayOrder[index - 1].Icon), false);
+                _filters[index] = BuildFilter("Equipment Type " + slot, _filterStrip, index, _filters.Length, icon, () =>
+                {
+                    _gearFilter = slot;
+                    SelectCategory(true);
+                });
+            }
+        }
+
+        private Image BuildFilter(string name, Transform parent, int index, int count, Sprite icon, Action click)
+        {
+            float x = (index - (count - 1) * .5f) * 88f;
+            var topCenter = new Vector2(.5f, 1f);
+            var rect = CreateRect(name, parent, topCenter, topCenter, topCenter, Vector2.one * 70f, new Vector2(x, 0f));
+            var image = ShopChrome(rect, "shop_filter_plate", 26f, 1.25f);
+            BindButton(image, click);
+            Picture("Filter Icon", rect, Vector2.one * .16f, Vector2.one * .84f, icon);
+            return image;
+        }
+
+        private Image BuildTab(string name, RectTransform parent, float bottom, float top, string key, Action click)
+        {
+            var rect = Area(name, parent, 0f, bottom, 1f, top);
+            var image = ShopChrome(rect, "shop_vertical_tab", 24f, .90f);
+            BindButton(image, click);
+            var label = Label("Tab Label", rect, .5f, .5f, .5f, .5f, 34, Text(key), GameTextRole.Button);
+            // The label's width becomes its vertical extent after rotation.
+            label.rectTransform.sizeDelta = new Vector2(230f, 48f);
+            label.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            return image;
+        }
+
+        private static string StoreKey(Store store) => store switch
+        {
+            Store.Core => "shop.core",
+            Store.Arena => "mode.arena",
+            Store.Dungeon => "shop.dungeon",
+            _ => throw new ArgumentOutOfRangeException(nameof(store))
+        };
+
+        private void BuildGrid(Transform column)
+        {
+            var viewport = Area("Shop Catalog", column, 0f, 0f, 1f, .868f);
+            var surface = viewport.gameObject.AddComponent<Image>();
+            surface.color = Color.clear;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            _scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            _scroll.viewport = viewport;
+            _scroll.horizontal = false;
+            _scroll.movementType = ScrollRect.MovementType.Clamped;
+            _scroll.scrollSensitivity = 84f;
+            var content = CreateRect("Catalog Cards", viewport, new Vector2(0f, 1f), Vector2.one, new Vector2(.5f, 1f),
+                Vector2.zero, Vector2.zero);
+            _scroll.content = content;
+            _grid = content.gameObject.AddComponent<GridLayoutGroup>();
+            _grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            _grid.constraintCount = Columns;
+            _grid.spacing = new Vector2(Gap, Gap);
+            _grid.padding = new RectOffset(4, 4, 4, 4);
+            _empty = Label("Empty Catalog", viewport, .12f, .66f, .88f, .84f, 36, Text("portalInventory.empty"), GameTextRole.Body);
+        }
+
+        private void SelectCategory(bool showArtifacts)
+        {
+            for (var i = 0; i < _tabs.Length; i++)
+                RenderTab(_tabs[i], showArtifacts == (i == 1));
+            for (var i = 0; i < _filters.Length; i++)
+                RenderFilter(_filters[i], _gearFilter == (i == 0 ? -1 : EquipmentCategories.DisplayOrder[i - 1].Slot));
+            for (var i = 0; i < _weaponFilters.Length; i++)
+                RenderFilter(_weaponFilters[i], (int)_weaponCategory == i);
+
+            _filterStrip.gameObject.SetActive(showArtifacts);
+            _weaponFilterStrip.gameObject.SetActive(!showArtifacts);
+            foreach (var card in _cards)
+            {
+                var cardObject = card.Status.parent.gameObject;
+                cardObject.SetActive(false);
+                Destroy(cardObject);
+            }
+
+            _cards.Clear();
+            foreach (var offer in _offers)
+                if (offer.Source == _store && (showArtifacts
+                    ? offer.Gear != null && (_gearFilter < 0 || offer.Slot == _gearFilter)
+                    : offer.Weapon != null && MatchesWeaponCategory(offer.Weapon)))
+                    BuildCard(offer);
+
+            _empty.gameObject.SetActive(_cards.Count == 0);
+            _selected = _cards.Count > 0 ? _cards[0].Offer : null;
+            _detailPanel.gameObject.SetActive(_selected != null);
+            if (_selected != null)
+                ShowDetails(_selected);
+            Canvas.ForceUpdateCanvases();
+            LayoutGrid();
+            _scroll.StopMovement();
+            _scroll.content.anchoredPosition = Vector2.zero;
+            RefreshWallet();
+        }
+
+        private bool MatchesWeaponCategory(WeaponDefinition weapon)
+        {
+            if (_weaponCategory == WeaponCategory.All)
+                return true;
+
+            // Repair tools store their healing strength in the same field as weapon damage.
+            bool dealsDamage = weapon.Damage > 0 && weapon.Tags?.Contains("repair") != true;
+            return _weaponCategory == (dealsDamage ? WeaponCategory.Combat : WeaponCategory.Engineering);
+        }
+
+        private static void RenderFilter(Image image, bool active)
+        {
+            image.color = active ? Color.white : new Color32(106, 163, 189, 255);
+        }
+
+        private static void RenderTab(Image image, bool active)
+        {
+            RenderFilter(image, active);
+            image.GetComponentInChildren<TMP_Text>().color = active ? SciFiTextStyle.GoldText : SciFiTextStyle.MainText;
+        }
+
+        private void BuildCard(Offer offer)
+        {
+            var card = Area("Shop Item " + (offer.Weapon?.WeaponId ?? PortalGearCatalog.Key(offer.Gear.id, offer.Slot)),
+                _scroll.content, 0f, 0f, 1f, 1f);
+            var frame = FrameSurface(card, new Color32(119, 209, 245, 255), .39f);
+            BindButton(frame, () => SelectOffer(offer));
+            var fill = Area("Card Surface", card, 0f, 0f, 1f, 1f);
+            fill.offsetMin = Vector2.one * 2f;
+            fill.offsetMax = Vector2.one * -2f;
+            FrameSurface(fill, new Color32(27, 87, 137, 255), .44f);
+            var artBounds = Area("Item Artwork Bounds", card, .035f, .204f, .965f, .813f);
+            artBounds.gameObject.AddComponent<RectMask2D>();
+            var art = Picture("Item Art", artBounds, new Vector2(.105f, .03f), new Vector2(.895f, .97f), offer.Art);
+            if (offer.Weapon != null)
+            {
+                switch (offer.Weapon.WeaponId)
+                {
+                    case "weapon.titanium-disc":
+                    case "weapon.plasma-sword":
+                    case "weapon.cryo-grenade":
+                    case "weapon.incendiary-grenade":
+                    case "weapon.emp":
+                    case "weapon.grounder":
+                        WeaponIconVisualTuning.ApplyShopSlot(art.rectTransform, offer.Weapon.WeaponId, Vector2.zero);
+                        break;
+                    default:
+                        art.sprite = offer.CatalogArt;
+                        art.rectTransform.anchorMin = new Vector2(.085f, .06f);
+                        art.rectTransform.anchorMax = new Vector2(.915f, .94f);
+                        var (scale, angle) = offer.Weapon.WeaponId switch
+                        {
+                            "weapon.sky-hook" or "weapon.orbital-rocket" => (1.32f, -38f),
+                            "weapon.rail-rifle" => (1.04f, -15f),
+                            "weapon.mine" => (.86f, 0f),
+                            "weapon.rope" or "weapon.ion-shotgun" => (.93f, 0f),
+                            _ => (1f, 0f)
+                        };
+                        art.rectTransform.localScale = Vector3.one * scale;
+                        art.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
+                        break;
+                }
+            }
+            Label("Item Name", card, .05f, .827f, .95f, .975f, 31, offer.Name, GameTextRole.DisplayTitle,
+                TextAlignmentOptions.Midline);
+            Picture("Catalog Lock", card, new Vector2(.841f, .782f), new Vector2(.977f, .962f), PurchaseLockSprite());
+            var status = Area("Catalog Price or Status", card, .034f, .032f, .966f, .194f);
+            FrameSurface(status, new Color32(9, 55, 96, 255), .46f);
+            CenterRow(status);
+            RowIcon("Price Currency", status, _whiteSprite, 29f);
+            var statusLabel = Label("Price or Status", status, 0f, 0f, 1f, 1f, 26, string.Empty, GameTextRole.Numeric);
+            statusLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _cards.Add((offer, status));
+            RenderCard(offer, status);
+        }
+
+        private void RenderCard(Offer offer, RectTransform status)
+        {
+            var price = offer.Primary.Amount > 0 ? offer.Primary : offer.Secondary;
+            var icon = status.Find("Price Currency").GetComponent<Image>();
+            var label = status.GetComponentInChildren<TMP_Text>();
+            var message = Status(offer);
+            bool showPrice = message.Length == 0 && price.Amount > 0;
+            icon.gameObject.SetActive(showPrice);
+            icon.sprite = CurrencyIcon(price.Currency);
+            bool owned = offer.Owned;
+            bool locked = !owned && CommanderLevel < offer.RequiredLevel;
+            status.parent.Find("Catalog Lock").gameObject.SetActive(locked);
+            var title = (RectTransform)status.parent.Find("Item Name");
+            title.anchorMax = new Vector2(locked ? .824f : .95f, title.anchorMax.y);
+            status.GetComponent<Image>().color = owned ? new Color32(8, 73, 58, 255) : new Color32(9, 55, 96, 255);
+            label.color = owned ? SciFiTextStyle.SuccessText : showPrice ? PriceColor(price.Currency) : SciFiTextStyle.SecondaryText;
+            label.text = showPrice ? price.Amount.ToString() : message;
+        }
+
+        private void LateUpdate()
+        {
+            if (_deck != null)
+                UpdateDeckSafeArea();
+            if (_safeBounds == null)
+                return;
+            UpdateSafeArea();
+            RefreshGridLayout();
+        }
+
+        private void RefreshGridLayout()
+        {
+            if (_scroll != null && _scroll.isActiveAndEnabled && _viewportSize != _scroll.viewport.rect.size)
+                LayoutGrid();
+        }
+
+        private void UpdateSafeArea()
+        {
+            var size = new Vector2(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+            var canvasSize = _screen.rect.size;
+            if (_screenSize == size && _safeArea == Screen.safeArea && _shopCanvasSize == canvasSize)
+                return;
+            _screenSize = size;
+            _shopCanvasSize = canvasSize;
+            _safeArea = Screen.safeArea;
+            var safe = _safeArea.width > 0f && _safeArea.height > 0f ? _safeArea : new Rect(Vector2.zero, size);
+            _safeBounds.anchorMin = safe.min / size;
+            _safeBounds.anchorMax = safe.max / size;
+            LayoutModalInsets(canvasSize);
+        }
+
+        private void LayoutModalInsets(Vector2 canvasSize)
+        {
+            float margin = GlassMenuHeader.TopInset(canvasSize) + 33f;
+            float side = Mathf.Min(40f, canvasSize.x * .025f);
+            _catalogFrame.offsetMin = new Vector2(side, 62f);
+            _catalogFrame.offsetMax = new Vector2(-side, -margin);
+        }
+
+        private void LayoutGrid()
+        {
+            _viewportSize = _scroll.viewport.rect.size;
+            var width = Mathf.Max(1f, (_viewportSize.x - _grid.padding.horizontal - (Columns - 1) * Gap) / Columns);
+            var height = Mathf.Max(1f, (_viewportSize.y - _grid.padding.vertical - (VisibleRows - 1) * Gap) / VisibleRows);
+            _grid.cellSize = new Vector2(width, height);
+            var rows = Mathf.CeilToInt((float)_cards.Count / Columns);
+            _scroll.content.sizeDelta = new Vector2(0f, rows * height + Mathf.Max(0, rows - 1) * Gap + _grid.padding.vertical);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_scroll.content);
+        }
+
+        private void BuildPreview(RectTransform frame)
+        {
+            _previewPanel = Area("Shop Weapon Preview", frame, .008f, .027f, .655f, .974f);
+            var window = Area("Gameplay Rounded Mask", _previewPanel, .0015f, .003f, .9985f, .997f);
+            var mask = ShopChrome(window, "shop_preview_mask", 40f, .84f);
+            mask.raycastTarget = false;
+            window.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var fill = Area("Gameplay Preview Background", window, 0f, 0f, 1f, 1f);
+            Picture(fill, _whiteSprite, false).color = new Color32(4, 17, 36, 255);
+
+            var area = Area("Gameplay Video Fit", window, 0f, 0f, 1f, 1f);
+            var video = area.gameObject.AddComponent<RawImage>();
+            video.raycastTarget = false;
+            var aspect = area.gameObject.AddComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            aspect.aspectRatio = 16f / 9f;
+            _videoPlayer = area.gameObject.AddComponent<VideoPlayer>();
+            _videoPlayer.playOnAwake = false;
+            _videoPlayer.isLooping = true;
+            _videoPlayer.waitForFirstFrame = true;
+            _videoPlayer.audioOutputMode = VideoAudioOutputMode.None;
+            _videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+            _videoPlayer.errorReceived += (_, _) => CloseDetails();
+
+            var border = ShopChrome(Area("Gameplay Preview Rim", _previewPanel, 0f, 0f, 1f, 1f),
+                "shop_preview_rim", 40f, .84f);
+            border.fillCenter = false;
+
+            var back = Area("Shop Details Close", _previewPanel, .019f, .869f, .257f, .981f);
+            BindButton(ShopChrome(back, "shop_filter_plate", 26f, .95f), CloseDetails);
+            Picture("Back Icon", back, new Vector2(.07f, .22f), new Vector2(.22f, .78f),
+                LoadSprite(GlassUiStyle.BackIcon, false));
+            _backToCatalogLabel = Label("Back to Catalog Label", back, .24f, .09f, .96f, .91f, 29,
+                Text("shop.backToCatalog"), GameTextRole.Button);
+            _backToCatalogLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            _previewPanel.gameObject.SetActive(false);
+        }
+
+        private void SelectOffer(Offer offer)
+        {
+            ShowDetails(offer);
+            if (offer.Weapon?.WeaponId != "weapon.plasma-sword")
+                return;
+
+            var clip = Resources.Load<VideoClip>("UI/Shop/Previews/plasma_sword");
+            if (clip == null)
+                return;
+            if (_videoTarget == null)
+            {
+                _videoTarget = new RenderTexture((int)clip.width, (int)clip.height, 0, RenderTextureFormat.ARGB32);
+                _videoPlayer.targetTexture = _videoTarget;
+                _videoPlayer.GetComponent<RawImage>().texture = _videoTarget;
+            }
+
+            _catalogColumn.gameObject.SetActive(false);
+            _previewPanel.gameObject.SetActive(true);
+            _videoPlayer.clip = clip;
+            _videoPlayer.Play();
+        }
+
+        private void BuildDetails(RectTransform sidebar)
+        {
+            _detailPanel = Area("Shop Item Details", sidebar, .024f, .137f, .976f, .974f);
+            // Match the filter edge in modal space while keeping the stats and payments anchored to the sidebar.
+            float sidebarTop = (CatalogFiltersTop - sidebar.anchorMin.y) / (sidebar.anchorMax.y - sidebar.anchorMin.y);
+            float descriptionTop = (sidebarTop - _detailPanel.anchorMin.y) / (_detailPanel.anchorMax.y - _detailPanel.anchorMin.y);
+            var descriptionPlate = Area("Description Plate", _detailPanel, 0f, .585f, 1f, descriptionTop);
+            ShopChrome(descriptionPlate, "shop_stat_plate", 24f, 1.2f);
+            _description = Label("Item Description", descriptionPlate, 0f, 0f, 1f, 1f, 36,
+                string.Empty, GameTextRole.Body, TextAlignmentOptions.Center);
+            _description.rectTransform.offsetMin = new Vector2(18f, 12f);
+            _description.rectTransform.offsetMax = new Vector2(-18f, -12f);
+            _description.fontSizeMin = 19f;
+            _statsSection = Area("Weapon Stats", _detailPanel, 0f, .226f, 1f, .449f);
+            _ownedStats = new[]
+            {
+                CreateStatRow("Damage", 0, 1, 0),
+                CreateStatRow("Accuracy", 1, 1, 1),
+                CreateStatRow("Ammo", 0, 0, 2),
+                CreateStatRow("Radius", 1, 0, 3)
+            };
+
+            var ownedPlate = Area("Item Owned Plate", _detailPanel, 0f, .013f, 1f, .184f);
+            ShopChrome(ownedPlate, "shop_purchase_plate", 32f, .84f).color = new Color32(93, 187, 143, 255);
+            _detailStatus = Label("Item Status", ownedPlate, .05f, .08f, .95f, .92f, 36, string.Empty, GameTextRole.Button);
+            _actions = Area("Item Payments", _detailPanel, 0f, .013f, 1f, .184f);
+            _primaryButton = CreatePaymentButton("Purchase Primary", _actions, Vector2.zero, new Vector2(.48f, 1f),
+                () => ShowPurchaseConfirmation(_selected.Primary), stacked: true);
+            _secondaryButton = CreatePaymentButton("Purchase Secondary", _actions, new Vector2(.52f, 0f), Vector2.one,
+                () => ShowPurchaseConfirmation(_selected.Secondary), stacked: true);
+        }
+
+        private void ShowDetails(Offer offer)
+        {
+            _selected = offer;
+            _detailPanel.gameObject.SetActive(true);
+            foreach (var (cardOffer, status) in _cards)
+                status.parent.GetComponent<Image>().color = cardOffer == offer
+                    ? new Color32(76, 240, 255, 255) : new Color32(119, 209, 245, 255);
+
+            _statsSection.gameObject.SetActive(offer.Weapon != null);
+            if (offer.Weapon != null)
+            {
+                var progress = Save.inventory.weaponProgress.Find(entry => entry.weaponId == offer.Weapon.WeaponId)
+                    ?? new SaveWeaponProgressData { weaponId = offer.Weapon.WeaponId, rank = 1 };
+                _description.text = offer.Owned
+                    ? WeaponUpgradePresentation.GetCurrentDescription(offer.Weapon, offer.Progression, progress)
+                    : WeaponPresentationText.Describe(offer.Weapon);
+                RefreshStats(offer, progress);
+            }
+            else
+            {
+                var stats = offer.Gear.Item(offer.Slot);
+                _description.text = GameText.Localized("portalGear.stats", string.Empty,
+                    new LocalizationArgument("hp", stats.hp), new LocalizationArgument("armor", stats.armor),
+                    new LocalizationArgument("damage", stats.damage), new LocalizationArgument("crit", stats.crit),
+                    new LocalizationArgument("dodge", stats.dodge));
+            }
+
+            var owned = offer.Owned;
+            _detailStatus.transform.parent.gameObject.SetActive(owned);
+            _detailStatus.text = owned ? Text("shop.owned") : string.Empty;
+            bool levelLocked = CommanderLevel < offer.RequiredLevel;
+            RenderPayment(_primaryButton, offer.Primary, !owned, levelLocked);
+            RenderPayment(_secondaryButton, offer.Secondary, !owned, levelLocked);
+            bool both = offer.Primary.Amount > 0 && offer.Secondary.Amount > 0;
+            SetPaymentWidth(_primaryButton, Vector2.zero, new Vector2(both ? .48f : 1f, 1f));
+            SetPaymentWidth(_secondaryButton, new Vector2(both ? .52f : 0f, 0f), Vector2.one);
+        }
+
+        private static string Status(Offer offer)
+        {
+            if (offer.Owned)
+                return Text("shop.owned");
+            if (CommanderLevel < offer.RequiredLevel)
+                return GameText.Localized("shop.requiredLevel", string.Empty, new LocalizationArgument("level", offer.RequiredLevel));
+            return string.Empty;
+        }
+
+        private void CloseDetails()
+        {
+            _videoPlayer.Stop();
+            _previewPanel.gameObject.SetActive(false);
+            _catalogColumn.gameObject.SetActive(true);
+        }
+
+        private void CloseButton(string name, RectTransform parent, Action click)
+        {
+            var rect = CreateRect(name, parent, Vector2.one, Vector2.one, Center, new Vector2(70f, 70f), new Vector2(-58f, -59f));
+            var image = Picture(rect, GlassUiStyle.RoundButton);
+            BindButton(image, click);
+            var glyph = Label("Close Glyph", rect, 0f, 0f, 1f, 1f, 38, GameText.CloseGlyph(), GameTextRole.Button);
+            WorkshopDialogStyle.ApplyClose(image, glyph);
+        }
+
+        private PaymentButton CreatePaymentButton(string name, RectTransform parent, Vector2 min, Vector2 max, Action click,
+            bool stacked = false)
+        {
+            var rect = CreateRect(name, parent, min, max, Center, Vector2.zero, Vector2.zero);
+            var image = stacked ? ShopChrome(rect, "shop_purchase_plate", 32f, .84f)
+                : Picture(rect, GlassUiStyle.Button, false);
+            var button = BindButton(image, click);
+            if (!stacked)
+            {
+                var inlineIcon = Picture("Currency", rect, new Vector2(.43f, .17f), new Vector2(.61f, .83f), _whiteSprite);
+                var inlinePrice = Label("Price", rect, .615f, .14f, .94f, .86f, 32, string.Empty,
+                    GameTextRole.Numeric, TextAlignmentOptions.MidlineLeft);
+                var inlineCaption = Label("Buy Label", rect, .045f, .14f, .425f, .86f, 29, Text("shop.buy"), GameTextRole.Button);
+                return new PaymentButton(button, inlineIcon, inlinePrice, inlineCaption, null);
+            }
+
+            var titleRow = Area("Purchase Caption Row", rect, .05f, .51f, .95f, .94f);
+            CenterRow(titleRow);
+            var lockIcon = RowIcon("Purchase Lock", titleRow, PurchaseLockSprite(), 27f);
+            var caption = Label("Buy Label", titleRow, 0f, 0f, 1f, 1f, 32, Text("shop.buy"), GameTextRole.Button);
+            caption.textWrappingMode = TextWrappingModes.NoWrap;
+            var priceRow = Area("Purchase Price Row", rect, .05f, .07f, .95f, .50f);
+            CenterRow(priceRow);
+            var icon = RowIcon("Currency", priceRow, _whiteSprite, 36f);
+            var label = Label("Price", priceRow, 0f, 0f, 1f, 1f, 36, string.Empty, GameTextRole.Numeric);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            return new PaymentButton(button, icon, label, caption, lockIcon);
+        }
+
+        private Sprite PurchaseLockSprite() => CropSprite("lock", new Rect(.282f, .20f, .437f, .64f));
+
+        private static void CenterRow(RectTransform row)
+        {
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(7, 7, 2, 2);
+            layout.spacing = 7f;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+        }
+
+        private static Image RowIcon(string name, Transform parent, Sprite sprite, float width)
+        {
+            var image = Picture(name, parent, Vector2.zero, Vector2.one, sprite);
+            var layout = image.gameObject.AddComponent<LayoutElement>();
+            layout.minWidth = width;
+            layout.preferredWidth = width;
+            return image;
+        }
+
+        private static void SetPaymentWidth(PaymentButton button, Vector2 min, Vector2 max)
+        {
+            var rect = (RectTransform)button.Button.transform;
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+        }
+
+        private void RenderPayment(PaymentButton button, Price price, bool visible, bool levelLocked = false)
+        {
+            button.Button.gameObject.SetActive(visible && price.Amount > 0);
+            button.Icon.sprite = CurrencyIcon(price.Currency);
+            button.Label.text = price.Amount.ToString();
+            button.Label.color = levelLocked ? SciFiTextStyle.GoldText
+                : CanAfford(price) ? PriceColor(price.Currency) : SciFiTextStyle.WarningText;
+            if (button.LockIcon == null)
+                return;
+
+            button.LockIcon.gameObject.SetActive(levelLocked);
+            button.Caption.color = levelLocked ? new Color32(227, 237, 246, 255) : Color.white;
+            button.Button.targetGraphic.color = levelLocked ? new Color32(218, 229, 241, 255) : Color.white;
         }
 
         private void BuildPurchaseConfirmation(Transform root)
         {
-            var overlay = CreatePanel("Shop Purchase Confirmation Overlay", root, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f));
+            var overlay = CreatePanel("Shop Purchase Confirmation Overlay", root, Vector2.zero, Vector2.one, Center,
+                Vector2.zero, Vector2.zero, GlassUiStyle.Scrim);
             _purchaseConfirmationRoot = overlay.gameObject;
-            var overlayClickHandler = _purchaseConfirmationRoot.AddComponent<ShopPurchaseOverlayClickHandler>();
-            overlayClickHandler.Initialize(this);
-
-            var card = CreateImage("Shop Purchase Confirmation Card", overlay.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(1200f, 760f), new Vector2(0f, 120f), "UI/Battle/card", false, Color.white, false,
-                new Vector4(250f, 250f, 250f, 250f));
-            var cardImage = card.GetComponent<Image>();
-            cardImage.type = Image.Type.Sliced;
-            cardImage.preserveAspect = false;
-
-            _purchaseConfirmationTitle = CreateText("Shop Purchase Confirmation Title", card,
-                new Vector2(0.14f, 0.76f), new Vector2(0.86f, 0.88f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(0f, -100f), 44, TextAlignmentOptions.Center, string.Empty,
-                GameTextRole.DisplayTitle);
-            _purchaseConfirmationTitle.enableAutoSizing = true;
-            _purchaseConfirmationTitle.fontSizeMin = 28f;
-            _purchaseConfirmationTitle.fontSizeMax = 44f;
-
-            _purchaseConfirmationMessage = CreateText("Shop Purchase Confirmation Message", card,
-                new Vector2(0.18f, 0.51f), new Vector2(0.82f, 0.68f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Center,
-                GameText.Localized("shop.confirmPurchase", string.Empty), GameTextRole.Body);
-            _purchaseConfirmationMessage.enableAutoSizing = true;
-            _purchaseConfirmationMessage.fontSizeMin = 22f;
-            _purchaseConfirmationMessage.fontSizeMax = 30f;
-            _purchaseConfirmationMessage.textWrappingMode = TextWrappingModes.Normal;
-
-            var coinButton = CreateImageButton("Shop Confirm Coins", card, new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), PurchaseConfirmationButtonSize,
-                new Vector2(-176f, 200f), "btn_green", ConfirmPurchaseWithCoins);
-            coinButton.GetComponent<Image>().preserveAspect = false;
-            _confirmationCoinButton = coinButton.GetComponent<Button>();
-            var confirmationCoinIcon = CreateImage("Shop Confirm Coins Icon", coinButton, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(0f, 0.5f), PurchaseIconSize, new Vector2(46f, 0f), "coin", true, Color.white, false);
-            _resourceInfoPopup.BindResourceIcon(confirmationCoinIcon.GetComponent<Image>(), ResourceInfoKind.Coins);
-            _confirmationCoinPriceText = CreateText("Shop Confirm Coins Amount", coinButton,
-                new Vector2(0.30f, 0.12f), new Vector2(0.90f, 0.88f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.Center, string.Empty,
-                GameTextRole.CurrencyGold);
-            ConfigurePriceLabel(_confirmationCoinPriceText);
-
-            var crystalButton = CreateImageButton("Shop Confirm Crystals", card, new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), PurchaseConfirmationButtonSize,
-                new Vector2(176f, 200f), "btn_yellow", ConfirmPurchaseWithCrystals);
-            crystalButton.GetComponent<Image>().preserveAspect = false;
-            _confirmationCrystalButton = crystalButton.GetComponent<Button>();
-            var confirmationCrystalIcon = CreateImage("Shop Confirm Crystals Icon", crystalButton, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(0f, 0.5f), PurchaseIconSize, new Vector2(46f, 0f), "vip_coin", true, Color.white, false);
-            _resourceInfoPopup.BindResourceIcon(confirmationCrystalIcon.GetComponent<Image>(), ResourceInfoKind.Crystals);
-            _confirmationCrystalPriceText = CreateText("Shop Confirm Crystals Amount", crystalButton,
-                new Vector2(0.30f, 0.12f), new Vector2(0.90f, 0.88f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.Center, string.Empty,
-                GameTextRole.CurrencyCrystal);
-            ConfigurePriceLabel(_confirmationCrystalPriceText);
-
+            BindButton(overlay, HidePurchaseConfirmation, tint: false);
+            var card = Area("Shop Purchase Confirmation Card", overlay.transform, .25f, .32f, .75f, .68f);
+            var frame = Picture(card, GlassUiStyle.Dialog, false);
+            GlassUiStyle.ApplyFrame(frame);
+            BlockClick(frame);
+            CloseButton("Shop Confirmation Close", card, HidePurchaseConfirmation);
+            _purchaseConfirmationTitle = Label("Confirm Item", card, .09f, .43f, .88f, .74f, 38,
+                string.Empty, GameTextRole.DisplayTitle);
+            _confirmButton = CreatePaymentButton("Shop Confirm Purchase", card, new Vector2(.29f, .14f),
+                new Vector2(.71f, .41f), ConfirmPurchase);
             _purchaseConfirmationRoot.SetActive(false);
         }
 
-        private TMP_Text CreateStatLine(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, string label, float leftOffset = 0f)
+        private void ShowPurchaseConfirmation(Price price)
         {
-            var line = CreatePanel(name, parent, anchorMin, anchorMax,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.18f));
-            if (leftOffset > 0f)
-            {
-                SetLeftOffset(line.rectTransform, leftOffset);
-            }
-
-            line.raycastTarget = false;
-            CreateText($"{name} Label", line.transform, new Vector2(0.06f, 0f), new Vector2(0.48f, 1f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 29, TextAlignmentOptions.MidlineLeft, label, GameTextRole.Body);
-            var value = CreateText($"{name} Value", line.transform, new Vector2(0.48f, 0f), new Vector2(0.84f, 1f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 31, TextAlignmentOptions.MidlineLeft, string.Empty, GameTextRole.Numeric);
-            value.enableAutoSizing = false;
-            return value;
-        }
-
-        private ShopStatRow CreateShopStatRow(Transform parent, string name, string labelKey, float y, int iconIndex)
-        {
-            var iconPositionX = iconIndex switch
-            {
-                1 => 105f,
-                2 => 94f,
-                3 => 103f,
-                _ => 98f
-            };
-            var row = CreateRect(name, parent, new Vector2(0.08f, y), new Vector2(0.92f, y + 0.065f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0f, -20f));
-            var icon = CreateImage($"{name} Icon", row, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(0.5f, 0.5f), ShopStatIconSize, new Vector2(iconPositionX, 0f), string.Empty, true, Color.white, false)
-                .GetComponent<Image>();
-            icon.sprite = LoadShopStatIcon(iconIndex);
-            icon.raycastTarget = false;
-
-            var label = CreateText($"{name} Label", row, new Vector2(0.10f, 0f), new Vector2(0.10f, 1f),
-                new Vector2(0f, 0.5f), new Vector2(220f, 0f), new Vector2(90f, 0f), 20,
-                TextAlignmentOptions.MidlineLeft, GameText.Localized(labelKey, string.Empty), GameTextRole.Body);
-            var outer = CreatePanel($"{name} Bar Outer", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(160f, 17f), new Vector2(10f, 0f), ShopBarOuter);
-            outer.sprite = _roundedBarSprite;
-            outer.type = Image.Type.Sliced;
-            outer.fillCenter = true;
-            outer.raycastTarget = false;
-            var bar = CreatePanel($"{name} Bar", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(156f, 13f), new Vector2(10f, 0f), ShopBarTrack);
-            bar.sprite = _roundedBarSprite;
-            bar.type = Image.Type.Sliced;
-            bar.fillCenter = true;
-            bar.raycastTarget = false;
-            var fill = CreatePanel($"{name} Bar Fill", row, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 13f),
-                new Vector2(-68f, 0f), ShopBarFill);
-            fill.sprite = _roundedBarSprite;
-            fill.type = Image.Type.Sliced;
-            fill.fillCenter = true;
-            fill.gameObject.SetActive(false);
-            fill.raycastTarget = false;
-            var value = CreateText($"{name} Value", row, new Vector2(0.72f, 0f), new Vector2(0.90f, 1f),
-                new Vector2(1f, 0.5f), Vector2.zero, new Vector2(-40f, 0f), 25,
-                TextAlignmentOptions.MidlineRight, string.Empty, GameTextRole.Numeric);
-            return new ShopStatRow
-            {
-                Row = row,
-                Icon = icon,
-                Label = label,
-                Outer = outer,
-                Bar = bar,
-                Fill = fill,
-                Value = value
-            };
-        }
-
-        private static void ConfigurePriceLabel(TMP_Text label)
-        {
-            label.enableAutoSizing = false;
-            label.fontStyle = FontStyles.Bold;
-            label.rectTransform.localScale = Vector3.one;
-        }
-
-        private static void SetLeftOffset(RectTransform rect, float left)
-        {
-            rect.offsetMin = new Vector2(left, rect.offsetMin.y);
-        }
-
-        private static void MoveStatLine(TMP_Text valueText, Vector2 anchorMin, Vector2 anchorMax)
-        {
-            if (valueText == null)
-            {
+            if (!CanBuy(_selected, price))
                 return;
-            }
-
-            var rect = valueText.transform.parent as RectTransform;
-            if (rect == null)
-            {
-                return;
-            }
-
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = Vector2.zero;
-        }
-
-        private void BuildWeaponStrip(Transform root)
-        {
-            var strip = CreateRect("Weapon Strip", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 0f), new Vector2(1840f, 300f), WeaponStripPosition);
-            _weaponStrip = strip;
-            EnlargeForPhone(strip);
-            AddCarouselInput(strip.gameObject);
-
-            for (var i = 0; i < _items.Count; i++)
-            {
-                var index = i;
-                var isLocked = IsCatalogLocked(_items[i]);
-                var slotRoot = CreateImageButton($"Weapon Slot {i}", strip, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(0.5f, 0.5f), WeaponSlotSize, new Vector2(0f, 74f), "card",
-                    () => SelectWeaponFromCarousel(index));
-                AddCarouselInput(slotRoot.gameObject);
-                var frame = slotRoot.GetComponent<Image>();
-                var weapon = CreateImage($"Weapon Slot Art {i}", slotRoot.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(0.5f, 0.5f), WeaponArtSize, new Vector2(0f, 12f), _items[i].Art, true, null, true);
-                ApplySlotWeaponVisual(weapon, _items[i].Definition.WeaponId);
-                var lockIcon = CreateImage($"Weapon Slot Lock {i}", slotRoot.transform, new Vector2(0.178f, 0.214f), new Vector2(0.178f, 0.214f),
-                    new Vector2(0f, 0.5f), new Vector2(34f, 34f), Vector2.zero, "lock", true, null, false).GetComponent<Image>();
-                lockIcon.enabled = isLocked;
-                var purchasedIcon = CreateImage($"Weapon Slot Purchased {i}", slotRoot.transform,
-                    new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
-                    new Vector2(52f, 52f), new Vector2(-34f, -34f), "UI/Menu/Rewards/Icons/check", true,
-                    Color.white, false).GetComponent<Image>();
-                purchasedIcon.enabled = AppServices.Inventory.IsWeaponUnlocked(_items[i].Definition.WeaponId);
-                var labelMin = isLocked ? new Vector2(0.367f, 0.143f) : new Vector2(0.197f, 0.161f);
-                var labelMax = isLocked ? new Vector2(0.897f, 0.303f) : new Vector2(0.897f, 0.321f);
-                var label = CreateText($"Weapon Slot Level {i}", slotRoot.transform, labelMin, labelMax,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 18, TextAlignmentOptions.MidlineLeft,
-                    GameText.LevelLabel() + " " + _items[i].RequiredLevel);
-                _slots.Add(new SlotView
-                {
-                    WeaponId = _items[i].Definition.WeaponId,
-                    Frame = frame,
-                    Weapon = weapon,
-                    Label = label,
-                    Lock = lockIcon,
-                    Purchased = purchasedIcon
-                });
-            }
-
-            var leftArrow = CreateImageButton("Weapon Carousel Left", root, new Vector2(0f, 0f), new Vector2(0f, 0f),
-                new Vector2(0.5f, 0.5f), CarouselArrowSize, CarouselArrowOffset, "arrow_btn", () => ChangePage(-1));
-            leftArrow.GetComponent<Image>().preserveAspect = false;
-            leftArrow.localScale = new Vector3(-PhoneElementScale, PhoneElementScale, 1f);
-            _leftArrowButton = leftArrow.GetComponent<Button>();
-
-            var rightArrow = CreateImageButton("Weapon Carousel Right", root, new Vector2(1f, 0f), new Vector2(1f, 0f),
-                new Vector2(0.5f, 0.5f), CarouselArrowSize, new Vector2(-CarouselArrowOffset.x, CarouselArrowOffset.y), "arrow_btn", () => ChangePage(1));
-            rightArrow.GetComponent<Image>().preserveAspect = false;
-            EnlargeForPhone(rightArrow);
-            _rightArrowButton = rightArrow.GetComponent<Button>();
-        }
-
-        private static void EnlargeForPhone(RectTransform rect)
-        {
-            rect.localScale = new Vector3(PhoneElementScale, PhoneElementScale, 1f);
-        }
-
-        private void AddCarouselInput(GameObject target)
-        {
-            var graphic = target.GetComponent<Graphic>();
-            if (graphic == null)
-            {
-                var hitArea = target.AddComponent<Image>();
-                hitArea.sprite = _whiteSprite;
-                hitArea.color = new Color(1f, 1f, 1f, 0f);
-                hitArea.raycastTarget = true;
-            }
-            else
-            {
-                graphic.raycastTarget = true;
-            }
-
-            var trigger = target.GetComponent<EventTrigger>() ?? target.AddComponent<EventTrigger>();
-            trigger.triggers ??= new List<EventTrigger.Entry>();
-            AddEvent(trigger, EventTriggerType.PointerDown, eventData =>
-            {
-                if (eventData is PointerEventData pointer)
-                {
-                    _carouselDragStart = pointer.position;
-                    _carouselDragStartScroll = _carouselScroll;
-                    _carouselDragMoved = false;
-                    _suppressNextCarouselClick = false;
-                }
-            });
-            AddEvent(trigger, EventTriggerType.BeginDrag, eventData =>
-            {
-                if (eventData is PointerEventData pointer)
-                {
-                    _carouselDragStart = pointer.position;
-                    _carouselDragStartScroll = _carouselScroll;
-                }
-            });
-            AddEvent(trigger, EventTriggerType.Drag, eventData =>
-            {
-                if (eventData is not PointerEventData pointer)
-                {
-                    return;
-                }
-
-                var delta = pointer.position - _carouselDragStart;
-                if (Mathf.Abs(delta.x) < 8f || Mathf.Abs(delta.x) < Mathf.Abs(delta.y) * 1.2f)
-                {
-                    return;
-                }
-
-                _carouselDragMoved = true;
-                var canvasUnitsPerPixel = GetCarouselCanvasWidth() / Mathf.Max(1f, Screen.width);
-                _carouselScroll = Mathf.Clamp(
-                    _carouselDragStartScroll - delta.x * canvasUnitsPerPixel / CarouselSpacing,
-                    0f,
-                    GetMaxPageStart());
-                ApplyPage();
-            });
-            AddEvent(trigger, EventTriggerType.EndDrag, eventData =>
-            {
-                if (eventData is not PointerEventData)
-                {
-                    return;
-                }
-
-                if (!_carouselDragMoved)
-                {
-                    return;
-                }
-
-                _suppressNextCarouselClick = true;
-                _carouselScroll = Mathf.Clamp(Mathf.Round(_carouselScroll), 0f, GetMaxPageStart());
-                _pageStart = Mathf.RoundToInt(_carouselScroll);
-                _carouselDragMoved = false;
-                ApplyPage();
-            });
-            AddEvent(trigger, EventTriggerType.Scroll, eventData =>
-            {
-                if (eventData is PointerEventData pointer && Mathf.Abs(pointer.scrollDelta.y) > 0.01f)
-                {
-                    ChangePage(pointer.scrollDelta.y < 0f ? 1 : -1);
-                }
-            });
-        }
-
-        private static void AddEvent(EventTrigger trigger, EventTriggerType type, Action<BaseEventData> callback)
-        {
-            var entry = new EventTrigger.Entry { eventID = type };
-            entry.callback.AddListener(data => callback?.Invoke(data));
-            trigger.triggers.Add(entry);
-        }
-
-        private void ChangePage(int direction)
-        {
-            var maxStart = GetMaxPageStart();
-            if (maxStart <= 0) return;
-
-            _carouselScroll = Mathf.Clamp(
-                Mathf.Round(_carouselScroll) + direction * _visibleCarouselCount,
-                0f,
-                maxStart);
-            _pageStart = Mathf.RoundToInt(_carouselScroll);
-            ApplyPage();
-        }
-
-        private void ApplyPage()
-        {
-            _visibleCarouselCount = GetVisibleCarouselCount();
-            var maxStart = GetMaxPageStart();
-            _carouselScroll = Mathf.Clamp(_carouselScroll, 0f, maxStart);
-            _pageStart = Mathf.RoundToInt(_carouselScroll);
-            var startX = CarouselStartCenter - (_visibleCarouselCount - 1) * CarouselSpacing * 0.5f;
-
-            for (var i = 0; i < _slots.Count; i++)
-            {
-                var visibleIndex = i - _carouselScroll;
-                var visible = visibleIndex >= -0.75f && visibleIndex < _visibleCarouselCount - 0.25f;
-                _slots[i].Frame.gameObject.SetActive(visible);
-                if (visible)
-                {
-                    _slots[i].Frame.rectTransform.anchoredPosition = new Vector2(
-                        startX + visibleIndex * CarouselSpacing, 74f);
-                }
-            }
-
-            if (_leftArrowButton != null)
-            {
-                _leftArrowButton.interactable = _carouselScroll > 0.01f;
-            }
-
-            if (_rightArrowButton != null)
-            {
-                _rightArrowButton.interactable = _carouselScroll < maxStart - 0.01f;
-            }
-        }
-
-        private int GetMaxPageStart()
-        {
-            return Mathf.Max(0, _items.Count - _visibleCarouselCount);
-        }
-
-        private int GetVisibleCarouselCount()
-        {
-            var canvasWidth = GetCarouselCanvasWidth();
-            var arrowClearance = CarouselArrowOffset.x + CarouselArrowSize.x * 0.5f;
-            var availableWidth = Mathf.Max(0f, canvasWidth - arrowClearance * 2f);
-            var count = Mathf.FloorToInt(
-                (availableWidth + CarouselEdgeAllowance - WeaponSlotSize.x) / CarouselSpacing) + 1;
-            return Mathf.Clamp(count, MinimumVisibleCarouselCards, WeaponsPerPage);
-        }
-
-        private float GetCarouselCanvasWidth()
-        {
-            var canvas = _weaponStrip != null ? _weaponStrip.GetComponentInParent<Canvas>() : null;
-            var rect = canvas != null ? canvas.GetComponent<RectTransform>() : null;
-            return rect != null && rect.rect.width > 0f ? rect.rect.width : 1920f;
-        }
-
-        private void SelectWeaponFromCarousel(int index)
-        {
-            if (_suppressNextCarouselClick)
-            {
-                _suppressNextCarouselClick = false;
-                return;
-            }
-
-            SelectWeapon(index);
-        }
-
-        private void SelectWeapon(int index)
-        {
-            if (index < 0 || index >= _items.Count)
-            {
-                return;
-            }
-
-            HidePurchaseConfirmation();
-            _selectedIndex = index;
-            var item = _items[index];
-            _previewImage.sprite = LoadSprite(item.Art, true);
-            ApplyPreviewWeaponVisual(item.Definition.WeaponId);
-            _nameText.text = item.DisplayName;
-            var isOwned = AppServices.Inventory.IsWeaponUnlocked(item.Definition.WeaponId);
-            _descriptionText.text = item.Description;
-            if (WeaponProgressionCatalog.TryGet(item.Definition.WeaponId, out var progression)
-                && progression != null)
-            {
-                var progress = AppServices.SaveService.Current.inventory.GetOrCreateWeaponProgress(item.Definition.WeaponId);
-                if (isOwned)
-                {
-                    _descriptionText.text = BuildOwnedDescription(item, progression, progress);
-                }
-                RefreshOwnedStats(item, progression, progress);
-            }
-            else
-            {
-                HideOwnedStats();
-            }
-
-            _damageText.transform.parent.gameObject.SetActive(false);
-            _usesText.transform.parent.gameObject.SetActive(false);
-            _coinPriceText.text = item.CoinPrice.ToString();
-            _crystalPriceText.text = item.CrystalPrice.ToString();
-            var meetsLevel = GetCommanderLevel() >= item.RequiredLevel;
-            var canSpendCoins = AppServices.Economy.CanSpend(item.CoinPrice);
-            var canSpendCrystals = item.CrystalPrice > 0
-                && AppServices.Economy.CanSpendPremium(item.CrystalPrice);
-            _coinPriceText.color = canSpendCoins ? SciFiTextStyle.GoldText : SciFiTextStyle.WarningText;
-            _crystalPriceText.color = canSpendCrystals ? SciFiTextStyle.GoldText : SciFiTextStyle.WarningText;
-            _purchaseSectionRoot.SetActive(!isOwned);
-            _purchaseButton.gameObject.SetActive(!isOwned);
-            _purchaseButton.interactable = !isOwned;
-
-            for (var i = 0; i < _slots.Count; i++)
-            {
-                var slotLocked = IsCatalogLocked(_items[i]);
-                _slots[i].Frame.sprite = i == _selectedIndex
-                    ? LoadSprite(SelectedCarouselCardResource, false)
-                    : LoadSprite("card", false);
-                _slots[i].Frame.color = NormalSlotColor;
-                _slots[i].Weapon.GetComponent<Image>().color = Color.white;
-                ApplySlotWeaponVisual(_slots[i].Weapon, _slots[i].WeaponId);
-                _slots[i].Label.color = slotLocked ? LockedLevelColor : SciFiTextStyle.SecondaryText;
-                _slots[i].Lock.enabled = slotLocked;
-                _slots[i].Purchased.enabled = AppServices.Inventory.IsWeaponUnlocked(_items[i].Definition.WeaponId);
-            }
-        }
-
-        private static string BuildOwnedDescription(ShopWeaponItem item, WeaponProgressionDefinition progression,
-            SaveWeaponProgressData progress)
-        {
-            return WeaponUpgradePresentation.GetCurrentDescription(item.Definition, progression, progress);
-        }
-
-        private void HideOwnedStats()
-        {
-            if (_ownedStats == null)
-            {
-                return;
-            }
-
-            for (var i = 0; i < _ownedStats.Length; i++)
-            {
-                _ownedStats[i].Row.gameObject.SetActive(false);
-            }
-        }
-
-        private void RefreshOwnedStats(ShopWeaponItem item, WeaponProgressionDefinition progression,
-            SaveWeaponProgressData progress)
-        {
-            if (_ownedStats == null || _ownedStats.Length != 4)
-            {
-                return;
-            }
-
-            var values = new[]
-            {
-                WeaponUpgradeChoiceResolver.ResolveValue(item.Definition, progression, progress, WeaponUpgradePath.Core),
-                WeaponUpgradeChoiceResolver.ResolveValue(item.Definition, progression, progress, WeaponUpgradePath.Aim),
-                WeaponUpgradeChoiceResolver.ResolveValue(item.Definition, progression, progress, WeaponUpgradePath.Loadout),
-                WeaponUpgradeChoiceResolver.ResolveValue(item.Definition, progression, progress, WeaponUpgradePath.Radius)
-            };
-            var maxValues = new[]
-            {
-                item.Definition.WeaponId == "weapon.grounder"
-                    ? 6f : Mathf.Max(1f, item.Definition.Damage * 1.5f),
-                100f,
-                item.Definition.HasLimitedAmmo ? Mathf.Max(1f, item.Definition.AmmoCount + 6f) : 1f,
-                item.Definition.WeaponId == "weapon.bur"
-                    ? WeaponUpgradeChoiceResolver.ResolveDrillLaserRange(4)
-                    : Mathf.Max(0.1f, item.Definition.ImpactRadius * 1.5f)
-            };
-
-            Canvas.ForceUpdateCanvases();
-            for (var i = 0; i < _ownedStats.Length; i++)
-            {
-                var stat = _ownedStats[i];
-                var value = values[i];
-                stat.Row.gameObject.SetActive(true);
-                stat.Label.text = GameText.Localized(
-                    i == 0 && item.Definition.WeaponId == "weapon.grounder"
-                        ? "architect.detail.statDuration"
-                        : GetShopStatLabelKey(i), string.Empty);
-                stat.Value.text = FormatShopStatValue(value);
-                var fillAmount = item.Definition.HasLimitedAmmo || i != 2
-                    ? Mathf.Clamp01(value / maxValues[i])
-                    : 1f;
-                var rowWidth = Mathf.Max(1f, stat.Row.rect.width);
-                var barRight = rowWidth * 0.19f + 10f;
-                var labelLeft = rowWidth * (stat.Label.rectTransform.anchorMin.x - 0.5f)
-                    + stat.Label.rectTransform.anchoredPosition.x;
-                var barLeft = labelLeft + stat.Label.preferredWidth + 8f;
-                barLeft = Mathf.Min(barLeft, barRight - 40f);
-                var barWidth = Mathf.Max(40f, barRight - barLeft);
-                var barCenter = (barLeft + barRight) * 0.5f;
-                stat.Outer.rectTransform.anchoredPosition = new Vector2(barCenter, 0f);
-                stat.Outer.rectTransform.sizeDelta = new Vector2(barWidth + 4f, 17f);
-                stat.Bar.rectTransform.anchoredPosition = new Vector2(barCenter, 0f);
-                stat.Bar.rectTransform.sizeDelta = new Vector2(barWidth, 13f);
-                stat.Fill.rectTransform.anchoredPosition = new Vector2(barLeft, 0f);
-                stat.Fill.rectTransform.sizeDelta = new Vector2(barWidth * fillAmount, 13f);
-                stat.Fill.gameObject.SetActive(fillAmount > 0f);
-            }
-        }
-
-        private static string GetShopStatLabelKey(int index)
-        {
-            return index switch
-            {
-                0 => "architect.detail.statDamage",
-                1 => "architect.detail.statAccuracy",
-                2 => "architect.detail.statAmmo",
-                _ => "architect.detail.statRadius"
-            };
-        }
-
-        private static string FormatShopStatValue(float value)
-        {
-            return value < 0f ? "∞" : Mathf.Abs(value - Mathf.Round(value)) < 0.01f
-                ? Mathf.RoundToInt(value).ToString()
-                : value.ToString("0.0");
-        }
-
-        private static void ApplySlotWeaponVisual(RectTransform rect, string weaponId)
-        {
-            WeaponIconVisualTuning.ApplyShopSlot(rect, weaponId, Vector2.zero);
-        }
-
-        private void ApplyPreviewWeaponVisual(string weaponId)
-        {
-            WeaponIconVisualTuning.ApplyShopPreview(_previewImage.rectTransform, weaponId, Vector2.zero);
-        }
-
-        private void ShowPurchaseConfirmation()
-        {
-            if (_purchaseConfirmationRoot == null || _selectedIndex < 0 || _selectedIndex >= _items.Count)
-            {
-                return;
-            }
-
-            var item = _items[_selectedIndex];
-            if (AppServices.Inventory.IsWeaponUnlocked(item.Definition.WeaponId))
-            {
-                return;
-            }
-
-            var canSpendCoins = AppServices.Economy.CanSpend(item.CoinPrice);
-            var canSpendCrystals = item.CrystalPrice > 0
-                && AppServices.Economy.CanSpendPremium(item.CrystalPrice);
-            if (GetCommanderLevel() < item.RequiredLevel || (!canSpendCoins && !canSpendCrystals))
-            {
-                ShowPurchaseRequirements(item, canSpendCoins, canSpendCrystals);
-                return;
-            }
-
-            _purchaseConfirmationTitle.text = item.DisplayName;
-            _purchaseConfirmationMessage.text = GameText.Localized("shop.confirmPurchase", string.Empty);
-            _confirmationCoinPriceText.text = item.CoinPrice.ToString();
-            _confirmationCrystalPriceText.text = item.CrystalPrice.ToString();
-
-            _confirmationCoinPriceText.color = canSpendCoins ? SciFiTextStyle.GoldText : SciFiTextStyle.WarningText;
-            _confirmationCrystalPriceText.color = canSpendCrystals ? SciFiTextStyle.GoldText : SciFiTextStyle.WarningText;
-            _confirmationCoinButton.interactable = true;
-            _confirmationCrystalButton.interactable = true;
+            _pending = price;
+            _purchaseConfirmationTitle.text = GameText.Localized("shop.confirmWeaponPurchase", string.Empty,
+                new LocalizationArgument("weapon", _selected.Name));
+            RenderPayment(_confirmButton, price, true);
             _purchaseConfirmationRoot.transform.SetAsLastSibling();
             _purchaseConfirmationRoot.SetActive(true);
         }
 
-        private void HidePurchaseConfirmation()
-        {
-            if (_purchaseConfirmationRoot != null)
-            {
-                _purchaseConfirmationRoot.SetActive(false);
-            }
-        }
+        private void HidePurchaseConfirmation() => _purchaseConfirmationRoot.SetActive(false);
 
-        private void ConfirmPurchaseWithCoins()
+        private bool CanBuy(Offer offer, Price price)
         {
-            if (_selectedIndex < 0 || _selectedIndex >= _items.Count
-                || !AppServices.Economy.CanSpend(_items[_selectedIndex].CoinPrice))
+            if (offer == null || offer.Owned || price.Amount <= 0 || (!offer.Primary.Equals(price) && !offer.Secondary.Equals(price)))
+                return false;
+
+            if (CommanderLevel < offer.RequiredLevel)
             {
-                HidePurchaseConfirmation();
                 _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(),
-                    GameText.ResourceInsufficientBalance(), ResourceInfoKind.Coins);
-                return;
+                    GameText.ResourceInsufficientLevel(offer.RequiredLevel));
+                return false;
             }
 
+            if (CanAfford(price))
+                return true;
+
+            _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(), GameText.ResourceInsufficientBalance());
+            return false;
+        }
+
+        private bool CanAfford(Price price) => price.Currency switch
+        {
+            Currency.Coins => _economy.CanSpend(price.Amount),
+            Currency.Crystals => _economy.CanSpendPremium(price.Amount),
+            _ => Balance(price.Currency) >= price.Amount
+        };
+
+        private void ConfirmPurchase()
+        {
+            if (_buying || !_purchaseConfirmationRoot.activeSelf)
+                return;
             HidePurchaseConfirmation();
-            BuySelectedWithCoins();
-        }
-
-        private void ConfirmPurchaseWithCrystals()
-        {
-            if (_selectedIndex < 0 || _selectedIndex >= _items.Count
-                || !AppServices.Economy.CanSpendPremium(_items[_selectedIndex].CrystalPrice))
-            {
-                HidePurchaseConfirmation();
-                _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(),
-                    GameText.ResourceInsufficientBalance(), ResourceInfoKind.Crystals);
+            var offer = _selected;
+            var price = _pending;
+            if (!CanBuy(offer, price))
                 return;
-            }
 
-            HidePurchaseConfirmation();
-            BuySelectedWithCrystals();
-        }
-
-        private void ShowPurchaseRequirements(ShopWeaponItem item, bool canSpendCoins, bool canSpendCrystals)
-        {
-            var messages = new List<string>();
-            if (GetCommanderLevel() < item.RequiredLevel)
+            _buying = true;
+            try
             {
-                messages.Add(GameText.ResourceInsufficientLevel(item.RequiredLevel));
-            }
+                if (offer.Gear != null)
+                {
+                    if (!BuyGear(offer))
+                        return;
+                }
+                else if (!BuyWeapon(offer, price))
+                {
+                    return;
+                }
 
-            if (!canSpendCoins && !canSpendCrystals)
+                RefreshWallet();
+                foreach (var card in _cards)
+                    if (card.Offer == offer)
+                        RenderCard(card.Offer, card.Status);
+                ShowDetails(offer);
+            }
+            finally
             {
-                messages.Add(GameText.ResourceInsufficientBalance());
+                _buying = false;
             }
-
-            _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(),
-                string.Join("\n\n", messages),
-                GetCommanderLevel() < item.RequiredLevel ? ResourceInfoKind.Coins : null);
         }
 
-        private void BuySelectedWithCoins()
+        private bool BuyGear(Offer offer)
         {
-            if (_selectedIndex < 0 || _selectedIndex >= _items.Count) return;
-            var item = _items[_selectedIndex];
-            var save = AppServices.SaveService.Current;
-            if (save == null
-                || AppServices.Inventory.IsWeaponUnlocked(item.Definition.WeaponId)
-                || GetCommanderLevel() < item.RequiredLevel)
+            var wardrobe = Save.inventory.portalGear;
+            if (!wardrobe.Buy(offer.Gear.id, offer.Slot))
+                return false;
+
+            try
             {
-                return;
+                AppServices.SaveService.Save(Save);
+                return true;
             }
-
-            var spend = AppServices.Economy.TrySpend(item.CoinPrice, "shop.weapon", item.Definition.WeaponId,
-                $"shop.weapon.{item.Definition.WeaponId}");
-            if (!spend.Success) return;
-
-            AppServices.Inventory.UnlockWeapon(item.Definition.WeaponId);
-            save.inventory.GetOrCreateWeaponProgress(item.Definition.WeaponId);
-            AppServices.RefreshHistoricalPower();
-            AppServices.SaveService.Save(save);
-            SelectWeapon(_selectedIndex);
-        }
-
-        private void BuySelectedWithCrystals()
-        {
-            if (_selectedIndex < 0 || _selectedIndex >= _items.Count) return;
-            var item = _items[_selectedIndex];
-            var save = AppServices.SaveService.Current;
-            if (save == null
-                || AppServices.Inventory.IsWeaponUnlocked(item.Definition.WeaponId)
-                || GetCommanderLevel() < item.RequiredLevel
-                || item.CrystalPrice <= 0)
+            catch (Exception error) when (error is System.IO.IOException || error is UnauthorizedAccessException)
             {
-                return;
+                wardrobe.tokens += offer.Primary.Amount;
+                wardrobe.owned.Remove(PortalGearCatalog.Key(offer.Gear.id, offer.Slot));
+                _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(), Text("portalGear.saveError"));
+                return false;
             }
-
-            var spend = AppServices.Economy.TrySpendPremium(item.CrystalPrice, "shop.weapon.premium",
-                item.Definition.WeaponId, $"shop.weapon.premium.{item.Definition.WeaponId}");
-            if (!spend.Success) return;
-
-            AppServices.Inventory.UnlockWeapon(item.Definition.WeaponId);
-            save.inventory.GetOrCreateWeaponProgress(item.Definition.WeaponId);
-            AppServices.RefreshHistoricalPower();
-            AppServices.SaveService.Save(save);
-            SelectWeapon(_selectedIndex);
         }
 
-        private static int GetCommanderLevel()
+        private bool BuyWeapon(Offer offer, Price price)
         {
-            return CommanderProgressionTable.GetLevel(AppServices.Economy?.CommanderExperience ?? 0);
+            var save = Save;
+            var id = offer.Weapon.WeaponId;
+            var originalBalance = Balance(price.Currency);
+            var historicalPower = save.profile.historicalPower;
+            var crewPeak = save.profile.peakCrewCombatPower;
+            var previousWrite = save.lastWriteUtcTicks;
+            var hadProgress = save.inventory.weaponProgress.Exists(entry => entry.weaponId == id);
+            var ledger = save.ledger.entries.ToArray();
+            if (!SpendWeaponPrice(price, id))
+                return false;
+            AppServices.Inventory.UnlockWeapon(id);
+            try
+            {
+                AppServices.HistoricalPower?.Refresh();
+                AppServices.SaveService.Save(save);
+                return true;
+            }
+            catch (Exception error) when (error is System.IO.IOException || error is UnauthorizedAccessException)
+            {
+                SetBalance(price.Currency, originalBalance);
+                save.inventory.unlockedWeaponIds.Remove(id);
+                if (!hadProgress)
+                    save.inventory.weaponProgress.RemoveAll(entry => entry.weaponId == id);
+                save.ledger.entries.Clear();
+                save.ledger.entries.AddRange(ledger);
+                save.profile.historicalPower = historicalPower;
+                save.profile.peakCrewCombatPower = crewPeak;
+                save.lastWriteUtcTicks = previousWrite;
+                RefreshWallet();
+                _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(), Text("portalGear.saveError"));
+                return false;
+            }
         }
 
-        private static bool IsCatalogLocked(ShopWeaponItem item)
+        private bool SpendWeaponPrice(Price price, string weaponId)
         {
-            return !AppServices.IsAdminModeEnabled
-                && !AppServices.Inventory.IsWeaponUnlocked(item.Definition.WeaponId)
-                && GetCommanderLevel() < item.RequiredLevel;
+            switch (price.Currency)
+            {
+                case Currency.Coins:
+                    return _economy.TrySpend(price.Amount, "shop.weapon", weaponId, $"shop.weapon.{weaponId}").Success;
+                case Currency.Crystals:
+                    return _economy.TrySpendPremium(price.Amount, "shop.weapon.premium", weaponId, $"shop.weapon.premium.{weaponId}").Success;
+                default:
+                    SetBalance(price.Currency, Balance(price.Currency) - price.Amount);
+                    return true;
+            }
         }
+
+        private static void SetBalance(Currency currency, int value)
+        {
+            var economy = Save.economy;
+            switch (currency)
+            {
+                case Currency.Coins: economy.softCurrency = value; break;
+                case Currency.Crystals: economy.premiumCurrency = value; break;
+                case Currency.Glory: economy.arenaGlory = value; break;
+                case Currency.Trophies: economy.arenaTrophies = value; break;
+                case Currency.DarkMatter: economy.dungeonDarkMatter = value; break;
+                case Currency.DungeonTokens: Save.inventory.portalGear.tokens = value; break;
+            }
+        }
+
+        private int Balance(Currency currency) => currency switch
+        {
+            Currency.Coins => _economy.SoftCurrency,
+            Currency.Crystals => _economy.PremiumCurrency,
+            Currency.Glory => Save.economy.arenaGlory,
+            Currency.Trophies => Save.economy.arenaTrophies,
+            Currency.DarkMatter => PortalWalletDisplay.Matter(Save),
+            Currency.DungeonTokens => PortalWalletDisplay.Tokens(Save),
+            _ => 0
+        };
+
+        private Sprite CurrencyIcon(Currency currency) => currency switch
+        {
+            Currency.Coins => LoadSprite("coin", false),
+            Currency.Crystals => LoadSprite("vip_coin", false),
+            Currency.Glory => LoadSprite("UI/Generated/Arena/arena_token", false),
+            Currency.Trophies => LoadSprite("UI/Generated/Arena/arena_cup", false),
+            Currency.DarkMatter => PortalWalletDisplay.MatterSprite,
+            _ => LoadSprite(PortalWalletDisplay.TokenIcon, false)
+        };
+
+        private static Color PriceColor(Currency currency) => currency is Currency.Coins or Currency.Glory
+            ? SciFiTextStyle.GoldText : SciFiTextStyle.CyanText;
+
+        private static int CommanderLevel => CommanderProgressionTable.GetLevel(AppServices.Economy.CommanderExperience);
+        private static string Text(string key) => GameText.Localized(key, string.Empty);
 
         private void Close()
         {
             var callback = _onClosed;
             _onClosed = null;
+            gameObject.SetActive(false);
             Destroy(gameObject);
             callback?.Invoke();
         }
 
-        private RectTransform CreateImage(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 pivot, Vector2 sizeDelta, Vector2 anchoredPosition, string resourceName, bool preserveAspect,
-            Color? tint, bool weaponResource, Vector4? border = null)
+        private void BackFromCatalog()
         {
-            var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = LoadSprite(resourceName, weaponResource, border ?? Vector4.zero);
-            image.color = tint ?? Color.white;
-            image.preserveAspect = preserveAspect;
-            image.raycastTarget = false;
-            return rect;
+            if (_deck == null)
+            {
+                Close();
+                return;
+            }
+            CloseDetails();
+            HidePurchaseConfirmation();
+            _catalog.gameObject.SetActive(false);
+            _deckHeader.SetShopSection(null);
         }
 
-        private RectTransform CreateImageButton(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 pivot, Vector2 sizeDelta, Vector2 anchoredPosition, string resourceName, Action onClick)
+        private ShopStatRow CreateStatRow(string name, int column, int line, int iconIndex)
         {
-            var rect = CreateImage(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition, resourceName, true, null, false);
-            var image = rect.GetComponent<Image>();
+            float x = column * .517f;
+            float y = line * .53f;
+            var row = Area(name, _statsSection, x, y, x + .483f, y + .47f);
+            ShopChrome(row, "shop_stat_plate", 24f, 1.2f);
+            Picture("Icon", row, new Vector2(.045f, .14f), new Vector2(.22f, .86f), LoadStatIcon(iconIndex));
+            var label = Label("Label", row, .24f, 0f, .75f, 1f, 29, string.Empty, GameTextRole.Body,
+                TextAlignmentOptions.MidlineLeft);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            var value = Label("Value", row, .76f, 0f, .945f, 1f, 34, string.Empty, GameTextRole.Numeric,
+                TextAlignmentOptions.MidlineRight);
+            return new ShopStatRow { Label = label, Value = value };
+        }
+
+        private void RefreshStats(Offer offer, SaveWeaponProgressData progress)
+        {
+            var weapon = offer.Weapon;
+            var grounder = weapon.WeaponId == "weapon.grounder";
+            var paths = new[] { WeaponUpgradePath.Core, WeaponUpgradePath.Aim, WeaponUpgradePath.Loadout, WeaponUpgradePath.Radius };
+            var keys = new[]
+            {
+                grounder ? "architect.detail.statDuration" : "architect.detail.statDamage",
+                "architect.detail.statAccuracy", "architect.detail.statAmmo", "architect.detail.statRadius"
+            };
+            for (var i = 0; i < _ownedStats.Length; i++)
+            {
+                var stat = _ownedStats[i];
+                var value = WeaponUpgradeChoiceResolver.ResolveValue(weapon, offer.Progression, progress, paths[i]);
+                stat.Label.text = Text(keys[i]);
+                stat.Value.text = value < 0f ? "\u221e" : value.ToString("0.#");
+            }
+        }
+
+        private Sprite LoadStatIcon(int index)
+        {
+            return CropSprite(ShopStatIconsResource, new Rect((index % 2) * .5f, (1 - index / 2) * .5f, .5f, .5f));
+        }
+
+        private Sprite CropSprite(string path, Rect normalized)
+        {
+            var key = (path, normalized).ToString();
+            if (_sprites.TryGetValue(key, out var cached))
+                return cached;
+            var source = LoadSprite(path, false).texture;
+            var rect = new Rect(normalized.x * source.width, normalized.y * source.height,
+                normalized.width * source.width, normalized.height * source.height);
+            var sprite = Sprite.Create(source, rect, Center, 100f);
+            _sprites.Add(key, sprite);
+            return sprite;
+        }
+
+        private Sprite LoadSprite(string name, bool weapon)
+        {
+            var path = name.Contains("/") ? name : (weapon ? WeaponResourceRoot : ShopResourceRoot) + name;
+            if (_sprites.TryGetValue(path, out var cached))
+                return cached;
+            var texture = Resources.Load<Texture2D>(path);
+            if (texture == null)
+                return null;
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Center, 100f);
+            _sprites.Add(path, sprite);
+            return sprite;
+        }
+
+        private static Sprite CreateRoundedRectSprite()
+        {
+            const int size = 16;
+            const float radius = 5f;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color32[size * size];
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var corner = new Vector2(Mathf.Abs(x - 7.5f), Mathf.Abs(y - 7.5f)) - Vector2.one * (7.5f - radius);
+                var depth = Vector2.Max(Vector2.zero, corner).magnitude;
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(radius + .5f - depth)));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, size, size), Center, 100f,
+                0, SpriteMeshType.FullRect, Vector4.one * (radius + 1f));
+        }
+
+
+        private static Button BindButton(Image image, Action click, bool tint = true)
+        {
             image.raycastTarget = true;
-
-            var button = rect.gameObject.AddComponent<Button>();
+            var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            button.transition = Selectable.Transition.ColorTint;
-            button.colors = CreateButtonColors();
-            button.onClick.AddListener(() => onClick?.Invoke());
+            button.transition = tint ? Selectable.Transition.ColorTint : Selectable.Transition.None;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(() => click());
+            return button;
+        }
+
+        private static void BlockClick(Image image)
+        {
+            image.raycastTarget = true;
+            image.gameObject.AddComponent<EventTrigger>();
+        }
+
+        private static RectTransform Area(string name, Transform parent, float xMin, float yMin, float xMax, float yMax)
+            => CreateRect(name, parent, new Vector2(xMin, yMin), new Vector2(xMax, yMax), Center, Vector2.zero, Vector2.zero);
+
+        private static RectTransform CreateRect(string name, Transform parent, Vector2 min, Vector2 max, Vector2 pivot,
+            Vector2 size, Vector2 offset)
+        {
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.pivot = pivot;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = offset;
             return rect;
         }
 
-        private Image CreatePanel(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot,
-            Vector2 sizeDelta, Vector2 anchoredPosition, Color color)
+        private static Image CreatePanel(string name, Transform parent, Vector2 min, Vector2 max, Vector2 pivot,
+            Vector2 size, Vector2 offset, Color tint)
         {
-            var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition);
+            var rect = CreateRect(name, parent, min, max, pivot, size, offset);
             var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = _whiteSprite;
-            image.color = color;
+            image.color = tint;
             return image;
         }
 
-        private TMP_Text CreateText(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot,
-            Vector2 sizeDelta, Vector2 anchoredPosition, int fontSize, TextAlignmentOptions alignment, string value,
-            GameTextRole role = GameTextRole.Button)
-        {
-            var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition);
-            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            SciFiTextStyle.Apply(text, role, fontSize, alignment);
-            text.fontSizeMin = Mathf.Max(14, fontSize - 10);
-            text.textWrappingMode = TextWrappingModes.Normal;
-            text.overflowMode = TextOverflowModes.Truncate;
-            text.text = value;
+        private static Image Picture(RectTransform rect, string path, bool preserveAspect = true)
+            => Picture(rect, GlassUiStyle.Sprite(path), preserveAspect);
 
+        private static Image Picture(string name, Transform parent, Vector2 min, Vector2 max, Sprite sprite,
+            bool preserveAspect = true) => Picture(CreateRect(name, parent, min, max, Center, Vector2.zero, Vector2.zero),
+            sprite, preserveAspect);
+
+        private static Image Picture(RectTransform rect, Sprite sprite, bool preserveAspect)
+        {
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = preserveAspect;
+            image.raycastTarget = false;
+            image.enabled = sprite != null;
+            return image;
+        }
+
+        private static TMP_Text Label(string name, Transform parent, float left, float bottom, float right, float top,
+            int size, string value, GameTextRole role, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+        {
+            var rect = Area(name, parent, left, bottom, right, top);
+            var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            SciFiTextStyle.Apply(label, role, size, alignment);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = Mathf.Max(15f, size * .58f);
+            label.fontSizeMax = size;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.text = value;
             var shadow = rect.gameObject.AddComponent<Shadow>();
             shadow.effectColor = TextShadowColor;
             shadow.effectDistance = new Vector2(0f, -2f);
-            return text;
-        }
-
-        private Sprite LoadShopStatIcon(int iconIndex)
-        {
-            iconIndex = Mathf.Clamp(iconIndex, 0, 3);
-            var resourceName = ShopStatIconsResource + "#" + iconIndex;
-            if (_sprites.TryGetValue(resourceName, out var cached))
-            {
-                return cached;
-            }
-
-            var texture = Resources.Load<Texture2D>(ShopStatIconsResource);
-            if (texture == null || texture.width < 2 || texture.height < 2)
-            {
-                return _whiteSprite;
-            }
-
-            var cellSize = Mathf.Min(texture.width, texture.height) / 2f;
-            var column = iconIndex % 2;
-            var rowFromTop = iconIndex / 2;
-            var rect = new Rect(column * cellSize, texture.height - (rowFromTop + 1) * cellSize,
-                cellSize, cellSize);
-            var sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), 100f);
-            _sprites[resourceName] = sprite;
-            return sprite;
-        }
-
-        private static Sprite CreateRoundedRectSprite(float radius = 8f)
-        {
-            const int width = 64;
-            const int height = 32;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            var pixels = new Color32[width * height];
-            var center = new Vector2((width - 1) * 0.5f, (height - 1) * 0.5f);
-            var halfSize = new Vector2(width * 0.5f - 1f, height * 0.5f - 1f);
-
-            for (var y = 0; y < height; y++)
-            {
-                for (var x = 0; x < width; x++)
-                {
-                    var local = new Vector2(Mathf.Abs(x - center.x), Mathf.Abs(y - center.y));
-                    var corner = local - (halfSize - Vector2.one * radius);
-                    var outside = new Vector2(Mathf.Max(corner.x, 0f), Mathf.Max(corner.y, 0f)).magnitude;
-                    var inside = Mathf.Min(Mathf.Max(corner.x, corner.y), 0f);
-                    var signedDistance = outside + inside - radius;
-                    var alpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(0.5f - signedDistance) * 255f);
-                    pixels[y * width + x] = new Color32(255, 255, 255, alpha);
-                }
-            }
-
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            texture.name = "Shop Rounded Bar";
-            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f,
-                0, SpriteMeshType.FullRect, new Vector4(radius + 1f, radius + 1f, radius + 1f, radius + 1f));
-        }
-
-        private Sprite LoadSprite(string resourceName, bool weaponResource, Vector4 border = default)
-        {
-            var resourcePath = resourceName.Contains("/")
-                ? resourceName
-                : (weaponResource ? WeaponResourceRoot : ShopResourceRoot) + resourceName;
-            var key = $"{resourcePath}:{border.x:0.###},{border.y:0.###},{border.z:0.###},{border.w:0.###}";
-            if (_sprites.TryGetValue(key, out var cached))
-            {
-                return cached;
-            }
-
-            var texture = Resources.Load<Texture2D>(resourcePath);
-            if (texture == null)
-            {
-                return _whiteSprite;
-            }
-
-            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
-            _sprites[key] = sprite;
-            return sprite;
-        }
-
-        private static ColorBlock CreateButtonColors()
-        {
-            return new ColorBlock
-            {
-                normalColor = Color.white,
-                highlightedColor = new Color(1.06f, 1.06f, 1.06f, 1f),
-                pressedColor = new Color(0.88f, 0.92f, 0.95f, 1f),
-                selectedColor = Color.white,
-                disabledColor = new Color(0.58f, 0.62f, 0.66f, 0.65f),
-                colorMultiplier = 1f,
-                fadeDuration = 0.08f
-            };
-        }
-
-        private static RectTransform CreateRect(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
-            Vector2 pivot, Vector2 sizeDelta, Vector2 anchoredPosition)
-        {
-            var rectObject = new GameObject(name, typeof(RectTransform));
-            var rect = (RectTransform)rectObject.transform;
-            rect.SetParent(parent.transform, false);
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.pivot = pivot;
-            rect.sizeDelta = sizeDelta;
-            rect.anchoredPosition = anchoredPosition;
-            return rect;
-        }
-
-        private sealed class ShopPurchaseOverlayClickHandler : MonoBehaviour, IPointerClickHandler
-        {
-            private ShopScreenController _owner;
-
-            public void Initialize(ShopScreenController owner)
-            {
-                _owner = owner;
-            }
-
-            public void OnPointerClick(PointerEventData eventData)
-            {
-                _owner?.HidePurchaseConfirmation();
-            }
+            return label;
         }
     }
 }

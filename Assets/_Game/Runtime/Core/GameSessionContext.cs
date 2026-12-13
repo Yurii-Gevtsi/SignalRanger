@@ -4,6 +4,13 @@ namespace Game.Core
 {
     public static class GameSessionContext
     {
+        public const string HunterArenaId = "arena.hunter";
+        public const string SalvageArenaId = "arena.salvage";
+        public const string QuarryMinerArenaId = "arena.quarry-miner";
+        public static bool IsHunterEncounter => SelectedBattleMode == BattleMode.Bosses && SelectedArenaId == HunterArenaId;
+        public static bool IsSalvageEncounter => SelectedBattleMode == BattleMode.Bosses && SelectedArenaId == SalvageArenaId;
+        public static bool IsQuarryMinerEncounter => SelectedBattleMode == BattleMode.Bosses && SelectedArenaId == QuarryMinerArenaId;
+
         public static int SelectedMissionIndex { get; private set; }
         public static int SelectedArenaIndex { get; private set; }
         public static string SelectedMissionId { get; private set; } = string.Empty;
@@ -18,6 +25,7 @@ namespace Game.Core
         public static string SelectedDifficultyProfileId { get; private set; } = string.Empty;
         public static string SelectedOpponentArchetypeId { get; private set; } = string.Empty;
         public static string[] SelectedLoadoutWeaponIds { get; private set; } = System.Array.Empty<string>();
+        public static string SelectedDroidId { get; private set; } = string.Empty;
         public static int SelectedMissionRewardSoftCurrency { get; private set; }
         public static string SelectedMissionRewardUnlockWeaponId { get; private set; } = string.Empty;
         public static int SelectedAiDifficulty { get; private set; }
@@ -41,6 +49,10 @@ namespace Game.Core
         public static string LocalPlayerId { get; private set; } = string.Empty;
 
         public static bool IsTrainingSkirmish => SelectedBattleMode == BattleMode.Training;
+        public static System.Func<bool> AdminModeEnabled { private get; set; }
+        private static bool _adminTestRaid;
+        public static bool IsAdminTestRaid => SelectedBattleMode == BattleMode.Raid
+            && _adminTestRaid && AdminModeEnabled?.Invoke() == true;
         public static bool SupportDropsEnabled { get; private set; } = true;
         public static bool HasPendingMissionCompletion { get; private set; }
         public static int PendingCompletedMissionIndex { get; private set; }
@@ -63,6 +75,7 @@ namespace Game.Core
             string missionText = "")
         {
             SelectedMissionText = missionText ?? string.Empty;
+            SelectedBossId = null;
             SelectedMissionIndex = missionIndex < 0 ? 0 : missionIndex;
             SelectedArenaIndex = arenaIndex < 0 ? 0 : arenaIndex;
             SelectedMissionId = missionId ?? string.Empty;
@@ -84,6 +97,15 @@ namespace Game.Core
             SelectedBattleMode = BattleMode.Story;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public static void ConfigureWeaponAuditRange()
+        {
+            ClearMissionSelection();
+            ConfigureTrainingSkirmish();
+            SupportDropsEnabled = false;
+        }
+#endif
+
         public static void ConfigureTrainingSkirmish()
         {
             SelectedBattleMode = BattleMode.Training;
@@ -93,6 +115,43 @@ namespace Game.Core
             SupportDropsEnabled = true;
             SelectedPvpOpponent = null;
             SelectedMatchId = string.Empty;
+        }
+
+        public static string SelectedBossId { get; private set; }
+        public static void ConfigureHunterBoss() => ConfigureBoss("hunter", HunterArenaId, "archetype.hunter");
+        public static void ConfigureSalvageBoss() => ConfigureBoss("salvager", SalvageArenaId, "archetype.salvage");
+        public static void ConfigureQuarryMinerBoss()
+        {
+            ConfigureBoss("miner", QuarryMinerArenaId, "archetype.bulwark");
+            BossDroidNameKey = "bossLobby.miner";
+            SelectedOpponentWeaponIds = new[] { "weapon.hopping-grenade", "weapon.impulse" };
+        }
+
+        public static string BossDroidRig { get; private set; }
+        public static string BossDroidNameKey { get; private set; }
+
+        public static void ConfigureDroidBoss(string rig, string nameKey, string bossId)
+        {
+            ConfigureBoss(bossId, string.Empty, "archetype.striker");
+            BossDroidRig = rig;
+            BossDroidNameKey = nameKey;
+        }
+
+        private static void ConfigureBoss(string bossId, string arenaId, string archetypeId)
+        {
+            ClearMissionSelection();
+            BossDroidRig = null;
+            BossDroidNameKey = null;
+            SelectedBattleMode = BattleMode.Bosses;
+            SelectedBossId = bossId;
+            SelectedArenaIndex = 0;
+            SelectedArenaId = arenaId;
+            SelectedDifficultyProfileId = "difficulty.hard";
+            SelectedOpponentArchetypeId = archetypeId;
+            SelectedOpponentWeaponIds = new[] { "weapon.impulse", "weapon.rail-rifle", "weapon.mortira" };
+            SelectedOpponentWeaponRanks = System.Array.Empty<int>();
+            SelectedAiDifficulty = 2;
+            SupportDropsEnabled = BattleMode.Bosses.AllowsSupportDrops();
         }
 
         /// <summary>
@@ -108,10 +167,12 @@ namespace Game.Core
             string[] opponentWeaponIds,
             int[] opponentWeaponRanks,
             int[] opponentWeaponBranches,
-            int aiDifficulty)
+            int aiDifficulty,
+            bool adminTest = false)
         {
             ClearMissionSelection();
             SelectedBattleMode = BattleMode.Raid;
+            _adminTestRaid = adminTest && AdminModeEnabled?.Invoke() == true;
             SelectedArenaIndex = arenaIndex < 0 ? 0 : arenaIndex;
             SelectedArenaId = arenaId ?? string.Empty;
             SelectedDifficultyProfileId = difficultyProfileId ?? string.Empty;
@@ -157,6 +218,8 @@ namespace Game.Core
 
         private static void ClearMissionSelection()
         {
+            _adminTestRaid = false;
+            SelectedBossId = null;
             SelectedMissionIndex = 0;
             SelectedMissionId = string.Empty;
             SelectedMissionText = string.Empty;
@@ -188,6 +251,11 @@ namespace Game.Core
         public static void SelectLoadout(string[] loadoutWeaponIds)
         {
             SelectedLoadoutWeaponIds = loadoutWeaponIds ?? System.Array.Empty<string>();
+        }
+
+        public static void SelectDroid(string droidId)
+        {
+            SelectedDroidId = droidId ?? string.Empty;
         }
 
         /// <summary>

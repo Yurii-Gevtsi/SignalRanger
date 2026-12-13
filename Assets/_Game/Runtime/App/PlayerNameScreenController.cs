@@ -16,16 +16,14 @@ namespace Game.App
     public sealed class PlayerNameScreenController : MonoBehaviour
     {
         private const string BattleResourceRoot = "UI/Battle/";
-        private const string ButtonBlueResource = "UI/Shop/btn_blue";
-        private const string ButtonGreenResource = "UI/Shop/btn_green";
+        private const string ButtonBlueResource = GlassUiStyle.Button;
+        private const string ButtonGreenResource = GlassUiStyle.Button;
         private const string ButtonRedResource = "UI/Shop/btn_red";
         private const string ButtonYellowResource = "UI/Shop/btn_yellow";
         private const int MinimumNameLength = 3;
         private const int MaximumNameLength = 12;
 
         private static readonly Color OverlayColor = new(0.04f, 0.06f, 0.08f, 0.92f);
-        private static readonly Color InputColor = new(0.025f, 0.07f, 0.12f, 0.98f);
-        private static readonly Color InputBorderColor = new(0.16f, 0.78f, 1f, 0.95f);
         private static readonly Color ErrorColor = new(1f, 0.30f, 0.34f, 1f);
         private static readonly Color AvailableColor = new(0.26f, 1f, 0.55f, 1f);
         private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
@@ -87,67 +85,92 @@ namespace Game.App
             _canvasObject.AddComponent<GraphicRaycaster>();
 
             var overlay = CreatePanel("Overlay", _canvasObject.transform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, OverlayColor);
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, GlassUiStyle.Scrim);
             var overlayButton = overlay.gameObject.AddComponent<Button>();
             overlayButton.targetGraphic = overlay;
             overlayButton.transition = Selectable.Transition.None;
             overlayButton.onClick.AddListener(Close);
 
             var panel = CreatePanel("Change Name Panel", overlay.transform, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1420f, 1140f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(960f, 670f),
                 new Vector2(0f, -10f), Color.white,
-                LoadResourceSprite(BattleResourceRoot + "card", new Vector4(250f, 250f, 250f, 250f)));
+                GlassUiStyle.Frame);
             panel.type = Image.Type.Sliced;
             panel.preserveAspect = false;
             var panelBlocker = panel.gameObject.AddComponent<Button>();
             panelBlocker.targetGraphic = panel;
             panelBlocker.transition = Selectable.Transition.None;
 
-            CreateText("Title", panel.transform, new Vector2(0.16f, 0.69f), new Vector2(0.84f, 0.81f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 52, TextAlignmentOptions.Center,
-                T("profile.changeName", string.Empty), GameTextRole.DisplayTitle);
             CreateCloseButton(panel.transform);
-
-            CreateText("New Name Label", panel.transform, new Vector2(0.20f, 0.60f), new Vector2(0.46f, 0.68f),
+            var overview = CreateRect("Profile Overview", panel.transform, Vector2.zero, Vector2.one,
+                Vector2.one * .5f, Vector2.zero, Vector2.zero);
+            var editor = CreateRect("Profile Name Editor", panel.transform, Vector2.zero, Vector2.one,
+                Vector2.one * .5f, Vector2.zero, Vector2.zero);
+            var save = AppServices.SaveService.Current;
+            var current = Game.Economy.HistoricalPowerService.CalculateCrewCombatPower(save);
+            var center = Vector2.one * .5f;
+            TMP_Text Row(string name, string value, float bottom, float top, int size, GameTextRole role)
+                => CreateText(name, overview, new Vector2(.10f, bottom), new Vector2(.90f, top),
+                    center, Vector2.zero, Vector2.zero, size, TextAlignmentOptions.Center, value, role);
+            Row("Title", T("profile.overview", string.Empty), .82f, .94f, 42, GameTextRole.DisplayTitle);
+            var displayName = ResolveDisplayName(_originalName);
+            Row("Player Name", string.IsNullOrEmpty(displayName) ? GameText.DefaultPlayerName() : displayName,
+                .63f, .77f, 43, GameTextRole.Button);
+            Row("Profile Level", GameText.LevelLabel() + "  " + Game.Data.Progression.CommanderProgressionTable.GetLevel(save.profile.commanderExperience),
+                .52f, .63f, 30, GameTextRole.Body);
+            Row("Profile Power", T("profile.combatPower", string.Empty) + "  " + current, .38f, .49f, 32, GameTextRole.Button);
+            Row("Peak Power", T("profile.peakPower", string.Empty) + "  " + Math.Max(current, save.profile.peakCrewCombatPower),
+                .28f, .37f, 26, GameTextRole.Body);
+            CreateButton("Edit Player Name", overview, new Vector2(.5f, .14f), new Vector2(.5f, .14f),
+                new Vector2(385f, 78f), Vector2.zero, T("profile.changeName", string.Empty), () =>
+                {
+                    overview.gameObject.SetActive(false);
+                    editor.gameObject.SetActive(true);
+                    _nameInput.text = ResolveDisplayName(_originalName);
+                    _nameInput.Select();
+                    _nameInput.ActivateInputField();
+                }, ButtonBlueResource);
+            CreateText("Edit Title", editor, new Vector2(.12f, .83f), new Vector2(.88f, .94f),
+                center, Vector2.zero, Vector2.zero, 42, TextAlignmentOptions.Center,
+                T("profile.changeName", string.Empty), GameTextRole.DisplayTitle);
+            CreateText("New Name Label", editor, new Vector2(.12f, .61f), new Vector2(.50f, .74f),
                 new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.MidlineLeft,
                 T("profile.newName", string.Empty), GameTextRole.Button);
-            _counter = CreateText("Name Counter", panel.transform, new Vector2(0.54f, 0.60f), new Vector2(0.80f, 0.68f),
+            _counter = CreateText("Name Counter", editor, new Vector2(.54f, .61f), new Vector2(.88f, .74f),
                 new Vector2(1f, 0.5f), Vector2.zero, Vector2.zero, 28, TextAlignmentOptions.MidlineRight,
                 string.Empty, GameTextRole.Caption);
 
-            CreateNameInput(panel.transform);
-            _state = CreateText("Name State", panel.transform, new Vector2(0.20f, 0.40f), new Vector2(0.80f, 0.49f),
+            CreateNameInput(editor);
+            _state = CreateText("Name State", editor, new Vector2(.13f, .35f), new Vector2(.87f, .43f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 26, TextAlignmentOptions.MidlineLeft,
                 string.Empty, GameTextRole.Caption);
 
-            CreateText("Name Rules", panel.transform, new Vector2(0.20f, 0.28f), new Vector2(0.80f, 0.38f),
+            CreateText("Name Rules", editor, new Vector2(.13f, .25f), new Vector2(.87f, .35f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 23, TextAlignmentOptions.MidlineLeft,
                 T("profile.nameHint", string.Empty), GameTextRole.Caption);
 
-            CreateButton("Cancel", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(430f, 118f), new Vector2(-235f, 250f), T("ui.cancel", string.Empty),
-                Cancel, ButtonBlueResource);
-            _saveButton = CreateButton("Save Name", panel.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(430f, 118f), new Vector2(235f, 250f), T("ui.save", string.Empty),
+            var cancel = CreateButton("Cancel", editor, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(274f, 76f), new Vector2(-155f, 78f), T("ui.cancel", string.Empty),
+                () => { editor.gameObject.SetActive(false); overview.gameObject.SetActive(true); }, ButtonBlueResource);
+            GlassUiStyle.ApplyActionTone(cancel.image, cancel.GetComponentInChildren<TMP_Text>(), positive: false);
+            _saveButton = CreateButton("Save Name", editor, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(274f, 76f), new Vector2(155f, 78f), T("ui.save", string.Empty),
                 SaveName, ButtonGreenResource);
 
             _nameInput.text = ResolveDisplayName(_originalName);
-            _nameInput.Select();
-            _nameInput.ActivateInputField();
+            editor.gameObject.SetActive(false);
             RefreshState(_nameInput.text);
+            panel.transform.Find("Close Name Dialog").SetAsLastSibling();
         }
 
         private void CreateNameInput(Transform parent)
         {
-            var rect = CreateRect("Name Input", parent, new Vector2(0.20f, 0.5175f), new Vector2(0.80f, 0.5725f),
+            var rect = CreateRect("Name Input", parent, new Vector2(.12f, .44f), new Vector2(.88f, .61f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             var background = rect.gameObject.AddComponent<Image>();
-            background.sprite = _whiteSprite;
-            background.color = InputColor;
+            background.sprite = GlassUiStyle.Sprite(GlassUiStyle.Button);
+            background.color = new Color(.73f, .84f, .94f);
             background.raycastTarget = true;
-            var outline = rect.gameObject.AddComponent<Outline>();
-            outline.effectColor = InputBorderColor;
-            outline.effectDistance = new Vector2(3f, 3f);
 
             var textRect = CreateRect("Name Text", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
                 new Vector2(-54f, -12f), Vector2.zero);
@@ -170,7 +193,7 @@ namespace Game.App
             var length = value?.Length ?? 0;
             if (length == 0)
             {
-                SetState(T("profile.namePrompt", string.Empty), ErrorColor, false);
+                SetState(string.Empty, Color.white, false);
                 return;
             }
 
@@ -254,8 +277,6 @@ namespace Game.App
 
         private static bool IsReservedName(string value) => ReservedNames.Contains(value.Trim());
 
-        private void Cancel() => Close();
-
         private void Close()
         {
             var callback = _onClosed;
@@ -267,7 +288,7 @@ namespace Game.App
         private void CreateCloseButton(Transform parent)
         {
             var rect = CreateRect("Close Name Dialog", parent, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(100f, 100f), new Vector2(-220f, -200f));
+                new Vector2(1f, 1f), new Vector2(72f, 72f), new Vector2(-18f, -17f));
             var hitArea = rect.gameObject.AddComponent<Image>();
             hitArea.sprite = _whiteSprite;
             hitArea.color = Color.clear;
@@ -278,8 +299,7 @@ namespace Game.App
             var label = CreateText("Close Name Dialog Label", rect, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 72, TextAlignmentOptions.Center,
                 "X", GameTextRole.Button);
-            label.color = ErrorColor;
-            label.fontSize = 64f;
+            GlassUiStyle.ApplyClose(hitArea, label);
         }
 
         private Button CreateButton(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,

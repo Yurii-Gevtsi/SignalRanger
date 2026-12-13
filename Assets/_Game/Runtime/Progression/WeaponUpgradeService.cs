@@ -82,11 +82,13 @@ namespace Game.Progression
             var currency = useCrystals ? "crystals" : "credits";
             var transactionId = $"weapon.upgrade.{weaponId}.cycle.{progress.resetCycle}.r{targetRank}.p{(int)path}.{currency}";
             var spend = useCrystals
-                ? _economy.TrySpendPremium(
+                ? _economy.TrySpendWeaponUpgrade(
                     cost.Crystals,
+                    weaponId,
+                    cost.Blueprints,
                     "weapon.upgrade.premium",
                     $"{weaponId}.rank.{targetRank}.path.{path}",
-                    transactionId)
+                    transactionId, true)
                 : _economy.TrySpendWeaponUpgrade(
                     cost.Credits,
                     weaponId,
@@ -169,7 +171,7 @@ namespace Game.Progression
             var currency = useCrystals ? "crystals" : "credits";
             var transactionId = $"weapon.evolution.{weaponId}.cycle.{progress.resetCycle}.r{targetRank}.m{milestoneRank}.s{purchasedSteps + 1}.{optionId}.{currency}";
             var spend = useCrystals
-                ? _economy.TrySpendPremium(cost.Crystals, "weapon.evolution.premium", $"{weaponId}.evolution.{optionId}", transactionId)
+                ? _economy.TrySpendWeaponUpgrade(cost.Crystals, weaponId, cost.Blueprints, "weapon.evolution.premium", $"{weaponId}.evolution.{optionId}", transactionId, true)
                 : _economy.TrySpendWeaponUpgrade(cost.Credits, weaponId, cost.Blueprints,
                     "weapon.evolution", $"{weaponId}.evolution.{optionId}", transactionId);
             if (!spend.Success || spend.WasDuplicate)

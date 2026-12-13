@@ -16,6 +16,8 @@ namespace Game.Gameplay.Battle.Simulation
         private void ApplyLinearDamageAndTerrain(ActiveTimedEffect effect, float range, int damage, float craterRadius, bool canHitOwner)
         {
             var endpoint = ResolveLineEndpoint(effect.Origin, effect.Direction, range);
+            if (damage > 0 && SalvageLarva is { } larva && DistanceToSegment(larva, effect.Origin, endpoint) <= LarvaHalfHeight)
+                SalvageLarva = null;
             if (_terrain != null && craterRadius > 0f)
             {
                 ApplyTerrainCrater(endpoint, craterRadius, effect.TeamId);
@@ -91,7 +93,8 @@ namespace Game.Gameplay.Battle.Simulation
             float radius,
             int damage,
             bool applyLavaOverlay = false,
-            int attackId = 0)
+            int attackId = 0,
+            bool groundedStream = false)
         {
             var sourceTeam = ResolveTeamForOwner(ownerUnitId);
             var fireEvolution = applyLavaOverlay ? ResolveEvolutionFor(sourceTeam, weapon) : default;
@@ -104,12 +107,15 @@ namespace Game.Gameplay.Battle.Simulation
                         continue;
                     }
 
-                    if (Vector2.Distance(unit.Position, point) > radius)
+                    var motor = groundedStream ? GetMotor(unit.UnitId) : null;
+                    var onHotGround = TouchesHotSurface(motor, point, radius);
+                    if (!onHotGround && (damage == 0 || Vector2.Distance(unit.Position, point) > radius))
                     {
                         continue;
                     }
 
-                    var resolvedDamage = damage;
+                    // Settled fire can still scorch a fighter's feet after the drop's impact damage is spent.
+                    var resolvedDamage = onHotGround ? Mathf.Max(1, damage) : damage;
                     if (applyLavaOverlay
                         && ApplyBurn(unit, sourceTeam, fireEvolution, out var burnWasAlreadyActive)
                         && burnWasAlreadyActive)
@@ -135,22 +141,33 @@ namespace Game.Gameplay.Battle.Simulation
 
                         if (streamHit.Boosted)
                         {
-                            resolvedDamage = Mathf.CeilToInt(
-                                resolvedDamage * (1f + ResolveRepeatBonusPercent(sourceTeam, FireGunWeaponId) / 100f));
+                            // Round the bonus once over the damage that actually reached this unit.
+                            // Splitting the same stream into smaller drops must not multiply the bonus.
+                            var bonusFraction = ResolveRepeatBonusPercent(sourceTeam, FireGunWeaponId) / 100f;
+                            var previousBonus = Mathf.CeilToInt(streamHit.BaseDamage * bonusFraction);
+                            streamHit.BaseDamage += resolvedDamage;
+                            resolvedDamage += Mathf.CeilToInt(streamHit.BaseDamage * bonusFraction) - previousBonus;
                         }
                     }
 
                     var healthBefore = unit.Health;
                     ApplyDamage(unit, resolvedDamage, weapon.WeaponId, sourceTeam);
+                    if (onHotGround && !unit.IsDefeated && unit.Health < healthBefore)
+                    {
+                        const float hopHeight = 0.24f;
+                        motor.AddImpulse(Vector2.up * Mathf.Sqrt(2f * motor.Gravity * hopHeight));
+                    }
                     if (applyLavaOverlay)
                     {
-                        _lavaOverlayRemainingSeconds[unit.UnitId] = LavaOverlayDurationSeconds;
+                        if (attackId == 0)
+                            _lavaOverlayRemainingSeconds[unit.UnitId] = LavaOverlayDurationSeconds;
                         if (streamHit != null)
                         {
                             // The shared fire status; its tick is 20% of everything this attack dealt to the droid.
                             streamHit.Total += Mathf.Max(0, healthBefore - unit.Health);
                             var streamStatusTurns = ResolveElementStatusTurns(sourceTeam, weapon.WeaponId);
-                            ApplyElementalStatus(_fireEffects, unit, sourceTeam, streamHit.Total, attackId, streamStatusTurns);
+                            ApplyElementalStatus(_fireEffects, unit, sourceTeam, streamHit.Total, attackId, streamStatusTurns,
+                                point.x - unit.Position.x);
                             // The burning movement lock: 1 turn, 2 with the second step, +1 per Radius purchase.
                             if (fireEvolution.ElementControlSteps > 0)
                             {
@@ -167,6 +184,16 @@ namespace Game.Gameplay.Battle.Simulation
             {
                 BattleFinished?.Invoke(Result, BattleFinishReason.ProjectileImpactResolved);
             }
+        }
+
+        private bool TouchesHotSurface(UnitMotor motor, Vector2 point, float radius)
+        {
+            if (motor?.IsStable != true) return false;
+            var body = motor.BodyBounds;
+            var feet = new Vector2(Mathf.Clamp(point.x, body.xMin, body.xMax), body.yMin);
+            return Mathf.Abs(point.y - feet.y) <= 0.20f && (point - feet).sqrMagnitude <= radius * radius
+                && motor.IsGrounded(motor.Position)
+                && !_terrain.Grid.Raycast(point, feet + Vector2.up * 0.06f, out _);
         }
 
         private static float DistanceToSegment(Vector2 point, Vector2 segmentStart, Vector2 segmentEnd)
@@ -234,10 +261,7 @@ namespace Game.Gameplay.Battle.Simulation
             WeaponDefinition impactWeapon,
             BattleTeamId ignoredTeam = BattleTeamId.None)
         {
-            var terrainChanged = ApplyTerrainDestruction(
-                impact.Point,
-                impactWeapon,
-                ResolveTeamForOwner(impact.OwnerUnitId), impact.ImpactRadius);
+            if (impact.Damage > 0) HitSalvageLarva(impact.Point, impact.ImpactRadius);
 
             var allUnits = new List<BattleUnitState>();
             foreach (var team in _state.Teams)
@@ -276,6 +300,8 @@ namespace Game.Gameplay.Battle.Simulation
                 || impactWeapon.WeaponId == FreezeWeaponId;
             var appliesFire = impactWeapon.WeaponId == IncendiaryGrenadeWeaponId || spiderElement == SpiderElement.Fire;
             var appliesElectric = impactWeapon.WeaponId == EmpWeaponId;
+            var terrainChanged = !appliesChill && !appliesPoison && !appliesElectric && ApplyTerrainDestruction(
+                impact.Point, impactWeapon, sourceTeam, impact.ImpactRadius);
             var appliesFreeze = impactWeapon.WeaponId == FreezeWeaponId;
             var freezeEvolution = appliesFreeze ? ResolveEvolutionFor(sourceTeam, impactWeapon) : default;
             // The element cannons' Radius purchases lengthen their status (and their purchased controls) by a turn each.
@@ -324,9 +350,10 @@ namespace Game.Gameplay.Battle.Simulation
                     }
                 }
 
-                if (appliesFire)
+                if (appliesFire && target != null)
                 {
-                    ApplyElementalStatus(_fireEffects, target, sourceTeam, damageEvent.Damage, turns: statusTurns);
+                    ApplyElementalStatus(_fireEffects, target, sourceTeam, damageEvent.Damage, turns: statusTurns,
+                        hitOffsetX: impact.Point.x - target.Position.x);
                 }
 
                 if (appliesElectric)
@@ -346,7 +373,9 @@ namespace Game.Gameplay.Battle.Simulation
 
                 if (appliesEmpStun)
                 {
-                    ApplyElectrifiedOverlay(target?.UnitId);
+                    if (target is { IsDefeated: false }) ApplyElectrifiedOverlay(target.UnitId);
+                    if (target is { IsDefeated: false } && GetMotor(target.UnitId) is { IsStable: true } shocked)
+                        shocked.AddImpulse(Vector2.up * Mathf.Sqrt(2f * shocked.Gravity * 0.25f));
                     if (empEvolution.EmpStunTurns > 0)
                     {
                         ApplyEmpStun(target?.UnitId, empEvolution.EmpStunTurns);
@@ -376,15 +405,20 @@ namespace Game.Gameplay.Battle.Simulation
                     }
                 }
             }
+            if (effectiveDamage > 0 && appliesPoison)
+                PlaceElementalGround(GroundElement.Poison, impact.Point, impact.ImpactRadius, sourceTeam,
+                    effectiveDamage, damageEvents);
+            else if (effectiveDamage > 0 && appliesChill)
+                PlaceElementalGround(GroundElement.Frost, impact.Point, impact.ImpactRadius, sourceTeam,
+                    effectiveDamage, damageEvents);
+
             DamageLaserFenceNodesInBlast(impact.Point, impact.ImpactRadius, effectiveDamage);
             DamagePlacedDevicesInBlast(impact.Point, impact.ImpactRadius, effectiveDamage);
-            ApplyExplosionKnockback(
-                impact.Point,
-                impact.Velocity,
-                impactWeapon,
-                terrainChanged,
-                impact.KnockbackMultiplier,
-                ignoredTeam);
+            if (effectiveDamage > 0)
+                TriggerArenaMinesInBlast(impact.Point, impact.ImpactRadius);
+            if (!appliesElectric)
+                ApplyExplosionKnockback(impact.Point, impact.Velocity, impactWeapon, terrainChanged,
+                    impact.KnockbackMultiplier, ignoredTeam);
             return terrainChanged;
         }
 
@@ -485,6 +519,8 @@ namespace Game.Gameplay.Battle.Simulation
                 return;
             }
 
+            if (canBeProtected && target.Species == "golem" && sourceId.StartsWith("weapon.", StringComparison.Ordinal))
+                amount = Mathf.RoundToInt(amount * .92f);
             var resolvedAmount = canBeProtected ? ResolveIncomingDamage(target, amount) : amount;
             if (resolvedAmount <= 0)
             {

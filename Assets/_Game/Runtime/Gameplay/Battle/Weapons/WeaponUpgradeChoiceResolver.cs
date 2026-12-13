@@ -55,8 +55,6 @@ namespace Game.Gameplay.Battle.Weapons
                     : weapon.WeaponId == "weapon.heal" ? ResolveRepairHealPercent(count)
                     : Mathf.RoundToInt(weapon.Damage *
                         (1f + ResolveCoreDamagePercent(weapon, count) / 100f)),
-                WeaponUpgradePath.Aim when weapon.WeaponId == "weapon.rope" =>
-                    ResolveRopeAimSectorDegrees(count),
                 WeaponUpgradePath.Aim => BaseAccuracy + count * AccuracyPerAimUpgrade,
                 WeaponUpgradePath.Loadout when weapon.WeaponId == "weapon.mine" => 4f,
                 WeaponUpgradePath.Loadout => weapon.HasLimitedAmmo
@@ -128,11 +126,6 @@ namespace Game.Gameplay.Battle.Weapons
         public static float ResolveRopeLength(int radiusUpgrades)
         {
             return RopeBaseLength * (1f + Math.Clamp(radiusUpgrades, 0, 4) * 0.10f);
-        }
-
-        public static float ResolveRopeAimSectorDegrees(int aimUpgrades)
-        {
-            return 45f + Math.Clamp(aimUpgrades, 0, 4) * 4f;
         }
 
         public static float ResolveAimPreviewMultiplier(int aimUpgrades)

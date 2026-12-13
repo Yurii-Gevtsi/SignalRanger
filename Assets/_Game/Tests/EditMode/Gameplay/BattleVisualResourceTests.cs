@@ -19,6 +19,56 @@ namespace Game.Tests.EditMode.Gameplay
     public sealed class BattleVisualResourceTests
     {
         [Test]
+        public void GroundedArenasUseTheApprovedPulseSheet()
+        {
+            var arenas = PrototypeArenaLibrary.CreateAll();
+            var robots = System.Array.Find(arenas, arena => arena.ArenaId == "arena.robots");
+            Assert.That(robots, Is.Not.Null);
+            var theme = BattleVisualThemeLibrary.ForArena(robots);
+            Assert.That(theme.HasKillZone, Is.True);
+            var sheet = Resources.Load<Texture2D>(theme.KillZoneAnimation.ResourcePath);
+            Assert.That(sheet, Is.Not.Null);
+            Assert.That(new Vector2Int(sheet.width, sheet.height), Is.EqualTo(new Vector2Int(1920, 224)));
+            foreach (var arena in arenas)
+            {
+                var style = BattleVisualThemeLibrary.ForArena(arena).KillZoneAnimation;
+                switch (arena.ArenaId)
+                {
+                    case "arena.grib":
+                    case "arena.vines":
+                        Assert.That(style, Is.Null, arena.ArenaId);
+                        break;
+                    case "arena.bones":
+                    case "arena.laguna":
+                    case "arena.kraken":
+                        Assert.That(style.ResourcePath, Is.EqualTo("Visuals/Arenas/KillZones/tidal_water"), arena.ArenaId);
+                        break;
+                    default:
+                        Assert.That(style, Is.SameAs(KillZoneAnimation.HazardPulse), arena.ArenaId);
+                        break;
+                }
+            }
+        }
+
+        [Test]
+        public void WaterArenasShareTheWaveSheetAndSurfaceHeightWithDistinctTints()
+        {
+            var arenas = PrototypeArenaLibrary.CreateAll();
+            var laguna = BattleVisualThemeLibrary.ForArena(System.Array.Find(arenas, a => a.ArenaId == "arena.laguna"));
+            var kraken = BattleVisualThemeLibrary.ForArena(System.Array.Find(arenas, a => a.ArenaId == "arena.kraken"));
+            Assert.That(laguna.HasKillZone && kraken.HasKillZone, Is.True);
+            var water = laguna.KillZoneAnimation;
+            Assert.That(water.ResourcePath, Is.EqualTo(kraken.KillZoneAnimation.ResourcePath));
+            Assert.That(water.FrameBottomInset, Is.EqualTo(0.48f));
+            Assert.That(kraken.KillZoneAnimation.FrameBottomInset, Is.EqualTo(water.FrameBottomInset));
+            Assert.That(water.Tint, Is.Not.EqualTo(kraken.KillZoneAnimation.Tint));
+            var sheet = Resources.Load<Texture2D>(water.ResourcePath);
+            Assert.That(sheet, Is.Not.Null);
+            Assert.That(new Vector2Int(sheet.width, sheet.height), Is.EqualTo(new Vector2Int(1536, 128)));
+            Assert.That(sheet.isReadable, Is.False);
+        }
+
+        [Test]
         public void TrainingArena_UsesOneImportedDestructibleSurfaceAndReusableAnimatedBackground()
         {
             var trainingVisual = Resources.Load<Sprite>("Visuals/Arenas/Training/training_reconstructed_visual");
@@ -42,6 +92,10 @@ namespace Game.Tests.EditMode.Gameplay
             var backgroundInstance = Object.Instantiate(backgroundPrefab);
             try
             {
+                // EditMode instantiation does not dispatch the play-mode Awake callback.
+                typeof(AnimatedSkyBackground).GetMethod("Awake",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    .Invoke(backgroundInstance.GetComponent<AnimatedSkyBackground>(), null);
                 Assert.IsNotNull(backgroundInstance.transform.Find("Empty Background"));
                 Assert.IsNotNull(backgroundInstance.transform.Find("Orbiting Planet"));
                 Assert.IsNotNull(backgroundInstance.transform.Find("Floating Station"));
@@ -110,19 +164,14 @@ namespace Game.Tests.EditMode.Gameplay
                 parameter => parameter.name == "IsMoving" && parameter.type == AnimatorControllerParameterType.Bool));
             Assert.IsNotNull(droidRig.transform.Find("Platform")?.GetComponent<SpriteRenderer>());
             Assert.IsNotNull(droidRig.transform.Find("Body")?.GetComponent<SpriteRenderer>());
-            Assert.IsNotNull(droidRig.transform.Find("Body/Screen Background")?.GetComponent<SpriteRenderer>());
-            Assert.IsNotNull(droidRig.transform.Find("Body/Face")?.GetComponent<SpriteRenderer>());
+            Assert.IsNull(droidRig.transform.Find("Body/Screen Background"));
+            Assert.IsNull(droidRig.transform.Find("Body/Face"));
 
             var platform = droidRig.transform.Find("Platform");
             var body = droidRig.transform.Find("Body");
-            var screen = droidRig.transform.Find("Body/Screen Background");
-            var face = droidRig.transform.Find("Body/Face");
             Assert.AreEqual(new Vector3(0.6f, 0.6f, 1f), platform.localScale);
-            Assert.AreEqual(new Vector3(1f, 1f, 1f), body.localScale);
-            Assert.AreEqual(new Vector3(0.35f, 0.35f, 1f), face.localScale);
-            Assert.AreEqual(1.8f, body.localPosition.y);
-            Assert.AreEqual(Color.white, screen.GetComponent<SpriteRenderer>().color);
-            Assert.AreEqual(new Vector3(3.18f, 2.72f, 1f), screen.localScale);
+            Assert.AreEqual(new Vector3(0.625f, 0.625f, 1f), body.localScale);
+            Assert.AreEqual(2.115f, body.localPosition.y);
 
             Assert.IsNull(Resources.Load<Sprite>("Visuals/Characters/cat-builder-soft"));
             Assert.IsNull(Resources.Load<Sprite>("Visuals/Characters/cat-builder"));
@@ -285,56 +334,6 @@ namespace Game.Tests.EditMode.Gameplay
             }
         }
 
-        [TestCase(0, 67.5f)]
-        [TestCase(4, 59.5f)]
-        public void Rope_AimPurchasesExpandTheSameSectorShownAndUsedInBattle(
-            int purchases, float expectedAngle)
-        {
-            var root = new GameObject("Rope Aim Sector Test");
-            try
-            {
-                var rope = System.Array.Find(PrototypeWeaponLibrary.CreateAll(),
-                    weapon => weapon.WeaponId == "weapon.rope");
-                var progress = new Game.Data.Save.SaveWeaponProgressData
-                {
-                    weaponId = rope.WeaponId,
-                    rank = purchases + 1,
-                    upgradeChoices = new List<Game.Data.Save.SaveWeaponUpgradeChoiceData>()
-                };
-                for (var rank = 2; rank <= progress.rank; rank++)
-                {
-                    progress.upgradeChoices.Add(new Game.Data.Save.SaveWeaponUpgradeChoiceData
-                    {
-                        rank = rank,
-                        path = (int)Game.Data.Progression.WeaponUpgradePath.Aim
-                    });
-                }
-
-                var controller = root.AddComponent<BattleSceneController>();
-                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-                typeof(BattleSceneController).GetField("_inventory", flags)
-                    .SetValue(controller, new WeaponInventoryRuntime(new[] { rope }));
-                typeof(BattleSceneController).GetField("_playerProgression", flags)
-                    .SetValue(controller, BattleWeaponProgression.FromResolver(
-                        new[] { rope }, id => id == rope.WeaponId ? progress : null));
-                var method = typeof(BattleSceneController).GetMethod(
-                    "ClampRopeAimToUpwardSector", flags);
-                Assert.That(method, Is.Not.Null);
-                var result = (AimState)method.Invoke(controller, new object[]
-                {
-                    new AimState(Vector2.zero, Vector2.right, 1f, true)
-                });
-                Assert.That(Mathf.Atan2(result.Direction.y, result.Direction.x) * Mathf.Rad2Deg,
-                    Is.EqualTo(expectedAngle).Within(0.001f));
-                Assert.That(WeaponUpgradeChoiceResolver.ResolveRopeAimSectorDegrees(purchases),
-                    Is.EqualTo(180f - expectedAngle * 2f).Within(0.001f));
-            }
-            finally
-            {
-                Object.DestroyImmediate(root);
-            }
-        }
-
         [TestCase(0, 3)]
         [TestCase(1, 4)]
         [TestCase(4, 7)]
@@ -379,18 +378,18 @@ namespace Game.Tests.EditMode.Gameplay
         [TestCase("weapon.impulse", 0, 3.5f)]
         [TestCase("weapon.impulse", 1, 3.7f)]
         [TestCase("weapon.impulse", 4, 4.3f)]
+        [TestCase("weapon.rope", 0, 3.5f)]
+        [TestCase("weapon.rope", 4, 4.3f)]
         public void AimedStarter_AimPurchasesExtendOnlyItsTrajectoryPreview(
             string weaponId, int purchases, float expectedLength)
         {
             var root = new GameObject("Starter Aim Preview Test");
             try
             {
-                var grenade = System.Array.Find(PrototypeWeaponLibrary.CreateAll(),
-                    weapon => weapon.WeaponId == "weapon.granata");
-                var impulse = System.Array.Find(PrototypeWeaponLibrary.CreateAll(),
-                    weapon => weapon.WeaponId == "weapon.impulse");
-                var selected = weaponId == grenade.WeaponId ? grenade : impulse;
-                var other = weaponId == grenade.WeaponId ? impulse : grenade;
+                var weapons = PrototypeWeaponLibrary.CreateAll();
+                var selected = System.Array.Find(weapons, weapon => weapon.WeaponId == weaponId);
+                var other = System.Array.Find(weapons, weapon => weapon.WeaponId != weaponId
+                    && (weapon.WeaponId == "weapon.granata" || weapon.WeaponId == "weapon.impulse"));
                 var progress = new Game.Data.Save.SaveWeaponProgressData
                 {
                     weaponId = selected.WeaponId,
@@ -624,7 +623,7 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void OrbitalRocket_UsesMissileFlightResource()
+        public void OrbitalRocket_UsesItsOwnFlightResourceWithoutTheStoreReticle()
         {
             var root = new GameObject("Orbital Rocket Presentation Test");
             try
@@ -660,7 +659,7 @@ namespace Game.Tests.EditMode.Gameplay
                 var sprite = resolver.Invoke(controller, new object[] { projectile, weapon }) as Sprite;
 
                 Assert.IsNotNull(sprite, "orbital rocket requires an explicit flight sprite");
-                Assert.That(sprite.texture.name, Is.EqualTo("missle_fly"));
+                Assert.That(sprite.texture.name, Is.EqualTo("orbital_rocket_fly"));
             }
             finally
             {
@@ -987,7 +986,6 @@ namespace Game.Tests.EditMode.Gameplay
                 var view = viewObject.AddComponent<BattleUnitView>();
                 view.SetPreserveSpriteColor(true);
                 view.SetVisualRoot(rig.transform);
-                Assert.IsNotNull(rig.transform.Find("Body/Screen Background").GetComponent<SpriteRenderer>().sprite);
 
                 var state = new BattleUnitState("player.droid.01", BattleTeamId.Player, Vector2.zero, 100);
                 var presenter = new BattleUnitPresenter(state, view);
@@ -995,7 +993,7 @@ namespace Game.Tests.EditMode.Gameplay
                 view.SetHealthLabelPositionY(2f);
                 Assert.IsFalse(animator.GetBool("IsMoving"));
 
-                var healthLabel = viewObject.transform.Find("Health Label")?.GetComponent<TextMesh>();
+                var healthLabel = viewObject.transform.Find("Health Label")?.GetComponent<TMPro.TextMeshPro>();
                 Assert.IsNotNull(healthLabel);
                 Assert.AreEqual("100", healthLabel.text);
                 Assert.AreEqual(new Color(0.06f, 1f, 0.10f, 1f), healthLabel.color);
@@ -1023,6 +1021,19 @@ namespace Game.Tests.EditMode.Gameplay
                 Assert.AreEqual(-1, state.FacingDirectionX);
                 Assert.That(rig.transform.localScale.x, Is.EqualTo(-initialRigScaleX).Within(0.0001f));
                 Assert.That(weaponMount.localPosition.x, Is.EqualTo(0.68f).Within(0.0001f));
+
+                // A barrel painted at -15 degrees is corrected in opposite directions on the two sides.
+                presenter.SetWeaponPresentation(Vector2.one, Vector2.zero, 15f,
+                    new Vector2(0.7f, -0.2f));
+                foreach (var side in new[] { 1, -1 })
+                {
+                    presenter.SetFacing(side);
+                    presenter.SetWeaponAim(new Vector2(side, 0f));
+                    Assert.That(weaponRenderer.flipY, Is.EqualTo(side < 0));
+                    Assert.That(weaponMount.localEulerAngles.z, Is.EqualTo(side > 0 ? 15f : 165f).Within(0.01f));
+                    var muzzle = weaponMount.TransformPoint(new Vector3(0.35f, side > 0 ? -0.1f : 0.1f, 0f));
+                    Assert.That(Vector2.Distance(view.WeaponMuzzlePosition, muzzle), Is.LessThan(0.0001f));
+                }
 
                 state.MoveTo(new Vector2(0.25f, 0f));
                 presenter.Refresh(true);
@@ -1065,7 +1076,7 @@ namespace Game.Tests.EditMode.Gameplay
 
                 presenter.Initialize(Color.white);
 
-                var healthLabel = viewObject.transform.Find("Health Label")?.GetComponent<TextMesh>();
+                var healthLabel = viewObject.transform.Find("Health Label")?.GetComponent<TMPro.TextMeshPro>();
                 Assert.IsNotNull(healthLabel);
                 Assert.AreEqual("100", healthLabel.text);
                 Assert.AreEqual(new Color(1f, 0.05f, 0.03f, 1f), healthLabel.color);
@@ -1262,6 +1273,15 @@ namespace Game.Tests.EditMode.Gameplay
 
             var terrainWidth = visual.texture.width / visual.pixelsPerUnit * surface.Scale;
             Assert.That(terrainWidth / theme.CameraFrame.Value.width, Is.EqualTo(0.837f).Within(0.01f));
+
+            var bottomRow = Mathf.RoundToInt(visual.pivot.y
+                + (theme.CameraFrame.Value.yMin - surface.Position.y) * visual.pixelsPerUnit / surface.Scale);
+            foreach (float fraction in new[] { 0.15f, 0.5f, 0.85f })
+            {
+                int x = Mathf.RoundToInt(visual.texture.width * fraction);
+                Assert.That(visual.texture.GetPixel(x, bottomRow).a, Is.GreaterThan(0.5f));
+                Assert.That(visual.texture.GetPixel(x, bottomRow - 45).a, Is.LessThan(0.5f));
+            }
         }
 
         [Test]
@@ -1302,7 +1322,8 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(theme.ArenaScale.y, Is.EqualTo(1.37f).Within(0.001f));
             Assert.That(theme.ArenaScalePivot.y, Is.EqualTo(theme.CameraFrame.Value.yMin).Within(0.001f));
             Assert.That(theme.CameraTopPanAllowancePercent, Is.EqualTo(0.2f).Within(0.001f));
-            Assert.That(theme.KillZoneOffsetY, Is.EqualTo(1.225f).Within(0.001f));
+            Assert.That(theme.ArenaContentOffset.y, Is.EqualTo(theme.WorldOffset.y - .68f).Within(.001f));
+            Assert.That(theme.KillZoneOffsetY + theme.ArenaContentOffset.y, Is.Zero.Within(.001f));
             Assert.That(
                 theme.CameraFrame.Value.center.y + 1f + theme.WorldOffset.y,
                 Is.EqualTo(2f).Within(0.001f));
@@ -1578,7 +1599,7 @@ namespace Game.Tests.EditMode.Gameplay
         {
             var expectedBottoms = new System.Collections.Generic.Dictionary<string, float>
             {
-                ["arena.training-meadow"] = -11.265f,
+                ["arena.training-meadow"] = -7f,
                 ["arena.desert-sci-fi"] = -11.25f,
                 ["arena.forest"] = -7.61f,
                 ["arena.city"] = -8.1f,
@@ -1587,7 +1608,8 @@ namespace Game.Tests.EditMode.Gameplay
                 ["arena.monument"] = -8.1f,
                 ["arena.kraken"] = -8.1f,
                 ["arena.vines"] = -8.1f,
-                ["arena.robots"] = -8.1f
+                ["arena.robots"] = -8.1f,
+                ["arena.bones"] = -8.1f
             };
 
             foreach (var arena in PrototypeArenaLibrary.CreateAll())
@@ -1683,18 +1705,55 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void FullTrajectory_AddsDotsInsteadOfIncreasingTheirSpacing()
+        public void BallisticMarkers_KeepCountAndSizeWhileSpacingChanges()
         {
-            var method = typeof(BattleSceneController).GetMethod(
-                "CalculateFullTrajectoryDotCount",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            Assert.IsNotNull(method);
+            var root = new GameObject("Aim Preview");
+            root.SetActive(false);
+            var controller = root.AddComponent<BattleSceneController>();
+            var weapon = WeaponDefinition.CreateRuntime("test.arc", "test.arc", WeaponRole.ArcingExplosive,
+                1, 1f, 0.1f, 1f, 8f, 5f, 15f, -1, "", System.Array.Empty<string>());
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var type = typeof(BattleSceneController);
+            var dots = (List<SpriteRenderer>)type.GetField("_trajectoryDots", flags).GetValue(controller);
+            try
+            {
+                type.GetField("_trajectoryLine", flags).SetValue(controller, root.AddComponent<LineRenderer>());
+                type.GetMethod("BuildTrajectoryDots", flags).Invoke(controller, null);
+                type.GetField("_aimSettings", flags).SetValue(controller, weapon.CreateAimSettings(AimSettings.Default));
+                var draw = type.GetMethod("DrawBallisticTrajectory", flags);
+                var aimField = type.GetField("_aimState", flags);
+                Vector3[] Sample(float power, Vector2 direction)
+                {
+                    aimField.SetValue(controller, new AimState(Vector2.zero, direction, power, true));
+                    draw.Invoke(controller, new object[] { Vector2.zero, weapon });
+                    var visible = dots.FindAll(dot => dot.enabled);
+                    Assert.That(visible, Has.Count.EqualTo(10));
+                    foreach (var marker in visible)
+                    {
+                        Assert.That(marker.sprite, Is.Not.Null);
+                        Assert.That(marker.transform.localScale.x, Is.EqualTo(0.135f).Within(0.0001f));
+                    }
+                    return visible.ConvertAll(marker => marker.transform.position).ToArray();
+                }
 
-            const float arcLength = 44f;
-            var dotCount = (int)method.Invoke(null, new object[] { arcLength });
-
-            Assert.That(dotCount, Is.GreaterThan(20));
-            Assert.That(arcLength / (dotCount - 1), Is.LessThanOrEqualTo(0.55f));
+                var heading = new Vector2(1f, 0.8f).normalized;
+                var weak = Sample(weapon.MinPower, heading);
+                var justBelow = Sample(9.999f, heading);
+                var justAbove = Sample(10.001f, heading);
+                Assert.That(Vector3.Distance(justBelow[4], justAbove[4]), Is.LessThan(0.005f));
+                var strong = Sample(weapon.MaxPower, heading);
+                Assert.That(strong[1].x - strong[0].x, Is.GreaterThan((weak[1].x - weak[0].x) * 1.5f));
+                var fullFlightTime = 2f * heading.y * weapon.MaxPower / Physics2D.gravity.magnitude;
+                var fullRange = 0.45f * heading.x + heading.x * weapon.MaxPower * fullFlightTime;
+                Assert.That(strong[9].x, Is.LessThan(fullRange * 0.6f));
+                Sample(weapon.MinPower, Vector2.down);
+            }
+            finally
+            {
+                foreach (var dot in dots) Object.DestroyImmediate(dot.gameObject);
+                Object.DestroyImmediate(weapon);
+                Object.DestroyImmediate(root);
+            }
         }
 
     }

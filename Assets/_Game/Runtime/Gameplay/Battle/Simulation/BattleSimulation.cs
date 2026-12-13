@@ -19,7 +19,7 @@ namespace Game.Gameplay.Battle.Simulation
     public sealed partial class BattleSimulation : IProjectileSpawner, IDelayedProjectileSpawner
     {
         private const string TitaniumDiscWeaponId = "weapon.titanium-disc";
-        private const float TitaniumDiscDamageBonusPerBounce = 0.25f;
+        private const int ShurikenThrowsPerTurn = 3;
 
         /// <summary>
         /// Max distance a projectile advances per collision sub-step. Public so
@@ -128,19 +128,24 @@ namespace Game.Gameplay.Battle.Simulation
         private const float DrillVisualGrowthSeconds = 1.2f;
         private const float DrillTickSeconds = 1f;
         private const float DrillTerrainTickSeconds = 0.18f;
-        private const float FireStreamDurationSeconds = 3f;
+        private const float FireStreamDurationSeconds = 1.5f;
         private const float FireStreamSpawnIntervalSeconds = 1f / 8f;
-        private const float FireStreamRange = 3.15f;
-        private const float FireBlobSpeed = 6.4f;
-        private const float FireBlobGravityScale = 0.82f;
+        internal const float FireStreamRange = 3.15f;
+        private const float FireBlobSpeed = 10f;
+        private const float FireBlobGravityScale = 2f;
         private const float FireBlobMaxTravelSeconds = 3f;
-        private const float FirePuddleLifetimeSeconds = 3f;
-        private const float FirePuddleTickSeconds = 0.5f;
+        private const float FirePuddleLifetimeSeconds = 3.65f;
+        private const float FirePuddleTickSeconds = 0.52f;
+        private const float FireFlowTickSeconds = 1f / 15f;
+        private const float FireSpreadSeconds = 1f;
         private const float FirePuddleDamageTickSeconds = 0.25f;
         private const float LavaOverlayDurationSeconds = 0.45f;
-        // A lava bead is roughly 10 px wide. Its contact burn spreads another
-        // 8 px into terrain, while heat reaches twice that spread around it.
-        private const float FirePuddleTerrainBurnRadius = 0.18f;
+        private const float FireSurfaceStep = 0.19f;
+        private const float StreamScorchRadius = 0.28f;
+        private const float StreamScorchDepth = 0.23f;
+        private const float StreamLobeOffset = 0.09f;
+        private const float IncendiaryScorchRadius = 0.28f;
+        private const float IncendiaryScorchDepth = 0.21f;
         private const float FirePuddleDamageRadius = 0.32f;
         private const float DrillRocketTerrainSpeedRetain = 1f;
         private const float DrillRocketTunnelRadius = 0.24f;
@@ -206,10 +211,8 @@ namespace Game.Gameplay.Battle.Simulation
         private const float HoppingGrenadeFuseSeconds = 3f;
         private const float HoppingGrenadeVerticalSpeed = 3.8f;
         private const string IncendiaryGrenadeWeaponId = "weapon.incendiary-grenade";
-        private const int IncendiaryPuddleCount = 8;
-        private const float IncendiaryPuddleSpreadRadius = 0.55f;
-        private const float IncendiaryPuddleLifetimeSeconds = 2.5f;
-        private const float IncendiaryDropSpeed = 7f;
+        private const int IncendiaryPuddleCount = 18;
+        private const float IncendiaryPuddleLifetimeSeconds = 3.65f;
         private const float IncendiaryDropGravityScale = 3f;
         private const string RepairJammerWeaponId = "weapon.repair-jammer";
         private const int RepairJammerBaseDurationTurns = 2;
@@ -225,6 +228,9 @@ namespace Game.Gameplay.Battle.Simulation
         // Owner decision 2026-10-08: twice as fast, and it blasts at once when it reaches an enemy.
         private const float SpiderAttachFuseSeconds = 0f;
         private const float SpiderCrawlSpeed = 2.8f;
+        private const float SpiderHopInterval = 1.75f;
+        private const float SpiderHopSpeed = 5.85f;
+        private const float SpiderHopGravity = 13f;
         private const float SpiderAttachDistance = 0.34f;
         // The crawler follows the ground: it climbs ledges up to this height and steps down up to the next.
         private const float SpiderClimbHeight = 0.45f;
@@ -263,6 +269,8 @@ namespace Game.Gameplay.Battle.Simulation
         private readonly List<ActiveTimedEffect> _activeTimedEffects = new();
         private readonly List<ScheduledProjectileSpawn> _scheduledProjectileSpawns = new();
         private readonly List<ActiveFirePuddle> _activeFirePuddles = new();
+        private readonly List<(Vector2 point, float time)> _recentFireScorches = new();
+        private float _fireSurfaceTime;
         private int _hoppingGrenadeProjectileId = -1;
         private readonly Dictionary<string, float> _lavaOverlayRemainingSeconds = new(StringComparer.Ordinal);
         private readonly Dictionary<string, ActiveBurnEffect> _burnEffects = new(StringComparer.Ordinal);
@@ -289,7 +297,8 @@ namespace Game.Gameplay.Battle.Simulation
 
         private WeaponDefinition _activeShotWeapon;
         private bool _activeShotEndsTurn = true;
-        private int _blasterShotsThisTurn;
+        private int _repeatedShotsThisTurn;
+        private WeaponDefinition _repeatedShotWeapon;
         private int _minesDeployedThisTurn;
         private int _laserFenceNodesDeployedThisTurn;
         private int _nextProjectileId;
@@ -304,7 +313,10 @@ namespace Game.Gameplay.Battle.Simulation
         private Vector2 _controlledProjectileInput;
         private float _retreatRemaining = -1f;
         private TurnAdvanceReason _pendingRetreatReason;
-        private bool _playerTurnTimerPaused;
+        private bool _humanOpponent;
+        private bool _weaponAuditRange;
+        private bool _stationaryTarget;
+        internal bool BotCanRetreat { get; set; }
         private int _turnSequence;
         private RopeTraversal _ropeTraversal;
         private BoostSession _boost;
@@ -326,10 +338,14 @@ namespace Game.Gameplay.Battle.Simulation
             CharacterArchetype playerArchetype,
             CharacterArchetype opponentArchetype,
             BattleWeaponProgression playerProgression = null,
-            BattleWeaponProgression opponentProgression = null)
+            BattleWeaponProgression opponentProgression = null,
+            BattleTeamId startingTeam = BattleTeamId.Player,
+            bool humanOpponent = false,
+            bool weaponAuditRange = false,
+            bool stationaryTarget = false)
         {
-            var turnService = new TurnService();
-            turnService.StartFirstTurn(state, BattleTeamId.Player);
+            var turnService = new TurnService(keepPlayerUnit: weaponAuditRange);
+            turnService.StartFirstTurn(state, startingTeam);
             return new BattleSimulation(
                 state,
                 turnService,
@@ -344,7 +360,12 @@ namespace Game.Gameplay.Battle.Simulation
                 playerArchetype,
                 opponentArchetype,
                 playerProgression,
-                opponentProgression);
+                opponentProgression)
+            {
+                _humanOpponent = humanOpponent,
+                _weaponAuditRange = weaponAuditRange,
+                _stationaryTarget = weaponAuditRange && stationaryTarget
+            };
         }
 
         public BattleSimulation(
@@ -413,6 +434,7 @@ namespace Game.Gameplay.Battle.Simulation
         public event Action<MineDeployedEvent> MineDeployed;
         public event Action<GrounderDeployedEvent> GrounderDeployed;
         public event Action<int> GrounderRemoved;
+        public event Action<int> GrounderIntercepted;
         /// <summary>A placed magnet or force field device: id, health left, its full health.</summary>
         public event Action<int, int, int> PlacedDeviceHealthChanged;
         /// <summary>A mine, guardian or laser-fence node was picked up (true) or let go (false) by the carrier.</summary>
@@ -521,10 +543,11 @@ namespace Game.Gameplay.Battle.Simulation
         }
         public bool HasPendingGroundAction => _activeCharges.Count > 0;
         public bool HasActiveControlledProjectile => _controlledProjectileId >= 0;
-        public bool CanContinueBlasterBurst => _state.Turn.ActiveTeam == BattleTeamId.Player
-            && _blasterShotsThisTurn > 0
-            && _blasterShotsThisTurn < GetBlasterShotsPerTurn(BattleTeamId.Player)
-            && _playerInventory.Selected?.WeaponId == BlasterWeaponId
+        public bool CanContinueBlasterBurst => CanContinueRepeatedShot && _repeatedShotWeapon.WeaponId == BlasterWeaponId;
+        public bool CanContinueRepeatedShot => _state.Turn.ActiveTeam == BattleTeamId.Player
+            && !_state.Turn.ActionSpent && _repeatedShotWeapon != null
+            && _repeatedShotsThisTurn < GetRepeatedShotsPerTurn(_repeatedShotWeapon, BattleTeamId.Player)
+            && _playerInventory.Selected?.WeaponId == _repeatedShotWeapon.WeaponId
             && _playerInventory.CanFireSelected;
         public float MovementTimeRemaining => IsPlayerRetreatActive
             ? Mathf.Max(0f, _retreatRemaining)
@@ -535,7 +558,7 @@ namespace Game.Gameplay.Battle.Simulation
         /// movement-only retreat window before the turn hands over.
         /// </summary>
         public bool IsPlayerRetreatActive => _retreatRemaining > 0f
-            && _state.Turn.ActiveTeam == BattleTeamId.Player;
+            && (_state.Turn.ActiveTeam == BattleTeamId.Player || _humanOpponent || BotCanRetreat);
 
         /// <summary>
         /// The turn's attack is committed only after a turn-ending action. Mine
@@ -585,11 +608,16 @@ namespace Game.Gameplay.Battle.Simulation
 
         public void Tick(float deltaTime)
         {
+            AdvancePlayerTurnClock(deltaTime);
+            TickWorld(deltaTime);
+        }
+
+        internal void TickWorld(float deltaTime)
+        {
             _simulationAccumulator += Mathf.Min(deltaTime, 0.1f);
             while (_simulationAccumulator >= _settings.SimulationTickSeconds)
             {
                 _simulationAccumulator -= _settings.SimulationTickSeconds;
-                StepPlayerTurnTimer(_settings.SimulationTickSeconds);
                 StepRetreat(_settings.SimulationTickSeconds);
                 StepWalkIntent(_settings.SimulationTickSeconds);
                 StepRopeTraversal(_settings.SimulationTickSeconds);
@@ -605,7 +633,11 @@ namespace Game.Gameplay.Battle.Simulation
                 StepMines(_settings.SimulationTickSeconds);
                 StepPlacedDevices();
                 StepCharges(_settings.SimulationTickSeconds);
+                StepSpeciesMotion(_settings.SimulationTickSeconds);
                 StepUnits();
+                StepElementalGround();
+                StepSpeciesContacts(_settings.SimulationTickSeconds);
+                StepSalvageLarva();
                 StepLaserFenceLinks();
                 StepCarryablePickups();
                 StepPoisonMovementDamage(_settings.SimulationTickSeconds);

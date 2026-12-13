@@ -25,6 +25,18 @@ namespace Game.Progression.Modes
             _random = random;
         }
 
+        public ProgressionReward PreviewRaidVictory(RaidDifficulty difficulty, int finishedBattlesToday)
+        {
+            var ordinal = Math.Min(finishedBattlesToday, RepeatableBattleRewardPolicy.FullRewardBattlesPerDay) + 1;
+            var reward = _rewards.CalculateArenaReward(
+                RepeatableBattleRewardPolicy.ResolveRewardDifficulty(BattleMode.Raid, (int)difficulty),
+                BattleRewardOutcome.Victory, 0, 0, string.Empty,
+                RepeatableBattleRewardPolicy.ResolveScalePercent(ordinal));
+            return WeaponBlueprintRewardSelector.HasEligibleWeapon(_saveData)
+                ? reward
+                : new ProgressionReward(reward.Credits, reward.CommanderExperience, 0);
+        }
+
         /// <summary>
         /// Grants the reward for <paramref name="request"/>. Story and training pay
         /// nothing here - the campaign has its own first-completion rewards - so a

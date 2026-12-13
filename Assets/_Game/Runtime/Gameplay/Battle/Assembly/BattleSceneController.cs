@@ -55,18 +55,12 @@ namespace Game.Gameplay.Battle.Assembly
         private const float FallDeathY = -6.2f;
         private const float SimulationTickSeconds = 1f / 120f;
         private const float PlayerTurnDurationSeconds = 30f;
-        // The dotted arc grows with shot power: a weak shot shows the minimum
-        // count over the minimum length; a full-power shot shows more dots spread
-        // over a longer line (so the spacing between dots widens too).
-        private const int MinTrajectoryDotCount = 13;
         private const int MaxTrajectoryDotCount = 20;
-        private const int MaxFullTrajectoryDotCount = 256;
         private const float MinTrajectoryPreviewLength = 2.15f;
         private const float MaxTrajectoryPreviewLength = 6.5f;
-        private const float MaxTrajectoryDotSpacing = 0.55f;
         private const float ProjectileMuzzleOffset = 0.45f;
         private const string DroidRigResourcePath = "Visuals/Characters/DroidRig";
-        private const float DroidBodyLocalY = 1.8f;
+        private const float DroidBodyLocalY = 2.115f;
         private const float CameraZoomInMultiplier = 0.58f;
         private const float CameraZoomStep = 1.25f;
         private const float KillZoneBottomInset = 0.55f;
@@ -74,11 +68,7 @@ namespace Game.Gameplay.Battle.Assembly
         private const float ArenaSpriteSeamOverdrawPixels = 2f;
         private const string KillZoneResourcePath = "Visuals/Arenas/KillZones/LaserLine/laser_line";
         private const float PinchZoomSensitivity = 0.008f;
-        private const float DirectAimCenterDeadZone = 0.32f;
         private const float FirstBattleNavigationDistance = 1.2f;
-        // High enough that the barrel visibly sticks to the finger (time
-        // constant ~70 ms); the old 5.5 made straight-shot aiming feel laggy.
-        private const float DirectAimSmoothingSpeed = 14f;
         private const string RopeHookSpriteId = "rope_shot";
         private const float LaserFenceLinkRange = BattleSimulation.LaserFenceLinkRange;
         private static readonly Color LaserFenceLinkColor = new(0.20f, 1f, 0.30f, 0.96f);
@@ -97,20 +87,9 @@ namespace Game.Gameplay.Battle.Assembly
         private const float FloatingRewardIconWorldWidth = 0.84f;
         private const string FloatingRewardFontResourcePath = "Fonts/Orbitron";
         private const string WeaponIconResourceRoot = "UI/Weapons/";
-        private const string FreezeOverlayResourcePath = "UI/Generated/freeze_overlay_ice_01";
-        private const string PoisonOverlayResourcePath = "UI/Generated/toxic_overlay_01";
-        private const string LavaOverlayResourcePath = "UI/Generated/lava_overlay_01";
-        private static readonly string[] ElectroOverlayResourcePaths =
-        {
-            "UI/Generated/electro_overlay_01",
-            "UI/Generated/electro_overlay_02",
-            "UI/Generated/electro_overlay_03",
-            "UI/Generated/electro_overlay_04"
-        };
         // Generated from the art-source tail with its chroma canvas removed. This
         // asset has real alpha and is used by rocket bodies without baked exhaust.
         private const string RocketTrailResourcePath = "UI/Generated/missle_tail_clean";
-        private const float RocketTrailAttachFraction = 0.32f;
         private const string MissileInFlightSpriteId = "missle_fly";
         private const float OrbitalTargetDoubleTapSeconds = 0.35f;
         private static readonly Color OrbitalMarkerColor = new Color(1f, 0.18f, 0.16f, 1f);
@@ -143,11 +122,14 @@ namespace Game.Gameplay.Battle.Assembly
 
         /// <summary>Duel networking; null in every mode but <see cref="BattleMode.Pvp"/>.</summary>
         private BattleDuelCoordinator _duel;
+        private PvpSessionRole? _editorDuelRole;
+        private int _lastClockTurn;
         private BattleArenaReward _arenaReward = BattleArenaReward.None;
         private BattleWeaponProgression _playerProgression = BattleWeaponProgression.Empty;
         private BattleWeaponProgression _opponentProgression = BattleWeaponProgression.Empty;
         private readonly Dictionary<string, Sprite> _spriteResourceCache = new(System.StringComparer.Ordinal);
         private readonly Dictionary<int, GameObject> _projectileVisuals = new();
+        private readonly Dictionary<int, ArcDischargeVisual> _projectileArcs = new();
         private readonly Dictionary<int, GameObject> _mineVisuals = new();
         private readonly Dictionary<int, GameObject> _grounderVisuals = new();
         private readonly Dictionary<int, GameObject> _forceFieldVisuals = new();
@@ -159,12 +141,12 @@ namespace Game.Gameplay.Battle.Assembly
         private readonly Dictionary<int, (WeaponDefinition Weapon, BattleTeamId Team)> _mineOwners = new();
         private readonly Dictionary<int, LaserFenceNodeDeployedEvent> _laserFenceNodes = new();
         private readonly List<LineRenderer> _laserFenceLinks = new();
-        private readonly Dictionary<int, FireBlobVisual> _firePuddleVisuals = new();
+        private SurfaceFireVisual _surfaceFireVisual;
         private float _runtimeFallDeathY = FallDeathY;
         private Font _floatingRewardFont;
         private Sprite _topPivotSolidSprite;
-        private Sprite[] _electroOverlayFrames;
         private BattleWeaponHudItem[] _arsenalHudItems = System.Array.Empty<BattleWeaponHudItem>();
+        private BattleWeaponHudItem[] _trainingArsenalHudItems = System.Array.Empty<BattleWeaponHudItem>();
         private bool _hideHeldWeaponForReusableThrow;
         private GameObject _orbitalTargetMarkerVisual;
         private float _orbitalLastTapTime = -10f;
@@ -199,9 +181,6 @@ namespace Game.Gameplay.Battle.Assembly
 
         // Training-mission aim help: the dotted arc statically extends all the
         // way to the predicted impact point instead of stopping at preview length.
-        private bool _impactGuideEnabled;
-        private TrajectoryProbe _impactGuideProbe;
-        private readonly List<TrajectoryUnitBody> _impactGuideBodies = new();
         private readonly List<MovingArenaSurface> _movingArenaSurfaces = new();
         private const float MovingArenaTerrainRefreshInterval = 0.1f;
         private float _movingArenaTerrainRefreshTimer;
@@ -221,8 +200,11 @@ namespace Game.Gameplay.Battle.Assembly
         private float _coachTimer;
         private bool _aimHadInput;
         private bool _aimDragActive;
+        private int _lastAimTouchFrame = -1;
         private bool _aimDragHadValidPull;
-        private Vector2 _aimAnchorWorld;
+        private Vector2 _aimAnchorScreen;
+        private float _directOrbitRadius;
+        private Vector2 _previousAimPointerScreen;
         private bool _controlledPointerActive;
         private int _uiWalkInputDirection;
         private int _keyboardWalkInputDirection;
@@ -252,7 +234,6 @@ namespace Game.Gameplay.Battle.Assembly
         private Transform _killZoneVisual;
         private bool _battleSettingsOpen;
         private bool _arsenalMenuOpen;
-        private float _timeScaleBeforeSettings = 1f;
         private Vector2 _lastTrackedPlayerPosition;
         private bool _hasTrackedPlayerPosition;
         private bool _activityBattleRecorded;
@@ -270,6 +251,9 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void Awake()
         {
+            _adminTestBattle = GameSessionContext.IsAdminTestRaid;
+            _weaponAuditRange = _openWeaponAuditRange || _adminTestBattle;
+            _openWeaponAuditRange = false;
             BuildSprites();
             BuildCamera();
             BuildAimRenderers();
@@ -288,6 +272,7 @@ namespace Game.Gameplay.Battle.Assembly
 
             _battleId = System.Guid.NewGuid().ToString("N");
             _arenaReward = BattleArenaReward.None;
+            _editorDuelRole = EditorDuelScenario.Role;
             _playerProgression = BattleWeaponProgression.FromResolver(
                 allWeapons,
                 WeaponProgressionBridge.Resolve);
@@ -301,24 +286,52 @@ namespace Game.Gameplay.Battle.Assembly
             _weaponExecutor.RegisterEffect(WeaponRole.ShortRangeBurst, new BurstProjectileEffect());
             _weaponExecutor.RegisterEffect("weapon.impulse", new ImpulseSalvoWeaponEffect());
             _aiDifficulty = MapDifficulty(GameSessionContext.SelectedAiDifficulty);
-            _inventory = new WeaponInventoryRuntime(CreateMissionWeapons(allWeapons), 1);
+            _equippedGear = WeaponProgressionBridge.EquippedGearResolver?.Invoke();
+            int artifactBonus = !_weaponAuditRange && GameSessionContext.SelectedBattleMode != BattleMode.Pvp
+                && _equippedGear?.Length > 3 && !string.IsNullOrEmpty(_equippedGear[3])
+                ? PortalGearCatalog.GetSet(_equippedGear[3])?.Item(3).damage ?? 0 : 0;
+            _inventory = new WeaponInventoryRuntime(_weaponAuditRange ? allWeapons : CreateMissionWeapons(allWeapons), 1, unlimitedStock: _weaponAuditRange, artifactBonus: artifactBonus);
             ApplyProgressionAmmo(_inventory, _playerProgression);
+            if (_weaponAuditRange || GameSessionContext.IsHunterEncounter)
+            {
+                var blaster = PrototypeWeaponLibrary.CreateHunterEncounterBlaster();
+                _weaponsById[blaster.WeaponId] = blaster;
+                _inventory.TryAddTemporaryWeapon(blaster, blaster.AmmoCount);
+            }
+            if (GameSessionContext.IsQuarryMinerEncounter && !_inventory.Weapons.Any(weapon => weapon.WeaponId == "weapon.bur"))
+                _inventory.TryAddTemporaryWeapon(_weaponsById["weapon.bur"], _weaponsById["weapon.bur"].AmmoCount);
             _opponentInventory = new WeaponInventoryRuntime(CreateOpponentWeapons(allWeapons), 1);
             ApplyProgressionAmmo(_opponentInventory, _opponentProgression);
             RefreshArsenalHudItems();
             var showFirstBattleGuide = FirstBattleGuideState.IsFirstMission(GameSessionContext.SelectedMissionId)
                 && !BattleTutorialBridge.IsActiveMissionTutorialCompleted();
             _firstBattleGuide = new FirstBattleGuideState(showFirstBattleGuide ? GameSessionContext.SelectedMissionId : string.Empty);
-            _impactGuideEnabled = showFirstBattleGuide;
-            SelectWeapon(_impactGuideEnabled ? 0 : _inventory.SelectedIndex);
+            SelectWeapon(showFirstBattleGuide ? 0 : _inventory.SelectedIndex);
             _playerWeaponSelected = false;
 
             LoadArena(GameSessionContext.SelectedArenaIndex, GameSessionContext.SelectedArenaId);
         }
 
+        private void OnApplicationQuit()
+        {
+            ConcedeDuel();
+        }
+
+        private string[] _equippedGear;
+
         private void OnDestroy()
         {
-            RestoreBattleTimeScale();
+            if (_aimBulletSprite != null)
+            {
+                Destroy(_aimBulletSprite.texture);
+                Destroy(_aimBulletSprite);
+            }
+            if (_aimRocketSprite != null)
+            {
+                Destroy(_aimRocketSprite.texture);
+                Destroy(_aimRocketSprite);
+            }
+            _inventory?.ReleaseModifiedWeapons();
             if (_duel != null)
             {
                 _duel.OpponentLeft -= OnDuelOpponentLeft;
@@ -330,22 +343,64 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void LateUpdate()
         {
+            if (_aimDragActive && _lastAimTouchFrame != Time.frameCount) EndAimDrag();
+            float healthLabelsTop = float.NegativeInfinity;
+            for (int i = 0; i < _unitPresenters.Count; i++)
+            {
+                var current = _unitPresenters[i];
+                int side = current.State.TeamId == BattleTeamId.Player ? -1 : 1;
+                int row = 0;
+                for (int j = 0; j < _unitPresenters.Count; j++)
+                {
+                    if (j == i || _unitPresenters[j].State.IsDefeated) continue;
+                    var separation = current.State.Position - _unitPresenters[j].State.Position;
+                    if (Mathf.Abs(separation.x) >= 1.45f || Mathf.Abs(separation.y) >= .45f) continue;
+                    if (Mathf.Abs(separation.x) > .01f) side = separation.x < 0f ? -1 : 1;
+                    if (j < i) row++;
+                }
+                float labelTop = current.View.RefreshCombatLabels(_camera, side, row);
+                if (!current.State.IsDefeated)
+                    healthLabelsTop = Mathf.Max(healthLabelsTop, labelTop);
+            }
+            FrameOverheadHealthLabels(healthLabelsTop);
+            UpdateCameraCoverVisuals();
             // Craters cut during this frame's simulation ticks reach the GPU once, here.
             _battleTerrain?.FlushTextureUploads();
         }
 
+        private void OnDisable()
+        {
+            EndAimDrag();
+            ClearJumpWindup();
+        }
+
         private void Update()
         {
+            if (_adminTestBattle && !GameSessionContext.IsAdminTestRaid)
+            {
+                enabled = false;
+                ExitToMenu();
+                return;
+            }
+
+            if (_battleState != null)
+            {
+                _duel?.Tick(Time.unscaledDeltaTime, _battleState.Turn.TurnNumber);
+            }
+
             if (!IsBattleReady())
             {
                 return;
             }
 
-            // Pumped before input so a command that arrived this frame is applied
-            // against the same turn the player is looking at.
-            _duel?.Tick(Time.unscaledDeltaTime, _battleState.Turn.TurnNumber);
+            var turnNumber = IsDuelTurnReady() ? _battleState.Turn.TurnNumber : 0;
+            if (turnNumber > 0 && turnNumber == _lastClockTurn && !IsTrainingTurnClockSuspended)
+            {
+                _simulation.AdvancePlayerTurnClock(Time.unscaledDeltaTime);
+            }
 
-            _simulation.SetPlayerTurnTimerPaused(_firstBattleGuide != null && _firstBattleGuide.PausesPlayerTimer);
+            _lastClockTurn = turnNumber;
+            AdvanceJumpWindup();
             UpdateForceFieldPulses();
 
             if (_coachTimer > 0f && !_arsenalMenuOpen)
@@ -354,50 +409,96 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             RenderHud();
+            UpdateSpeciesVisuals();
             UpdateRopeVisual();
             UpdateElectricHarpoonVisual();
-            if (_arsenalMenuOpen)
+            var inputCovered = _arsenalMenuOpen || _battleSettingsOpen;
+            RefreshCameraFrameForViewport();
+            if (!inputCovered)
             {
-                ClearWalkInput();
+                UpdateCameraZoom();
+                UpdateCameraPan();
+            }
+            else
+            {
                 _cameraPanActive = false;
+            }
+
+            if (_simulation.Result.IsFinished || !IsDuelTurnReady())
+            {
                 return;
             }
 
-            RefreshCameraFrameForViewport();
-            UpdateCameraZoom();
-            UpdateCameraPan();
-            UpdateCameraCoverVisuals();
             UpdateMovingArenaSurfaces();
 
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+            if (!inputCovered && _duel == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
                 RestartScene();
                 return;
             }
 
-            if (_simulation.Result.IsFinished)
+            // Piloted and multi-press actions need the acting controller every frame, including
+            // while their projectile, rope or motor is already moving.
+            if (_battleState.Turn.ActiveTeam == BattleTeamId.Opponent)
             {
+                if (_weaponAuditRange) _simulation.EndActiveTurn();
+                else if (_editorDuelRole.HasValue || _duel != null) _simulation.TickWorld(Time.deltaTime);
+                else UpdateOpponentBot();
                 return;
             }
 
             if (_simulation.HasActiveControlledProjectile)
             {
-                UpdateControlledProjectileInput();
-                _simulation.Tick(Time.deltaTime);
+                if (!inputCovered && _battleState.Turn.ActiveTeam == BattleTeamId.Player)
+                {
+                    UpdateControlledProjectileInput();
+                }
+
+                _simulation.TickWorld(Time.deltaTime);
                 return;
             }
 
             if (HasActiveMotion || HasActiveWeaponEffect
                 || HasProjectilesInFlight && !CanContinueMinePlacementInput() && !_simulation.IsActiveSkyHookArming)
             {
-                UpdateRopeTraversalInput();
-                _simulation.Tick(Time.deltaTime);
+                if (!inputCovered && _battleState.Turn.ActiveTeam == BattleTeamId.Player)
+                {
+                    UpdateRopeTraversalInput();
+                    if (HasActiveMotion && !HasActiveWeaponEffect && !HasProjectilesInFlight)
+                    {
+                        if (Keyboard.current is { } keys)
+                        {
+                            if (_simulation.DragonGliding)
+                            {
+                                if (keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame) SetFlightVertical(1);
+                                if (keys.downArrowKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame) SetFlightVertical(-1);
+                                if (keys.downArrowKey.wasReleasedThisFrame || keys.sKey.wasReleasedThisFrame) SetFlightVertical(0);
+                            }
+                            SetKeyboardWalkInput(keys.aKey.isPressed || keys.leftArrowKey.isPressed ? -1 :
+                                keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1 : 0);
+                            if (keys.qKey.wasReleasedThisFrame || keys.eKey.wasReleasedThisFrame) ReleaseSpeciesJump();
+                            if (keys.qKey.wasPressedThisFrame) TryStartJump(-1);
+                            if (keys.eKey.wasPressedThisFrame) TryStartJump(1);
+                        }
+                        UpdateWalking();
+                    }
+                }
+
+                _simulation.TickWorld(Time.deltaTime);
                 return;
             }
 
-            if (_battleState.Turn.ActiveTeam == BattleTeamId.Opponent)
+            if (_auditWeaponNeedsRearming && !_simulation.IsAttackCommitted && !HasPendingGroundAction
+                && !HasProjectilesInFlight && !HasActiveWeaponEffect)
             {
-                UpdateOpponentBot();
+                _auditWeaponNeedsRearming = false;
+                _hideHeldWeaponForReusableThrow = false;
+                SelectWeapon(_inventory.SelectedIndex);
+            }
+
+            if (inputCovered)
+            {
+                _simulation.TickWorld(Time.deltaTime);
                 return;
             }
 
@@ -423,6 +524,7 @@ namespace Game.Gameplay.Battle.Assembly
 
             if (Keyboard.current != null)
             {
+                if (Keyboard.current.qKey.wasReleasedThisFrame || Keyboard.current.eKey.wasReleasedThisFrame) ReleaseSpeciesJump();
                 if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed)
                 {
                     SetKeyboardWalkInput(-1);
@@ -450,12 +552,14 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             UpdateWalking();
-            _simulation.Tick(Time.deltaTime);
+            _simulation.TickWorld(Time.deltaTime);
             CompletePendingTutorialWalkIfMoved();
             UpdateAim();
             DrawAim();
             DrawTrajectoryPreview();
         }
+
+        private bool IsTrainingTurnClockSuspended => _firstBattleGuide?.SuspendsTurnClock(_battleState.Turn) == true;
 
         private const string GuardianDeployProjectileId = "projectile.weapon.guardian-drone.deploy";
         private const float GrounderPlacedVisualScale = 0.11f;
@@ -468,6 +572,12 @@ namespace Game.Gameplay.Battle.Assembly
 
         void IBattleCommandTarget.SetWalkIntent(int direction)
         {
+            if (_editorDuelRole.HasValue)
+            {
+                _simulation.Walk(direction, 0f);
+                return;
+            }
+
             if (direction == 0)
             {
                 ClearWalkInput();
@@ -479,8 +589,19 @@ namespace Game.Gameplay.Battle.Assembly
 
         void IBattleCommandTarget.Jump(int direction)
         {
+            if (direction == 0) { _simulation.ReleaseSpeciesJump(); return; }
+            if (_editorDuelRole.HasValue)
+            {
+                _simulation.TryStartJump(direction);
+                return;
+            }
+
             TryStartJump(direction);
         }
+
+        void IBattleCommandTarget.Face(int direction) => _simulation?.TurnTo(direction);
+
+        void IBattleCommandTarget.DragonFlight(int vertical) => _simulation.ControlDragonFlight(vertical);
 
         void IBattleCommandTarget.SetProjectileInput(Vector2 direction)
         {
@@ -492,7 +613,7 @@ namespace Game.Gameplay.Battle.Assembly
             _simulation?.EndActiveTurn();
         }
 
-        private Vector2 ResolveUnitLandingPosition(Vector2 desiredPoint, BattleTeamId teamId)
+        private Vector2 ResolveUnitLandingPosition(Vector2 desiredPoint, BattleTeamId teamId, bool floorBelowAnchor = false)
         {
             var profile = CreateMotionProfile(ArchetypeFor(teamId));
             var resolver = new BattleSpawnResolver(
@@ -503,7 +624,7 @@ namespace Game.Gameplay.Battle.Assembly
                 GroundRayDistance,
                 _battleTerrain == null
                     ? 2.5f
-                    : _battleTerrain.Grid.WorldMaxX - _battleTerrain.Grid.WorldMinX);
+                    : _battleTerrain.Grid.WorldMaxX - _battleTerrain.Grid.WorldMinX, floorBelowAnchor);
             if (resolver.TryResolve(desiredPoint, out var safePosition))
             {
                 return safePosition;
@@ -554,6 +675,17 @@ namespace Game.Gameplay.Battle.Assembly
                 && _simulation != null
                 && _aimLine != null
                 && _trajectoryLine != null;
+        }
+
+        private bool IsDuelTurnReady()
+        {
+            return !_editorDuelRole.HasValue || _duel?.CanPlayTurn(_battleState.Turn.TurnNumber) == true;
+        }
+
+        private bool CanUseLocalTurnControls()
+        {
+            return IsBattleReady() && !_battleSettingsOpen && !_simulation.Result.IsFinished
+                && _battleState.Turn.ActiveTeam == BattleTeamId.Player && IsDuelTurnReady();
         }
 
     }

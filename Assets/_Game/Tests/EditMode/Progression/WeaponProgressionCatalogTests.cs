@@ -72,6 +72,19 @@ namespace Game.Tests.EditMode.Progression
         }
 
         [Test]
+        public void StandardShopCrystalPricesFollowCommanderTiers()
+        {
+            Assert.That(WeaponProgressionCatalog.TryGet("weapon.titanium-disc", out var disc), Is.True);
+            Assert.That(disc.PremiumPrice, Is.EqualTo(99));
+            Assert.That(WeaponProgressionCatalog.TryGet("weapon.rail-rifle", out var rifle), Is.True);
+            Assert.That(rifle.PremiumPrice, Is.EqualTo(149));
+            Assert.That(WeaponProgressionCatalog.TryGet("weapon.orbital-rocket", out var rocket), Is.True);
+            Assert.That(rocket.PremiumPrice, Is.EqualTo(199));
+            Assert.That(WeaponProgressionCatalog.All.Where(item => !WeaponCatalogAvailability.IsVisibleInBaseShop(item))
+                .All(item => item.PremiumPrice == 0), Is.True);
+        }
+
+        [Test]
         public void RepairJammer_AllowsExactlyTwoDurationUpgrades()
         {
             Assert.That(WeaponProgressionCatalog.TryGet("weapon.repair-jammer", out var jammer), Is.True);
@@ -149,6 +162,26 @@ namespace Game.Tests.EditMode.Progression
             Assert.That(initialTen.Credits, Is.EqualTo(17500));
             Assert.That(initialTen.Blueprints, Is.EqualTo(550));
             Assert.That(initialTen.Crystals, Is.EqualTo(175));
+        }
+
+        [Test]
+        public void CrystalUpgradeStillRequiresWeaponChips()
+        {
+            var save = SaveData.CreateNew();
+            var economy = SeedEconomy(save);
+            var progress = save.inventory.GetOrCreateWeaponProgress("weapon.impulse");
+            Assert.That(WeaponUpgradeEconomy.TryGetCost(2, WeaponUpgradePath.Core, out var cost), Is.True);
+            economy.GrantPremium(cost.Crystals, "test", "", "premium-seed");
+            var service = new WeaponUpgradeService(save, economy);
+
+            Assert.That(service.TryUpgrade("weapon.impulse", WeaponUpgradePath.Core, true).Applied, Is.False);
+            Assert.That(economy.PremiumCurrency, Is.EqualTo(cost.Crystals));
+            Assert.That(progress.rank, Is.EqualTo(1));
+
+            economy.Grant(new ProgressionReward(0, 0, cost.Blueprints, "weapon.impulse"), "test", "", "chips-seed");
+            Assert.That(service.TryUpgrade("weapon.impulse", WeaponUpgradePath.Core, true).Applied, Is.True);
+            Assert.That(progress.blueprints, Is.EqualTo(0));
+            Assert.That(economy.PremiumCurrency, Is.EqualTo(0));
         }
 
         [Test]

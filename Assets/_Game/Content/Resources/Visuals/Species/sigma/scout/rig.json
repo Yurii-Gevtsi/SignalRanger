@@ -1,0 +1,160 @@
+{
+  "idle_run": [
+    {
+      "id": "foot_far",
+      "src": "sigma/shared/foot_far.png",
+      "x": 343,
+      "y": 398,
+      "width": 66,
+      "height": 29,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    },
+    {
+      "id": "foot_near",
+      "src": "sigma/shared/foot_near.png",
+      "x": 201,
+      "y": 397,
+      "width": 75,
+      "height": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    },
+    {
+      "id": "idle_far",
+      "src": "sigma/shared/idle_far.png",
+      "x": 415,
+      "y": 345,
+      "width": 72,
+      "height": 67,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    },
+    {
+      "id": "body_skin",
+      "src": "sigma/scout/sigma_scout.png",
+      "x": 190,
+      "y": 214,
+      "width": 482,
+      "height": 366,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    },
+    {
+      "id": "idle_near",
+      "src": "sigma/shared/idle_near.png",
+      "x": 141,
+      "y": 345,
+      "width": 78,
+      "height": 72,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    }
+  ],
+  "two_handed": [
+    {
+      "id": "foot_far",
+      "src": "sigma/shared/foot_far.png",
+      "x": 343,
+      "y": 398,
+      "width": 66,
+      "height": 29,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    },
+    {
+      "id": "foot_near",
+      "src": "sigma/shared/foot_near.png",
+      "x": 201,
+      "y": 397,
+      "width": 75,
+      "height": 30,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    },
+    {
+      "id": "body_skin",
+      "src": "sigma/scout/sigma_scout.png",
+      "x": 190,
+      "y": 214,
+      "width": 482,
+      "height": 366,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 0,
+      "flipX": false
+    },
+    {
+      "id": "fire_far_tips",
+      "src": "sigma/shared/fire_far_tips.png",
+      "x": 422,
+      "y": 358,
+      "width": 55,
+      "height": 29,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 177,
+      "flipX": false
+    },
+    {
+      "id": "weapon",
+      "src": "weapons/ion_shotgun.png",
+      "x": 325,
+      "y": 306,
+      "width": 344,
+      "height": 258,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": -5,
+      "flipX": false
+    },
+    {
+      "id": "fire_near",
+      "src": "sigma/shared/fire_near.png",
+      "x": 205,
+      "y": 306,
+      "width": 70,
+      "height": 70,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "angle": 90,
+      "flipX": true
+    }
+  ]
+}

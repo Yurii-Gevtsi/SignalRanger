@@ -17,22 +17,14 @@ namespace Game.App
         private const string ShopResourceRoot = "UI/Shop/";
         private const string WeaponResourceRoot = "UI/Weapons/";
         private const string WorkshopStatIconsResource = "UI/Menu/Architect/icons";
-        private const string WorkshopLeftPanelResource = "UI/Common/rect_long_card";
+        private const string WorkshopLeftPanelResource = GlassUiStyle.TallPanel;
         private const int Columns = 7;
         private const int Rows = 6;
-        private const float PhoneElementScale = 1.2f;
 
         private static readonly Color TextShadowColor = new(0.02f, 0.03f, 0.05f, 0.9f);
-        private static readonly Vector2 BackButtonSize = new(118f, 118f);
-        private static readonly Vector2 BackButtonPosition = new(30f, 0f);
-        private static readonly Vector2 TitlePanelSize = new(560f, 110f);
-        private static readonly Vector2 TitlePanelPosition = new(128f, 0f);
-        private static readonly Vector2 SettingsButtonSize = new(104f, 104f);
-        private static readonly Vector2 SettingsButtonPosition = new(-26f, -10f);
-        private static readonly Vector2 BureauButtonSize = new(220f, 220f);
-        private static readonly Vector2 BureauButtonPosition = new(-80f, 30f);
-        private static readonly Vector2 BureauButtonScale = new(1.2f, 1.5f);
-        private static readonly Vector2 WeaponIconSize = new(195f, 195f);
+        private static readonly Vector2 BureauButtonSize = new(320f, 88f);
+        private static readonly Vector2 BureauButtonPosition = new(-35f, 35f);
+        private static readonly Vector2 WeaponIconSize = new(136f, 118f);
         private static readonly Vector2 DetailsCardSize = new(580f, 720f);
         private static readonly Vector2 DetailsHitAreaSize = new(580f, 720f);
         private static readonly Vector2 DetailsFrameSize = new(560f, 720f);
@@ -40,8 +32,6 @@ namespace Game.App
         private static readonly Color DetailsBarOuter = new Color32(0x12, 0x2F, 0x49, 0xFF);
         private static readonly Color DetailsBarTrack = new Color32(0x09, 0x34, 0x5D, 0xFF);
         private static readonly Color DetailsBarFill = new Color32(0x29, 0xD8, 0xFF, 0xFF);
-        private static readonly Color DetailsDividerColor = new Color32(0x8A, 0x95, 0xA2, 0xB8);
-        private static readonly Vector2 DetailsDividerSize = new(340f, 2f);
 
         private static readonly float[] SlotColumns =
         {
@@ -144,7 +134,7 @@ namespace Game.App
             MenuScreenInputShield.Create(root, "Weapons Input Shield");
             _resourceInfoPopup = ResourceInfoPopupController.Create(root);
             CreateImage("Weapons Background", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, "weapons_menu", false, null, false);
+                Vector2.zero, Vector2.zero, "weapons_menu", false, GlassUiStyle.CoolBackground, false);
 
             BuildTopBar(root);
             BuildShelfWeapons(root);
@@ -154,42 +144,8 @@ namespace Game.App
 
         private void BuildTopBar(Transform root)
         {
-            var saveData = AppServices.SaveService.Current;
-            var softCurrency = Mathf.Max(0, saveData?.economy.softCurrency ?? 0);
-            var premiumCurrency = Mathf.Max(0, saveData?.economy.premiumCurrency ?? 0);
-
-            var backButton = CreateImageButton("Arsenal Back", root, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), BackButtonSize, BackButtonPosition, "back_btn", Close);
-            backButton.localScale = new Vector3(PhoneElementScale, PhoneElementScale, 1f);
-
-            var titlePanel = CreateImage("Arsenal Title Panel", root, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), TitlePanelSize, TitlePanelPosition, ShopResourceRoot + "info_panel", true, null, false);
-            titlePanel.localScale = new Vector3(PhoneElementScale, PhoneElementScale, 1f);
-            CreateText("Arsenal Title", titlePanel.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(-60f, -12f), new Vector2(-70f, 0f), 38, TextAlignmentOptions.Center,
-                GameText.ArsenalTitle(), GameTextRole.DisplayTitle);
-            MenuPlayerLevelPanel.Create(root, "Arsenal Player Level Panel", new Vector2(0f, 10f), new Vector2(520f, 172f));
-
-            var coins = CreateImage("Arsenal Coins", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(372f, 155f), new Vector2(-486f, 0f), "Coin_panel", true, null, false);
-            _resourceInfoPopup.BindResourceIcon(coins.GetComponent<Image>(), ResourceInfoKind.Coins);
-            var coinsValue = CreateText("Arsenal Coins Value", coins.transform, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center,
-                softCurrency.ToString(), GameTextRole.CurrencyGold);
-            CurrencyBalanceText.Bind(coinsValue, false);
-
-            var premium = CreateImage("Arsenal Premium", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(372f, 155f), new Vector2(-166f, 0f), "vip_coins_panel", true, null, false);
-            _resourceInfoPopup.BindResourceIcon(premium.GetComponent<Image>(), ResourceInfoKind.Crystals);
-            var premiumValue = CreateText("Arsenal Premium Value", premium.transform, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center,
-                premiumCurrency.ToString(), GameTextRole.CurrencyCrystal);
-            CurrencyBalanceText.Bind(premiumValue, true);
-
-            var settingsButton = CreateImageButton("Arsenal Settings", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), SettingsButtonSize, SettingsButtonPosition, "settings_btn",
-                () => SettingsScreenController.Open(null));
-            settingsButton.localScale = new Vector3(PhoneElementScale, PhoneElementScale, 1f);
+            GlassMenuHeader.Create(root, "Arsenal", GameText.ArsenalTitle(), Close)
+                .BindCommanderBalances("Arsenal Coins", "Arsenal Premium", _resourceInfoPopup, () => ShopScreenController.Open(null));
         }
 
         private void BuildShelfWeapons(Transform root)
@@ -200,8 +156,11 @@ namespace Game.App
                 var column = i % Columns;
                 var position = new Vector2(SlotColumns[column], SlotRows[row]);
                 var item = _items[i];
-                var icon = CreateImageButton($"Shelf Weapon {i}", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(0.5f, 0.5f), WeaponIconSize, position, ResolveShelfIconId(item.Definition), () => ShowDetails(item), true);
+                var slot = CreateImageButton($"Shelf Weapon {i}", root, Vector2.one * .5f, Vector2.one * .5f,
+                    Vector2.one * .5f, new Vector2(172f, 130f), position, GlassUiStyle.Slot, () => ShowDetails(item));
+                slot.GetComponent<Image>().preserveAspect = false;
+                var icon = CreateImage("Weapon", slot, Vector2.one * .5f, Vector2.one * .5f, Vector2.one * .5f,
+                    WeaponIconSize, Vector2.zero, ResolveShelfIconId(item.Definition), true, null, true);
                 ApplyWeaponVisual(icon, item.Definition.WeaponId);
             }
         }
@@ -209,12 +168,12 @@ namespace Game.App
         private void BuildConstructorBureauButton(Transform root)
         {
             var button = CreateImageButton("Constructor Bureau Button", root, new Vector2(1f, 0f), new Vector2(1f, 0f),
-                new Vector2(1f, 0f), BureauButtonSize, BureauButtonPosition, "UI/Common/architect_btn",
+                new Vector2(1f, 0f), BureauButtonSize, BureauButtonPosition, GlassUiStyle.Button,
                 OpenConstructorBureau);
-            button.localScale = new Vector3(BureauButtonScale.x, BureauButtonScale.y, 1f);
-
-            var label = CreateText("Constructor Bureau Label", button.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0.5f, 1f), new Vector2(430f, 72f), new Vector2(-112f, -10f),
+            CreateImage("Workshop Icon", button, new Vector2(.08f, .2f), new Vector2(.23f, .8f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, "UI/Generated/MainMenu/icon_workshop", true, null, false);
+            var label = CreateText("Constructor Bureau Label", button, new Vector2(.26f, .12f), new Vector2(.91f, .88f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero,
                 30, TextAlignmentOptions.Center, GameText.ConstructorBureau(), GameTextRole.Button);
             label.enableAutoSizing = true;
             label.fontSizeMin = 20f;
@@ -235,7 +194,7 @@ namespace Game.App
         private void BuildDetails(Transform root)
         {
             _detailsOverlay = CreatePanel("Weapon Details Overlay", root, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.35f)).gameObject;
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, GlassUiStyle.Scrim).gameObject;
             _detailsOverlay.transform.localScale = new Vector3(1.2f, 1.2f, 1f);
             var overlayButton = _detailsOverlay.AddComponent<Button>();
             overlayButton.targetGraphic = _detailsOverlay.GetComponent<Image>();
@@ -248,8 +207,7 @@ namespace Game.App
                 new Vector2(0.5f, 0.5f), DetailsFrameSize, Vector2.zero, WorkshopLeftPanelResource, false, Color.white, false);
 
             CreateDetailsHitArea(_detailsCard);
-            CreateDetailsDivider(_detailsCard, "Weapon Details Divider Above Description", new Vector2(0f, 180f));
-            CreateDetailsDivider(_detailsCard, "Weapon Details Divider Below Description", new Vector2(0f, 45f));
+            GlassUiStyle.AddWeaponDetailSections(_detailsCard);
 
             _detailsNameText = CreateText("Weapon Details Name", _detailsCard, new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.89f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Center, string.Empty, GameTextRole.DisplayTitle);
@@ -260,7 +218,7 @@ namespace Game.App
             _detailsLevelText = CreateText("Weapon Details Level", _detailsCard, new Vector2(0.12f, 0.76f), new Vector2(0.88f, 0.81f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 24, TextAlignmentOptions.Center, string.Empty, GameTextRole.Caption);
 
-            _detailsDescriptionText = CreateText("Weapon Details Description", _detailsCard, new Vector2(0.20f, 0.60f), new Vector2(0.80f, 0.76f),
+            _detailsDescriptionText = CreateText("Weapon Details Description", _detailsCard, new Vector2(.17f, .60f), new Vector2(.83f, .735f),
                 new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, -20f), 20, TextAlignmentOptions.TopLeft, string.Empty, GameTextRole.Body);
             _detailsDescriptionText.enableAutoSizing = false;
             _detailsDescriptionText.fontSizeMin = 18f;
@@ -286,13 +244,6 @@ namespace Game.App
             image.sprite = _whiteSprite;
             image.color = new Color(1f, 1f, 1f, 0f);
             image.raycastTarget = true;
-        }
-
-        private void CreateDetailsDivider(Component parent, string name, Vector2 anchoredPosition)
-        {
-            var divider = CreatePanel(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), DetailsDividerSize, anchoredPosition, DetailsDividerColor);
-            divider.raycastTarget = false;
         }
 
         private WorkshopStatRow CreateDetailsStatRow(Component parent, string name, string labelKey, float y,
@@ -570,6 +521,8 @@ namespace Game.App
 
         private Sprite LoadSprite(string resourceName, bool weaponResource, Vector4 border = default)
         {
+            if (!string.IsNullOrEmpty(resourceName) && resourceName.StartsWith(GlassUiStyle.Art, StringComparison.Ordinal))
+                return GlassUiStyle.Sprite(resourceName);
             var resourcePath = resourceName.Contains("/")
                 ? resourceName
                 : (weaponResource ? WeaponResourceRoot : resourceName == "back_btn" ? ShopResourceRoot : MenuResourceRoot) + resourceName;

@@ -32,6 +32,12 @@ namespace Game.Gameplay.Battle.Assembly
 {
     public sealed partial class BattleSceneController
     {
+        private const int BallisticMarkerCount = 10;
+        private const float BallisticMarkerSize = 0.135f;
+        private const float MaxBallisticPreviewLength = 9f;
+        private Sprite _aimBulletSprite;
+        private Sprite _aimRocketSprite;
+
         private void BuildAimRenderers()
         {
             _aimLine = CreateLine("Aim Line", 0.08f, Color.white);
@@ -48,136 +54,162 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void BuildTrajectoryDots()
         {
+            _aimBulletSprite = CreateAimMarkerSprite(new Vector2[]
+            {
+                new(6, 13), new(10, 9), new(40, 9), new(51, 13), new(59, 20),
+                new(59, 24), new(51, 31), new(40, 35), new(10, 35), new(6, 31)
+            });
+            _aimRocketSprite = CreateAimMarkerSprite(new Vector2[]
+            {
+                new(7, 5), new(24, 10), new(38, 10), new(50, 14), new(60, 22),
+                new(50, 30), new(38, 34), new(24, 34), new(7, 39), new(12, 22)
+            });
             EnsureTrajectoryDotCapacity(MaxTrajectoryDotCount);
+        }
+
+        private static Sprite CreateAimMarkerSprite(Vector2[] outline)
+        {
+            const int width = 64;
+            const int height = 44;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+                { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color[width * height];
+            for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var point = new Vector2(x + 0.5f, y + 0.5f);
+                var distanceSquared = float.PositiveInfinity;
+                var inside = false;
+                for (var i = 0; i < outline.Length; i++)
+                {
+                    var start = outline[i];
+                    var end = outline[(i + 1) % outline.Length];
+                    var edge = end - start;
+                    var projection = Mathf.Clamp01(Vector2.Dot(point - start, edge) / edge.sqrMagnitude);
+                    distanceSquared = Mathf.Min(distanceSquared, (point - start - edge * projection).sqrMagnitude);
+                    if ((start.y > point.y) != (end.y > point.y)
+                        && point.x < start.x + edge.x * (point.y - start.y) / edge.y)
+                        inside = !inside;
+                }
+
+                var distance = Mathf.Sqrt(distanceSquared) * (inside ? 1f : -1f);
+                var color = Color.Lerp(new Color(0.13f, 0.18f, 0.24f), Color.white, Mathf.Clamp01(distance - 3f));
+                color.a = Mathf.Clamp01(0.5f + distance);
+                pixels[y * width + x] = color;
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, width, height), Vector2.one * 0.5f, width);
         }
 
         private void EnsureTrajectoryDotCapacity(int requiredCount)
         {
-            requiredCount = Mathf.Clamp(requiredCount, 0, MaxFullTrajectoryDotCount);
+            requiredCount = Mathf.Clamp(requiredCount, 0, MaxTrajectoryDotCount);
             for (var i = _trajectoryDots.Count; i < requiredCount; i++)
             {
                 var dotObject = new GameObject($"Trajectory Dot {i + 1}");
                 var renderer = dotObject.AddComponent<SpriteRenderer>();
-                renderer.sprite = _circleSprite;
-                renderer.sortingOrder = 52;
+                // Keep the trajectory visible beyond the fighter without covering the item in its paw.
+                renderer.sortingOrder = 19;
                 renderer.color = Color.clear;
                 renderer.enabled = false;
                 _trajectoryDots.Add(renderer);
             }
         }
 
+        private void EndAimDrag()
+        {
+            if (!_aimDragActive) return;
+            _hud?.SetAimTouchPosition(null);
+            _aimDragActive = false;
+        }
+
         private void UpdateAim()
         {
             if (_firstBattleGuide != null && _firstBattleGuide.IsActive && !_firstBattleGuide.AllowsAimInput)
             {
-                _aimDragActive = false;
+                EndAimDrag();
                 return;
             }
 
             if (!_playerWeaponSelected)
             {
-                _aimDragActive = false;
+                EndAimDrag();
                 return;
             }
 
             if (_inventory?.Selected?.WeaponId == "weapon.titanium-barrier")
             {
+                EndAimDrag();
                 UpdateTitaniumBarrierPlacement();
                 return;
             }
 
             if (BattleSimulation.IsMarkedStrikeWeapon(_inventory?.Selected))
             {
+                EndAimDrag();
                 UpdateOrbitalTargetInput();
                 return;
             }
 
             if (!BattleSimulation.RequiresAim(_inventory?.Selected))
             {
-                _aimDragActive = false;
+                EndAimDrag();
                 _aimDragHadValidPull = false;
                 return;
             }
 
             if (TryGetPinchDistance(out _))
             {
-                _aimDragActive = false;
+                EndAimDrag();
                 return;
             }
 
             var activePresenter = GetActivePresenter();
             if (activePresenter == null)
             {
-                _aimDragActive = false;
+                EndAimDrag();
                 return;
             }
 
             if (!TryReadPointer(out var pressed, out var pressStarted, out var released, out var screenPosition, out var pointerOverUi))
             {
-                _aimDragActive = false;
+                EndAimDrag();
                 return;
             }
 
             var origin = (Vector2)activePresenter.View.FirePoint.position;
 
-            // Slingshot: the press anchors anywhere on screen (away from the unit
-            // so the finger never covers the arc), and dragging pulls the shot
-            // back. The launch aims opposite the pull. Releasing only commits the
-            // aim — the shot itself is fired by the Fire button, never on release.
+            // Both shots launch opposite the pull. The direct joystick can follow the finger
+            // across the screen while the ballistic anchor also measures shot power.
             if (pressStarted && !pointerOverUi)
             {
                 _aimDragActive = true;
                 _aimDragHadValidPull = false;
-                _aimAnchorWorld = ScreenToWorld(screenPosition);
+                _aimAnchorScreen = screenPosition;
+                _directOrbitRadius = 0f;
+                _previousAimPointerScreen = screenPosition;
             }
 
             if (_aimDragActive && pressed)
             {
-                var pull = ScreenToWorld(screenPosition) - _aimAnchorWorld;
-                var previousAim = _aimState;
-
-                if (_aimDragHadValidPull
-                    && UsesSmoothedDirectAim(_inventory.Selected)
-                    && pull.magnitude < DirectAimCenterDeadZone)
-                {
-                    _aimState = new AimState(origin, previousAim.Direction, previousAim.Power, true);
-                }
-                else if (_aimDragHadValidPull)
-                {
-                    // Aim is live in this drag: keep tracking the finger everywhere,
-                    // including through the dead zone around the anchor — no freeze,
-                    // no arc blink (power rests at MinPower on short pulls).
-                    _aimState = AimCalculator.ContinueFromPull(origin, pull, _aimSettings, _aimState);
-                }
-                else
-                {
-                    var candidate = AimCalculator.CalculateFromPull(origin, pull, _aimSettings);
-                    if (candidate.HasInput)
-                    {
-                        _aimDragHadValidPull = true;
-                        _aimState = candidate;
-                    }
-                    else if (!_aimState.HasInput)
-                    {
-                        // No committed aim at all — track the unit so the first
-                        // valid pull springs from the right origin.
-                        _aimState = candidate;
-                    }
-
-                    // Otherwise hold the previously committed aim: a fresh tap must
-                    // not yank the frozen arc until it pulls past the dead zone.
-                }
-
-                if (UsesSmoothedDirectAim(_inventory.Selected)
-                    && previousAim.HasInput
-                    && _aimState.HasInput)
-                {
-                    var smoothing = 1f - Mathf.Exp(-DirectAimSmoothingSpeed * Time.deltaTime);
-                    var direction = Vector2.Lerp(previousAim.Direction, _aimState.Direction, smoothing).normalized;
-                    _aimState = new AimState(origin, direction, _aimState.Power, true);
-                }
-
-                _aimState = ClampRopeAimToUpwardSector(_aimState);
+                _lastAimTouchFrame = Time.frameCount;
+                _hud?.SetAimTouchPosition(screenPosition);
+                var shortSide = Mathf.Max(1, Mathf.Min(_camera.pixelWidth, _camera.pixelHeight));
+                var straightShot = _inventory.Selected.GravityScale == 0f;
+                var drag = straightShot
+                    ? AimCalculator.ReadDirectDrag(screenPosition, _previousAimPointerScreen, ref _aimAnchorScreen,
+                        ref _directOrbitRadius, shortSide)
+                    : (screenPosition - _aimAnchorScreen) / shortSide;
+                var candidate = AimCalculator.TrackScreenDrag(origin, drag, _aimSettings, _aimState,
+                    _aimDragHadValidPull, straightShot, Time.unscaledDeltaTime,
+                    (screenPosition - _previousAimPointerScreen) / shortSide);
+                _previousAimPointerScreen = screenPosition;
+                // A fresh tap leaves an already committed aim in place.
+                if (candidate.HasInput || !_aimState.HasInput)
+                    _aimState = candidate;
+                _aimDragHadValidPull = candidate.HasInput;
 
                 FaceUnitTowardAim(activePresenter);
 
@@ -191,12 +223,12 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            if (_aimDragActive && released)
+            if (_aimDragActive)
             {
                 // Freeze the pulled aim so the arc stays on screen for review;
                 // the player fires it with the Fire button.
-                _aimDragActive = false;
-                _firstBattleGuide?.ObserveAimState(_aimState.HasInput);
+                EndAimDrag();
+                if (released) _firstBattleGuide?.ObserveAimState(_aimState.HasInput);
             }
         }
 
@@ -272,30 +304,6 @@ namespace Game.Gameplay.Battle.Assembly
             _orbitalTargetMarkerVisual = null;
         }
 
-        private static bool UsesSmoothedDirectAim(WeaponDefinition weapon)
-        {
-            return weapon?.Role == WeaponRole.DirectProjectile
-                && weapon.WeaponId != "weapon.fpv-drone";
-        }
-
-        private AimState ClampRopeAimToUpwardSector(in AimState aim)
-        {
-            if (!aim.HasInput || _inventory?.Selected?.WeaponId != "weapon.rope")
-            {
-                return aim;
-            }
-
-            var angle = Mathf.Atan2(aim.Direction.y, aim.Direction.x);
-            var aimPurchases = _playerProgression?.ResolveUpgradeCount(
-                "weapon.rope", WeaponUpgradePath.Aim) ?? 0;
-            var halfSector = WeaponUpgradeChoiceResolver.ResolveRopeAimSectorDegrees(
-                aimPurchases) * 0.5f * Mathf.Deg2Rad;
-            var upward = Mathf.PI * 0.5f;
-            var constrained = Mathf.Clamp(angle, upward - halfSector, upward + halfSector);
-            var direction = new Vector2(Mathf.Cos(constrained), Mathf.Sin(constrained));
-            return new AimState(aim.Origin, direction, aim.Power, true);
-        }
-
         private void FaceUnitTowardAim(BattleUnitPresenter presenter)
         {
             if (presenter == null || !_aimState.HasInput)
@@ -303,13 +311,17 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
+            presenter.View.SetWeaponMountAimLocked(true);
             if (Mathf.Abs(_aimState.Direction.x) >= 0.01f)
             {
                 presenter.SetFacing(_aimState.Direction.x > 0f ? 1 : -1);
             }
 
             presenter.SetWeaponAim(_aimState.Direction);
-            var origin = presenter.View.WeaponMuzzlePosition - _aimState.Direction * ProjectileMuzzleOffset;
+            var origin = presenter.View.WeaponMuzzlePosition;
+            // Projectile effects add their muzzle offset at launch. The stream starts directly at the supplied origin.
+            if (_inventory?.Selected?.WeaponId is not ("weapon.fire-gun" or "weapon.bur" or "weapon.rope" or "weapon.electric-harpoon"))
+                origin -= _aimState.Direction * ProjectileMuzzleOffset;
             _aimState = new AimState(
                 origin,
                 _aimState.Direction,
@@ -389,41 +401,40 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            var power01 = Mathf.Approximately(_aimSettings.MinPower, _aimSettings.MaxPower)
+            var fixedPower = Mathf.Approximately(_aimSettings.MinPower, _aimSettings.MaxPower);
+            var power01 = fixedPower
                 ? 1f
                 : Mathf.InverseLerp(_aimSettings.MinPower, _aimSettings.MaxPower, _aimState.Power);
-            var previewLength = ResolveTrajectoryPreviewLength(weapon,
-                Mathf.Lerp(MinTrajectoryPreviewLength, MaxTrajectoryPreviewLength, Mathf.Sqrt(power01)));
-            var previewEndTime = FindTrajectoryPreviewEndTime(firePoint, weapon, previewLength);
-            var upwardAim01 = Mathf.InverseLerp(0.12f, 0.86f, _aimState.Direction.y);
-            var weakShot01 = 1f - power01;
-            var minimumArcTime = Mathf.Lerp(0.34f, 0.78f, upwardAim01 * weakShot01);
-            previewEndTime = Mathf.Max(previewEndTime, minimumArcTime);
-
-            // More dots at higher power. Because the length grows faster than the
-            // count, the gap between dots widens with power as well.
-            var isLongDirectWeapon = IsLongDirectWeapon(weapon);
-            var activeDotCount = isLongDirectWeapon
-                ? 10
-                : Mathf.Clamp(
-                    Mathf.RoundToInt(Mathf.Lerp(MinTrajectoryDotCount, MaxTrajectoryDotCount, power01)),
-                    MinTrajectoryDotCount,
-                    _trajectoryDots.Count);
-
-            // Training mission: extend the arc all the way to the predicted
-            // landing point so a new player sees exactly where the shell falls.
-            Vector2? trajectoryEndPoint = null;
-            if (!isLongDirectWeapon
-                && _impactGuideEnabled
-                && TryProbeTrajectoryEnd(firePoint, weapon, out var impactReport))
+            var gravity = Physics2D.gravity * weapon.GravityScale;
+            var velocity = _aimState.Direction * _aimState.Power;
+            if (gravity.sqrMagnitude > 0f)
             {
-                var impactArcLength = CalculateTrajectoryArcLength(firePoint, weapon, impactReport.FlightTime);
-                activeDotCount = CalculateFullTrajectoryDotCount(impactArcLength);
-                EnsureTrajectoryDotCapacity(activeDotCount);
-                trajectoryEndPoint = impactReport.EndPoint;
-                previewEndTime = Mathf.Max(previewEndTime, impactReport.FlightTime);
+                DrawBallisticMarkers(firePoint, weapon, power01, gravity, velocity);
+                return;
             }
 
+            var isRope = weapon.WeaponId == "weapon.rope";
+            var previewLength = ResolveTrajectoryPreviewLength(weapon,
+                isRope ? MinTrajectoryPreviewLength : Mathf.Lerp(MinTrajectoryPreviewLength, MaxTrajectoryPreviewLength, power01));
+            if (GetActivePresenter()?.State.Species == "raccoon") previewLength *= 1.2f;
+            var previewEndTime = previewLength / Mathf.Max(_aimState.Power, 0.01f);
+            if (fixedPower) previewEndTime = Mathf.Max(previewEndTime, 0.34f);
+
+            Vector2? trajectoryEndPoint = null;
+            var intervals = IsLongDirectWeapon(weapon) ? 9f : Mathf.Lerp(7f, 13f, power01);
+            if (isRope)
+            {
+                if (_simulation.TryGetRopePreviewEnd(weapon, _aimState, out var contact))
+                {
+                    trajectoryEndPoint = contact;
+                    previewLength = Vector2.Distance(firePoint, contact);
+                    previewEndTime = previewLength / _aimState.Power;
+                }
+                intervals = Mathf.Clamp(previewLength / 0.25f, 1f, MaxTrajectoryDotCount - 1);
+            }
+
+            var activeDotCount = Mathf.CeilToInt(intervals) + 1;
+            EnsureTrajectoryDotCapacity(activeDotCount);
             for (var i = 0; i < _trajectoryDots.Count; i++)
             {
                 var dot = _trajectoryDots[i];
@@ -433,30 +444,71 @@ namespace Game.Gameplay.Battle.Assembly
                     continue;
                 }
 
-                var t01 = activeDotCount <= 1 ? 0f : (float)i / (activeDotCount - 1);
+                // The fractional interval lets a new dot grow in at the tip without
+                // redistributing the dots that were visible on the preceding frame.
+                var t01 = Mathf.Min(i / intervals, 1f);
                 var time01 = Mathf.Pow(t01, 0.86f);
-                var point = GetTrajectoryPreviewPointAtTime(firePoint, weapon, previewEndTime * time01);
+                var time = previewEndTime * time01;
+                var point = GetTrajectoryPreviewPointAtTime(firePoint, weapon, time);
                 if (trajectoryEndPoint.HasValue && i == activeDotCount - 1)
                 {
-                    // Pin the last dot to the probed impact, not the analytic
-                    // curve, so the arc ends exactly where the shot will land.
                     point = trajectoryEndPoint.Value;
                 }
 
-                var scale = Mathf.Lerp(0.24f, 0.115f, t01);
+                var nextTime = previewEndTime * Mathf.Pow(Mathf.Min(t01 + 1f / intervals, 1f), 0.86f);
+                var previousTime = previewEndTime * Mathf.Pow(Mathf.Max(t01 - 1f / intervals, 0f), 0.86f);
+                var timeSpacing = (nextTime - previousTime) / (i == 0 || t01 == 1f ? 1f : 2f);
+                var localSpacing = timeSpacing * _aimState.Power;
+                var scale = Mathf.Lerp(0.115f, 0.23f, power01) * Mathf.Lerp(1f, 0.76f, t01);
+                scale = Mathf.Min(scale, 0.8f * localSpacing);
 
-                dot.enabled = true;
-                dot.transform.position = new Vector3(point.x, point.y, -0.18f);
-                dot.transform.localScale = new Vector3(scale, scale, 1f);
-                dot.color = Color.white;
+                var alpha = trajectoryEndPoint.HasValue ? 1f : Mathf.Clamp01(intervals + 1f - i);
+                SetTrajectoryMarker(dot, _aimBulletSprite, point, velocity, scale, alpha);
             }
+        }
+
+        private void DrawBallisticMarkers(Vector2 firePoint, WeaponDefinition weapon, float power01,
+            Vector2 gravity, Vector2 velocity)
+        {
+            var length = ResolveTrajectoryPreviewLength(weapon,
+                Mathf.Lerp(MinTrajectoryPreviewLength, MaxBallisticPreviewLength, power01));
+            if (GetActivePresenter()?.State.Species == "raccoon") length *= 1.2f;
+            var timeLimit = Mathf.Min(1f, 2f * velocity.magnitude / gravity.magnitude);
+            var endTime = FindBallisticPreviewEndTime(firePoint, weapon, length, timeLimit);
+
+            EnsureTrajectoryDotCapacity(BallisticMarkerCount);
+            for (var i = 0; i < _trajectoryDots.Count; i++)
+            {
+                var marker = _trajectoryDots[i];
+                if (i >= BallisticMarkerCount)
+                {
+                    marker.enabled = false;
+                    continue;
+                }
+
+                var time = endTime * (i + 1) / BallisticMarkerCount;
+                var point = GetTrajectoryPreviewPointAtTime(firePoint, weapon, time);
+                SetTrajectoryMarker(marker, _aimRocketSprite, point, velocity + gravity * time, BallisticMarkerSize, 1f);
+            }
+        }
+
+        private static void SetTrajectoryMarker(SpriteRenderer marker, Sprite sprite, Vector2 point,
+            Vector2 direction, float size, float alpha)
+        {
+            marker.enabled = true;
+            marker.sprite = sprite;
+            marker.transform.position = new Vector3(point.x, point.y, -0.18f);
+            marker.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            marker.transform.localScale = new Vector3(size, size, 1f);
+            marker.color = new Color(1f, 1f, 1f, alpha);
         }
 
         private float ResolveTrajectoryPreviewLength(WeaponDefinition weapon, float baseLength)
         {
             if (weapon?.WeaponId != "weapon.granata"
                 && weapon?.WeaponId != "weapon.impulse"
-                && weapon?.WeaponId != "weapon.titanium-disc")
+                && weapon?.WeaponId != "weapon.titanium-disc"
+                && weapon?.WeaponId != "weapon.rope")
             {
                 return baseLength;
             }
@@ -516,120 +568,46 @@ namespace Game.Gameplay.Battle.Assembly
             _trajectoryLine.enabled = true;
         }
 
-        /// <summary>
-        /// Probes the exact shot through the same physics the simulation runs.
-        /// True when the shell hits terrain/a unit or falls out of the simulated
-        /// world. Timeouts have no physical landing point to show.
-        /// </summary>
-        private bool TryProbeTrajectoryEnd(Vector2 firePoint, WeaponDefinition weapon, out TrajectoryReport report)
-        {
-            report = default;
-            if (_impactGuideProbe == null)
-            {
-                return false;
-            }
-
-            var muzzle = firePoint + _aimState.Direction * ProjectileMuzzleOffset;
-            BuildImpactGuideBodies();
-            report = _impactGuideProbe.Simulate(
-                muzzle,
-                _aimState.Direction * _aimState.Power,
-                weapon.GravityScale,
-                weapon.ProjectileRadius,
-                weapon.TimeoutSeconds,
-                new TrajectoryObstacles(_impactGuideBodies, _aimState.Target),
-                weapon);
-
-            return report.EndKind != TrajectoryEndKind.Timeout;
-        }
-
-        private static int CalculateFullTrajectoryDotCount(float arcLength)
-        {
-            if (!float.IsFinite(arcLength) || arcLength <= 0f)
-            {
-                return MinTrajectoryDotCount;
-            }
-
-            return Mathf.Clamp(
-                Mathf.CeilToInt(arcLength / MaxTrajectoryDotSpacing) + 1,
-                MinTrajectoryDotCount,
-                MaxFullTrajectoryDotCount);
-        }
-
-        private void BuildImpactGuideBodies()
-        {
-            _impactGuideBodies.Clear();
-            var activeUnitId = _battleState.Turn.ActiveUnitId;
-            foreach (var team in _battleState.Teams)
-            {
-                var archetype = team.TeamId == BattleTeamId.Player ? _playerArchetype : _opponentArchetype;
-                var halfHeight = archetype.BodyHeight * 0.5f;
-                foreach (var unit in team.Units)
-                {
-                    if (unit == null || unit.IsDefeated || unit.UnitId == activeUnitId)
-                    {
-                        continue;
-                    }
-
-                    _impactGuideBodies.Add(new TrajectoryUnitBody(
-                        unit.Position,
-                        UnitCollisionHalfWidth,
-                        halfHeight,
-                        isAlly: team.TeamId == BattleTeamId.Player,
-                        isTarget: false));
-                }
-            }
-        }
-
-        private float FindTrajectoryPreviewEndTime(Vector2 firePoint, WeaponDefinition weapon, float targetLength)
+        private float FindBallisticPreviewEndTime(Vector2 firePoint, WeaponDefinition weapon, float targetLength, float timeLimit)
         {
             const float sampleStepTime = 0.018f;
-            const int maxSamples = 120;
+            var grid = _battleTerrain?.Grid;
 
             var distance = 0f;
             var previous = GetTrajectoryPreviewPointAtTime(firePoint, weapon, 0f);
-            for (var i = 1; i <= maxSamples; i++)
+            var previousTime = 0f;
+            var samples = Mathf.CeilToInt(timeLimit / sampleStepTime);
+            for (var i = 1; i <= samples; i++)
             {
-                var t = i * sampleStepTime;
+                var t = Mathf.Min(i * sampleStepTime, timeLimit);
                 var current = GetTrajectoryPreviewPointAtTime(firePoint, weapon, t);
-                distance += Vector2.Distance(previous, current);
-                if (distance >= targetLength)
+                var stepLength = Vector2.Distance(previous, current);
+                var endFraction = stepLength > 0f ? Mathf.Clamp01((targetLength - distance) / stepLength) : 1f;
+                var end = Vector2.Lerp(previous, current, endFraction);
+                if (stepLength > 0f && grid != null && grid.Raycast(previous, end, out var contact))
                 {
-                    return t;
+                    // Keep the guide in front of nearby terrain without marking the landing point.
+                    var contactFraction = Vector2.Distance(previous, contact) / stepLength;
+                    return 0.9f * Mathf.Lerp(previousTime, t, contactFraction);
                 }
 
+                if (endFraction < 1f)
+                    return Mathf.Lerp(previousTime, t, endFraction);
+
+                distance += stepLength;
                 previous = current;
+                previousTime = t;
             }
 
-            return maxSamples * sampleStepTime;
+            return timeLimit;
         }
 
         private Vector2 GetTrajectoryPreviewPointAtTime(Vector2 firePoint, WeaponDefinition weapon, float time)
         {
-            var start = firePoint + (_aimState.Direction * ProjectileMuzzleOffset);
+            var start = weapon.WeaponId == "weapon.rope" ? firePoint : firePoint + _aimState.Direction * ProjectileMuzzleOffset;
             var velocity = _aimState.Direction * _aimState.Power;
             var gravity = Physics2D.gravity * weapon.GravityScale;
             return start + velocity * time + 0.5f * gravity * (time * time);
-        }
-
-        private float CalculateTrajectoryArcLength(Vector2 firePoint, WeaponDefinition weapon, float endTime)
-        {
-            if (!float.IsFinite(endTime) || endTime <= 0f)
-            {
-                return 0f;
-            }
-
-            const int sampleCount = 48;
-            var length = 0f;
-            var previous = GetTrajectoryPreviewPointAtTime(firePoint, weapon, 0f);
-            for (var i = 1; i <= sampleCount; i++)
-            {
-                var current = GetTrajectoryPreviewPointAtTime(firePoint, weapon, endTime * i / sampleCount);
-                length += Vector2.Distance(previous, current);
-                previous = current;
-            }
-
-            return length;
         }
 
         private void DrawCoverPlacementPreview(Vector2 firePoint)
@@ -730,7 +708,7 @@ namespace Game.Gameplay.Battle.Assembly
 
             var axisX = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector2.right;
             var axisY = new Vector2(-axisX.y, axisX.x);
-            var size = _simulation.TitaniumBarrierBaseSize * _barrierPlacementScale * 0.8f;
+            var size = TitaniumBarrierRules.Size(_barrierPlacementScale) * 0.8f;
             for (var i = 0; i <= 8; i++)
             {
                 for (var j = 0; j <= 2; j++)
@@ -785,7 +763,7 @@ namespace Game.Gameplay.Battle.Assembly
             _barrierPlacementPreview.GetComponent<SpriteRenderer>().color =
                 IsTitaniumBarrierPreviewClear(point, _aimState.Direction) ? Color.white : new Color(1f, 0.35f, 0.35f, 0.85f);
             var previewSprite = _barrierPlacementPreview.GetComponent<SpriteRenderer>().sprite;
-            var size = _simulation.TitaniumBarrierBaseSize * _barrierPlacementScale;
+            var size = TitaniumBarrierRules.Size(_barrierPlacementScale);
             _barrierPlacementPreview.transform.localScale = new Vector3(size.x / previewSprite.bounds.size.x,
                 size.y / previewSprite.bounds.size.y, 1f);
             _barrierPlacementPreview.transform.rotation = Quaternion.Euler(
@@ -840,7 +818,7 @@ namespace Game.Gameplay.Battle.Assembly
         private void ResetAimState()
         {
             _aimState = new AimState(Vector2.zero, Vector2.right, _aimSettings.MinPower, false);
-            _aimDragActive = false;
+            EndAimDrag();
             _aimDragHadValidPull = false;
             _aimHadInput = false;
             if (_aimLine != null)

@@ -11,6 +11,13 @@ namespace Game.Gameplay.Battle.Domain
     {
         private readonly Dictionary<BattleTeamId, string> _lastActedUnitByTeam = new();
 
+        private readonly bool _keepPlayerUnit;
+
+        public TurnService(bool keepPlayerUnit = false)
+        {
+            _keepPlayerUnit = keepPlayerUnit;
+        }
+
         public void StartFirstTurn(BattleState state, BattleTeamId startingTeam)
         {
             var activeTeam = HasLivingUnits(state, startingTeam)
@@ -84,7 +91,7 @@ namespace Game.Gameplay.Battle.Domain
                 {
                     if (units[index] != null && units[index].UnitId == lastId)
                     {
-                        start = index + 1;
+                        start = _keepPlayerUnit && team == BattleTeamId.Player ? index : index + 1;
                         break;
                     }
                 }

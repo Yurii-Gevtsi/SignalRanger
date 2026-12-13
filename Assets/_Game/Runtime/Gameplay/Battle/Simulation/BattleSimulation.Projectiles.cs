@@ -91,7 +91,7 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             var terrainChanged = false;
-            if (impactWeapon?.WeaponId == IonShotgunWeaponId)
+            if (impactWeapon?.WeaponId is IonShotgunWeaponId or TitaniumDiscWeaponId)
             {
                 if (directHit != null)
                 {
@@ -99,7 +99,7 @@ namespace Game.Gameplay.Battle.Simulation
                         ResolveOutgoingDamage(impact.OwnerUnitId, impact.Damage),
                         impact.ProjectileId, ResolveTeamForOwner(impact.OwnerUnitId));
                 }
-                else if (pelletTerrainCraterRadius > 0f)
+                else if (impactWeapon.WeaponId == IonShotgunWeaponId && pelletTerrainCraterRadius > 0f)
                 {
                     terrainChanged = ApplyTerrainCrater(impact.Point, pelletTerrainCraterRadius,
                         ResolveTeamForOwner(impact.OwnerUnitId));
@@ -176,7 +176,7 @@ namespace Game.Gameplay.Battle.Simulation
                     fragmentDamage, impact.ImpactRadius);
                 var side = i % 2 == 0 ? -1f : 1f;
                 var position = impact.Point + new Vector2(side * (sequential ? 0.03f : 0.12f), 0.2f);
-                var velocity = sequential ? new Vector2(side * 0.18f, 0.6f) : new Vector2(side * 3f, 2.5f);
+                var velocity = sequential ? new Vector2(side * 0.18f, 0.6f) : new Vector2(side * 1.85f, 2.5f);
                 Spawn(new ProjectileSpawnRequest(definition, impact.OwnerUnitId, position, velocity,
                     definition.Radius * 2f, ProjectileWeaponEffect.GetProjectileColor(weapon.Role)));
                 if (sequence != null)
@@ -529,6 +529,7 @@ namespace Game.Gameplay.Battle.Simulation
                     : WeaponEvolutionProfile.Base;
                 var isStickyGrenade = projectileWeapon?.WeaponId == StickyGrenadeWeaponId
                     || grenadeEvolution.GrenadeSticks;
+                var usesGroundFuse = !isStickyGrenade && ProjectileBounceRules.UsesGroundFuse(projectileWeapon?.WeaponId);
                 var isHoppingGrenade = projectileWeapon?.WeaponId == HoppingGrenadeWeaponId;
                 var isAttachmentDevice = IsAttachmentDevice(projectileWeapon);
                 var isInstantTouchTeleport = projectileWeapon?.WeaponId == TeleportWeaponId
@@ -568,7 +569,7 @@ namespace Game.Gameplay.Battle.Simulation
 
                 var isMissile = projectileWeapon?.WeaponId == MissileWeaponId
                     && !IsMissileCluster(projectile.Definition.ProjectileId);
-                if (!isMissile && !(isHoppingGrenade && projectile.HasHopFuse))
+                if (!isMissile && (!usesGroundFuse || projectile.BounceCount > 0) && !(isHoppingGrenade && projectile.HasHopFuse))
                 {
                     projectile.ReduceLifetime(deltaTime);
                     if (projectile.RemainingLifetime <= 0f)
@@ -691,6 +692,13 @@ namespace Game.Gameplay.Battle.Simulation
                     }
 
                     var ignoredUnitId = projectile.HasClearedOwner ? null : projectile.OwnerUnitId;
+                    if (SalvageLarva.HasValue && projectile.Definition.Damage > 0
+                        && DetonatesOnContact(projectileWeapon, projectile)
+                        && HitSalvageLarva(position, projectile.Definition.Radius))
+                    {
+                        ResolveProjectileAt(i, position);
+                        break;
+                    }
 
                     // A hull is wrecked by a real hit: a charge that goes off on contact goes off on the hull. A
                     // grenade that only rolls or bounces past it does nothing; its later blast may still wreck it.
@@ -804,6 +812,7 @@ namespace Game.Gameplay.Battle.Simulation
                             break;
                         }
 
+                        if (usesGroundFuse) projectile.ArmGroundFuse();
                         if (TryBounceProjectile(projectile, position - step, position, velocity))
                         {
                             break;
@@ -1077,11 +1086,6 @@ namespace Game.Gameplay.Battle.Simulation
             if (interceptedMine && impactWeapon != null)
             {
                 impactDamage = impactWeapon.Damage;
-            }
-            if (impactWeapon?.WeaponId == TitaniumDiscWeaponId && projectile.BounceCount > 0)
-            {
-                impactDamage = Mathf.RoundToInt(
-                    impactDamage * (1f + TitaniumDiscDamageBonusPerBounce * projectile.BounceCount));
             }
 
             var impact = new ProjectileImpact(
@@ -1659,7 +1663,7 @@ namespace Game.Gameplay.Battle.Simulation
             var halfHeight = ArchetypeFor(unit.TeamId).BodyHeight * 0.5f;
             var lowerY = unit.Position.y - halfHeight - radius;
             var upperY = unit.Position.y + halfHeight + _settings.UnitCollisionTopPadding + radius;
-            return Mathf.Abs(point.x - unit.Position.x) <= _settings.UnitCollisionHalfWidth + radius
+            return Mathf.Abs(point.x - unit.Position.x) <= _settings.UnitCollisionHalfWidth * ArchetypeFor(unit.TeamId).BodyWidthScale + radius
                 && point.y >= lowerY
                 && point.y <= upperY;
         }

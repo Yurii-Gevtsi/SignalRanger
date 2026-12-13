@@ -558,7 +558,7 @@ namespace Game.Gameplay.Battle.Simulation
                 return;
             }
 
-            var radius = Mathf.Max(0.5f, _settings.UnitCollisionHalfWidth * 1.6f);
+            var radius = Mathf.Max(0.5f, _settings.UnitCollisionHalfWidth * ArchetypeFor(teamId).BodyWidthScale * 1.6f);
             var offset = Vector2.up * Mathf.Max(0.12f, bodyHalfHeight * 0.45f);
             var changed = ApplyTerrainCrater(center - offset, radius, teamId);
             changed |= ApplyTerrainCrater(center + offset, radius, teamId);
@@ -576,6 +576,35 @@ namespace Game.Gameplay.Battle.Simulation
                         GetMotor(unit.UnitId)?.WakeIfUnsupported();
                     }
                 }
+            }
+        }
+
+        private RopeTraversal CreateRopeTraversal(BattleUnitState unit, WeaponDefinition weapon, in AimState aim)
+        {
+            var rank = ResolveRankFor(unit.TeamId, weapon);
+            var lengthUpgrades = ProgressionFor(unit.TeamId).ResolveUpgradeCount(weapon.WeaponId, WeaponUpgradePath.Radius);
+            return new RopeTraversal(unit.UnitId, aim.Origin, aim.Direction,
+                WeaponUpgradeChoiceResolver.ResolveRopeLength(lengthUpgrades),
+                RopeHookSpeed, RopeBaseSwingAcceleration + (rank - 1) * 0.65f);
+        }
+
+        public bool TryGetRopePreviewEnd(WeaponDefinition weapon, in AimState aim, out Vector2 end)
+        {
+            end = default;
+            var unit = FindUnit(_state.Turn.ActiveUnitId);
+            if (!aim.HasInput || unit == null || weapon.WeaponId != RopeWeaponId)
+                return false;
+
+            var probe = CreateRopeTraversal(unit, weapon, aim);
+            while (true)
+            {
+                var start = probe.HookPosition;
+                if (!probe.StepHook(_terrain, _settings.SimulationTickSeconds))
+                    return false;
+
+                end = probe.HookPosition;
+                if (probe.IsAttached || TryFindGrounderForHook(unit.TeamId, start, end, out _))
+                    return true;
             }
         }
 
@@ -942,7 +971,7 @@ namespace Game.Gameplay.Battle.Simulation
         private bool IsSkyHookBodyTouching(Vector2 rocketCenter, BattleUnitState unit)
         {
             var halfHeight = ArchetypeFor(unit.TeamId).BodyHeight * 0.5f;
-            return Mathf.Abs(rocketCenter.x - unit.Position.x) <= _settings.UnitCollisionHalfWidth + SkyHookBodyHalfWidth
+            return Mathf.Abs(rocketCenter.x - unit.Position.x) <= _settings.UnitCollisionHalfWidth * ArchetypeFor(unit.TeamId).BodyWidthScale + SkyHookBodyHalfWidth
                 && Mathf.Abs(rocketCenter.y - unit.Position.y) <= halfHeight + SkyHookBodyHalfLength;
         }
 

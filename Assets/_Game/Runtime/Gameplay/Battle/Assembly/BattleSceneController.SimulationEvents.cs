@@ -47,11 +47,13 @@ namespace Game.Gameplay.Battle.Assembly
             simulation.OwnerRepositioned += OnSimulationOwnerRepositioned;
             simulation.ProjectileSpawned += OnSimulationProjectileSpawned;
             simulation.ProjectileExploded += OnSimulationProjectileExploded;
+            simulation.ElementalGroundImpacted += OnElementalGroundImpact;
             simulation.MineDeployed += OnSimulationMineDeployed;
             simulation.MineTriggered += OnSimulationMineTriggered;
             simulation.GrounderDeployed += OnSimulationGrounderDeployed;
             simulation.PlacedDeviceHealthChanged += OnSimulationPlacedDeviceHealthChanged;
             simulation.GrounderRemoved += OnSimulationGrounderRemoved;
+            simulation.GrounderIntercepted += OnSimulationGrounderIntercepted;
             simulation.GroundObjectCarried += OnSimulationGroundObjectCarried;
             simulation.LaserFenceLinkSpent += OnSimulationLaserFenceLinkSpent;
             simulation.LaserFenceNodeRemoved += OnSimulationLaserFenceNodeRemoved;
@@ -64,8 +66,6 @@ namespace Game.Gameplay.Battle.Assembly
             simulation.LinearWeaponEffectStarted += OnSimulationLinearWeaponEffectStarted;
             simulation.FireBlobSpawned += OnSimulationFireBlobSpawned;
             simulation.SwordSwingStarted += OnSimulationSwordSwingStarted;
-            simulation.FirePuddleMoved += OnSimulationFirePuddleMoved;
-            simulation.FirePuddleExtinguished += OnSimulationFirePuddleExtinguished;
             simulation.UnitsMoved += OnSimulationUnitsMoved;
         }
 
@@ -86,20 +86,62 @@ namespace Game.Gameplay.Battle.Assembly
             renderer.sprite = ResolveProjectileSprite(projectile, weapon) ?? _circleSprite;
             renderer.color = renderer.sprite == _circleSprite ? ResolveProjectileVisualColor(weapon) : Color.white;
             renderer.sortingOrder = 30;
+            if (weapon?.WeaponId is "weapon.bur-rocket" or "weapon.titanium-disc" or "weapon.repair-jammer"
+                || projectile.Definition.ProjectileId == GuardianDeployProjectileId)
+            {
+                var owner = _unitPresenters.FirstOrDefault(unit => unit.State.UnitId == projectile.OwnerUnitId);
+                if (owner != null)
+                {
+                    var scale = owner.View.TryGetHeldScale(renderer.sprite, out var heldScale)
+                        ? heldScale : owner.View.OneHandedItemWorldScale(renderer.sprite, visualObject.transform.localScale.x);
+                    visualObject.transform.localScale = Vector3.one * scale;
+                }
+            }
+            AddArsenalProjectileLayers(projectile, renderer);
 
-            if (weapon?.WeaponId == "weapon.fpv-drone")
+            var guardianDischarge = projectile.Definition.ProjectileId == "projectile.weapon.guardian-drone.shot";
+            if (guardianDischarge || weapon?.WeaponId == "weapon.emp")
+            {
+                renderer.enabled = !guardianDischarge;
+                var discharge = new GameObject(guardianDischarge ? "Guardian Arc Discharge" : "EMP Arc Discharge")
+                    .AddComponent<ArcDischargeVisual>();
+                _arenaObjects.Add(discharge.gameObject);
+                _projectileArcs[projectile.Id] = discharge;
+                var origin = guardianDischarge ? projectile.Position : projectile.SourceOrigin ?? projectile.Position;
+                discharge.Initialize(origin, projectileObject.transform, renderer.sharedMaterial);
+            }
+            else if (weapon?.WeaponId == "weapon.titanium-disc")
+            {
+                visualObject.AddComponent<WeaponProjectileSpinVisual>();
+            }
+            else if (weapon?.WeaponId == "weapon.ion-shotgun")
+            {
+                // The physical black dot stays 0.08 world units; a thin pale edge keeps it visible over dark soil.
+                var edge = new GameObject("Pellet Rim");
+                edge.transform.SetParent(visualObject.transform, false);
+                edge.transform.localScale = Vector3.one * 1.30f;
+                var rim = edge.AddComponent<SpriteRenderer>();
+                rim.sprite = _circleSprite;
+                rim.color = new Color(0.90f, 0.91f, 0.88f, 0.95f);
+                rim.sortingOrder = renderer.sortingOrder - 1;
+            }
+            else if (weapon?.WeaponId == "weapon.fpv-drone")
             {
                 var animator = visualObject.AddComponent<WeaponProjectileSpriteAnimator>();
                 animator.SetFrames(LoadWeaponIconSprite("fpv_0"), LoadWeaponIconSprite("fpv_1"),
                     LoadWeaponIconSprite("fpv_2"), LoadWeaponIconSprite("fpv_3"), LoadWeaponIconSprite("fpv_4"));
             }
-            else if (weapon?.WeaponId == "weapon.bur-rocket")
+            else if (weapon?.WeaponId is "weapon.bur-rocket" or "weapon.missle")
             {
-                SpawnRocketTrail(visualObject.transform, renderer, true);
+                SpawnRocketTrail(renderer, Vector2.left * 0.83f, 1.35f, emitting: true);
             }
             else if (weapon?.WeaponId == "weapon.sky-hook")
             {
-                SpawnSkyHookTail(visualObject.transform, renderer);
+                SpawnRocketTrail(renderer, Vector2.down * 0.83f, 1f, emitting: !projectile.IsSkyHookArming);
+            }
+            else if (weapon?.WeaponId == "weapon.nuclear-charge" && projectile.Velocity.y < 0f)
+            {
+                SpawnRocketTrail(renderer, new Vector2(0.52f, 0.52f), 0.55f, emitting: true);
             }
         }
 
@@ -120,8 +162,13 @@ namespace Game.Gameplay.Battle.Assembly
                 Destroy(mineObject);
             }
 
+            if (_projectileArcs.Remove(projectileId, out var discharge) && discharge)
+            {
+                _arenaObjects.Remove(discharge.gameObject);
+                discharge.FinishAt(impact.Point);
+            }
             var impactWeapon = ResolveWeaponFromProjectileId(impact.ProjectileId);
-            if (impactWeapon?.WeaponId == "weapon.hopping-grenade")
+            if (impactWeapon?.WeaponId is "weapon.hopping-grenade" or "weapon.titanium-disc")
             {
                 _hideHeldWeaponForReusableThrow = false;
             }
@@ -132,6 +179,11 @@ namespace Game.Gameplay.Battle.Assembly
 
             if (impactWeapon?.WeaponId != "weapon.teleport"
                 && impactWeapon?.WeaponId != "weapon.ion-shotgun"
+                && impactWeapon?.WeaponId != "weapon.guardian-drone"
+                && impactWeapon?.WeaponId is not ("weapon.freeze" or "weapon.cryo-grenade" or "weapon.toxic" or "weapon.emp")
+                && impact.ProjectileId != "projectile.weapon.guardian-drone.shot"
+                && impact.ProjectileId != GuardianDeployProjectileId
+                && impactWeapon?.WeaponId != "weapon.titanium-disc"
                 // Attaching the virus or the repair jammer is not an explosion.
                 && impactWeapon?.WeaponId != "weapon.virus"
                 && impactWeapon?.WeaponId != "weapon.repair-jammer"
@@ -149,7 +201,6 @@ namespace Game.Gameplay.Battle.Assembly
             if (!string.IsNullOrWhiteSpace(impact.OwnerUnitId)
                 && impact.OwnerUnitId.StartsWith("player.", System.StringComparison.Ordinal))
             {
-                _firstBattleGuide?.ObserveProjectileImpact();
                 if (IsPlayerTurnShotSpent())
                 {
                     // The turn's shot is spent: the next item stays out of the hands and there is nothing to aim.
@@ -168,6 +219,13 @@ namespace Game.Gameplay.Battle.Assembly
                     RefreshPlayerWeaponVisual();
                 }
             }
+        }
+
+        private void OnElementalGroundImpact(ElementalGroundImpact impact)
+        {
+            var visual = new GameObject(impact.Element == GroundElement.Frost ? "Frost Cloud and Surface" : "Toxic Cloud and Pool")
+                .AddComponent<ElementalSurfaceVisual>();
+            visual.Initialize(impact, _battleTerrain?.Grid, _simulation.IsElementalGroundFieldActive, _aimLine.sharedMaterial);
         }
 
         private void OnSimulationMineDeployed(MineDeployedEvent mine)
@@ -202,7 +260,14 @@ namespace Game.Gameplay.Battle.Assembly
                 renderer.sprite = LoadWeaponIconSprite(ResolveMineSpriteId("mine_off", mine.Weapon, mine.Team));
             }
             renderer.sortingOrder = 27;
-            visual.transform.localScale = Vector3.one * GuardianPlacedVisualScale;
+            var itemScale = mine.Weapon?.WeaponId == "weapon.spider-mine" ? GuardianPlacedVisualScale
+                : GetPresenter(mine.Team)?.View.OneHandedItemWorldScale(renderer.sprite, GuardianPlacedVisualScale)
+                    ?? GuardianPlacedVisualScale;
+            visual.transform.localScale = Vector3.one * itemScale;
+            if (mine.Weapon?.WeaponId != "weapon.spider-mine")
+                visual.transform.position = mine.Point + Vector2.up * GroundStandingLift(mine.Point, renderer.sprite, itemScale);
+            if (mine.Weapon?.WeaponId == "weapon.mine")
+                visual.AddComponent<DeviceWarningLight>().Initialize(renderer, _circleSprite);
         }
 
         private void OnSimulationMineTriggered(int mineId)
@@ -218,11 +283,14 @@ namespace Game.Gameplay.Battle.Assembly
                     _mineVisuals.Remove(mineId);
                     _mineOwners.Remove(mineId);
                     _arenaObjects.Remove(visual);
-                    Destroy(visual, 0.28f);
+                    var from = (Vector2)visual.transform.position;
+                    visual.AddComponent<GroundDropVisual>().Play(from, from + Vector2.up * .60f, .24f);
+                    Destroy(visual, .42f);
                 }
                 else if (weapon == null || weapon.WeaponId != "weapon.spider-mine")
                 {
-                    renderer.sprite = LoadWeaponIconSprite(ResolveMineSpriteId("mine_on", weapon, team));
+                    if (visual.TryGetComponent<DeviceWarningLight>(out var warning)) warning.Trigger();
+                    else renderer.sprite = LoadWeaponIconSprite(ResolveMineSpriteId("mine_on", weapon, team));
                 }
             }
         }
@@ -233,21 +301,37 @@ namespace Game.Gameplay.Battle.Assembly
             _arenaObjects.Add(visual);
             _grounderVisuals[grounder.Id] = visual;
             _deviceTeams[grounder.Id] = grounder.Team;
-            visual.transform.localScale = Vector3.one * GrounderPlacedVisualScale;
             var renderer = visual.AddComponent<SpriteRenderer>();
             renderer.sprite = LoadWeaponIconSprite(grounder.Weapon?.IconId ?? "grounder");
+            var scale = GetPresenter(grounder.Team)?.View.OneHandedItemWorldScale(renderer.sprite, GrounderPlacedVisualScale)
+                ?? GrounderPlacedVisualScale;
+            visual.transform.localScale = Vector3.one * scale;
             renderer.sortingOrder = 27;
             // The magnet's base stands on the ground instead of being half sunk into it.
-            visual.transform.position = grounder.Point + Vector2.up * GroundStandingLift(renderer.sprite, GrounderPlacedVisualScale);
+            visual.transform.position = grounder.Point + Vector2.up * GroundStandingLift(grounder.Point, renderer.sprite, scale);
+            if (renderer.sprite) visual.AddComponent<GrounderMagnetVisual>().Initialize(renderer);
+        }
+
+        private void OnSimulationGrounderIntercepted(int id)
+        {
+            if (_grounderVisuals.TryGetValue(id, out var visual)
+                && visual.TryGetComponent<GrounderMagnetVisual>(out var magnet))
+                magnet.Capture();
         }
 
         /// <summary>
         /// How far above a ground deploy point (which sits <see cref="GroundDeployPointLift"/> over the surface) a
         /// centre-pivoted device sprite of this world scale must be raised so its bottom edge rests on the surface.
         /// </summary>
-        private static float GroundStandingLift(Sprite sprite, float worldScale)
+        private float GroundStandingLift(Vector2 point, Sprite sprite, float worldScale)
         {
-            return sprite == null ? 0f : -sprite.bounds.min.y * worldScale - GroundDeployPointLift;
+            if (sprite == null) return 0f;
+            var inset = Game.Core.GripAnchors.For(sprite.texture.name, false).groundInset;
+            var groundY = point.y - GroundDeployPointLift;
+            if (_battleTerrain != null && _battleTerrain.Grid.TryFindSurfaceBelow(point.x, point.y + .12f, .55f, out var support))
+                groundY = support;
+            var bottom = sprite.bounds.min.y + inset * sprite.bounds.size.y;
+            return groundY - point.y - bottom * worldScale;
         }
 
         private void OnSimulationForceFieldDeployed(ForceFieldDeployedEvent field)
@@ -270,13 +354,18 @@ namespace Game.Gameplay.Battle.Assembly
             var device = new GameObject("Force Field Device");
             device.transform.SetParent(visual.transform, false);
             var deviceRenderer = device.AddComponent<SpriteRenderer>();
-            deviceRenderer.sprite = LoadWeaponIconSprite(field.Weapon?.IconId ?? "force_field");
+            deviceRenderer.sprite = LoadWeaponIconSprite("force_field_deployed");
             deviceRenderer.sortingOrder = 27;
             var parentScale = Mathf.Max(0.0001f, visual.transform.localScale.x);
-            device.transform.localScale = Vector3.one * (GrounderPlacedVisualScale / parentScale);
-            // Its bottom rests on the surface; the sphere stays centred on the deploy point around it.
+            var held = LoadWeaponIconSprite("force_field");
+            var heldScale = GetPresenter(field.Team)?.View.OneHandedItemWorldScale(held, GrounderPlacedVisualScale)
+                ?? GrounderPlacedVisualScale;
+            var heldVisibleSpan = Game.Core.GripAnchors.For(held.texture.name, false).visibleSpan;
+            var deployedVisibleSpan = Game.Core.GripAnchors.For(deviceRenderer.sprite.texture.name, false).visibleSpan;
+            var scale = heldScale * Mathf.Max(.1f, heldVisibleSpan) / Mathf.Max(.1f, deployedVisibleSpan);
+            device.transform.localScale = Vector3.one * (scale / parentScale);
             device.transform.localPosition = Vector3.up
-                * (GroundStandingLift(deviceRenderer.sprite, GrounderPlacedVisualScale) / parentScale);
+                * (GroundStandingLift(field.Point, deviceRenderer.sprite, scale) / parentScale);
         }
 
         private void OnSimulationForceFieldRemoved(int fieldId)
@@ -429,6 +518,7 @@ namespace Game.Gameplay.Battle.Assembly
             renderer.sortingOrder = 27;
             // Half of the former 0.11: the hulls are small marks on the ground.
             visual.transform.localScale = Vector3.one * 0.055f;
+            visual.transform.position = node.Point + Vector2.up * GroundStandingLift(node.Point, renderer.sprite, .055f);
 
             _laserFenceNodes[node.NodeId] = node;
             RebuildLaserFenceLinks();
@@ -517,10 +607,11 @@ namespace Game.Gameplay.Battle.Assembly
             renderer.sortingOrder = 27;
             // Same visual size as the charge held in the robot's hands
             // (weapon mount scale), so the drop does not "grow" the dynamite.
-            visual.transform.localScale = Vector3.one * 0.085f;
+            var scale = GetPresenter(charge.Team)?.View.OneHandedItemWorldScale(renderer.sprite, .085f) ?? .085f;
+            visual.transform.localScale = Vector3.one * scale;
             visual.AddComponent<GroundDropVisual>().Play(
                 charge.Origin,
-                charge.Point,
+                charge.Point + Vector2.up * GroundStandingLift(charge.Point, renderer.sprite, scale),
                 charge.DropDurationSeconds);
 
             if (charge.Team == BattleTeamId.Player)
@@ -578,9 +669,11 @@ namespace Game.Gameplay.Battle.Assembly
             if (_laserFenceNodeVisuals.TryGetValue(groundObject.ObjectId, out var nodeVisual) && nodeVisual != null
                 && _laserFenceNodes.TryGetValue(groundObject.ObjectId, out var node))
             {
-                MoveGroundObjectVisual(nodeVisual, nodeVisual.transform.position, groundObject.Point, released);
+                var sprite = nodeVisual.GetComponent<SpriteRenderer>().sprite;
+                var stand = GroundStandingLift(groundObject.Point, sprite, nodeVisual.transform.localScale.x);
+                MoveGroundObjectVisual(nodeVisual, nodeVisual.transform.position, groundObject.Point + Vector2.up * stand, released);
                 _laserFenceNodes[groundObject.ObjectId] = new LaserFenceNodeDeployedEvent(
-                    node.NodeId, node.OwnerUnitId, groundObject.Point, node.Weapon, node.Team);
+                    node.NodeId, node.OwnerUnitId, groundObject.Point, node.Weapon, node.Team, node.CageCorner);
                 RebuildLaserFenceLinks();
                 return;
             }
@@ -590,7 +683,7 @@ namespace Game.Gameplay.Battle.Assembly
             {
                 var renderer = grounderVisual.GetComponent<SpriteRenderer>();
                 grounderVisual.transform.position = groundObject.Point
-                    + Vector2.up * GroundStandingLift(renderer != null ? renderer.sprite : null, GrounderPlacedVisualScale);
+                    + Vector2.up * GroundStandingLift(groundObject.Point, renderer != null ? renderer.sprite : null, grounderVisual.transform.localScale.x);
                 PlaceDeviceHealthLabel(groundObject.ObjectId);
                 return;
             }
@@ -598,6 +691,12 @@ namespace Game.Gameplay.Battle.Assembly
             if (_forceFieldVisuals.TryGetValue(groundObject.ObjectId, out var fieldVisual) && fieldVisual != null)
             {
                 fieldVisual.transform.position = groundObject.Point;
+                var device = fieldVisual.transform.Find("Force Field Device");
+                if (device && device.TryGetComponent<SpriteRenderer>(out var renderer))
+                {
+                    var lift = GroundStandingLift(groundObject.Point, renderer.sprite, Mathf.Abs(device.lossyScale.x));
+                    device.localPosition = Vector3.up * (lift / fieldVisual.transform.localScale.y);
+                }
                 PlaceDeviceHealthLabel(groundObject.ObjectId);
                 return;
             }
@@ -612,7 +711,29 @@ namespace Game.Gameplay.Battle.Assembly
                 Destroy(dropVisual);
             }
 
-            MoveGroundObjectVisual(visual, visual.transform.position, groundObject.Point, released);
+            var destination = groundObject.Point;
+            if (_mineOwners.TryGetValue(groundObject.ObjectId, out var mineOwner)
+                && mineOwner.Weapon?.WeaponId == "weapon.spider-mine")
+            {
+                if (visual.TryGetComponent<SpriteRenderer>(out var crawler))
+                {
+                    var dx = destination.x - visual.transform.position.x;
+                    if (Mathf.Abs(dx) > .0001f) crawler.flipX = dx > 0f;
+                    var airborne = _battleTerrain != null && !_battleTerrain.Grid.IsSolidWorld(destination + Vector2.down * .10f);
+                    if (visual.TryGetComponent<WeaponProjectileSpriteAnimator>(out var gait))
+                        gait.SetCrawlerMotion(dx, airborne);
+                    if (crawler.sprite)
+                    {
+                        var bottom = crawler.sprite.bounds.min.y;
+                        destination.y -= bottom * visual.transform.localScale.y + .04f;
+                    }
+                }
+            }
+            else if (visual.TryGetComponent<SpriteRenderer>(out var placed))
+            {
+                destination += Vector2.up * GroundStandingLift(destination, placed.sprite, visual.transform.localScale.x);
+            }
+            MoveGroundObjectVisual(visual, visual.transform.position, destination, released);
         }
 
         /// <summary>A released cargo falls visibly to its landing point; any other move is applied at once.</summary>
@@ -640,118 +761,32 @@ namespace Game.Gameplay.Battle.Assembly
             renderer.sprite = LoadWeaponIconSprite(effect.Weapon.WeaponId == "weapon.bur" ? "bur_lazer" : effect.Weapon.IconId);
             renderer.sortingOrder = 32;
             var animator = visual.AddComponent<LinearWeaponEffectVisual>();
-            animator.SetThickness(effect.Weapon.WeaponId == "weapon.bur" ? 1.5f : 1f);
+            if (effect.Weapon.WeaponId == "weapon.bur")
+                animator.SetArtwork(.196f, .832f, .54f);
             animator.Play(effect.Origin, effect.Direction, effect.Range, effect.GrowthDurationSeconds);
             Destroy(visual, effect.LifetimeSeconds + 0.08f);
         }
 
         private void OnSimulationSwordSwingStarted(SwordSwingEvent swing)
         {
-            var texture = Resources.Load<Texture2D>("UI/Weapons/plasma_sword");
-            if (texture == null || texture.width <= 0 || texture.height <= 0)
-            {
-                return;
-            }
+            var wielder = GetPresenter(swing.Team);
+            if (wielder == null) return;
+            EquipBattleWeapon(wielder, swing.Weapon, ResolveHudIconId(swing.Weapon));
+            var facing = Mathf.Abs(swing.Direction.x) < .01f ? wielder.State.FacingDirectionX : (swing.Direction.x < 0 ? -1 : 1);
+            wielder.View.SetFacing(facing);
+            wielder.View.StartSwordSwing(facing);
+        }
 
-            var visual = new GameObject("Plasma Sword Swing");
+        private void OnSimulationFireBlobSpawned(FireBlobEvent effect) => EnsureSurfaceFireVisual();
+
+        private void EnsureSurfaceFireVisual()
+        {
+            if (_surfaceFireVisual != null) return;
+            var visual = new GameObject("Molten droplets");
             _arenaObjects.Add(visual);
-            visual.transform.position = swing.Origin;
-            visual.transform.rotation = Quaternion.Euler(
-                0f,
-                0f,
-                Mathf.Atan2(swing.Direction.y, swing.Direction.x) * Mathf.Rad2Deg);
-
-            var hiltRenderer = visual.AddComponent<SpriteRenderer>();
-            hiltRenderer.sprite = Sprite.Create(
-                texture,
-                // Unity imports this art at a different size than the original
-                // source. These normalized crop bounds stay inside the texture.
-                new Rect(texture.width * 0.0957f, 0f, texture.width * 0.5104f, texture.height * 0.5423f),
-                new Vector2(0.53f, 0.71f),
-                100f,
-                0,
-                SpriteMeshType.FullRect);
-            hiltRenderer.sortingOrder = 33;
-            // Match the selected sword's 2x hand presentation (0.085 * 2), so
-            // the animated instance never shrinks when the held one is hidden.
-            visual.transform.localScale = Vector3.one * 0.17f;
-
-            var blade = new GameObject("Swinging Blade");
-            blade.transform.SetParent(visual.transform, false);
-            var bladeRenderer = blade.AddComponent<SpriteRenderer>();
-            bladeRenderer.sprite = Sprite.Create(
-                texture,
-                new Rect(texture.width * 0.4226f, texture.height * 0.2871f, texture.width * 0.5774f, texture.height * 0.7129f),
-                new Vector2(0.10f, 0.16f),
-                100f,
-                0,
-                SpriteMeshType.FullRect);
-            bladeRenderer.sortingOrder = 34;
-            visual.AddComponent<WeaponSwingVisual>().Play(0.42f, 360f / 0.42f, blade.transform);
-
-            if (swing.Team == BattleTeamId.Player)
-            {
-                _playerWeaponSelected = false;
-                RefreshPlayerWeaponVisual();
-                StartCoroutine(RestoreSwordWeaponVisualAfterSwing());
-            }
+            _surfaceFireVisual = visual.AddComponent<SurfaceFireVisual>();
+            _surfaceFireVisual.Initialize(_simulation);
         }
-
-        private System.Collections.IEnumerator RestoreSwordWeaponVisualAfterSwing()
-        {
-            yield return new WaitForSeconds(0.43f);
-            if (_inventory?.Selected?.WeaponId == "weapon.plasma-sword" && !IsPlayerTurnShotSpent())
-            {
-                _playerWeaponSelected = true;
-                RefreshPlayerWeaponVisual();
-            }
-        }
-
-        private void OnSimulationFireBlobSpawned(FireBlobEvent effect)
-        {
-            var visual = new GameObject("Fire Blob");
-            _arenaObjects.Add(visual);
-            visual.transform.position = effect.Origin;
-            var renderer = visual.AddComponent<SpriteRenderer>();
-            renderer.sprite = LoadWeaponIconSprite("fire_shot_1");
-            renderer.sortingOrder = 32;
-            var animator = visual.AddComponent<WeaponProjectileSpriteAnimator>();
-            animator.SetFrames(LoadWeaponIconSprite("fire_shot_1"), LoadWeaponIconSprite("fire_shot_2"),
-                LoadWeaponIconSprite("fire_shot_3"), LoadWeaponIconSprite("fire_shot_4"));
-            var mover = visual.AddComponent<FireBlobVisual>();
-            mover.Play(
-                effect.Origin,
-                effect.InitialVelocity,
-                effect.Gravity,
-                effect.ImpactPoint,
-                effect.TravelSeconds,
-                effect.LifetimeSeconds);
-            // Half the former size: the incendiary grenade now throws twice as many smaller drops.
-            visual.transform.localScale = Vector3.one * (effect.Weapon?.WeaponId == "weapon.incendiary-grenade" ? 0.036f : 0.072f);
-            _firePuddleVisuals[effect.PuddleId] = mover;
-            Destroy(visual, effect.TravelSeconds + effect.LifetimeSeconds + 0.25f);
-        }
-
-        private void OnSimulationFirePuddleMoved(int puddleId, Vector2 point)
-        {
-            if (_firePuddleVisuals.TryGetValue(puddleId, out var visual) && visual != null)
-            {
-                visual.SetBurnPoint(point);
-            }
-        }
-
-        private void OnSimulationFirePuddleExtinguished(int puddleId)
-        {
-            if (_firePuddleVisuals.TryGetValue(puddleId, out var visual))
-            {
-                _firePuddleVisuals.Remove(puddleId);
-                if (visual != null)
-                {
-                    Destroy(visual.gameObject);
-                }
-            }
-        }
-
         private void SpawnTeleportMarkerVisual(Vector2 point)
         {
             var visual = new GameObject("Teleport Marker");
@@ -767,11 +802,28 @@ namespace Game.Gameplay.Battle.Assembly
         private void OnSimulationShotFired(BattleTeamId team, WeaponDefinition weapon, bool setsShotStatus)
         {
             ClearWalkInput();
+            if (weapon?.WeaponId == "weapon.blaster-caset")
+                GetPresenter(team)?.View.SetWeaponChargeLights(_circleSprite, _simulation.GetVisibleBlasterCharges(weapon, team));
             if (team == BattleTeamId.Player)
             {
-                BattleActivityBridge.ReportShotFired(weapon?.WeaponId);
+                _firstBattleGuide?.ObservePlayerShotFired();
+                if (!_weaponAuditRange) BattleActivityBridge.ReportShotFired(weapon?.WeaponId);
+                if (weapon?.WeaponId == "weapon.electric-harpoon" && _simulation.HasPlayerElectricHarpoon)
+                {
+                    var wielder = GetPresenter(team);
+                    if (wielder != null)
+                    {
+                        EquipBattleWeapon(wielder, weapon, ResolveHudIconId(weapon));
+                        wielder.SetWeaponAim(_simulation.ElectricHarpoonDirection);
+                    }
+                }
                 RefreshArsenalHudItems();
                 ClearSelectedWeaponIfDepleted(weapon);
+            }
+            else if (team == BattleTeamId.Opponent && (_battleState.Turn.ActionSpent || HidesHeldWeaponDuringFlight(weapon)))
+            {
+                var shooter = GetPresenter(team);
+                if (!KeepsFiringPose(shooter, weapon)) shooter?.ClearEquippedWeapon();
             }
             if (setsShotStatus)
             {
@@ -782,20 +834,21 @@ namespace Game.Gameplay.Battle.Assembly
             var spentTheTurnsShot = team == BattleTeamId.Player && _battleState.Turn.ActionSpent;
             if (team == BattleTeamId.Player
                 && (spentTheTurnsShot
-                    || HidesHeldWeaponAfterUse(weapon)
-                        && (HidesHeldWeaponDuringFlight(weapon) || _inventory.GetSelectedRemainingAmmo() <= 0)))
+                    || HidesHeldWeaponDuringFlight(weapon)))
             {
                 var keepsHoppingControl = weapon?.WeaponId == "weapon.hopping-grenade" && !setsShotStatus;
                 // The purchased early trigger needs the same weapon and aim for the second press.
                 var keepsSphereControl = weapon?.WeaponId == "weapon.teleport" && _simulation.CanTriggerTeleportEarly();
                 var keepsBomberControl = weapon?.WeaponId is "weapon.bomber" or "weapon.ufo-carrier" && _simulation.HasPlayerCopter;
-                _hideHeldWeaponForReusableThrow = keepsHoppingControl || keepsSphereControl || keepsBomberControl;
-                _playerWeaponSelected = keepsHoppingControl || keepsSphereControl || keepsBomberControl;
+                var keepsShurikenControl = weapon?.WeaponId == "weapon.titanium-disc" && _simulation.CanContinueRepeatedShot;
+                _hideHeldWeaponForReusableThrow = keepsHoppingControl || keepsSphereControl || keepsBomberControl || keepsShurikenControl;
+                _playerWeaponSelected = _hideHeldWeaponForReusableThrow;
+                _auditWeaponNeedsRearming = _weaponAuditRange && !_playerWeaponSelected;
                 RefreshPlayerWeaponVisual();
             }
 
             if (team != BattleTeamId.Player
-                || (!_simulation.CanContinueBlasterBurst && weapon?.WeaponId != "weapon.hopping-grenade"
+                || (!_simulation.CanContinueRepeatedShot && weapon?.WeaponId != "weapon.hopping-grenade"
                     && !(weapon?.WeaponId == "weapon.teleport" && _simulation.CanTriggerTeleportEarly())))
             {
                 ResetAimState();
@@ -811,7 +864,7 @@ namespace Game.Gameplay.Battle.Assembly
                 // The next beam starts over the droid again, not where the reset aim left it.
                 _barrierPlacementInitialized = false;
             }
-            EmitFeedback(BattleFeedbackEventType.ShotFired);
+            EmitFeedback(BattleFeedbackEventType.ShotFired, playerShot: team == BattleTeamId.Player);
         }
 
         private void OnSimulationImpactResolved(ImpactResolvedEvent impact)
@@ -822,11 +875,18 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void OnSimulationDamageApplied(BattleTeamId sourceTeam, DamageEvent damage)
         {
+            int lostHealth = damage.HealthBefore - damage.HealthAfter;
+            if (lostHealth > 0)
+            {
+                var target = _unitPresenters.FirstOrDefault(presenter => presenter.State.UnitId == damage.TargetUnitId);
+                target?.View.ShowDamageNumber(damage.SourceId, lostHealth, _camera);
+            }
+
             if (sourceTeam == BattleTeamId.Player
                 && damage.TargetTeam == BattleTeamId.Opponent
                 && damage.Damage > 0)
             {
-                BattleActivityBridge.ReportPlayerDamageDealt(damage.Damage);
+                if (!_weaponAuditRange) BattleActivityBridge.ReportPlayerDamageDealt(damage.Damage);
             }
         }
 
@@ -836,7 +896,7 @@ namespace Game.Gameplay.Battle.Assembly
 
             if (sourceTeam == BattleTeamId.Player)
             {
-                BattleActivityBridge.ReportTerrainDestroyed(cells);
+                if (!_weaponAuditRange) BattleActivityBridge.ReportTerrainDestroyed(cells);
             }
         }
 
@@ -861,7 +921,23 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void OnSimulationTurnAdvanced(BattleTeamId newActiveTeam, TurnAdvanceReason reason)
         {
+            if (newActiveTeam == BattleTeamId.Player && GameSessionContext.SelectedBattleMode == BattleMode.Bosses)
+            {
+                GetPresenter(BattleTeamId.Opponent)?.ClearEquippedWeapon();
+            }
+
+            if (_editorDuelRole.HasValue && reason == TurnAdvanceReason.PlayerTimerExpired
+                && newActiveTeam == BattleTeamId.Opponent)
+            {
+                var localUnit = GetPresenter(BattleTeamId.Player)?.State;
+                if (localUnit != null)
+                {
+                    _duel?.SendLocalCommand(BattleCommandKind.EndTurn, localUnit.UnitId);
+                }
+            }
+
             _duel?.PublishTurnBoundary();
+            _duel?.NotifyTurnReady(_battleState.Turn.TurnNumber);
             // Craters belong to the turn that cut them; the next turn starts clean.
             _turnCraters.Clear();
             _playerWeaponSelected = false;
@@ -871,14 +947,7 @@ namespace Game.Gameplay.Battle.Assembly
                 ClearOrbitalTargetMarker(clearSimulation: false);
             }
 
-            if (reason == TurnAdvanceReason.PlayerTimerExpired)
-            {
-                _firstBattleGuide?.ObservePlayerTurnExpired();
-            }
-            else
-            {
-                _firstBattleGuide?.ObserveTurnAdvanced(newActiveTeam);
-            }
+            _firstBattleGuide?.ObserveTurnAdvanced(newActiveTeam);
 
             ApplyAimSettingsForActiveTeam();
             ResetAimState();
@@ -954,11 +1023,19 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void OnSimulationUnitsMoved()
         {
-            TrackPlayerMovementActivity();
-            CollectNearbyActivityResources();
+            if (!_weaponAuditRange)
+            {
+                TrackPlayerMovementActivity();
+                CollectNearbyActivityResources();
+            }
             RefreshUnitViews();
             SyncProjectileVisuals();
             RefreshPlayerWeaponVisual();
+            if (_battleState.Turn.ActiveTeam == BattleTeamId.Opponent && _battleState.Turn.ActionSpent)
+            {
+                var shooter = GetPresenter(BattleTeamId.Opponent);
+                if (!KeepsFiringPose(shooter, _opponentInventory?.Selected)) shooter?.ClearEquippedWeapon();
+            }
         }
 
         private void SpawnImpactFlash(Vector2 position)

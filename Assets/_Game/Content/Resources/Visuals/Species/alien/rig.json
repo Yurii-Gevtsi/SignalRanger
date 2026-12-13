@@ -1,0 +1,160 @@
+{
+  "idle_run": [
+    {
+      "id": "foot_far",
+      "src": "alien/foot.png",
+      "x": 364.55,
+      "y": 391.2799,
+      "width": 116.0,
+      "height": 37.0,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foot_near",
+      "src": "alien/foot.png",
+      "x": 245.33,
+      "y": 392.2799,
+      "width": 122.0,
+      "height": 39.0,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "idle_far",
+      "src": "alien/idle_far.png",
+      "x": 416.54,
+      "y": 323.7399,
+      "width": 81.168,
+      "height": 65.7461,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "body_skin",
+      "src": "alien/body.png",
+      "x": 295.0,
+      "y": 209.7799,
+      "width": 348.0,
+      "height": 340.0,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "idle_near",
+      "src": "alien/idle_near.png",
+      "x": 173.37,
+      "y": 329.9899,
+      "width": 91.2,
+      "height": 73.872,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "two_handed": [
+    {
+      "id": "foot_far",
+      "src": "alien/foot.png",
+      "x": 364.55,
+      "y": 391.2799,
+      "width": 116.0,
+      "height": 37.0,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foot_near",
+      "src": "alien/foot.png",
+      "x": 245.33,
+      "y": 392.2799,
+      "width": 122.0,
+      "height": 39.0,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "body_skin",
+      "src": "alien/body.png",
+      "x": 295.0,
+      "y": 209.7799,
+      "width": 348.0,
+      "height": 340.0,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fire_far_tips",
+      "src": "alien/fire_far_tips.png",
+      "x": 422.0,
+      "y": 334.7799,
+      "width": 55.0,
+      "height": 24.0,
+      "flipX": false,
+      "angle": 177.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "weapon",
+      "src": "weapons/ion_shotgun.png",
+      "x": 325.0,
+      "y": 282.7799,
+      "width": 344.0,
+      "height": 258.0,
+      "flipX": false,
+      "angle": -5.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fire_near",
+      "src": "alien/fire_near.png",
+      "x": 205.0,
+      "y": 282.7799,
+      "width": 69.16,
+      "height": 69.16,
+      "flipX": true,
+      "angle": 90.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

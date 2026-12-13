@@ -1,0 +1,174 @@
+{
+  "idle_run": [
+    {
+      "id": "foot_far",
+      "src": "quarry_miner/quarry_miner_foot_right.png",
+      "x": 316.9821428571429,
+      "y": 389.76785714285717,
+      "width": 98.60714285714286,
+      "height": 45.17857142857143,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "foot_near",
+      "src": "quarry_miner/quarry_miner_foot_left.png",
+      "x": 183.41071428571428,
+      "y": 389.76785714285717,
+      "width": 97.82142857142857,
+      "height": 45.17857142857143,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "idle_far",
+      "src": "quarry_miner/quarry_miner_hand_right.png",
+      "x": 421.2857142857143,
+      "y": 334.375,
+      "width": 78.57142857142857,
+      "height": 73.46428571428571,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "body_skin",
+      "src": "quarry_miner/quarry_miner_body.png",
+      "x": 234.08928571428572,
+      "y": 198.05357142857144,
+      "width": 416.0357142857143,
+      "height": 350.82142857142856,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "idle_near",
+      "src": "quarry_miner/quarry_miner_hand_left.png",
+      "x": 79.5,
+      "y": 334.375,
+      "width": 77.78571428571428,
+      "height": 73.46428571428571,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    }
+  ],
+  "two_handed": [
+    {
+      "id": "foot_far",
+      "src": "quarry_miner/quarry_miner_foot_right.png",
+      "x": 316.9821428571429,
+      "y": 389.76785714285717,
+      "width": 98.60714285714286,
+      "height": 45.17857142857143,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "foot_near",
+      "src": "quarry_miner/quarry_miner_foot_left.png",
+      "x": 183.41071428571428,
+      "y": 389.76785714285717,
+      "width": 97.82142857142857,
+      "height": 45.17857142857143,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "idle_far",
+      "src": "quarry_miner/quarry_miner_hand_right.png",
+      "x": 421.2857142857143,
+      "y": 334.375,
+      "width": 78.57142857142857,
+      "height": 73.46428571428571,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "fire_far_tips",
+      "src": "sigma/shared/fire_far_tips.png",
+      "x": 422,
+      "y": 358,
+      "width": 55,
+      "height": 29,
+      "angle": 177,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "weapon",
+      "src": "weapons/ion_shotgun.png",
+      "x": 325,
+      "y": 306,
+      "width": 344,
+      "height": 258,
+      "angle": -5,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    },
+    {
+      "id": "fire_near",
+      "src": "sigma/shared/fire_near.png",
+      "x": 205,
+      "y": 306,
+      "width": 70,
+      "height": 70,
+      "angle": 90,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": true
+    },
+    {
+      "id": "body_skin",
+      "src": "quarry_miner/quarry_miner_body.png",
+      "x": 234.08928571428572,
+      "y": 198.05357142857144,
+      "width": 416.0357142857143,
+      "height": 350.82142857142856,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flipX": false
+    }
+  ]
+}

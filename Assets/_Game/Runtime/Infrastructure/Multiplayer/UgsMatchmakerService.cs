@@ -200,7 +200,8 @@ namespace Game.Infrastructure.Multiplayer
                     { "level", new PlayerProperty(request.CommanderLevel.ToString(CultureInfo.InvariantCulture)) },
                     { "power", new PlayerProperty(request.HistoricalPower.ToString(CultureInfo.InvariantCulture)) },
                     { "arenas", new PlayerProperty(string.Join(",", request.UnlockedArenaIds)) },
-                    { "loadout", new PlayerProperty(string.Join(",", request.LoadoutWeaponIds)) }
+                    { "loadout", new PlayerProperty(string.Join(",", request.LoadoutWeaponIds)) },
+                    { "droid", new PlayerProperty(request.DroidId) }
                 }
             };
 
@@ -220,7 +221,7 @@ namespace Game.Infrastructure.Multiplayer
                 return;
             }
 
-            var opponent = ReadOpponent(session, request);
+            var opponent = ReadOpponent(session);
             if (opponent == null)
             {
                 LeaveQuietly(session);
@@ -237,7 +238,7 @@ namespace Game.Infrastructure.Multiplayer
         /// Their liberated arenas travel with them because the anti-spoiler rule
         /// intersects both pools - without the other side's list the rule cannot run.
         /// </summary>
-        private static PvpOpponentProfile ReadOpponent(ISession session, MatchmakingRequest request)
+        private static PvpOpponentProfile ReadOpponent(ISession session)
         {
             var players = session.Players;
             for (var i = 0; i < players.Count; i++)
@@ -245,7 +246,7 @@ namespace Game.Infrastructure.Multiplayer
                 var player = players[i];
                 if (player == null
                     || string.IsNullOrEmpty(player.Id)
-                    || string.Equals(player.Id, request.PlayerId, StringComparison.Ordinal))
+                    || string.Equals(player.Id, session.CurrentPlayer?.Id, StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -263,7 +264,8 @@ namespace Game.Infrastructure.Multiplayer
                         weapons, ReadInt(player, "level", 1), 0, AiWeaponRankResolver.MaxRank),
                     null,
                     "archetype.striker",
-                    isBotBackfill: false);
+                    isBotBackfill: false,
+                    droidId: ReadProperty(player, "droid"));
             }
 
             return null;

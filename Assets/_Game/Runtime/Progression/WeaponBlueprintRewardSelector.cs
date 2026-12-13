@@ -17,28 +17,7 @@ namespace Game.Progression
         public static bool TrySelectEligibleWeaponId(SaveData saveData, Random random, out string weaponId)
         {
             weaponId = string.Empty;
-            if (saveData?.inventory?.unlockedWeaponIds == null)
-            {
-                return false;
-            }
-
-            var candidates = new List<string>();
-            var ids = saveData.inventory.unlockedWeaponIds;
-            for (var i = 0; i < ids.Count; i++)
-            {
-                var id = ids[i];
-                if (!WeaponProgressionCatalog.TryGet(id, out _))
-                {
-                    continue;
-                }
-
-                var progress = saveData.inventory.GetOrCreateWeaponProgress(id);
-                if (progress.rank < 10)
-                {
-                    candidates.Add(id);
-                }
-            }
-
+            var candidates = new List<string>(EligibleWeaponIds(saveData));
             if (candidates.Count == 0)
             {
                 return false;
@@ -47,6 +26,35 @@ namespace Game.Progression
             random ??= new Random();
             weaponId = candidates[random.Next(candidates.Count)];
             return true;
+        }
+
+        internal static bool HasEligibleWeapon(SaveData saveData)
+        {
+            using var candidates = EligibleWeaponIds(saveData).GetEnumerator();
+            return candidates.MoveNext();
+        }
+
+        private static IEnumerable<string> EligibleWeaponIds(SaveData saveData)
+        {
+            var inventory = saveData?.inventory;
+            if (inventory?.unlockedWeaponIds == null)
+            {
+                yield break;
+            }
+
+            foreach (var id in inventory.unlockedWeaponIds)
+            {
+                if (!WeaponProgressionCatalog.TryGet(id, out _))
+                {
+                    continue;
+                }
+
+                var progress = inventory.weaponProgress?.Find(item => item != null && item.weaponId == id);
+                if ((progress?.rank ?? 1) < 10)
+                {
+                    yield return id;
+                }
+            }
         }
     }
 }

@@ -7,14 +7,37 @@ namespace Game.Tests.EditMode.Gameplay
     public sealed class FirstBattleGuideStateTests
     {
         [Test]
-        public void FirstMission_StartsWithLeftNavigationAndPausedTimer()
+        public void OpeningShot_EndsTheLessonImmediately()
+        {
+            var guide = new FirstBattleGuideState("mission.training.01");
+            guide.ObserveWalk(-1);
+            guide.ObserveWalk(1);
+            guide.ObserveJump(-1);
+            guide.ObserveJump(1);
+            guide.ObserveWeaponSelected();
+            guide.ObserveAimState(true);
+            Assert.That(guide.AllowsFire, Is.True);
+
+            guide.ObservePlayerShotFired();
+
+            Assert.That(guide.IsActive, Is.False, "The lesson should close immediately after the opening shot.");
+            Assert.That(guide.SuspendsTurnClock(new TurnState(BattleTeamId.Player, "player", 1, true)), Is.False);
+            Assert.That(guide.AllowsWalkDirection(-1), Is.True);
+            Assert.That(guide.AllowsArsenal, Is.True);
+        }
+
+        [Test]
+        public void FirstMission_StartsWithLeftNavigationAndCanRetryAfterTimerExpires()
         {
             var guide = new FirstBattleGuideState("mission.training.01");
 
             Assert.That(guide.CurrentPhase, Is.EqualTo(FirstBattleGuideState.GuidePhase.MoveLeft));
             Assert.That(guide.TargetId, Is.EqualTo("battle.move-left"));
-            Assert.That(guide.PausesPlayerTimer, Is.True);
-            Assert.That(guide.ShowTurnTimer, Is.False);
+            guide.ObserveWalk(-1);
+            guide.ObserveTurnAdvanced(BattleTeamId.Opponent);
+            Assert.That(guide.CurrentPhase, Is.EqualTo(FirstBattleGuideState.GuidePhase.WaitingForRetry));
+            guide.ObserveTurnAdvanced(BattleTeamId.Player);
+            Assert.That(guide.CurrentPhase, Is.EqualTo(FirstBattleGuideState.GuidePhase.MoveLeft));
         }
 
         [Test]
@@ -29,39 +52,24 @@ namespace Game.Tests.EditMode.Gameplay
 
             guide.ObserveJump(1);
             Assert.That(guide.CurrentPhase, Is.EqualTo(FirstBattleGuideState.GuidePhase.ChooseFirstWeapon));
-            Assert.That(guide.AllowsWeapon(FirstBattleGuideState.FirstWeaponId), Is.True);
-            Assert.That(guide.AllowsWeapon("weapon.mortira"), Is.False);
+            Assert.That(guide.TargetId, Is.EqualTo("battle.arsenal"));
+            Assert.That(guide.AllowsArsenal, Is.True);
+            Assert.That(guide.AllowsFire, Is.False);
 
-            guide.ObserveWeaponSelected(FirstBattleGuideState.FirstWeaponId);
+            guide.ObserveWeaponSelected();
+            guide.ObserveAimState(false);
+            Assert.That(guide.AllowsFire, Is.False);
             guide.ObserveAimState(true);
             Assert.That(guide.CurrentPhase, Is.EqualTo(FirstBattleGuideState.GuidePhase.FirstFire));
-
-            guide.ObservePlayerShotFired();
-            Assert.That(guide.CurrentPhase, Is.EqualTo(FirstBattleGuideState.GuidePhase.OpponentTurn));
-            Assert.That(guide.PausesPlayerTimer, Is.False);
-            Assert.That(guide.ShowTurnTimer, Is.True);
         }
 
         [Test]
-        public void OpponentTurn_LeadsToFreeFinalInstruction()
+        public void OpeningPlayerTurn_IsTheOnlyTurnWithASuspendedClock()
         {
             var guide = new FirstBattleGuideState("mission.training.01");
-            guide.ObserveWalk(-1);
-            guide.ObserveWalk(1);
-            guide.ObserveJump(-1);
-            guide.ObserveJump(1);
-            guide.ObserveWeaponSelected(FirstBattleGuideState.FirstWeaponId);
-            guide.ObserveAimState(true);
-            guide.ObservePlayerShotFired();
-            guide.ObserveTurnAdvanced(BattleTeamId.Player);
-
-            Assert.That(guide.IsFinalInstruction, Is.True);
-            Assert.That(guide.AllowsWalkDirection(-1), Is.True);
-            Assert.That(guide.AllowsJumpDirection(1), Is.True);
-            Assert.That(guide.AllowsArsenal, Is.True);
-
-            guide.ObserveWeaponSelected("weapon.mortira");
-            Assert.That(guide.IsActive, Is.False);
+            Assert.That(guide.SuspendsTurnClock(new TurnState(BattleTeamId.Player, "player", 1, false)), Is.True);
+            Assert.That(guide.SuspendsTurnClock(new TurnState(BattleTeamId.Opponent, "opponent", 2, false)), Is.False);
+            Assert.That(guide.SuspendsTurnClock(new TurnState(BattleTeamId.Player, "player", 3, false)), Is.False);
         }
 
         [Test]
@@ -71,6 +79,7 @@ namespace Game.Tests.EditMode.Gameplay
 
             Assert.That(guide.IsActive, Is.False);
             Assert.That(guide.CurrentPhase, Is.EqualTo(FirstBattleGuideState.GuidePhase.None));
+            Assert.That(guide.SuspendsTurnClock(new TurnState(BattleTeamId.Player, "player", 1, false)), Is.False);
         }
 
         [Test]

@@ -255,6 +255,18 @@ namespace Game.Gameplay.Battle.Weapons
                 return WeaponEvolutionProfile.Base;
             }
 
+            if (weapon.WeaponId == HealWeaponId)
+            {
+                if (!WeaponProgressionCatalog.TryGet(HealWeaponId, out var repair)
+                    || !WeaponEvolutionSelectionResolver.TryGetChoice(repair, progress, 5, out var choice))
+                    return WeaponEvolutionProfile.Base;
+
+                var turns = repair.GetSpecialPurchaseCount(progress, 5);
+                return choice.LegacyBranch == WeaponUpgradeBranch.B
+                    ? new WeaponEvolutionProfile(1, 0f, 1f, repairRegenerationTurns: turns)
+                    : new WeaponEvolutionProfile(1, 0f, 1f, repairProtectionTurns: turns);
+            }
+
             if (progress.evolutionChoices != null && progress.evolutionChoices.Count > 0
                 && WeaponProgressionCatalog.TryGet(weapon.WeaponId, out var canonicalDefinition)
                 && WeaponEvolutionSelectionResolver.TryGetChoice(canonicalDefinition, progress, 5, out var firstSpecial))
@@ -276,12 +288,6 @@ namespace Game.Gameplay.Battle.Weapons
                         return new WeaponEvolutionProfile(1, 0f, 1f,
                             mineTriggersEnemiesOnly: true,
                             mineAlliesImmuneToExplosion: hasSecondSpecial);
-                    case HealWeaponId:
-                        return firstSpecial.LegacyBranch == WeaponUpgradeBranch.B
-                            ? new WeaponEvolutionProfile(1, 0f, 1f,
-                                repairRegenerationTurns: Mathf.Clamp(firstSteps, 1, 3))
-                            : new WeaponEvolutionProfile(1, 0f, 1f,
-                                repairProtectionTurns: Mathf.Clamp(firstSteps, 1, 3));
                     case MortarWeaponId:
                         return new WeaponEvolutionProfile(1, 0f, 1f,
                             mortarCascadeCount: 2 + Mathf.Clamp(firstSteps - 1, 0, 4));
@@ -431,27 +437,6 @@ namespace Game.Gameplay.Battle.Weapons
                         1f,
                         mineTriggersEnemiesOnly: true,
                         mineAlliesImmuneToExplosion: selectedEvolutionRank >= 10);
-                }
-            }
-
-            if (weapon.WeaponId == HealWeaponId)
-            {
-                if (branch == WeaponUpgradeBranch.A)
-                {
-                    return new WeaponEvolutionProfile(
-                        1,
-                        0f,
-                        1f,
-                        repairProtectionTurns: selectedEvolutionRank >= 10 ? 2 : 1);
-                }
-
-                if (branch == WeaponUpgradeBranch.B)
-                {
-                    return new WeaponEvolutionProfile(
-                        1,
-                        0f,
-                        1f,
-                        repairRegenerationTurns: selectedEvolutionRank >= 10 ? 2 : 1);
                 }
             }
 

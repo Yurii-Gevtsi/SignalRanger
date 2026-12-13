@@ -75,9 +75,14 @@ namespace Game.Progression.Modes
             IReadOnlyCollection<string> completedMissionIds,
             int commanderLevel,
             RaidDifficulty difficulty,
-            string seed)
+            string seed,
+            string adminTestArenaId = null)
         {
             var rules = RaidDifficultyRules.For(difficulty);
+            if (difficulty == RaidDifficulty.Test)
+                return new RaidBattleSetup(!string.IsNullOrEmpty(adminTestArenaId), adminTestArenaId,
+                    rules, Array.Empty<string>(), Array.Empty<int>(), Array.Empty<int>());
+
             var unlocked = GetUnlockedArenas(completedMissionIds);
             if (unlocked.Length == 0)
             {

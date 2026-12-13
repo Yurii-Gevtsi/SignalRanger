@@ -51,7 +51,7 @@ namespace Game.Gameplay.Battle.AI
             var gravityMagnitude = _gravityMagnitudePerScale * weapon.GravityScale;
             var minPower = context.AimSettings.MinPower;
             var maxPower = context.AimSettings.MaxPower;
-            var steps = _profile.PowerSteps;
+            var steps = Mathf.Approximately(minPower, maxPower) ? 1 : _profile.PowerSteps;
 
             BotShotPlan? best = null;
             var bestScore = float.NegativeInfinity;
@@ -75,6 +75,22 @@ namespace Game.Gameplay.Battle.AI
                 }
             }
 
+            // Solving an arc to the enemy's centre assumes impact detonation. Fuse grenades can
+            // roll or bounce through that point. Search short/long landing arcs against the same endpoint score.
+            if (weapon.WeaponId is "weapon.granata" or "weapon.cryo-grenade" && (best?.Score ?? 0f) < 0.9f)
+            {
+                var facing = context.AimTarget.x >= context.Origin.x ? 1f : -1f;
+                for (var i = 0; i < steps; i++)
+                {
+                    var power = Mathf.Lerp(minPower, maxPower, i / (float)Mathf.Max(1, steps - 1));
+                    for (var degrees = 12; degrees <= 84; degrees += 12)
+                    {
+                        var angle = degrees * Mathf.Deg2Rad;
+                        var velocity = new Vector2(facing * Mathf.Cos(angle), Mathf.Sin(angle)) * power;
+                        EvaluateArc(context, weapon, power, gravityMagnitude, velocity, ref best, ref bestScore, false);
+                    }
+                }
+            }
             return best;
         }
 
@@ -85,7 +101,8 @@ namespace Game.Gameplay.Battle.AI
             float gravityMagnitude,
             Vector2 arcVelocity,
             ref BotShotPlan? best,
-            ref float bestScore)
+            ref float bestScore,
+            bool refine = true)
         {
             if (arcVelocity.sqrMagnitude < 1e-6f)
             {
@@ -98,7 +115,7 @@ namespace Game.Gameplay.Battle.AI
             var direction = approxDirection;
             var refinedCount = BallisticsSolver.SolveLaunchVelocities(
                 muzzle, context.AimTarget, speed, gravityMagnitude, out var refinedLow, out var refinedHigh);
-            if (refinedCount > 0)
+            if (refine && refinedCount > 0)
             {
                 direction = ClosestDirection(approxDirection, refinedLow, refinedHigh, refinedCount);
             }
@@ -123,7 +140,17 @@ namespace Game.Gameplay.Battle.AI
             // Never fire on a friendly: a direct ally hit disqualifies the arc
             // outright. Graded ally-splash risk (distance along the trajectory)
             // only matters once team battles exist and can be added to Score then.
-            if (report.EndedOnAllyUnit)
+            if (report.EndedOnAllyUnit || report.EndKind == TrajectoryEndKind.OutOfWorld
+                || Vector2.Distance(report.EndPoint, context.Origin) < weapon.ImpactRadius + 0.2f)
+            {
+                return;
+            }
+            foreach (var body in context.Bodies)
+            {
+                if (body.IsAlly && Vector2.Distance(body.Position, report.EndPoint) < weapon.ImpactRadius + body.HalfWidth)
+                    return;
+            }
+            if (!report.EndedOnTargetUnit && report.DistanceToTarget > weapon.ImpactRadius * 1.7f)
             {
                 return;
             }

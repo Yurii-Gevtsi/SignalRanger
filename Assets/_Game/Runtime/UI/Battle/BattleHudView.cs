@@ -13,12 +13,13 @@ namespace Game.UI.Battle
     public sealed class BattleHudView : MonoBehaviour, IBattleHud
     {
         private const float SafeMargin = 24f;
-        private const float TutorialCardPositionY = 24f;
-        private const float TimerPositionY = 0f;
-        private const float SettingsPositionY = -20f;
-        private const float OpponentBarPositionY = -192f;
+        private const float TutorialCardPositionY = -24f;
+        private const float TimerPositionY = -24f;
+        private const float SettingsPositionY = -14f;
+        private const float OpponentBarPositionY = -116f;
         private const float ArsenalPositionY = -30f;
         private const float WalkButtonSize = 202f;
+        private const float AimTouchSize = WalkButtonSize * 1.15f;
         private const float JumpButtonSize = 134f;
         private const float WeaponButtonSize = 180f;
         private const float FireWeaponIconSize = 120f;
@@ -29,23 +30,15 @@ namespace Game.UI.Battle
         private const float RopeVerticalOffset = 80f;
         private const string BattleResourceRoot = "UI/Battle/";
         private const string WeaponResourceRoot = "UI/Weapons/";
-        private const string ResultCardResource = "UI/Common/rect_long_card";
-        private const string WinContentResource = "UI/Menu/BattleResult/win_content";
-        private const string LoseContentResource = "UI/Menu/BattleResult/lose_content";
+        private const string VictoryCardResource = "UI/Menu/BattleResult/victory_card";
+        private const string DefeatCardResource = "UI/Menu/BattleResult/defeat_card";
         private const string CheckmarkResource = "UI/Menu/Rewards/Icons/check";
-        private static readonly Vector2 ResultCardSize = new(760f, 1010f);
-        private static readonly Vector2 ResultContentSize = new(560f, 560f);
-        private static readonly Vector2 ResultMissionMarkSize = new(56f, 56f);
-        // preserveAspect fits the 2:3 card art to the rect's height, so its visible width
-        // is ~673 - the buttons are sized and spaced to sit inside that, not inside 760.
-        // The card art's decorative frame eats into the visible ~673 width, so the
-        // buttons are pulled well inside that rather than merely inside the rect.
-        private static readonly Vector2 ResultButtonSize = new(240f, 108f);
+        private const string ResultButtonResource = "UI/Generated/MainMenu/Satin/map-button-base";
+        private static readonly Vector2 ResultCardSize = new(800f, 875f);
+        private static readonly Vector2 ResultButtonSize = new(250f, 60f);
         private static readonly Vector2 WeaponDetailsCardSize = new(580f, 720f);
         private static readonly Vector2 WeaponDetailsFrameSize = new(560f, 720f);
         private static readonly Vector2 WeaponDetailsHitAreaSize = new(580f, 720f);
-        private static readonly Color DetailsDividerColor = new Color32(0x8A, 0x95, 0xA2, 0xB8);
-        private static readonly Vector2 DetailsDividerSize = new(340f, 2f);
         private const string WorkshopStatIconsResource = "UI/Menu/Architect/icons";
 
         private static readonly Color InkSolid = new(0.055f, 0.085f, 0.13f, 0.96f);
@@ -68,8 +61,8 @@ namespace Game.UI.Battle
         private Sprite _fireRingSprite;
         private Sprite _tutorialCardSprite;
         private Sprite _tutorialSkipButtonSprite;
-        private Sprite _timerPanelSprite;
         private Sprite _moveButtonSprite;
+        private Image _aimTouchCircle;
         private Sprite _jumpButtonSprite;
         private Sprite _arsenalButtonSprite;
         private Sprite _resetButtonSprite;
@@ -104,7 +97,6 @@ namespace Game.UI.Battle
         private Image _arsenalWindow;
         private Transform _arsenalItemsRoot;
         private ScrollRect _arsenalScrollRect;
-        private Image _tutorialFirstWeaponPanel;
         private IReadOnlyList<BattleWeaponHudItem> _renderedArsenalWeapons;
         private int _renderedSelectedWeaponIndex = -1;
         private Button _fireButton;
@@ -129,7 +121,12 @@ namespace Game.UI.Battle
         private GameObject _resultRoot;
         private Image _resultPanel;
         private TMP_Text _resultTitleText;
-        private Image _resultContentImage;
+        private Sprite _victoryCard;
+        private Sprite _defeatCard;
+        private TMP_Text _resultSubtitleText;
+        private Button _resultMenuButton;
+        private Button _resultRetryButton;
+        private TMP_Text _resultRetryLabel;
         private TMP_Text _resultMissionText;
         private TMP_Text _resultRewardText;
         private Image _resultMissionMark;
@@ -144,6 +141,7 @@ namespace Game.UI.Battle
         public event Action MoveLeftStopped;
         public event Action MoveRightStarted;
         public event Action MoveRightStopped;
+        public event Action JumpReleased;
         public event Action JumpLeftRequested;
         public event Action JumpRightRequested;
         public event Action RopeUpStarted;
@@ -164,16 +162,15 @@ namespace Game.UI.Battle
             _buttonSprite = CreateRoundedSprite(128, 28, 9);
             _circleSprite = CreateRoundedSprite(128, 62, 10);
             _fireRingSprite = CreateCircleFrameSprite(256, 7f);
-            _tutorialCardSprite = LoadResourceSprite(BattleResourceRoot + "card", new Vector4(250f, 250f, 250f, 250f));
-            _tutorialSkipButtonSprite = LoadResourceSprite("UI/Shop/btn_yellow", Vector4.zero);
-            _timerPanelSprite = LoadResourceSprite(BattleResourceRoot + "smal_panel", Vector4.zero);
+            _tutorialCardSprite = LoadResourceSprite("UI/Generated/Arena/arena_panel", new Vector4(18f, 18f, 18f, 18f));
+            _tutorialSkipButtonSprite = GlassUiStyle.Sprite(GlassUiStyle.Button);
             _moveButtonSprite = LoadResourceSprite(BattleResourceRoot + "btn_move", Vector4.zero);
             _jumpButtonSprite = LoadResourceSprite(BattleResourceRoot + "btn_jump", Vector4.zero);
             _arsenalButtonSprite = LoadResourceSprite(BattleResourceRoot + "arsenal", Vector4.zero);
             _resetButtonSprite = LoadResourceSprite(BattleResourceRoot + "reset_btn", Vector4.zero);
-            _settingsButtonSprite = LoadResourceSprite("UI/Menu/settings_btn", Vector4.zero);
-            _weaponsCardSprite = LoadResourceSprite(BattleResourceRoot + "weapons_card", Vector4.zero);
-            _weaponMiniCardSprite = LoadResourceSprite(BattleResourceRoot + "weapon_mini_card", Vector4.zero);
+            _settingsButtonSprite = GlassUiStyle.Sprite(GlassUiStyle.RoundButton);
+            _weaponsCardSprite = GlassUiStyle.Frame;
+            _weaponMiniCardSprite = GlassUiStyle.Sprite(GlassUiStyle.Slot);
 
             EnsureEventSystem();
             BuildCanvas();
@@ -206,6 +203,11 @@ namespace Game.UI.Battle
                 _controlledBombsText.text = state.ControlledBombsRemaining.ToString();
             }
             var tutorialTarget = state.TutorialTargetId;
+            _moveLeftPanel.gameObject.SetActive(state.ShowTurnControls);
+            _moveRightPanel.gameObject.SetActive(state.ShowTurnControls);
+            _jumpLeftPanel.gameObject.SetActive(state.ShowTurnControls);
+            _jumpRightPanel.gameObject.SetActive(state.ShowTurnControls);
+            _arsenalPanel.gameObject.SetActive(state.ShowTurnControls);
             var movementEnabled = state.CanUseMovement
                 && (!state.TutorialBlocksMovement
                     || tutorialTarget == "battle.jump-left"
@@ -215,8 +217,7 @@ namespace Game.UI.Battle
             SetControlState(_jumpLeftButton, _jumpLeftPanel, movementEnabled && AllowsControl(tutorialTarget, "battle.jump-left"));
             SetControlState(_jumpRightButton, _jumpRightPanel, movementEnabled && AllowsControl(tutorialTarget, "battle.jump-right"));
 
-            _arsenalButton.interactable = state.CanOpenArsenal
-                && (AllowsControl(tutorialTarget, "battle.arsenal") || tutorialTarget == "battle.arsenal-impulse");
+            _arsenalButton.interactable = state.CanOpenArsenal && AllowsControl(tutorialTarget, "battle.arsenal");
             _arsenalPanel.color = Color.white;
             RenderArsenal(state);
 
@@ -288,6 +289,7 @@ namespace Game.UI.Battle
             canvasObject.AddComponent<GraphicRaycaster>();
 
             var root = canvasObject.transform;
+            BuildAimTouchCircle(root);
             BuildTopLayer(root);
             BuildMovementControls(root);
             BuildWeaponControls(root);
@@ -295,30 +297,79 @@ namespace Game.UI.Battle
             BuildResultOverlay(root);
         }
 
+        private void BuildAimTouchCircle(Transform root)
+        {
+            var center = new Vector2(0.5f, 0.5f);
+            var rect = CreateRect("Aim Touch Circle", root, center, center, center, Vector2.one * AimTouchSize, Vector2.zero);
+            _aimTouchCircle = rect.gameObject.AddComponent<Image>();
+            _aimTouchCircle.sprite = _fireRingSprite;
+            if (_moveButtonSprite != null)
+            {
+                // The center slice contains the arrow. Keep the eight outer slices at their original proportions.
+                var source = _moveButtonSprite;
+                var border = Mathf.Round(source.rect.width * 0.275f);
+                _aimTouchCircle.sprite = Sprite.Create(source.texture, source.rect, center, source.pixelsPerUnit,
+                    0, SpriteMeshType.FullRect, Vector4.one * border);
+                _aimTouchCircle.type = Image.Type.Sliced;
+                _aimTouchCircle.fillCenter = false;
+                _aimTouchCircle.pixelsPerUnitMultiplier = source.rect.width / AimTouchSize;
+            }
+            _aimTouchCircle.color = ControlVisual;
+            _aimTouchCircle.raycastTarget = false;
+            _aimTouchCircle.enabled = false;
+        }
+
+        public void SetAimTouchPosition(Vector2? screenPosition)
+        {
+            if (_aimTouchCircle == null) return;
+            _aimTouchCircle.enabled = screenPosition.HasValue;
+            if (!screenPosition.HasValue) return;
+
+            var rect = _aimTouchCircle.rectTransform;
+            var canvas = _aimTouchCircle.canvas;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)rect.parent,
+                    screenPosition.Value, camera, out var local))
+                rect.anchoredPosition = local;
+        }
+
         private void BuildTopLayer(Transform root)
         {
             _statusPanel = CreatePanel("Tutorial Card", root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(620f, 500f), new Vector2(SafeMargin, TutorialCardPositionY), Color.white, _tutorialCardSprite);
-            _statusPanel.type = Image.Type.Simple;
-            _statusPanel.preserveAspect = false;
-            _statusTitleText = CreateText("Tutorial Title", _statusPanel.transform, new Vector2(0.22f, 0.66f), new Vector2(0.79f, 0.81f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.TopLeft);
-            SciFiTextStyle.Apply(_statusTitleText, GameTextRole.DisplayTitle, 30, TextAlignmentOptions.TopLeft);
-            _statusText = CreateText("Tutorial Description", _statusPanel.transform, new Vector2(0.22f, 0.20f), new Vector2(0.79f, 0.66f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 24, TextAlignmentOptions.TopLeft);
-            _statusText.overflowMode = TextOverflowModes.Truncate;
+                new Vector2(478f, 236f), new Vector2(SafeMargin, TutorialCardPositionY), Color.white, _tutorialCardSprite);
+            var accent = CreatePanel("Tutorial Accent", _statusPanel.transform, new Vector2(0.056f, 0.74f), new Vector2(0.066f, 0.89f),
+                Vector2.one * 0.5f, Vector2.zero, Vector2.zero, ControlledCounterColor, _whiteSprite);
+            accent.raycastTarget = false;
+            DisableGraphicEffects(accent);
+            _statusTitleText = CreateText("Tutorial Title", _statusPanel.transform, new Vector2(0.095f, 0.73f), new Vector2(0.93f, 0.90f),
+                Vector2.one * 0.5f, Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.MidlineLeft);
+            SciFiTextStyle.Apply(_statusTitleText, GameTextRole.DisplayTitle, 32, TextAlignmentOptions.MidlineLeft);
+            _statusTitleText.enableAutoSizing = true;
+            _statusTitleText.fontSizeMin = 23f;
+            _statusTitleText.fontSizeMax = 32f;
+            _statusText = CreateText("Tutorial Description", _statusPanel.transform, new Vector2(0.095f, 0.30f), new Vector2(0.93f, 0.70f),
+                Vector2.one * 0.5f, Vector2.zero, Vector2.zero, 26, TextAlignmentOptions.TopLeft);
+            _statusText.textWrappingMode = TextWrappingModes.Normal;
+            _statusText.enableAutoSizing = true;
+            _statusText.fontSizeMin = 21f;
+            _statusText.fontSizeMax = 26f;
 
             _turnPanel = CreatePanel("Turn Timer", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(246f, 180f), new Vector2(0f, TimerPositionY), Color.white, _timerPanelSprite);
-            _turnPanel.type = Image.Type.Simple;
-            _turnPanel.preserveAspect = false;
-            _turnText = CreateText("Turn Seconds", _turnPanel.transform, new Vector2(0.24f, 0.28f), new Vector2(0.76f, 0.72f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 36, TextAlignmentOptions.Center);
-            SciFiTextStyle.Apply(_turnText, GameTextRole.Numeric, 36, TextAlignmentOptions.Center);
+                new Vector2(156f, 70f), new Vector2(0f, TimerPositionY), InkSolid, _pillSprite);
+            _turnPanel.raycastTarget = false;
+            var clock = CreatePanel("Turn Clock Icon", _turnPanel.transform, new Vector2(0.24f, 0.5f), new Vector2(0.24f, 0.5f),
+                Vector2.one * 0.5f, new Vector2(48f, 48f), Vector2.zero, Color.white,
+                LoadResourceSprite("UI/Generated/Arena/arena_clock", Vector4.zero));
+            clock.type = Image.Type.Simple;
+            clock.preserveAspect = true;
+            clock.raycastTarget = false;
+            _turnText = CreateText("Turn Seconds", _turnPanel.transform, new Vector2(0.43f, 0f), new Vector2(0.94f, 1f),
+                Vector2.one * 0.5f, Vector2.zero, Vector2.zero, 43, TextAlignmentOptions.Center);
+            SciFiTextStyle.Apply(_turnText, GameTextRole.Numeric, 43, TextAlignmentOptions.Center);
 
             // Seconds left of a copter flight or of rocket fuel, just under the turn timer.
-            _controlledSecondsText = CreateText("Controlled Seconds", _turnPanel.transform, new Vector2(0.2f, -0.18f),
-                new Vector2(0.8f, 0.12f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Center);
+            _controlledSecondsText = CreateText("Controlled Seconds", _turnPanel.transform, new Vector2(0.2f, -0.52f),
+                new Vector2(0.8f, -0.04f), Vector2.one * 0.5f, Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Center);
             SciFiTextStyle.Apply(_controlledSecondsText, GameTextRole.Numeric, 30, TextAlignmentOptions.Center);
             _controlledSecondsText.color = ControlledCounterColor;
             _controlledSecondsText.raycastTarget = false;
@@ -336,20 +387,25 @@ namespace Game.UI.Battle
             _opponentBarText.gameObject.SetActive(false);
 
             var settingsRect = CreateRect("Settings", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(140f, 140f), new Vector2(220f, SettingsPositionY));
+                new Vector2(0.5f, 1f), new Vector2(100f, 100f), new Vector2(142f, SettingsPositionY));
             var settingsImage = settingsRect.gameObject.AddComponent<Image>();
             settingsImage.sprite = _settingsButtonSprite;
             settingsImage.type = Image.Type.Simple;
             settingsImage.preserveAspect = true;
             settingsImage.color = Color.white;
+            var gear = CreatePanel("Settings Icon", settingsRect, Vector2.one * .24f, Vector2.one * .76f,
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, Color.white, GlassUiStyle.Sprite(GlassUiStyle.SettingsIcon));
+            gear.type = Image.Type.Simple;
+            gear.preserveAspect = true;
+            gear.raycastTarget = false;
             var settingsButton = settingsRect.gameObject.AddComponent<Button>();
             settingsButton.targetGraphic = settingsImage;
             settingsButton.colors = CreateButtonColors(Color.white);
             settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
 
             var skipImage = CreatePanel("Tutorial Skip", _statusPanel.transform,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f),
-                new Vector2(380f, 82f), new Vector2(0f, 92f), Color.white, _tutorialSkipButtonSprite);
+                new Vector2(0.09f, 0f), new Vector2(0.09f, 0f), new Vector2(0f, 0.5f),
+                new Vector2(286f, 54f), new Vector2(0f, 43f), Color.white, _tutorialSkipButtonSprite);
             skipImage.type = Image.Type.Simple;
             skipImage.preserveAspect = false;
             _tutorialSkipButton = skipImage.gameObject.AddComponent<Button>();
@@ -358,9 +414,12 @@ namespace Game.UI.Battle
             _tutorialSkipButton.colors = CreateButtonColors(Color.white);
             _tutorialSkipButton.onClick.AddListener(() => TutorialSkipRequested?.Invoke());
             var skipLabel = CreateText("Tutorial Skip Label", skipImage.transform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 19, TextAlignmentOptions.Center);
+                Vector2.one * 0.5f, new Vector2(-28f, -8f), Vector2.zero, 22, TextAlignmentOptions.Center);
             skipLabel.text = GameText.SkipTutorial();
             skipLabel.fontStyle = FontStyles.Bold;
+            skipLabel.enableAutoSizing = true;
+            skipLabel.fontSizeMin = 15f;
+            skipLabel.fontSizeMax = 22f;
             _tutorialSkipButton.gameObject.SetActive(false);
         }
 
@@ -397,7 +456,7 @@ namespace Game.UI.Battle
                 JumpButtonSize, new Vector2(58f + JumpButtonSize, jumpBottom), _jumpButtonSprite, true, null);
             WireHold(_jumpLeftButton.gameObject,
                 () => { if (_ropeControlsActive) RopeUpStarted?.Invoke(); else JumpLeftRequested?.Invoke(); },
-                () => { if (_ropeControlsActive) RopeUpStopped?.Invoke(); });
+                () => { if (_ropeControlsActive) RopeUpStopped?.Invoke(); else JumpReleased?.Invoke(); });
             _jumpLeftPanel = _jumpLeftButton.GetComponent<Image>();
 
             _moveRightButton = CreateMovementButton("Move Right", root, new Vector2(1f, 0f), new Vector2(1f, 0f),
@@ -409,7 +468,7 @@ namespace Game.UI.Battle
                 JumpButtonSize, new Vector2(-58f, jumpBottom), _jumpButtonSprite, false, null);
             WireHold(_jumpRightButton.gameObject,
                 () => { if (_ropeControlsActive) RopeDownStarted?.Invoke(); else JumpRightRequested?.Invoke(); },
-                () => { if (_ropeControlsActive) RopeDownStopped?.Invoke(); });
+                () => { if (_ropeControlsActive) RopeDownStopped?.Invoke(); else JumpReleased?.Invoke(); });
             _jumpRightPanel = _jumpRightButton.GetComponent<Image>();
         }
 
@@ -535,7 +594,7 @@ namespace Game.UI.Battle
                 Vector2.zero, Vector2.zero);
             var overlay = overlayRect.gameObject.AddComponent<Image>();
             overlay.sprite = _whiteSprite;
-            overlay.color = new Color(0f, 0f, 0f, 0.38f);
+            overlay.color = GlassUiStyle.Scrim;
             overlay.raycastTarget = true;
             _arsenalRoot = overlay.gameObject;
             var overlayButton = overlay.gameObject.AddComponent<Button>();
@@ -544,8 +603,8 @@ namespace Game.UI.Battle
             overlayButton.onClick.AddListener(() => SetArsenalVisible(false));
 
             _arsenalWindow = CreatePanel("Arsenal Window", overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(1640f, 1120f), new Vector2(0f, -22f), new Color32(255, 255, 255, 183), _weaponsCardSprite);
-            _arsenalWindow.type = Image.Type.Simple;
+                new Vector2(0.5f, 0.5f), new Vector2(1460f, 900f), new Vector2(0f, -22f), Color.white, _weaponsCardSprite);
+            _arsenalWindow.type = Image.Type.Sliced;
             _arsenalWindow.preserveAspect = false;
             DisableGraphicEffects(_arsenalWindow);
 
@@ -604,7 +663,7 @@ namespace Game.UI.Battle
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             var overlay = overlayRect.gameObject.AddComponent<Image>();
             overlay.sprite = _whiteSprite;
-            overlay.color = new Color(0f, 0f, 0f, 0.35f);
+            overlay.color = GlassUiStyle.Scrim;
             overlay.raycastTarget = true;
             _weaponDetailsRoot = overlay.gameObject;
 
@@ -612,7 +671,7 @@ namespace Game.UI.Battle
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WeaponDetailsCardSize, Vector2.zero);
             var frame = CreatePanel("Battle Weapon Details Frame", cardRect, new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WeaponDetailsFrameSize, Vector2.zero,
-                Color.white, LoadResourceSprite("UI/Common/rect_long_card", new Vector4(250f, 250f, 250f, 250f)));
+                Color.white, GlassUiStyle.Sprite(GlassUiStyle.TallPanel));
             frame.type = Image.Type.Simple;
             frame.preserveAspect = false;
             frame.raycastTarget = false;
@@ -621,8 +680,7 @@ namespace Game.UI.Battle
             var overlayClick = overlayRect.gameObject.AddComponent<WeaponDetailsOverlayClickHandler>();
             overlayClick.Configure(cardRect, HideWeaponDetails);
 
-            CreateBattleDetailsDivider(cardRect, "Battle Weapon Details Divider Above Description", new Vector2(0f, 180f));
-            CreateBattleDetailsDivider(cardRect, "Battle Weapon Details Divider Below Description", new Vector2(0f, 45f));
+            GlassUiStyle.AddWeaponDetailSections(cardRect);
 
             _weaponDetailsName = CreateText("Battle Weapon Details Name", cardRect,
                 new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.89f), new Vector2(0.5f, 0.5f),
@@ -632,8 +690,8 @@ namespace Game.UI.Battle
                 new Vector2(0.12f, 0.76f), new Vector2(0.88f, 0.81f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero, 24, TextAlignmentOptions.Center);
             _weaponDetailsDescription = CreateText("Battle Weapon Details Description", cardRect,
-                new Vector2(0.20f, 0.60f), new Vector2(0.80f, 0.76f), new Vector2(0.5f, 1f),
-                Vector2.zero, new Vector2(0f, -20f), 20, TextAlignmentOptions.TopLeft);
+                new Vector2(.17f, .60f), new Vector2(.83f, .735f), new Vector2(0.5f, 1f),
+                Vector2.zero, Vector2.zero, 20, TextAlignmentOptions.TopLeft);
             _weaponDetailsDescription.textWrappingMode = TextWrappingModes.Normal;
             _weaponDetailsDescription.overflowMode = TextOverflowModes.Truncate;
             _weaponDetailsStats = new[]
@@ -644,13 +702,6 @@ namespace Game.UI.Battle
                 CreateBattleDetailsStatRow(cardRect, "Battle Weapon Details Radius", "architect.detail.statRadius", 0.18f, 3)
             };
             _weaponDetailsRoot.SetActive(false);
-        }
-
-        private void CreateBattleDetailsDivider(Component parent, string name, Vector2 position)
-        {
-            var divider = CreatePanel(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), DetailsDividerSize, position, DetailsDividerColor, _whiteSprite);
-            divider.raycastTarget = false;
         }
 
         private BattleDetailsStatRow CreateBattleDetailsStatRow(
@@ -840,10 +891,7 @@ namespace Game.UI.Battle
 
             var label = CreateText("Close Arsenal Label", rect, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero, 87, TextAlignmentOptions.Center);
-            label.text = "\u00D7";
-            label.rectTransform.localScale = new Vector3(1.1f, 1.1f, 1f);
-            label.color = new Color(1f, 0.18f, 0.16f, 1f);
-            label.raycastTarget = false;
+            GlassUiStyle.ApplyClose(hitArea, label);
         }
 
         private void RenderArsenal(in BattleHudState state)
@@ -866,7 +914,6 @@ namespace Game.UI.Battle
 
             _renderedArsenalWeapons = state.ArsenalWeapons;
             _renderedSelectedWeaponIndex = state.SelectedWeaponIndex;
-            _tutorialFirstWeaponPanel = null;
             for (var index = _arsenalItemsRoot.childCount - 1; index >= 0; index--)
             {
                 Destroy(_arsenalItemsRoot.GetChild(index).gameObject);
@@ -880,13 +927,13 @@ namespace Game.UI.Battle
 
             var count = realCount;
             const int columns = 7;
-            const float cardSize = 176f;
-            const float cardScaleX = 1.2f;
-            const float cardScaleY = 0.9f;
+            const float cardSize = 162f;
+            const float cardScaleX = 1f;
+            const float cardScaleY = 1f;
             const float visualCardWidth = cardSize * cardScaleX;
             const float visualCardHeight = cardSize * cardScaleY;
-            const float columnGap = -18f;
-            const float rowGap = 18f;
+            const float columnGap = 23f;
+            const float rowGap = 12f;
             var totalWidth = columns * visualCardWidth + (columns - 1) * columnGap;
             const float visibleHeight = 4f * visualCardHeight + 3f * rowGap;
             var rowCount = Mathf.CeilToInt(count / (float)columns);
@@ -919,11 +966,6 @@ namespace Game.UI.Battle
                 slot.preserveAspect = true;
                 slot.rectTransform.localScale = new Vector3(cardScaleX, cardScaleY, 1f);
                 DisableGraphicEffects(slot);
-
-                if (item.IconId == "impulse")
-                {
-                    _tutorialFirstWeaponPanel = slot;
-                }
 
                 var button = slot.gameObject.AddComponent<Button>();
                 button.targetGraphic = slot;
@@ -965,64 +1007,58 @@ namespace Game.UI.Battle
         private void BuildResultOverlay(Transform root)
         {
             var blocker = CreatePanel("Result Overlay", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.5f), _whiteSprite);
+                Vector2.zero, Vector2.zero, GlassUiStyle.Scrim, _whiteSprite);
             blocker.raycastTarget = true;
             _resultRoot = blocker.gameObject;
 
-            _resultPanel = CreatePanel("Result Panel", blocker.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), ResultCardSize, Vector2.zero, Color.white,
-                LoadResourceSprite(ResultCardResource, Vector4.zero));
-            _resultPanel.preserveAspect = true;
+            _victoryCard = GlassUiStyle.Sprite(VictoryCardResource);
+            _defeatCard = GlassUiStyle.Sprite(DefeatCardResource);
+            _resultPanel = CreatePanel("Result Panel", blocker.transform, Vector2.one * .5f, Vector2.one * .5f,
+                Vector2.one * .5f, ResultCardSize, Vector2.zero, Color.white, _victoryCard);
+            _resultPanel.type = Image.Type.Simple;
+            DisableGraphicEffects(_resultPanel);
             _resultPanel.raycastTarget = true;
 
-            _resultTitleText = CreateText("Result Title", _resultPanel.transform, new Vector2(0.08f, 1f), new Vector2(0.92f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, 96f), new Vector2(0f, -110f), 58, TextAlignmentOptions.Center);
-            SciFiTextStyle.Apply(_resultTitleText, GameTextRole.DisplayTitle, 58, TextAlignmentOptions.Center);
+            // Normalized positions follow the plaque and row separators in the card art.
+            _resultTitleText = CreateResultText("Result Title", .24f, .76f, .507f, 57f, 44, 24);
+            SciFiTextStyle.Apply(_resultTitleText, GameTextRole.DisplayTitle, 44, TextAlignmentOptions.Center);
+            _resultSubtitleText = CreateResultText("Result Subtitle", .13f, .87f, .413f, 56f, 25, 18);
+            _resultMissionText = CreateResultText("Result Mission", .20f, .87f, .338f, 56f, 25, 18,
+                TextAlignmentOptions.MidlineLeft);
+            _resultRewardText = CreateResultText("Result Reward", .13f, .87f, .262f, 58f, 25, 17);
 
-            _resultContentImage = CreatePanel("Result Content", _resultPanel.transform, new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), ResultContentSize, new Vector2(0f, -140f),
-                Color.white, null);
-            _resultContentImage.preserveAspect = true;
-            _resultContentImage.raycastTarget = false;
-
-            // Mission strip: the mark sits at the left edge, the briefing text runs to its
-            // right so both stay inside the card's narrower visible artwork.
-            _resultMissionText = CreateText("Result Mission", _resultPanel.transform, new Vector2(0.26f, 0f), new Vector2(0.84f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 104f), new Vector2(0f, 320f), 26, TextAlignmentOptions.MidlineLeft);
-            _resultMissionText.textWrappingMode = TextWrappingModes.Normal;
-            _resultMissionText.enableAutoSizing = true;
-            _resultMissionText.fontSizeMin = 20f;
-            _resultMissionText.fontSizeMax = 28f;
-            _resultMissionMark = CreatePanel("Result Mission Mark", _resultPanel.transform, new Vector2(0.26f, 0f),
-                new Vector2(0.26f, 0f), new Vector2(1f, 0.5f), ResultMissionMarkSize, new Vector2(-16f, 372f),
-                Color.white, LoadResourceSprite(CheckmarkResource, Vector4.zero));
+            var markAnchor = new Vector2(.161f, .338f);
+            var markSize = new Vector2(38f, 38f);
+            _resultMissionMark = CreatePanel("Result Mission Mark", _resultPanel.transform, markAnchor,
+                markAnchor, Vector2.one * .5f, markSize, Vector2.zero, Color.white, GlassUiStyle.Sprite(CheckmarkResource));
             _resultMissionMark.preserveAspect = true;
-            // No cross artwork exists in the project, so a failed mission is marked with
-            // a glyph tinted to match the mission line rather than a mismatched icon.
-            _resultMissionCross = CreateText("Result Mission Cross", _resultPanel.transform, new Vector2(0.26f, 0f),
-                new Vector2(0.26f, 0f), new Vector2(1f, 0.5f), ResultMissionMarkSize, new Vector2(-16f, 372f),
-                46, TextAlignmentOptions.Center);
-            // U+00D7, the same glyph the close buttons use - the font has no U+2715.
+            _resultMissionMark.raycastTarget = false;
+
+            _resultMissionCross = CreateText("Result Mission Cross", _resultPanel.transform, markAnchor,
+                markAnchor, Vector2.one * .5f, markSize, Vector2.zero, 32, TextAlignmentOptions.Center);
             _resultMissionCross.text = "×";
             _resultMissionCross.color = SciFiTextStyle.WarningText;
-            _resultMissionCross.fontStyle = FontStyles.Bold;
+            _resultMissionCross.raycastTarget = false;
 
-            // Reward line between the mission strip and the buttons. A raid or duel has
-            // already been paid by the time this card appears, so these are banked
-            // numbers rather than a promise.
-            _resultRewardText = CreateText("Result Reward", _resultPanel.transform, new Vector2(0.16f, 0f),
-                new Vector2(0.84f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 92f), new Vector2(0f, 250f),
-                24, TextAlignmentOptions.Center);
-            _resultRewardText.textWrappingMode = TextWrappingModes.Normal;
-            _resultRewardText.enableAutoSizing = true;
-            _resultRewardText.fontSizeMin = 17f;
-            _resultRewardText.fontSizeMax = 24f;
-            _resultRewardText.raycastTarget = false;
-
-            CreateResultButton("Result Menu", _resultPanel.transform, "UI/Shop/btn_blue",
-                new Vector2(0f, 178f), GameText.Menu, () => MenuRequested?.Invoke());
+            _resultMenuButton = CreateResultButton("Result Menu", _resultPanel.transform, ResultButtonResource,
+                new Vector2(0f, 93f), GameText.Menu, () => MenuRequested?.Invoke());
+            _resultRetryButton = CreateResultButton("Result Retry", _resultPanel.transform, ResultButtonResource,
+                new Vector2(140f, 93f), GameText.Restart, () => RestartRequested?.Invoke());
+            _resultRetryLabel = _resultRetryButton.GetComponentInChildren<TMP_Text>();
 
             _resultRoot.SetActive(false);
+        }
+
+        private TMP_Text CreateResultText(string name, float left, float right, float heightAnchor, float height,
+            int fontSize, int minimumSize, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
+        {
+            var text = CreateText(name, _resultPanel.transform, new Vector2(left, heightAnchor),
+                new Vector2(right, heightAnchor), Vector2.one * .5f, new Vector2(0f, height), Vector2.zero, fontSize, alignment);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = minimumSize;
+            text.fontSizeMax = fontSize;
+            text.raycastTarget = false;
+            return text;
         }
 
         private void RenderOpponentBar(in BattleHudState state)
@@ -1056,12 +1092,14 @@ namespace Game.UI.Battle
                 return;
             }
 
+            _resultPanel.sprite = state.ResultPlayerWon ? _victoryCard : _defeatCard;
             _resultTitleText.text = state.ResultTitle;
-            _resultTitleText.color = state.ResultPlayerWon ? SciFiTextStyle.SuccessText : SciFiTextStyle.WarningText;
-
-            _resultContentImage.sprite = LoadResourceSprite(
-                state.ResultPlayerWon ? WinContentResource : LoseContentResource, Vector4.zero);
-            _resultContentImage.enabled = _resultContentImage.sprite != null;
+            _resultSubtitleText.text = state.ResultSubtitle;
+            _resultRetryButton.gameObject.SetActive(state.CanRetryResult);
+            _resultRetryLabel.text = state.RetryLabel;
+            var menuImage = (Image)_resultMenuButton.targetGraphic;
+            menuImage.rectTransform.anchoredPosition = new Vector2(state.CanRetryResult ? -140f : 0f, 93f);
+            menuImage.color = state.CanRetryResult ? GlassUiStyle.Secondary : Color.white;
 
             // The mission only counts when the battle itself was won, so a cleared
             // objective in a lost battle still shows as outstanding.
@@ -1077,9 +1115,7 @@ namespace Game.UI.Battle
             var hasReward = !string.IsNullOrWhiteSpace(state.ResultReward);
             _resultRewardText.text = state.ResultReward;
             _resultRewardText.gameObject.SetActive(hasReward);
-            _resultRewardText.color = state.ResultPlayerWon
-                ? SciFiTextStyle.SuccessText
-                : SciFiTextStyle.MainText;
+            _resultRewardText.color = SciFiTextStyle.GoldText;
 
         }
 
@@ -1094,16 +1130,11 @@ namespace Game.UI.Battle
             _tutorialDimOverlay.raycastTarget = false;
 
             ApplyHighlight(_statusPanel, false, Color.white, pulse);
-            ApplyHighlight(_turnPanel, tutorialTargetId == "battle.turn-label", Color.white, pulse);
             ApplyHighlight(_moveLeftPanel, tutorialTargetId == "battle.move-left", ControlVisual, pulse);
             ApplyHighlight(_moveRightPanel, tutorialTargetId == "battle.move-right", ControlVisual, pulse);
             ApplyHighlight(_jumpLeftPanel, tutorialTargetId == "battle.jump-left", ControlVisual, pulse);
             ApplyHighlight(_jumpRightPanel, tutorialTargetId == "battle.jump-right", ControlVisual, pulse);
-            ApplyHighlight(_arsenalPanel,
-                tutorialTargetId == "battle.arsenal" || tutorialTargetId == "battle.arsenal-impulse",
-                Color.white,
-                pulse);
-            ApplyHighlight(_tutorialFirstWeaponPanel, tutorialTargetId == "battle.arsenal-impulse", Color.white, pulse);
+            ApplyHighlight(_arsenalPanel, tutorialTargetId == "battle.arsenal", Color.white, pulse);
             ApplyHighlight(_firePanel, tutorialTargetId == "battle.fire-button", FireControlVisual, pulse);
             // The result card is real artwork now, so it must keep its own colours - the
             // old ink tint turned it into a dark silhouette of itself every frame.
@@ -1115,7 +1146,7 @@ namespace Game.UI.Battle
             SetTutorialLayer(_moveRightTutorialCanvas, spotlightActive && tutorialTargetId == "battle.move-right", 123);
             SetTutorialLayer(_jumpLeftTutorialCanvas, spotlightActive && tutorialTargetId == "battle.jump-left", 123);
             SetTutorialLayer(_jumpRightTutorialCanvas, spotlightActive && tutorialTargetId == "battle.jump-right", 123);
-            SetTutorialLayer(_arsenalTutorialCanvas, spotlightActive && (tutorialTargetId == "battle.arsenal" || tutorialTargetId == "battle.arsenal-impulse"), 123);
+            SetTutorialLayer(_arsenalTutorialCanvas, spotlightActive && tutorialTargetId == "battle.arsenal", 123);
             SetTutorialLayer(_arsenalOverlayTutorialCanvas, spotlightActive && tutorialTargetId == "battle.arsenal" && _arsenalRoot.activeSelf, 124);
             SetTutorialLayer(_fireTutorialCanvas, spotlightActive && tutorialTargetId == "battle.fire-button", 123);
 
@@ -1130,12 +1161,6 @@ namespace Game.UI.Battle
                 }
 
                 GetTutorialTargetPanel(tutorialTargetId)?.transform.SetAsLastSibling();
-                if ((tutorialTargetId == "battle.arsenal" || tutorialTargetId == "battle.arsenal-impulse")
-                    && _arsenalRoot.activeSelf)
-                {
-                    _arsenalRoot.transform.SetAsLastSibling();
-                    _tutorialFirstWeaponPanel?.transform.SetAsLastSibling();
-                }
             }
 
             // The open arsenal is a modal interaction and must remain above the
@@ -1153,7 +1178,7 @@ namespace Game.UI.Battle
             var hasTitle = separatorIndex >= 0;
             _statusTitleText.gameObject.SetActive(hasTitle);
             _statusTitleText.text = hasTitle ? copy[..separatorIndex].Trim() : string.Empty;
-            _statusText.rectTransform.anchorMax = new Vector2(0.79f, hasTitle ? 0.66f : 0.79f);
+            _statusText.rectTransform.anchorMax = new Vector2(0.93f, hasTitle ? 0.70f : 0.88f);
             _statusText.text = hasTitle ? copy[(separatorIndex + 1)..].Trim() : copy;
         }
 
@@ -1174,7 +1199,6 @@ namespace Game.UI.Battle
                 "battle.jump-left" => _jumpLeftPanel,
                 "battle.jump-right" => _jumpRightPanel,
                 "battle.arsenal" => _arsenalRoot.activeSelf ? _arsenalRoot.GetComponent<Image>() : _arsenalPanel,
-                "battle.arsenal-impulse" => _arsenalRoot.activeSelf ? _arsenalRoot.GetComponent<Image>() : _arsenalPanel,
                 "battle.fire-button" => _firePanel,
                 _ => null
             };
@@ -1462,7 +1486,9 @@ namespace Game.UI.Battle
             Vector2 anchoredPosition, string label, Action onClick)
         {
             var image = CreatePanel(name, parent, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                ResultButtonSize, anchoredPosition, Color.white, LoadResourceSprite(resourceName, Vector4.zero));
+                ResultButtonSize, anchoredPosition, Color.white, GlassUiStyle.Sprite(resourceName));
+            image.type = Image.Type.Simple;
+            DisableGraphicEffects(image);
             image.raycastTarget = true;
 
             var button = image.gameObject.AddComponent<Button>();
@@ -1474,7 +1500,11 @@ namespace Game.UI.Battle
             var labelText = CreateText($"{name} Label", image.transform, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.Center);
             labelText.text = label;
-            labelText.fontStyle = FontStyles.Bold;
+            SciFiTextStyle.Apply(labelText, GameTextRole.Button, 29, TextAlignmentOptions.Center);
+            labelText.enableAutoSizing = true;
+            labelText.fontSizeMin = 18f;
+            labelText.fontSizeMax = 29f;
+            labelText.raycastTarget = false;
             return button;
         }
 

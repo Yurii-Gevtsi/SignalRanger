@@ -1,3 +1,4 @@
+using Game.Core;
 using Game.Gameplay.Battle.Arenas;
 using UnityEngine;
 
@@ -31,13 +32,16 @@ namespace Game.Gameplay.Battle.Visuals
         // The authored canyon arena and animated sky share this offset. It places the
         // animated background root at Y = 2.0 on the current desert camera frame.
         private static readonly Vector2 DesertWorldOffset = new(0f, -1.225f);
+        private static readonly Vector2 DesertContentOffset = DesertWorldOffset + Vector2.down * .68f;
         private static readonly Vector2 DesertArenaScale = new(1.37f, 1.37f);
         private static readonly Vector2 DesertArenaScalePivot = new(0f, DesertCameraFrame.yMin);
         private static readonly Rect ForestCameraFrame = Rect.MinMaxRect(-15.925f, -7.61f, 15.925f, 10.31f);
         private static readonly Rect SceneCameraFrame = Rect.MinMaxRect(-17.25f, -8.1f, 17.25f, 11.31f);
         // The imported training arena is intentionally left at its authored world scale.
         // This frame exposes the whole terrain at about 80% of a standard battle viewport.
-        private static readonly Rect TrainingCameraFrame = Rect.MinMaxRect(-26.2f, -11.265f, 26.2f, 13.165f);
+        // The training PNG has transparent padding below its platform. Frame the
+        // painted rock base while keeping the original overview size.
+        private static readonly Rect TrainingCameraFrame = Rect.MinMaxRect(-26.2f, -7f, 26.2f, 17.43f);
         private static readonly Vector2 LagunaArenaContentOffset = new(0f, -150f / 256f);
         private static readonly Vector2 MonumentArenaContentOffset = new(0f, -200f / 256f);
         private static readonly Vector2 RobotsArenaContentOffset = new(0f, -50f / 256f);
@@ -67,10 +71,12 @@ namespace Game.Gameplay.Battle.Visuals
                     backgroundPrefabResourcePath: AnimatedSkyBackgroundPrefab,
                     cameraFrame: DesertCameraFrame,
                     worldOffset: DesertWorldOffset,
+                    arenaContentOffset: DesertContentOffset,
                     arenaScale: DesertArenaScale,
                     arenaScalePivot: DesertArenaScalePivot,
                     cameraTopPanAllowancePercent: 0.2f,
-                    killZoneOffsetY: 1.225f);
+                    killZoneOffsetY: -DesertContentOffset.y,
+                    killZoneAnimation: KillZoneAnimation.HazardPulse);
             }
 
             if (arena.ArenaId == ForestArenaId)
@@ -94,12 +100,38 @@ namespace Game.Gameplay.Battle.Visuals
                     // camera frame. Keep its current artwork untouched, but let
                     // intermediate zoom levels pan down to the lower roots.
                     cameraBottomPanAllowance: 3.2f,
-                    arenaTint: ForestArenaTint);
+                    arenaTint: ForestArenaTint,
+                    killZoneAnimation: KillZoneAnimation.HazardPulse);
             }
 
             if (arena.ArenaId == "arena.bones")
             {
-                return StaticSceneTheme(BonesBackground, arenaTint: BonesArenaTint);
+                return StaticSceneTheme(BonesBackground, Vector2.down * .58f, arenaTint: BonesArenaTint,
+                    killZoneAnimation: KillZoneAnimation.Water(new Color32(172, 246, 196, 255)));
+            }
+
+            if (arena.ArenaId == "arena.hunter")
+            {
+                return StaticSceneTheme("Visuals/Arenas/Backgrounds/Hunter/cloud_fleet", hasKillZone: false,
+                    frame: Rect.MinMaxRect(-17.6f, -9.2f, 17.6f, 10.6f));
+            }
+
+            if (arena.ArenaId == "arena.salvage")
+            {
+                // The bottom row of the viewport cuts through the lower deck at master row 952.
+                return StaticSceneTheme("Visuals/Arenas/Backgrounds/Salvage/ship_graveyard", hasKillZone: false,
+                    frame: Rect.MinMaxRect(-16.55f, -5.875f, 16.55f, 7.625f), startAtFullFrame: true);
+            }
+
+            if (arena.ArenaId == GameSessionContext.QuarryMinerArenaId)
+            {
+                return StaticSceneTheme("Visuals/Arenas/Backgrounds/QuarryMiner/malachite_mine",
+                    killZoneAnimation: KillZoneAnimation.HazardPulse,
+                    frame: Rect.MinMaxRect(-16.6f, -8.2705078125f, 16.6f, 8.2705078125f), startAtFullFrame: true,
+                    overlayLayers: new[] {
+                        new BattleVisualLayer("Visuals/Arenas/Backgrounds/QuarryMiner/eastern_gallery_depth",
+                            new Vector2(13.67578f, -.16699f), Vector2.one * 4.5f, -20)
+                    });
             }
 
             var background = arena.ArenaId switch { "arena.city" => CityBackground, "arena.grib" => GribBackground, "arena.laguna" => LagunaBackground, _ => string.Empty };
@@ -121,7 +153,10 @@ namespace Game.Gameplay.Battle.Visuals
                     opponentRigResourcePath: OpponentRig,
                     cameraFrame: SceneCameraFrame,
                     arenaContentOffset: arenaContentOffset,
-                    hasKillZone: arena.ArenaId != "arena.grib");
+                    hasKillZone: arena.ArenaId != "arena.grib",
+                    killZoneAnimation: arena.ArenaId == LagunaArenaId
+                        ? KillZoneAnimation.Water(new Color32(148, 253, 221, 255))
+                        : arena.ArenaId == "arena.city" ? KillZoneAnimation.HazardPulse : null);
             }
 
             if (arena.ArenaId == "arena.vines")
@@ -131,17 +166,20 @@ namespace Game.Gameplay.Battle.Visuals
 
             if (arena.ArenaId == "arena.monument")
             {
-                return StaticSceneTheme(MonumentBackground, MonumentArenaContentOffset);
+                return StaticSceneTheme(MonumentBackground, MonumentArenaContentOffset,
+                    killZoneAnimation: KillZoneAnimation.HazardPulse);
             }
 
             if (arena.ArenaId == "arena.robots")
             {
-                return StaticSceneTheme(RobotsBackground, RobotsArenaContentOffset);
+                return StaticSceneTheme(RobotsBackground, RobotsArenaContentOffset,
+                    killZoneAnimation: KillZoneAnimation.HazardPulse);
             }
 
             if (arena.ArenaId == "arena.kraken")
             {
-                return StaticSceneTheme(KrakenBackground);
+                return StaticSceneTheme(KrakenBackground,
+                    killZoneAnimation: KillZoneAnimation.Water(new Color32(157, 218, 255, 255)));
             }
 
             if (arena.ArenaId != FirstArenaId)
@@ -163,7 +201,9 @@ namespace Game.Gameplay.Battle.Visuals
                     playerRigResourcePath: PlayerRig,
                     opponentRigResourcePath: OpponentRig,
                     backgroundPrefabResourcePath: AnimatedSkyBackgroundPrefab,
-                    cameraFrame: TrainingCameraFrame);
+                    cameraFrame: TrainingCameraFrame,
+                    killZoneOffsetY: -0.55f,
+                    killZoneAnimation: KillZoneAnimation.HazardPulse);
         }
 
         private static BattleVisualLayer StaticBackground(string resourcePath, Rect frame)
@@ -175,10 +215,15 @@ namespace Game.Gameplay.Battle.Visuals
             string backgroundResource,
             Vector2? arenaContentOffset = null,
             bool hasKillZone = true,
-            Color? arenaTint = null)
+            Color? arenaTint = null,
+            Rect? frame = null,
+            bool startAtFullFrame = false,
+            BattleVisualLayer[] overlayLayers = null,
+            KillZoneAnimation killZoneAnimation = null)
         {
+            var cameraFrame = frame ?? SceneCameraFrame;
             return new BattleVisualTheme(
-                StaticBackground(backgroundResource, SceneCameraFrame),
+                StaticBackground(backgroundResource, cameraFrame),
                 default,
                 PlayerCharacter,
                 OpponentCharacter,
@@ -188,10 +233,13 @@ namespace Game.Gameplay.Battle.Visuals
                 false,
                 playerRigResourcePath: PlayerRig,
                 opponentRigResourcePath: OpponentRig,
-                cameraFrame: SceneCameraFrame,
+                overlayLayers: overlayLayers,
+                cameraFrame: cameraFrame,
                 arenaContentOffset: arenaContentOffset,
                 hasKillZone: hasKillZone,
-                arenaTint: arenaTint);
+                arenaTint: arenaTint,
+                startAtFullFrame: startAtFullFrame,
+                killZoneAnimation: killZoneAnimation);
         }
     }
 }

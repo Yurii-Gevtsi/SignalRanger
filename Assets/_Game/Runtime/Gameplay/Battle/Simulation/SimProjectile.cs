@@ -130,6 +130,11 @@ namespace Game.Gameplay.Battle.Simulation
             RemainingLifetime = Mathf.Max(0f, RemainingLifetime - deltaTime);
         }
 
+        internal void ArmGroundFuse()
+        {
+            if (BounceCount == 0) RemainingLifetime = ProjectileBounceRules.GroundFuseSeconds;
+        }
+
         internal void RegisterBounce()
         {
             BounceCount++;

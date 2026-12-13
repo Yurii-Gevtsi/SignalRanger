@@ -14,10 +14,12 @@ namespace Game.App
     {
         private TMP_Text _label;
         private TMP_Text _value;
+        private Color _centeredAccent = SciFiTextStyle.GoldText;
         private bool _initialized;
         private bool _subscribed;
 
-        public static RectTransform Create(Transform parent, string name, Vector2 position, Vector2 size)
+        public static RectTransform Create(Transform parent, string name, Vector2 position, Vector2 size,
+            Sprite centeredGlass = null, Color? centeredInk = null)
         {
             var panelObject = new GameObject(name, typeof(RectTransform));
             var panel = (RectTransform)panelObject.transform;
@@ -29,9 +31,27 @@ namespace Game.App
             panel.anchoredPosition = position;
 
             var image = panelObject.AddComponent<Image>();
-            image.sprite = CreatePanelSprite();
+            image.sprite = centeredGlass != null ? centeredGlass : CreatePanelSprite();
             image.preserveAspect = true;
             image.raycastTarget = false;
+
+            var binding = panelObject.AddComponent<MenuPlayerLevelPanel>();
+            if (centeredGlass != null)
+            {
+                var centeredText = CreateText("Centered Level", panel, new Vector2(0.07f, 0f),
+                    new Vector2(0.93f, 1f), TextAlignmentOptions.Center, GameTextRole.Caption);
+                centeredText.verticalAlignment = VerticalAlignmentOptions.Geometry;
+                centeredText.richText = true;
+                if (centeredInk.HasValue)
+                {
+                    centeredText.color = centeredInk.Value;
+                    centeredText.fontStyle = FontStyles.Bold;
+                    centeredText.fontSizeMax = 36f;
+                    binding._centeredAccent = centeredInk.Value;
+                }
+                binding.Initialize(centeredText, null);
+                return panel;
+            }
 
             var label = CreateText(
                 "Label",
@@ -50,7 +70,6 @@ namespace Game.App
             label.rectTransform.anchoredPosition = new Vector2(-70f, 0f);
             value.rectTransform.anchoredPosition = new Vector2(-70f, 0f);
 
-            var binding = panelObject.AddComponent<MenuPlayerLevelPanel>();
             binding.Initialize(label, value);
             return panel;
         }
@@ -125,7 +144,7 @@ namespace Game.App
 
         private void Refresh()
         {
-            if (_label == null || _value == null)
+            if (_label == null)
             {
                 return;
             }
@@ -133,8 +152,16 @@ namespace Game.App
             var experience = AppServices.Economy?.CommanderExperience
                 ?? AppServices.SaveService?.Current?.profile?.commanderExperience
                 ?? 0;
+            var level = CommanderProgressionTable.GetLevel(experience);
+            if (_value == null)
+            {
+                var accent = ColorUtility.ToHtmlStringRGB(_centeredAccent);
+                _label.text = GameText.LevelLabel() + $" <color=#{accent}><b>{level}</b></color>";
+                return;
+            }
+
             _label.text = GameText.LevelLabel();
-            _value.text = CommanderProgressionTable.GetLevel(experience).ToString();
+            _value.text = level.ToString();
         }
 
         private static TMP_Text CreateText(

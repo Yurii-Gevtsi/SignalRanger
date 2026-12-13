@@ -9,7 +9,9 @@ namespace Game.Gameplay.Battle.Net
     {
         void SelectWeapon(int weaponIndex);
         void SetWalkIntent(int direction);
+        void Face(int direction);
         void Jump(int direction);
+        void DragonFlight(int vertical);
         void Fire(Vector2 origin, Vector2 direction, float power);
         void SetProjectileInput(Vector2 direction);
         void EndTurn();
@@ -107,8 +109,14 @@ namespace Game.Gameplay.Battle.Net
                 case BattleCommandKind.WalkIntent:
                     _target.SetWalkIntent(command.Value);
                     break;
+                case BattleCommandKind.Face:
+                    _target.Face(command.Value);
+                    break;
                 case BattleCommandKind.Jump:
                     _target.Jump(command.Value);
+                    break;
+                case BattleCommandKind.DragonFlight:
+                    _target.DragonFlight(command.Value);
                     break;
                 case BattleCommandKind.Fire:
                     _target.Fire(command.Origin, command.Direction, command.Power);

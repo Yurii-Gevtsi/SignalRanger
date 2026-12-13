@@ -29,7 +29,10 @@ namespace Game.Core.Modes
         Forfeit = 4,
 
         /// <summary>Liveness probe; carries no battle meaning.</summary>
-        Heartbeat = 5
+        Heartbeat = 5,
+
+        /// <summary>The peer finished simulating the previous turn.</summary>
+        TurnReady = 6
     }
 
     public readonly struct PvpMessage

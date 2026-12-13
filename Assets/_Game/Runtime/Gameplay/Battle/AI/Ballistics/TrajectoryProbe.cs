@@ -56,6 +56,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             var remainingLifetime = Mathf.Max(0f, timeoutSeconds);
             var elapsed = 0f;
             var bounceCount = 0;
+            var groundFuse = ProjectileBounceRules.UsesGroundFuse(weapon?.WeaponId);
             var usesGrenadeTerrainRules = UsesGrenadeTerrainRules(weapon);
 
             var toTarget = obstacles.TargetPoint - origin;
@@ -63,11 +64,17 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             var axis = baseDistance > Epsilon ? toTarget / baseDistance : Vector2.zero;
             var maxProgress = 0f;
 
-            // Bound the loop the same way lifetime bounds the real projectile.
-            var maxTicks = Mathf.CeilToInt(remainingLifetime / _tickSeconds) + 2;
+            var horizon = remainingLifetime;
+            if (groundFuse && gravity.y < -Epsilon)
+            {
+                var fallDistance = Mathf.Max(0f, origin.y - (_fallDeathY - 2f));
+                var freeFlight = (velocity.y + Mathf.Sqrt(velocity.y * velocity.y - 2f * gravity.y * fallDistance)) / -gravity.y;
+                horizon = freeFlight + ProjectileBounceRules.GroundFuseSeconds;
+            }
+            var maxTicks = Mathf.CeilToInt(horizon / _tickSeconds) + 2;
             for (var tick = 0; tick < maxTicks; tick++)
             {
-                remainingLifetime -= _tickSeconds;
+                if (!groundFuse || bounceCount > 0) remainingLifetime -= _tickSeconds;
                 if (remainingLifetime <= 0f)
                 {
                     return Report(TrajectoryEndKind.Timeout, position, obstacles, baseDistance, maxProgress, elapsed, false, false, bounceCount);
@@ -101,6 +108,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
                     if (_terrain != null && _terrain.IsSolidWorld(position))
                     {
                         var safePosition = position - step;
+                        if (groundFuse && bounceCount == 0) remainingLifetime = ProjectileBounceRules.GroundFuseSeconds;
                         if (usesGrenadeTerrainRules
                             && bounceCount < ProjectileBounceRules.MaxBounces
                             && velocity.magnitude >= ProjectileBounceRules.RestingFuseMinSpeed)
@@ -195,7 +203,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
 
         private static bool UsesGrenadeTerrainRules(WeaponDefinition weapon)
         {
-            return weapon?.WeaponId == "weapon.granata";
+            return weapon?.WeaponId is "weapon.granata" or "weapon.cryo-grenade" or "weapon.teleport" or "weapon.swap-jump";
         }
     }
 }

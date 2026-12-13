@@ -38,6 +38,54 @@ namespace Game.Gameplay.Battle.Assembly
             var unitObject = new GameObject(state.UnitId);
             unitObject.transform.position = state.Position;
 
+            if (state.TeamId == BattleTeamId.Opponent && GameSessionContext.IsSalvageEncounter)
+            {
+                var frames = Resources.LoadAll<Sprite>("Visuals/Characters/Salvage/Walk")
+                    .OrderBy(frame => frame.name, System.StringComparer.Ordinal).ToArray();
+                if (frames.Length > 0)
+                {
+                    return CreateBossView(unitObject, bodyHeight, frames, true);
+                }
+            }
+
+            var opponentSkin = state.TeamId == BattleTeamId.Opponent && GameSessionContext.IsQuarryMinerEncounter
+                ? "quarry_miner"
+                : state.TeamId == BattleTeamId.Opponent && GameSessionContext.IsHunterEncounter
+                    ? "hunter" : GetSigmaFighterSkin(state.TeamId);
+            if (state.TeamId == BattleTeamId.Player || GameSessionContext.SelectedBattleMode == BattleMode.Pvp || opponentSkin != null)
+            {
+                var id = state.TeamId == BattleTeamId.Player ? state.Species ?? GameSessionContext.SelectedDroidId :
+                    GameSessionContext.SelectedPvpOpponent?.DroidId;
+                string skinId = opponentSkin ?? RoundFighterRig.PlayableId(id);
+                var (helmet, body) = state.TeamId == BattleTeamId.Player
+                    ? PortalHeadwearVisuals.Resolve(PortalHeadwearVisuals.EquippedSet(_equippedGear), skinId)
+                    : default;
+                var fighter = RoundFighterRig.Create(unitObject.transform, skinId, bodyHeight,
+                    headwear: helmet, helmetedBody: body);
+                if (state.TeamId == BattleTeamId.Player)
+                    fighter.EnableCombatExpressions(skinId, _adminTestBattle
+                        ? CombatExpressionMode.RaidPreview : CombatExpressionMode.Ambient);
+                if (state.TeamId == BattleTeamId.Player)
+                    PortalEquipmentVisuals.Apply(fighter, _equippedGear);
+                fighter.transform.localPosition = Vector3.down * (bodyHeight * .5f);
+                fighter.BindBattleGround(_battleTerrain.TryFindVisibleSoleSurface);
+                var modularView = unitObject.AddComponent<BattleUnitView>();
+                modularView.SetPreserveSpriteColor(true);
+                modularView.SetArtFacing(1);
+                modularView.SetVisualRoot(fighter.transform);
+                if (opponentSkin == null)
+                {
+                    modularView.SetHealthLabelPositionY(1.3f);
+                    modularView.SetHealthLabelScale(.15f);
+                }
+                return modularView;
+            }
+
+            if (state.TeamId == BattleTeamId.Opponent && GameSessionContext.SelectedBattleMode == BattleMode.Bosses &&
+                !string.IsNullOrEmpty(GameSessionContext.BossDroidRig) &&
+                Resources.Load<Sprite>(GameSessionContext.BossDroidRig) is Sprite illustratedBoss)
+                return CreateBossView(unitObject, bodyHeight, new[] { illustratedBoss }, false);
+
             var rigPrefab = GetUnitRigPrefab(state.TeamId);
             var skin = rigPrefab != null ? null : GetUnitSkin(state.TeamId);
             GameObject rigInstance = null;
@@ -80,7 +128,7 @@ namespace Game.Gameplay.Battle.Assembly
             view.SetPreserveSpriteColor(skin != null || rigInstance != null);
             if ((skin != null || rigInstance != null) && _visualTheme != null)
             {
-                view.SetArtFacing(state.TeamId == BattleTeamId.Player
+                view.SetArtFacing(UsesPlayerArt(state.TeamId)
                     ? _visualTheme.PlayerSkinFacingDirectionX
                     : _visualTheme.OpponentSkinFacingDirectionX);
             }
@@ -90,12 +138,31 @@ namespace Game.Gameplay.Battle.Assembly
                 view.SetVisualRoot(rigInstance.transform);
             }
 
-            if (state.TeamId == BattleTeamId.Player)
+            if (UsesPlayerArt(state.TeamId))
             {
                 view.SetHealthLabelPositionY(1.3f);
                 view.SetHealthLabelScale(0.15f);
             }
 
+            return view;
+        }
+
+        private static BattleUnitView CreateBossView(GameObject unitObject, float bodyHeight, Sprite[] frames, bool salvage)
+        {
+            var body = new GameObject("Body Visual");
+            body.transform.SetParent(unitObject.transform, false);
+            body.transform.localScale = salvage ? Vector3.one : Vector3.one * (bodyHeight / frames[0].bounds.size.y);
+            var renderer = body.AddComponent<SpriteRenderer>();
+            renderer.sprite = frames[0];
+            renderer.sortingOrder = 20;
+
+            var view = unitObject.AddComponent<BattleUnitView>();
+            view.SetTrackFrames(renderer, frames);
+            view.SetPreserveSpriteColor(true);
+            view.SetArtFacing(1);
+            // The open fork sits left of centre, just below the middle of the hull.
+            if (salvage) view.SetWeaponPresentation(Vector2.one, new Vector2(0.114f, -0.007f), 0f);
+            else view.SetWeaponPresentation(Vector2.one * 0.60f, new Vector2(-0.03f, -0.055f) * bodyHeight, 0f);
             return view;
         }
 
@@ -106,7 +173,7 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            var resourcePath = teamId == BattleTeamId.Player
+            var resourcePath = UsesPlayerArt(teamId)
                 ? _visualTheme.PlayerRigResourcePath
                 : _visualTheme.OpponentRigResourcePath;
             if (resourcePath != DroidRigResourcePath)
@@ -141,7 +208,8 @@ namespace Game.Gameplay.Battle.Assembly
 
             var hookPosition = _simulation.RopeHookPosition;
             _ropeLine.enabled = true;
-            _ropeLine.SetPosition(0, presenter.State.Position);
+            presenter.SetWeaponAim(hookPosition - (Vector2)presenter.View.transform.position);
+            _ropeLine.SetPosition(0, presenter.View.WeaponMuzzlePosition);
             _ropeLine.SetPosition(1, hookPosition);
             if (_ropeHookVisual == null)
             {
@@ -188,7 +256,7 @@ namespace Game.Gameplay.Battle.Assembly
 
             var hookPosition = _simulation.ElectricHarpoonHookPosition;
             _electricHarpoonLine.enabled = true;
-            _electricHarpoonLine.SetPosition(0, presenter.State.Position);
+            _electricHarpoonLine.SetPosition(0, presenter.View.WeaponMuzzlePosition);
             _electricHarpoonLine.SetPosition(1, hookPosition);
             var extraTargets = _simulation.ElectricHarpoonExtraTargets;
             if (_electricHarpoonExtraLine != null)
@@ -197,7 +265,7 @@ namespace Game.Gameplay.Battle.Assembly
                 _electricHarpoonExtraLine.enabled = extraTargets.Count > 0;
                 if (extraTargets.Count > 0)
                 {
-                    _electricHarpoonExtraLine.SetPosition(0, presenter.State.Position);
+                    _electricHarpoonExtraLine.SetPosition(0, presenter.View.WeaponMuzzlePosition);
                     _electricHarpoonExtraLine.SetPosition(1, extraTargets[0]);
                 }
             }
@@ -215,13 +283,11 @@ namespace Game.Gameplay.Battle.Assembly
             var evolvedHarpoonId = _weaponsById.TryGetValue("weapon.electric-harpoon", out var harpoon)
                 ? ResolveEvolvedIconId(harpoon.IconId, harpoon, _playerProgression)
                 : "electric_harpoon";
-            var hookSprite = LoadWeaponIconSprite(
-                evolvedHarpoonId == "electric_harpoon_5A"
-                    ? "electric_harpoon_5A_shot"
-                    : "electric_harpoon_shot");
+            var hookSprite = LoadHarpoonPart(evolvedHarpoonId, head: true);
             if (hookRenderer != null && hookSprite != null && hookRenderer.sprite != hookSprite)
             {
                 hookRenderer.sprite = hookSprite;
+                hookRenderer.transform.localScale = Vector3.one * (.30f / hookSprite.bounds.size.x);
             }
 
             _electricHarpoonHookVisual.SetActive(true);
@@ -230,49 +296,121 @@ namespace Game.Gameplay.Battle.Assembly
             if (hookDirection.sqrMagnitude > 0.0001f)
             {
                 _electricHarpoonHookVisual.transform.rotation = Quaternion.Euler(0f, 0f,
-                    Mathf.Atan2(hookDirection.y, hookDirection.x) * Mathf.Rad2Deg);
+                    Mathf.Atan2(hookDirection.y, hookDirection.x) * Mathf.Rad2Deg - 17f);
             }
+        }
+
+        private Sprite LoadHarpoonPart(string icon, bool head)
+        {
+            var key = icon + (head ? "#barb" : "#launcher");
+            if (_spriteResourceCache.TryGetValue(key, out var cached)) return cached;
+            var whole = LoadWeaponIconSprite(icon);
+            if (!whole) return null;
+            var tex = whole.texture;
+            var upgraded = icon == "electric_harpoon_5A";
+            var split = Mathf.Round(tex.width * (upgraded ? .755f : .50f));
+            var area = head
+                ? Rect.MinMaxRect(split, tex.height * (upgraded ? .39f : .46f),
+                    tex.width * (upgraded ? .984f : .741f), tex.height * (upgraded ? .90f : .785f))
+                : new Rect(0f, 0f, split, tex.height);
+            var pivot = head ? new Vector2(.5f, .5f) : new Vector2(tex.width * .5f / split, .5f);
+            var part = Sprite.Create(tex, area, pivot, whole.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            part.name = key;
+            _spriteResourceCache.Add(key, part);
+            return part;
+        }
+
+        private SpriteRenderer _salvageLarvaRenderer;
+        private bool _showingLarvaIntake;
+
+        private void BuildSalvageLarvaView()
+        {
+            var item = new GameObject("Salvage Larva");
+            _arenaObjects.Add(item);
+            _salvageLarvaRenderer = item.AddComponent<SpriteRenderer>();
+            _salvageLarvaRenderer.sprite = Resources.Load<Sprite>("Visuals/Characters/Salvage/tangerine");
+            _salvageLarvaRenderer.sortingOrder = 18;
+            _salvageLarvaRenderer.enabled = false;
+            _showingLarvaIntake = false;
+            _simulation.LarvaEaten += (from, to) => StartCoroutine(ShowLarvaIntake(from, to));
+        }
+
+        private IEnumerator ShowLarvaIntake(Vector2 from, Vector2 to)
+        {
+            _showingLarvaIntake = true;
+            for (var elapsed = 0f; elapsed < 0.18f; elapsed += Time.deltaTime)
+            {
+                var fraction = elapsed / 0.18f;
+                _salvageLarvaRenderer.transform.position = Vector2.Lerp(from, to, fraction);
+                _salvageLarvaRenderer.transform.localScale = Vector3.one * (1f - fraction);
+                yield return null;
+            }
+            _salvageLarvaRenderer.transform.localScale = Vector3.one;
+            _salvageLarvaRenderer.enabled = false;
+            _showingLarvaIntake = false;
+            SpawnImpactFlash(to, new Color(1f, 0.48f, 0.13f, 0.85f), 0.5f);
         }
 
         private void RefreshUnitViews()
         {
-            var freezeOverlay = LoadCenteredTextureSprite(FreezeOverlayResourcePath, "Freeze Overlay Ice 01");
-            var poisonOverlay = LoadCenteredTextureSprite(PoisonOverlayResourcePath, "Poison Overlay Toxic 01");
-            var lavaOverlay = LoadCenteredTextureSprite(LavaOverlayResourcePath, "Lava Overlay 01");
-            var electroOverlayFrames = LoadElectroOverlayFrames();
+            if (_salvageLarvaRenderer != null && !_showingLarvaIntake)
+            {
+                var position = _simulation?.SalvageLarva;
+                _salvageLarvaRenderer.enabled = position.HasValue;
+                if (position.HasValue) _salvageLarvaRenderer.transform.position = position.Value;
+            }
             foreach (var presenter in _unitPresenters)
             {
                 var isJumping = _unitMotors.TryGetValue(presenter.State.UnitId, out var motor)
                     && (motor.IsJumping || motor.IsHovering);
                 var jumpTrailScale = isJumping ? motor.JumpTrailScale : 0f;
-                presenter.Refresh(presenter.State.UnitId == _battleState.Turn.ActiveUnitId, isJumping, jumpTrailScale);
-                presenter.View.SetFreezeOverlay(freezeOverlay,
-                    _simulation.IsUnitFrozen(presenter.State.UnitId) || _simulation.IsUnitChilled(presenter.State.UnitId));
-                presenter.View.SetPoisonOverlay(poisonOverlay, _simulation.IsUnitPoisoned(presenter.State.UnitId));
-                presenter.View.SetLavaOverlay(lavaOverlay, _simulation.IsUnitLavaBurning(presenter.State.UnitId));
-                presenter.View.SetElectroOverlay(electroOverlayFrames, _simulation.IsUnitElectrified(presenter.State.UnitId));
+                presenter.View.SetAirborne(motor != null && !presenter.State.IsDefeated && (isJumping || !motor.IsStable));
+                presenter.View.SetBackflip(motor != null && motor.IsJumping && !presenter.State.IsDefeated
+                    ? motor.BackflipStartFacing : 0, motor?.JumpProgress ?? 0f);
+                presenter.Refresh(presenter.State.UnitId == _battleState.Turn.ActiveUnitId, isJumping, jumpTrailScale,
+                    isGrounded: motor != null && motor.IsStable);
+                presenter.View.SetBattleFooting(motor != null && motor.IsStable && !isJumping && !presenter.State.IsDefeated,
+                    motor != null ? motor.Position.y - motor.Profile.HalfHeight : 0f);
+                if (presenter.View.HasTracks && motor != null)
+                {
+                    var profile = motor.Profile;
+                    var centre = motor.Position;
+                    var feet = centre.y - profile.HalfHeight;
+                    var span = profile.HalfWidth;
+                    var angle = 0f;
+                    var offset = 0f;
+                    // Sample both ends of the tread on the same destructible grid as the motor.
+                    if (motor.IsStable
+                        && _battleTerrain.Grid.TryFindSurfaceBelow(centre.x - span, feet + profile.WalkStepHeight, profile.WalkStepHeight * 2f, out var left)
+                        && _battleTerrain.Grid.TryFindSurfaceBelow(centre.x + span, feet + profile.WalkStepHeight, profile.WalkStepHeight * 2f, out var right))
+                    {
+                        angle = Mathf.Atan2(right - left, 2f * span) * Mathf.Rad2Deg;
+                        offset = (left + right) * 0.5f - feet;
+                    }
+                    presenter.View.SetTrackFooting(angle, offset, profile.HalfHeight);
+                }
+                presenter.View.SetFrost(!presenter.State.IsDefeated && _simulation.IsUnitChilled(presenter.State.UnitId),
+                    !presenter.State.IsDefeated && _simulation.IsUnitFrozen(presenter.State.UnitId));
+                presenter.View.SetExposure(!presenter.State.IsDefeated && _simulation.IsUnitPoisoned(presenter.State.UnitId),
+                    !presenter.State.IsDefeated && _simulation.HasElectricalContactVisual(presenter.State.UnitId));
                 presenter.SetRepairJammerActive(_simulation.IsUnitRepairJammed(presenter.State.UnitId));
                 presenter.SetVirusActive(_simulation.IsUnitInfected(presenter.State.UnitId));
-                presenter.SetSelfDestructActive(_simulation.IsUnitSelfDestructing(presenter.State.UnitId));
+                var selected = presenter.State.TeamId == BattleTeamId.Player && _playerWeaponSelected
+                    ? _inventory?.Selected?.WeaponId : null;
+                var active = presenter.State.UnitId == _battleState.Turn.ActiveUnitId && !presenter.State.IsDefeated;
+                var armed = _simulation.IsUnitSelfDestructing(presenter.State.UnitId);
+                var belt = active && selected == "weapon.self-destruct" || armed;
+                var flame = active && (selected == "weapon.fire-gun" || _simulation.IsPlayerEmittingFireStream)
+                    && presenter.State.TeamId == BattleTeamId.Player;
+                var boost = active && (_simulation.HasPlayerBoost || selected == "weapon.boost");
+                presenter.View.SetWeaponWearables(
+                    flame ? LoadWeaponIconSprite("fire_gun_pack") : boost ? LoadWeaponIconSprite("boost_turbine") : null,
+                    belt ? LoadWeaponIconSprite("self_destruct_front") : null, flame,
+                    boost && _simulation.HasPlayerBoost
+                        ? LoadCenteredTextureSprite(RocketTrailResourcePath, "Rocket Exhaust Trail") : null,
+                    boost && !flame ? LoadWeaponIconSprite("boost_control") : null);
+                presenter.SetSelfDestructActive(armed);
             }
-        }
-
-        private Sprite[] LoadElectroOverlayFrames()
-        {
-            if (_electroOverlayFrames != null)
-            {
-                return _electroOverlayFrames;
-            }
-
-            _electroOverlayFrames = new Sprite[ElectroOverlayResourcePaths.Length];
-            for (var index = 0; index < ElectroOverlayResourcePaths.Length; index++)
-            {
-                _electroOverlayFrames[index] = LoadCenteredTextureSprite(
-                    ElectroOverlayResourcePaths[index],
-                    $"Electro Overlay {index + 1}");
-            }
-
-            return _electroOverlayFrames;
         }
 
         private BattleUnitPresenter GetActivePresenter()
@@ -282,6 +420,11 @@ namespace Game.Gameplay.Battle.Assembly
 
         private BattleUnitPresenter GetPresenter(BattleTeamId teamId)
         {
+            if (_battleState?.Turn.ActiveTeam == teamId)
+            {
+                var active = _unitPresenters.FirstOrDefault(presenter => presenter.State.UnitId == _battleState.Turn.ActiveUnitId);
+                if (active != null) return active;
+            }
             return _unitPresenters.FirstOrDefault(presenter => presenter.State.TeamId == teamId && !presenter.State.IsDefeated);
         }
 
@@ -292,10 +435,30 @@ namespace Game.Gameplay.Battle.Assembly
                 return null;
             }
 
-            var resourcePath = teamId == BattleTeamId.Player
+            var resourcePath = UsesPlayerArt(teamId)
                 ? _visualTheme.PlayerSkinResourcePath
                 : _visualTheme.OpponentSkinResourcePath;
             return LoadSpriteResource(resourcePath);
+        }
+
+        private string GetSigmaFighterSkin(BattleTeamId teamId)
+        {
+            if (teamId != BattleTeamId.Opponent) return null;
+            if (_weaponAuditRange) return "sigma/scout";
+
+            var mode = GameSessionContext.SelectedBattleMode;
+            if (mode != BattleMode.Raid
+                && (mode != BattleMode.Story || string.IsNullOrEmpty(GameSessionContext.SelectedMissionId)))
+            {
+                return null;
+            }
+
+            return GameSessionContext.SelectedAiDifficulty switch
+            {
+                0 => "sigma/scout",
+                2 => "sigma/heavy",
+                _ => "sigma/assault"
+            };
         }
 
         private GameObject GetUnitRigPrefab(BattleTeamId teamId)
@@ -305,7 +468,11 @@ namespace Game.Gameplay.Battle.Assembly
                 return null;
             }
 
-            var resourcePath = teamId == BattleTeamId.Player
+            var mode = GameSessionContext.SelectedBattleMode;
+            if (teamId == BattleTeamId.Opponent && mode == BattleMode.Bosses && !string.IsNullOrEmpty(GameSessionContext.BossDroidRig))
+                return Resources.Load<GameObject>(GameSessionContext.BossDroidRig);
+
+            var resourcePath = UsesPlayerArt(teamId)
                 ? _visualTheme.PlayerRigResourcePath
                 : _visualTheme.OpponentRigResourcePath;
             if (string.IsNullOrWhiteSpace(resourcePath))
@@ -314,6 +481,13 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             return Resources.Load<GameObject>(resourcePath);
+        }
+
+        private static bool UsesPlayerArt(BattleTeamId teamId)
+        {
+            return teamId == BattleTeamId.Player
+                || GameSessionContext.SelectedBattleMode == BattleMode.Pvp
+                && GameSessionContext.SelectedPvpOpponent is { IsBotBackfill: false };
         }
 
         private Sprite LoadSpriteResource(string resourcePath)

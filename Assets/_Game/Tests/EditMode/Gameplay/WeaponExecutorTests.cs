@@ -55,7 +55,7 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void TitaniumDisc_StartsWithTwoTerrainRicochets()
+        public void Shuriken_SpawnsOneProjectileWithoutTerrainRicochets()
         {
             var weapon = Weapon("weapon.titanium-disc", 1);
             var spawner = new RecordingSpawner();
@@ -63,7 +63,7 @@ namespace Game.Tests.EditMode.Gameplay
             new ProjectileWeaponEffect().Fire(Context(weapon, spawner));
 
             Assert.That(spawner.SpawnCount, Is.EqualTo(1));
-            Assert.That(spawner.LastRequest.Definition.TerrainBounceLimit, Is.EqualTo(2));
+            Assert.That(spawner.LastRequest.Definition.TerrainBounceLimit, Is.Zero);
         }
 
         [Test]

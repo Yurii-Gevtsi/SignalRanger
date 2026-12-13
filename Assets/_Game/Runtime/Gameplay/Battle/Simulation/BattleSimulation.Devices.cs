@@ -13,11 +13,158 @@ namespace Game.Gameplay.Battle.Simulation
 {
     public sealed partial class BattleSimulation
     {
-        public void ConfigureTitaniumBarrier(Texture2D texture, float referenceCameraSize)
+        private const float HunterCageHalfSide = 1.5f;
+        private static readonly Vector2[] HunterCageCorners =
+        {
+            new(-1f, -1f), new(1f, -1f), new(1f, 1f), new(-1f, 1f)
+        };
+        private readonly HashSet<string> _laserRecoilUnits = new();
+        private string _hunterCageOwnerId;
+        private Vector2 _hunterCageCentre;
+        private bool _hunterCageWaitingForLanding;
+
+        public void EnableHunterCage(string ownerUnitId)
+        {
+            _hunterCageOwnerId = ownerUnitId;
+            RefreshHunterCage();
+        }
+
+        private void RefreshHunterCage()
+        {
+            _hunterCageWaitingForLanding = false;
+            if (string.IsNullOrEmpty(_hunterCageOwnerId) || Result.IsFinished
+                || _state.Turn.ActiveTeam != BattleTeamId.Player
+                || !_weaponsById.TryGetValue(LaserFenceWeaponId, out var weapon))
+            {
+                return;
+            }
+
+            var hunter = _state.GetUnit(_hunterCageOwnerId);
+            var player = GetActiveUnitOrNull();
+            if (hunter == null || hunter.IsDefeated || player == null || player.IsDefeated)
+            {
+                return;
+            }
+
+            // Turn handover can happen as the last projectile hits. Let that
+            // knockback settle before building a cage the player can act in.
+            if (_motors.TryGetValue(player.UnitId, out var motor) && !motor.IsStable)
+            {
+                _hunterCageWaitingForLanding = true;
+                return;
+            }
+
+            var offset = player.Position - _hunterCageCentre;
+            if (Mathf.Abs(offset.x) + _settings.UnitCollisionHalfWidth < HunterCageHalfSide
+                && Mathf.Abs(offset.y) + ArchetypeFor(player.TeamId).BodyHeight * 0.5f < HunterCageHalfSide
+                && IsHunterCageIntact())
+            {
+                return;
+            }
+
+            RemoveHunterCage();
+            _hunterCageCentre = player.Position;
+            for (var i = 0; i < HunterCageCorners.Length; i++)
+            {
+                var point = _hunterCageCentre + HunterCageHalfSide * HunterCageCorners[i];
+                var node = new ActiveLaserFenceNode(++_nextProjectileId, hunter.UnitId, hunter.TeamId, weapon, point, i);
+                _activeLaserFenceNodes.Add(node);
+                LaserFenceNodeDeployed?.Invoke(node.ToDeployEvent());
+            }
+        }
+
+        private void RemoveHunterCage()
+        {
+            for (var i = _activeLaserFenceNodes.Count - 1; i >= 0; i--)
+            {
+                if (_activeLaserFenceNodes[i].CageCorner >= 0)
+                {
+                    RemoveLaserFenceNodeAt(i);
+                }
+            }
+        }
+
+        private bool IsHunterCageIntact()
+        {
+            var count = 0;
+            foreach (var node in _activeLaserFenceNodes)
+            {
+                if (node.CageCorner < 0)
+                {
+                    continue;
+                }
+
+                foreach (var link in _spentLaserFenceLinks)
+                {
+                    if ((int)(link & 0xFFFFFFFF) == node.Id || (int)(link >> 32) == node.Id)
+                    {
+                        return false;
+                    }
+                }
+
+                count++;
+            }
+
+            return count == HunterCageCorners.Length;
+        }
+
+        private bool TryTriggerHunterCageHullContact()
+        {
+            foreach (var node in _activeLaserFenceNodes)
+            {
+                if (node.CageCorner < 0)
+                {
+                    continue;
+                }
+
+                foreach (var unit in _state.GetTeam(BattleTeamId.Player).Units)
+                {
+                    if (!unit.IsDefeated && !_laserRecoilUnits.Contains(unit.UnitId) && IsUnitBodyCrossingLaserFenceLink(unit, node.Position, node.Position))
+                    {
+                        DetonateLaserContact(unit, node, node.Position);
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private void DetonateLaserContact(BattleUnitState unit, ActiveLaserFenceNode node, Vector2 point)
+        {
+            if (node.CageCorner >= 0)
+                RemoveHunterCage();
+            var weapon = node.Weapon;
+            var impact = new ProjectileImpact(
+                $"projectile.{weapon.WeaponId}", node.OwnerUnitId, point, Vector2.zero,
+                weapon.Damage, weapon.ImpactRadius, knockbackMultiplier: 0f);
+            ProjectileExploded?.Invoke(node.Id, impact);
+            if (_motors.TryGetValue(unit.UnitId, out var motor))
+            {
+                var away = unit.Position.x - point.x;
+                var direction = Mathf.Abs(away) > 0.01f ? Mathf.Sign(away) : -unit.FacingDirectionX;
+                motor.AddImpulse(new Vector2(direction * 1.15f, 2.1f));
+                _laserRecoilUnits.Add(unit.UnitId);
+            }
+            ApplyDamage(unit, weapon.Damage, weapon.WeaponId, node.TeamId);
+            ImpactResolved?.Invoke(new ImpactResolvedEvent(point, weapon, false));
+
+            Result = BattleResultEvaluator.Evaluate(_state);
+            if (Result.IsFinished)
+            {
+                BattleFinished?.Invoke(Result, BattleFinishReason.ProjectileImpactResolved);
+            }
+            else if (unit.UnitId == _state.Turn.ActiveUnitId)
+            {
+                AdvanceTurnNow(TurnAdvanceReason.LaserFenceTriggered);
+            }
+        }
+
+        public void ConfigureTitaniumBarrier(Texture2D texture)
         {
             _titaniumBarrierTexture = texture;
             TitaniumBarrierBaseSize = texture != null
-                ? TitaniumBarrierRules.BaseSize(referenceCameraSize, (float)texture.width / texture.height)
+                ? TitaniumBarrierRules.Size(1f)
                 : Vector2.zero;
         }
 
@@ -31,6 +178,18 @@ namespace Game.Gameplay.Battle.Simulation
 
         private void StepLaserFenceLinks()
         {
+            if (_laserRecoilUnits.Count > 0)
+                _laserRecoilUnits.RemoveWhere(id => !_motors.TryGetValue(id, out var motor) || motor.IsStable);
+            if (_hunterCageWaitingForLanding)
+            {
+                RefreshHunterCage();
+            }
+
+            if (!Result.IsFinished && !_hunterCageWaitingForLanding && TryTriggerHunterCageHullContact())
+            {
+                return;
+            }
+
             foreach (var node in _activeLaserFenceNodes)
             {
                 if (node.FallPending && !node.IsCarried)
@@ -54,12 +213,7 @@ namespace Game.Gameplay.Battle.Simulation
             for (var index = 0; index < _activeLaserFenceNodes.Count; index++)
             {
                 var node = _activeLaserFenceNodes[index];
-                deployedNodes.Add(new LaserFenceNodeDeployedEvent(
-                    node.Id,
-                    node.OwnerUnitId,
-                    node.Position,
-                    node.Weapon,
-                    node.TeamId));
+                deployedNodes.Add(node.ToDeployEvent());
             }
 
             var links = LaserFenceLinkResolver.Resolve(deployedNodes, GetLaserFenceLinkRange);
@@ -70,7 +224,8 @@ namespace Game.Gameplay.Battle.Simulation
                 var linkId = GetLaserFenceLinkId(link.FirstNodeId, link.SecondNodeId);
                 if (_spentLaserFenceLinks.Contains(linkId)
                     || !TryGetLaserFenceNode(link.FirstNodeId, out var firstNode)
-                    || !TryGetLaserFenceNode(link.SecondNodeId, out var secondNode))
+                    || !TryGetLaserFenceNode(link.SecondNodeId, out var secondNode)
+                    || firstNode.CageCorner >= 0 && _hunterCageWaitingForLanding)
                 {
                     continue;
                 }
@@ -86,20 +241,19 @@ namespace Game.Gameplay.Battle.Simulation
                     for (var unitIndex = 0; unitIndex < team.Units.Count; unitIndex++)
                     {
                         var unit = team.Units[unitIndex];
-                        if (unit.IsDefeated
+                        if (unit.IsDefeated || _laserRecoilUnits.Contains(unit.UnitId)
                             || !IsUnitBodyCrossingLaserFenceLink(unit, firstNode.Position, secondNode.Position))
                         {
                             continue;
                         }
 
-                        _spentLaserFenceLinks.Add(linkId);
-                        LaserFenceLinkSpent?.Invoke(link.FirstNodeId, link.SecondNodeId);
-                        ApplyDamage(unit, firstNode.Weapon.Damage, LaserFenceWeaponId, firstNode.TeamId);
-                        if (unit.UnitId == _state.Turn.ActiveUnitId)
+                        var contact = ClosestPointOnLaserFenceLink(unit.Position, firstNode.Position, secondNode.Position);
+                        if (firstNode.CageCorner < 0)
                         {
-                            AdvanceTurnNow(TurnAdvanceReason.LaserFenceTriggered);
+                            _spentLaserFenceLinks.Add(linkId);
+                            LaserFenceLinkSpent?.Invoke(link.FirstNodeId, link.SecondNodeId);
                         }
-
+                        DetonateLaserContact(unit, firstNode, contact);
                         return;
                     }
                 }
@@ -142,7 +296,7 @@ namespace Game.Gameplay.Battle.Simulation
         /// </summary>
         private bool IsUnitBodyCrossingLaserFenceLink(BattleUnitState unit, Vector2 first, Vector2 second)
         {
-            var halfWidth = _settings.UnitCollisionHalfWidth + LaserFenceBodyMargin;
+            var halfWidth = _settings.UnitCollisionHalfWidth * ArchetypeFor(unit.TeamId).BodyWidthScale + LaserFenceBodyMargin;
             var halfHeight = ArchetypeFor(unit.TeamId).BodyHeight * 0.5f + LaserFenceBodyMargin;
             var length = Vector2.Distance(first, second);
             var samples = Mathf.Max(2, Mathf.CeilToInt(length / 0.05f));
@@ -160,16 +314,21 @@ namespace Game.Gameplay.Battle.Simulation
 
         private static bool IsPointWithinLaserFenceLink(Vector2 point, Vector2 first, Vector2 second)
         {
+            var nearestPoint = ClosestPointOnLaserFenceLink(point, first, second);
+            return (point - nearestPoint).sqrMagnitude <= LaserFenceContactRadius * LaserFenceContactRadius;
+        }
+
+        private static Vector2 ClosestPointOnLaserFenceLink(Vector2 point, Vector2 first, Vector2 second)
+        {
             var link = second - first;
             var linkLengthSquared = link.sqrMagnitude;
             if (linkLengthSquared <= 0.0001f)
             {
-                return (point - first).sqrMagnitude <= LaserFenceContactRadius * LaserFenceContactRadius;
+                return first;
             }
 
             var projection = Mathf.Clamp01(Vector2.Dot(point - first, link) / linkLengthSquared);
-            var nearestPoint = first + link * projection;
-            return (point - nearestPoint).sqrMagnitude <= LaserFenceContactRadius * LaserFenceContactRadius;
+            return first + link * projection;
         }
 
         private bool CanContinueMineDeploymentThisTurn()
@@ -189,9 +348,9 @@ namespace Game.Gameplay.Battle.Simulation
             return inventory.GetRemainingAmmo(mineWeapon) > 0;
         }
 
-        private bool CanContinueLaserFenceDeploymentThisTurn()
+        internal bool CanContinueLaserFenceDeploymentThisTurn()
         {
-            if (_laserFenceNodesDeployedThisTurn >= MaxLaserFenceNodesPerTurn
+            if (!_weaponAuditRange && _laserFenceNodesDeployedThisTurn >= MaxLaserFenceNodesPerTurn
                 || !_weaponsById.TryGetValue(LaserFenceWeaponId, out var laserFence))
             {
                 return false;
@@ -336,7 +495,7 @@ namespace Game.Gameplay.Battle.Simulation
             WeaponDefinition weapon,
             AimState aim)
         {
-            if (_laserFenceNodesDeployedThisTurn >= MaxLaserFenceNodesPerTurn)
+            if (!_weaponAuditRange && _laserFenceNodesDeployedThisTurn >= MaxLaserFenceNodesPerTurn)
             {
                 return new BattleFireResult(BattleFireOutcome.Blocked, unit.TeamId, weapon);
             }
@@ -409,16 +568,7 @@ namespace Game.Gameplay.Battle.Simulation
 
             var facing = unit.FacingDirectionX >= 0 ? 1f : -1f;
             var origin = unit.Position + new Vector2(facing * 0.42f, 0.52f);
-            var deployPoint = ResolveGroundDeployPoint(
-                unit.Position + new Vector2(facing * C4DeployDistance, 0.08f),
-                unit.TeamId);
-            // In an enclosed pocket the surface scan starts above the roof and
-            // "teleports" the charge on top of it. Keep it at the unit's feet.
-            var feetY = unit.Position.y - ArchetypeFor(unit.TeamId).BodyHeight * 0.5f;
-            if (deployPoint.y > feetY + 0.6f)
-            {
-                deployPoint = new Vector2(unit.Position.x + facing * 0.3f, feetY + 0.06f);
-            }
+            var deployPoint = ChargePlacement(unit, unit.Position, unit.FacingDirectionX);
             var evolution = ResolveEvolutionFor(unit.TeamId, weapon);
             var evolvedWeapon = CreateC4EvolutionWeapon(weapon, evolution, ResolveModifiersFor(unit.TeamId, weapon));
             var charge = new ActiveCharge(
@@ -706,26 +856,43 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             var nextX = spider.Position.x + spider.CrawlDirection * SpiderCrawlSpeed * deltaTime;
-            var scanTop = spider.Position.y + SpiderClimbHeight;
-            var hitsWall = _terrain != null && _terrain.Grid.IsSolidWorld(new Vector2(nextX, scanTop));
-            var groundedPosition = Vector2.zero;
-            // The crawler stands on its whole body, so a crack narrower than it is bridged instead of swallowing it.
-            var hasGround = !hitsWall && _terrain != null
-                && TryFindSpiderFooting(nextX, scanTop, out var surfaceY)
-                && (groundedPosition = new Vector2(nextX, surfaceY + 0.04f)).x == nextX;
-            if (!hasGround)
+            spider.TimeToHop -= deltaTime;
+            if (!spider.Airborne && spider.TimeToHop <= 0f)
             {
-                // A wall that is too tall, a drop that is too deep or the map edge: the crawler blows up
-                // at the point where it can go no further.
-                spider.MoveTo(hitsWall ? spider.Position : new Vector2(nextX, spider.Position.y));
-                spider.Triggered = true;
-                spider.TriggerTimeRemaining = 0f;
-                GroundObjectRepositioned?.Invoke(new GroundObjectRepositionedEvent(spider.Id, spider.Position));
-                MineTriggered?.Invoke(spider.Id);
-                return;
+                spider.Airborne = true;
+                spider.VerticalSpeed = SpiderHopSpeed;
+                spider.TimeToHop = SpiderHopInterval;
             }
 
-            spider.MoveTo(groundedPosition);
+            var nextY = spider.Position.y;
+            if (spider.Airborne)
+            {
+                nextY += (spider.VerticalSpeed - .5f * SpiderHopGravity * deltaTime) * deltaTime;
+                spider.VerticalSpeed -= SpiderHopGravity * deltaTime;
+            }
+            var scanTop = Mathf.Max(nextY, spider.Position.y) + SpiderClimbHeight;
+            var wall = _terrain != null && _terrain.Grid.IsSolidWorld(new Vector2(nextX, scanTop));
+            if (wall) nextX = spider.Position.x;
+            if (_terrain != null && TryFindSpiderFooting(nextX, scanTop, out var floor))
+            {
+                var standingY = floor + .04f;
+                if (!spider.Airborne || nextY <= standingY && spider.VerticalSpeed <= 0f)
+                {
+                    nextY = standingY;
+                    spider.Airborne = false;
+                }
+                else if (nextY < standingY)
+                {
+                    // Keep climbing the arc beside the ledge until the body clears it.
+                    nextX = spider.Position.x;
+                }
+            }
+            else if (!spider.Airborne || nextY < _settings.FallDeathY)
+            {
+                spider.SearchTimeRemaining = 0f;
+            }
+
+            spider.MoveTo(new Vector2(nextX, nextY));
             GroundObjectRepositioned?.Invoke(new GroundObjectRepositionedEvent(spider.Id, spider.Position));
             if (spider.SearchTimeRemaining <= 0f)
             {
@@ -869,7 +1036,7 @@ namespace Game.Gameplay.Battle.Simulation
             var scale = ResolveTitaniumBarrierScale(placement.Power, unit.TeamId);
             var angle = Mathf.Atan2(placement.Direction.y, placement.Direction.x) * Mathf.Rad2Deg;
             var surface = new PlacedTerrainSpriteSurface(_titaniumBarrierTexture, placement.Origin,
-                TitaniumBarrierBaseSize * scale, angle);
+                TitaniumBarrierRules.Size(scale), angle);
             if (!CanPlaceTitaniumBarrier(surface))
             {
                 surface.Dispose();
@@ -1097,21 +1264,9 @@ namespace Game.Gameplay.Battle.Simulation
                 weapon,
                 point + Vector2.up * 0.04f);
             _activeLaserFenceNodes.Add(node);
-            LaserFenceNodeDeployed?.Invoke(new LaserFenceNodeDeployedEvent(
-                node.Id,
-                node.OwnerUnitId,
-                node.Position,
-                node.Weapon,
-                node.TeamId));
+            LaserFenceNodeDeployed?.Invoke(node.ToDeployEvent());
             ImpactResolved?.Invoke(new ImpactResolvedEvent(point, weapon, false));
             UnitsMoved?.Invoke();
-
-            if (teamId == BattleTeamId.Opponent
-                && _state.Turn.ActiveUnitId == projectile.OwnerUnitId
-                && !_state.Turn.ActionSpent)
-            {
-                CompleteInstantAction();
-            }
         }
 
         private bool IsMineTriggerTargetInside(ActiveMine mine)
@@ -1154,7 +1309,8 @@ namespace Game.Gameplay.Battle.Simulation
                 {
                     if (unit != null
                         && !unit.IsDefeated
-                        && Vector2.Distance(unit.Position, mine.Position) <= ResolveMineTriggerRange(mine))
+                        && Vector2.Distance(unit.Position, mine.Position) <= ResolveMineTriggerRange(mine)
+                        && (!mine.IsArenaMine || !_terrain.Grid.Raycast(mine.Position, unit.Position, out _)))
                     {
                         target = unit;
                         return true;
@@ -1203,6 +1359,7 @@ namespace Game.Gameplay.Battle.Simulation
             int projectileIndex, SimProjectile projectile, WeaponDefinition weapon,
             ActiveGrounder grounder, Vector2 contactPoint)
         {
+            GrounderIntercepted?.Invoke(grounder.Id);
             var projectileId = projectile.Definition.ProjectileId;
             if (projectileId == MineDeployProjectileId)
             {
@@ -1221,6 +1378,15 @@ namespace Game.Gameplay.Battle.Simulation
                 DamageGrounder(grounder, 1);
                 projectile.MoveTo(contactPoint);
                 DiscardProjectile(projectileIndex, projectile);
+                return;
+            }
+
+            // Pellets have a direct payload and never deal radial impact damage.
+            if (weapon?.WeaponId is IonShotgunWeaponId or TitaniumDiscWeaponId)
+            {
+                DamageGrounder(grounder, ResolveOutgoingDamage(projectile.OwnerUnitId, projectile.Definition.Damage));
+                projectile.MoveTo(contactPoint);
+                ConcludeProjectileShot(projectileIndex, projectile);
                 return;
             }
 
@@ -1560,7 +1726,8 @@ namespace Game.Gameplay.Battle.Simulation
                 bool alliesImmuneToExplosion,
                 bool isSpider = false,
                 int crawlDirection = 1,
-                bool isGuardian = false)
+                bool isGuardian = false,
+                bool isArenaMine = false)
             {
                 Id = id;
                 OwnerUnitId = ownerUnitId;
@@ -1571,6 +1738,7 @@ namespace Game.Gameplay.Battle.Simulation
                 AlliesImmuneToExplosion = alliesImmuneToExplosion;
                 IsSpider = isSpider;
                 IsGuardian = isGuardian;
+                IsArenaMine = isArenaMine;
                 CrawlDirection = crawlDirection >= 0 ? 1 : -1;
                 ArmTimeRemaining = isSpider || isGuardian ? 0f : MineActivationDelaySeconds;
                 SearchTimeRemaining = isSpider ? SpiderSearchDurationSeconds : 0f;
@@ -1585,9 +1753,13 @@ namespace Game.Gameplay.Battle.Simulation
             public bool AlliesImmuneToExplosion { get; }
             public bool IsSpider { get; }
             public bool IsGuardian { get; }
+            public bool IsArenaMine { get; }
             public int CrawlDirection { get; }
             public float ArmTimeRemaining { get; set; }
             public float SearchTimeRemaining { get; set; }
+            public float TimeToHop { get; set; } = SpiderHopInterval;
+            public float VerticalSpeed { get; set; }
+            public bool Airborne { get; set; }
             public bool Triggered { get; set; }
             public float TriggerTimeRemaining { get; set; }
             public string TriggerTargetUnitId { get; set; }
@@ -1608,13 +1780,15 @@ namespace Game.Gameplay.Battle.Simulation
                 string ownerUnitId,
                 BattleTeamId teamId,
                 WeaponDefinition weapon,
-                Vector2 position)
+                Vector2 position,
+                int cageCorner = -1)
             {
                 Id = id;
                 OwnerUnitId = ownerUnitId;
                 TeamId = teamId;
                 Weapon = weapon;
                 Position = position;
+                CageCorner = cageCorner;
             }
 
             public int Id { get; }
@@ -1622,6 +1796,7 @@ namespace Game.Gameplay.Battle.Simulation
             public BattleTeamId TeamId { get; }
             public WeaponDefinition Weapon { get; }
             public Vector2 Position { get; private set; }
+            public int CageCorner { get; }
             public bool IsCarried { get; set; }
             public bool FallPending { get; set; }
             public int Health { get; set; } = LaserFenceNodeHealth;
@@ -1630,6 +1805,9 @@ namespace Game.Gameplay.Battle.Simulation
             {
                 Position = position;
             }
+
+            public LaserFenceNodeDeployedEvent ToDeployEvent() =>
+                new(Id, OwnerUnitId, Position, Weapon, TeamId, CageCorner);
         }
 
         private sealed class ActiveCharge

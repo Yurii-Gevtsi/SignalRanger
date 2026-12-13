@@ -34,8 +34,10 @@ function isMeaningfulSourceText(value) {
     return withoutFormatting.length > 2;
 }
 
-function isIntentionalInvariant(key) {
-    return key.startsWith("campaign.planet.")
+function isIntentionalInvariant(key, language) {
+    return (key === "mode.portal" && ["de", "es", "pl", "pt-BR"].includes(language))
+        || (key === "portalLobby.charges" && language === "fr")
+        || key.startsWith("campaign.planet.")
         || key.startsWith("content.arena.")
         || key.startsWith("content.weaponEvolutionName.")
         || key === "content.opponent.sigma"
@@ -74,13 +76,13 @@ for (const language of languages) {
         .map(([key]) => `${language}:${key}`));
     if (language !== "en") {
         const invariant = Object.entries(entries)
-            .filter(([key, value]) => value === base[key] && isIntentionalInvariant(key))
+            .filter(([key, value]) => value === base[key] && isIntentionalInvariant(key, language))
             .map(([key]) => key);
         report.invariant[language] = invariant;
         report.sameAsBase[language] = Object.entries(entries)
             .filter(([key, value]) => value === base[key] && /[A-Za-z]/.test(value)
                 && isMeaningfulSourceText(value) && !key.startsWith("meta.")
-                && !isIntentionalInvariant(key))
+                && !isIntentionalInvariant(key, language))
             .map(([key]) => key);
     }
 }

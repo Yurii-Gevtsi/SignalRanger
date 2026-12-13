@@ -49,12 +49,18 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             ClearArenaRuntime();
+            _lastClockTurn = 0;
             _opponentRingOut = false;
             _playerWeaponSelected = false;
             _cameraPanActive = false;
 
             _arenaIndex = ResolveArenaIndex(arenaIndex, arenaId);
             _currentArena = _arenas[_arenaIndex];
+            if (!string.IsNullOrEmpty(arenaId) && _currentArena.ArenaId != arenaId)
+            {
+                // Explicit encounters can own an arena outside the ordinary rotation.
+                _currentArena = Resources.Load<ArenaDefinition>("BattleArenas/" + arenaId) ?? _currentArena;
+            }
             _visualTheme = BattleVisualThemeLibrary.ForArena(_currentArena);
             _backgroundWorldOffset = _visualTheme?.WorldOffset ?? Vector2.zero;
             _arenaWorldOffset = _visualTheme?.ArenaContentOffset ?? _backgroundWorldOffset;
@@ -67,6 +73,9 @@ namespace Game.Gameplay.Battle.Assembly
             BuildWorld(_currentArena);
             BuildBattleState(_currentArena);
             BuildUnits();
+            var flybys = ArenaFlybys.Attach(transform, _camera, _currentArena.ArenaId,
+                () => _battleState.GetTeam(BattleTeamId.Player).Units[0].Position);
+            if (flybys != null) _arenaObjects.Add(flybys.gameObject);
             _simulationSettings = CreateSimulationSettings(GetFallDeathY());
 
             _simulation = BattleSimulation.CreatePlayerFirst(
@@ -82,23 +91,31 @@ namespace Game.Gameplay.Battle.Assembly
                 _playerArchetype,
                 _opponentArchetype,
                 _playerProgression,
-                _opponentProgression);
-            _simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"),
-                _currentArena.CameraSize);
+                _opponentProgression,
+                _editorDuelRole == PvpSessionRole.Guest ? BattleTeamId.Opponent : BattleTeamId.Player,
+                humanOpponent: _editorDuelRole.HasValue, weaponAuditRange: _weaponAuditRange,
+                stationaryTarget: _adminTestBattle);
+            _simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"));
             RefreshArsenalHudItems();
             SubscribeToSimulation(_simulation);
+            if (GameSessionContext.IsSalvageEncounter)
+            {
+                _simulation.EnableSalvageLarvae();
+                BuildSalvageLarvaView();
+            }
+            if (GameSessionContext.IsHunterEncounter)
+            {
+                _simulation.EnableHunterCage(_battleState.GetTeam(BattleTeamId.Opponent).Units[0].UnitId);
+            }
+            if (GameSessionContext.IsQuarryMinerEncounter)
+            {
+                _simulation.ConfigureArenaMines(_battleState.GetTeam(BattleTeamId.Opponent).Units[0],
+                    _currentArena.InitialMineSites.Select(TransformArenaPosition),
+                    _currentArena.ReserveMineSites.Select(TransformArenaPosition));
+            }
             SetUpDuelNetworking();
-            ConfigureSupportDrops();
-            _botTurnController = CreateBotTurnController();
-            _impactGuideProbe = _impactGuideEnabled
-                ? new TrajectoryProbe(
-                    _battleTerrain.Grid,
-                    Physics2D.gravity,
-                    SimulationTickSeconds,
-                    BattleSimulation.ProjectileSubStepLength,
-                    GetFallDeathY())
-                : null;
-
+            if (!_weaponAuditRange) ConfigureSupportDrops();
+            _botTurnController = _editorDuelRole.HasValue || _adminTestBattle ? null : CreateBotTurnController();
             _aimState = new AimState(Vector2.zero, Vector2.right, _aimSettings.MinPower, false);
             _resultScreenState = default;
             _arenaReward = BattleArenaReward.None;
@@ -107,9 +124,11 @@ namespace Game.Gameplay.Battle.Assembly
             _aimLine.enabled = false;
             HideTrajectoryPreview();
             _aimHadInput = false;
-            _aimDragActive = false;
+            EndAimDrag();
             _uiWalkInputDirection = 0;
             _keyboardWalkInputDirection = 0;
+            _walkGestureDirection = _publishedWalkDirection = 0;
+            _walkReadyAt = 0f;
             RefreshUnitViews();
             SeedActivityMovementPosition();
             ReportTutorial(BattleTutorialBridge.MissionStart);
@@ -141,6 +160,7 @@ namespace Game.Gameplay.Battle.Assembly
             if (backgroundRenderer != null && _visualTheme != null)
             {
                 backgroundRenderer.color = _visualTheme.ArenaTint;
+                BackdropAmbientMotion.Attach(backgroundRenderer, arena.ArenaId);
             }
             FitStaticBackgroundToCameraFrame(backgroundRenderer);
             var solidLayers = new List<SpriteRenderer>();
@@ -187,7 +207,7 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             var hasKillZone = _visualTheme?.HasKillZone ?? true;
-            var killZoneY = _cameraWorldBounds.yMin + KillZoneBottomInset + _arenaWorldOffset.y + _killZoneOffsetY;
+            var killZoneY = KillZoneSurfaceY;
             if (hasKillZone)
             {
                 AddKillZoneVisual();
@@ -283,17 +303,76 @@ namespace Game.Gameplay.Battle.Assembly
             return bounds;
         }
 
+        // Keep the shuffle across rematches, with independent rotations for the two teams.
+        private static readonly List<Vector2> PlayerSpawnHistory = new();
+        private static readonly List<Vector2> HunterSpawnHistory = new();
+
+        private Vector2 ResolveEncounterSpawn(Vector2 primary, IReadOnlyList<Vector2> alternatives,
+            BattleTeamId team, List<Vector2> history)
+        {
+            if (!GameSessionContext.IsHunterEncounter || alternatives.Count == 0)
+                return ResolveUnitLandingPosition(TransformArenaPosition(primary), team);
+
+            var grid = _battleTerrain.Grid;
+            var profile = CreateMotionProfile(ArchetypeFor(team));
+            var valid = new List<Vector2>();
+            for (var i = -1; i < alternatives.Count; i++)
+            {
+                var top = TransformArenaPosition(i < 0 ? primary : alternatives[i]);
+                if (grid.IsSolidWorld(top) || !grid.TryFindSurfaceBelow(top.x, top.y, 1.8f, out var floor))
+                    continue;
+                var position = new Vector2(top.x, floor + profile.HalfHeight);
+                if (new UnitMotor(grid, profile, position, GetFallDeathY()).IsSafeSpawn())
+                    valid.Add(position);
+            }
+            if (valid.Count == 0)
+                return ResolveUnitLandingPosition(TransformArenaPosition(primary), team);
+
+            var choices = valid.FindAll(position => !history.Contains(position));
+            if (choices.Count == 0)
+            {
+                choices = valid;
+                if (choices.Count > 1)
+                    choices.Remove(history[history.Count - 1]);
+                history.Clear();
+            }
+            var chosen = choices[UnityEngine.Random.Range(0, choices.Count)];
+            history.Add(chosen);
+            return chosen;
+        }
+
         private void BuildBattleState(ArenaDefinition arena)
         {
             _playerArchetype = PrototypeArchetypeLibrary.PlayerArchetype;
-            _opponentArchetype = ResolveOpponentArchetype(GameSessionContext.SelectedOpponentArchetypeId, _aiDifficulty);
+            _opponentArchetype = _editorDuelRole.HasValue
+                ? _playerArchetype
+                : ResolveOpponentArchetype(GameSessionContext.SelectedOpponentArchetypeId, _aiDifficulty);
 
-            var playerSpawn = ResolveUnitLandingPosition(TransformArenaPosition(arena.PlayerSpawn), BattleTeamId.Player);
-            var opponentSpawn = ResolveUnitLandingPosition(TransformArenaPosition(arena.OpponentSpawn), BattleTeamId.Opponent);
-            var playerUnit = new BattleUnitState($"player.{_playerArchetype.Id}.01", BattleTeamId.Player, playerSpawn, _playerArchetype.MaxHealth, 1);
-            var opponentUnit = new BattleUnitState($"opponent.{_opponentArchetype.Id}.01", BattleTeamId.Opponent, opponentSpawn, _opponentArchetype.MaxHealth, -1);
+            var guest = _editorDuelRole == PvpSessionRole.Guest;
+            var playerSpawn = !guest && arena.PlayerSpawnBelowAnchor
+                ? ResolveUnitLandingPosition(TransformArenaPosition(arena.PlayerSpawn), BattleTeamId.Player, floorBelowAnchor: true)
+                : ResolveEncounterSpawn(guest ? arena.OpponentSpawn : arena.PlayerSpawn,
+                    arena.PlayerSpawnAlternatives, BattleTeamId.Player, PlayerSpawnHistory);
+            var opponentSpawn = ResolveEncounterSpawn(guest ? arena.PlayerSpawn : arena.OpponentSpawn,
+                arena.OpponentSpawnAlternatives, BattleTeamId.Opponent, HunterSpawnHistory);
+            var playerId = _editorDuelRole.HasValue ? (guest ? "duel.guest" : "duel.host") : $"player.{_playerArchetype.Id}.01";
+            var opponentId = _editorDuelRole.HasValue ? (guest ? "duel.host" : "duel.guest") : $"opponent.{_opponentArchetype.Id}.01";
+            var playerFacing = guest || GameSessionContext.SelectedBattleMode == BattleMode.Bosses ? -1 : 1;
+            if (GameSessionContext.IsHunterEncounter || GameSessionContext.IsQuarryMinerEncounter)
+                playerFacing = opponentSpawn.x < playerSpawn.x ? -1 : 1;
+            var playerUnit = new BattleUnitState(playerId, BattleTeamId.Player, playerSpawn, _playerArchetype.MaxHealth, playerFacing,
+                RoundFighterRig.PlayableId(GameSessionContext.SelectedDroidId), healthOverride: _adminTestBattle ? AdminTestHealth : null);
+            var opponentUnit = new BattleUnitState(opponentId, BattleTeamId.Opponent, opponentSpawn, _opponentArchetype.MaxHealth, -playerFacing,
+                GameSessionContext.SelectedBattleMode == BattleMode.Pvp ? RoundFighterRig.PlayableId(GameSessionContext.SelectedPvpOpponent?.DroidId) : null,
+                healthOverride: _adminTestBattle ? AdminTestHealth : null);
 
-            var playerTeam = new BattleTeamState(BattleTeamId.Player, new[] { playerUnit });
+            if (_weaponAuditRange)
+            {
+                playerUnit.EnableRangeRecovery();
+                opponentUnit.EnableRangeRecovery();
+            }
+
+            var playerTeam = new BattleTeamState(BattleTeamId.Player, _weaponAuditRange ? CreateAuditPlayerSquad(playerUnit) : new[] { playerUnit });
             var opponentTeam = new BattleTeamState(BattleTeamId.Opponent, new[] { opponentUnit });
             _battleState = new BattleState(new[] { playerTeam, opponentTeam }, new TurnState(BattleTeamId.None, string.Empty, 0, false));
         }
@@ -362,7 +441,7 @@ namespace Game.Gameplay.Battle.Assembly
         private static UnitMotionProfile CreateMotionProfile(CharacterArchetype archetype)
         {
             return new UnitMotionProfile(
-                halfWidth: UnitCollisionHalfWidth,
+                halfWidth: UnitCollisionHalfWidth * archetype.BodyWidthScale,
                 halfHeight: archetype.BodyHeight * 0.5f,
                 crawlHeight: UnitCrawlHeight,
                 walkStepHeight: archetype.WalkStepHeight,
@@ -372,6 +451,7 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void ClearArenaRuntime()
         {
+            ClearJumpWindup();
             StopAllCoroutines();
             _battleTerrain?.Dispose();
             _battleTerrain = null;
@@ -380,7 +460,6 @@ namespace Game.Gameplay.Battle.Assembly
             _unitMotors.Clear();
             _simulation = null;
             _botTurnController = null;
-            _impactGuideProbe = null;
             _projectileVisuals.Clear();
             _mineVisuals.Clear();
             _grounderVisuals.Clear();
@@ -392,7 +471,7 @@ namespace Game.Gameplay.Battle.Assembly
             _forceFieldPulseUntil.Clear();
             _laserFenceNodes.Clear();
             _laserFenceLinks.Clear();
-            _firePuddleVisuals.Clear();
+            _surfaceFireVisual = null;
             _resourcePickups.Clear();
             _hasTrackedPlayerPosition = false;
             _activityBattleRecorded = false;
@@ -558,6 +637,16 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
+            if (_visualTheme?.StartAtFullFrame == true)
+            {
+                // Keep the skyline in view and crop excess fog below the arena on wider phones.
+                var scale = Mathf.Max(_cameraPanBounds.width / spriteSize.x, _cameraPanBounds.height / spriteSize.y);
+                renderer.transform.localScale = new Vector3(scale, scale, 1f);
+                renderer.transform.position = new Vector2(_cameraPanBounds.center.x,
+                    _cameraPanBounds.yMax - spriteSize.y * scale * 0.5f) + _backgroundWorldOffset;
+                return;
+            }
+
             renderer.transform.position = new Vector3(
                 _cameraPanBounds.center.x + _backgroundWorldOffset.x,
                 _cameraPanBounds.center.y + _backgroundWorldOffset.y,
@@ -628,18 +717,28 @@ namespace Game.Gameplay.Battle.Assembly
             _arenaObjects.Add(background);
         }
 
+        private float KillZoneSurfaceY
+        {
+            get
+            {
+                var style = _visualTheme?.KillZoneAnimation;
+                var height = _cameraWorldBounds.yMin +
+                    (style?.FrameBottomInset ?? (KillZoneBottomInset + _arenaWorldOffset.y + _killZoneOffsetY));
+                return style == KillZoneAnimation.HazardPulse ? Mathf.Max(height, _cameraPanBounds.yMin + .32f) : height;
+            }
+        }
+
         private void AddKillZoneVisual()
         {
-            var sprite = LoadSpriteResource(KillZoneResourcePath);
-            if (sprite == null || sprite.bounds.size.x <= 0f)
-            {
-                return;
-            }
-
             var visual = new GameObject("Arena Kill Zone");
             _killZoneVisual = visual.transform;
             var renderer = visual.AddComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
+            var animation = _visualTheme?.KillZoneAnimation;
+            var sheet = animation == null ? null : Resources.Load<Texture2D>(animation.ResourcePath);
+            if (sheet != null)
+                visual.AddComponent<AnimatedKillZoneStrip>().Initialize(renderer, sheet, animation);
+            else
+                renderer.sprite = LoadSpriteResource(KillZoneResourcePath);
             renderer.sortingOrder = 45;
             UpdateKillZoneVisual();
             _arenaObjects.Add(visual);
@@ -655,8 +754,18 @@ namespace Game.Gameplay.Battle.Assembly
 
             _killZoneVisual.position = new Vector3(
                 _cameraWorldBounds.center.x,
-                _cameraWorldBounds.yMin + KillZoneBottomInset + _arenaWorldOffset.y + _killZoneOffsetY,
+                KillZoneSurfaceY,
                 0f);
+            if (renderer.drawMode == SpriteDrawMode.Tiled)
+            {
+                // Stretch below the lethal seam using painted depth; atlas gutters are transparent.
+                var height = renderer.sprite.bounds.size.y;
+                var depth = KillZoneSurfaceY - _cameraPanBounds.yMin + .06f;
+                var paintedFraction = _visualTheme.KillZoneAnimation.PaintedDepthFraction;
+                _killZoneVisual.localScale = new Vector3(1f, Mathf.Max(1f, depth / (height * paintedFraction)), 1f);
+                renderer.size = new Vector2(_cameraWorldBounds.width, height);
+                return;
+            }
             _killZoneVisual.localScale = new Vector3(
                 _cameraWorldBounds.width / renderer.sprite.bounds.size.x,
                 KillZoneVisualHeightScale,

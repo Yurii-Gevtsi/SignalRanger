@@ -1,0 +1,1313 @@
+{
+  "sets": [
+    {
+      "id": "centurion",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 16.13,
+          "y": -136.6192,
+          "width": 462.6,
+          "height": 406.9,
+          "bodySprite": "Fits/raccoon/body_helmeted"
+        },
+        {
+          "species": "alien",
+          "x": 53.09,
+          "y": -89.8301,
+          "width": 422.96,
+          "height": 369.97
+        },
+        {
+          "species": "golem",
+          "x": -56.53,
+          "y": -155.9866,
+          "width": 534.34,
+          "height": 449.08
+        },
+        {
+          "species": "robot",
+          "x": -57.52,
+          "y": -157.8273,
+          "width": 529.61,
+          "height": 463.26
+        },
+        {
+          "species": "dragon",
+          "x": 5.61,
+          "y": -98.6035,
+          "width": 442.18,
+          "height": 397.23,
+          "bodySprite": "Fits/dragon/body_helmeted"
+        }
+      ]
+    },
+    {
+      "id": "pharaoh",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 46.25,
+          "y": -26.4092,
+          "width": 454,
+          "height": 358,
+          "bodySprite": "Fits/pharaoh/raccoon/body_helmeted"
+        },
+        {
+          "species": "alien",
+          "x": 34.05,
+          "y": -3.4401,
+          "width": 470,
+          "height": 340
+        },
+        {
+          "species": "golem",
+          "x": 34.03,
+          "y": -46.1366,
+          "width": 456,
+          "height": 360
+        },
+        {
+          "species": "robot",
+          "x": 16.83,
+          "y": -44.2573,
+          "width": 465,
+          "height": 370
+        },
+        {
+          "species": "dragon",
+          "x": 45.19,
+          "y": 8.4865,
+          "width": 402,
+          "height": 327,
+          "bodySprite": "Fits/pharaoh/dragon/body_helmeted"
+        }
+      ]
+    },
+    {
+      "id": "trickster",
+      "showEars": true,
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 101,
+          "y": -158.2592,
+          "width": 402,
+          "height": 349
+        },
+        {
+          "species": "alien",
+          "x": 109,
+          "y": -153.2201,
+          "width": 383,
+          "height": 349
+        },
+        {
+          "species": "golem",
+          "x": 31,
+          "y": -168.1466,
+          "width": 457,
+          "height": 360
+        },
+        {
+          "species": "robot",
+          "x": 10,
+          "y": -159.0973,
+          "width": 472,
+          "height": 352
+        },
+        {
+          "species": "dragon",
+          "x": 82,
+          "y": -106.5935,
+          "width": 367,
+          "height": 333
+        }
+      ]
+    },
+    {
+      "id": "stovepipe",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 109,
+          "y": -179.2592,
+          "width": 368,
+          "height": 320
+        },
+        {
+          "species": "alien",
+          "x": 107,
+          "y": -172.2201,
+          "width": 365,
+          "height": 320
+        },
+        {
+          "species": "golem",
+          "x": 57,
+          "y": -202.1466,
+          "width": 406,
+          "height": 347
+        },
+        {
+          "species": "robot",
+          "x": 47,
+          "y": -205.0973,
+          "width": 414,
+          "height": 343
+        },
+        {
+          "species": "dragon",
+          "x": 125,
+          "y": -139.5935,
+          "width": 335,
+          "height": 303
+        }
+      ]
+    },
+    {
+      "id": "samurai",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 62.79,
+          "y": -95.8592,
+          "width": 438,
+          "height": 417.48
+        },
+        {
+          "species": "alien",
+          "x": 33.12,
+          "y": -124.0901,
+          "width": 485,
+          "height": 441.98
+        },
+        {
+          "species": "golem",
+          "x": 20.75,
+          "y": -147.4066,
+          "width": 479,
+          "height": 464.52
+        },
+        {
+          "species": "robot",
+          "x": 19.62,
+          "y": -127.6873,
+          "width": 465,
+          "height": 455.7
+        },
+        {
+          "species": "dragon",
+          "x": 66.79,
+          "y": -75.7835,
+          "width": 385,
+          "height": 377.3
+        }
+      ]
+    },
+    {
+      "id": "pirate",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 86.75,
+          "y": -110.5492,
+          "width": 355,
+          "height": 262.7
+        },
+        {
+          "species": "alien",
+          "x": 87.85,
+          "y": -126.8401,
+          "width": 373,
+          "height": 276.02
+        },
+        {
+          "species": "golem",
+          "x": 40.6,
+          "y": -135.1966,
+          "width": 388,
+          "height": 287.12
+        },
+        {
+          "species": "robot",
+          "x": 33.55,
+          "y": -138.0673,
+          "width": 399,
+          "height": 295.26
+        },
+        {
+          "species": "dragon",
+          "x": 107.05,
+          "y": -84.5335,
+          "width": 329,
+          "height": 237.46
+        }
+      ]
+    },
+    {
+      "id": "astronaut",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 55.3,
+          "y": -14.0192,
+          "width": 451.0,
+          "height": 360.8
+        },
+        {
+          "species": "alien",
+          "x": 48.98,
+          "y": -8.2401,
+          "width": 448.0,
+          "height": 358.4
+        },
+        {
+          "species": "golem",
+          "x": 32.03,
+          "y": -28.0066,
+          "width": 452.05,
+          "height": 375.71
+        },
+        {
+          "species": "robot",
+          "x": 4.68,
+          "y": -33.2973,
+          "width": 481.0,
+          "height": 384.8
+        },
+        {
+          "species": "dragon",
+          "x": 63.0,
+          "y": 6.8565,
+          "width": 414.0,
+          "height": 317.8
+        }
+      ]
+    },
+    {
+      "id": "caesar",
+      "showEars": true,
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 132.06,
+          "y": -37.5892,
+          "width": 294,
+          "height": 155.82
+        },
+        {
+          "species": "alien",
+          "x": 147.65,
+          "y": -24.5901,
+          "width": 285,
+          "height": 151.05
+        },
+        {
+          "species": "golem",
+          "x": 88.76,
+          "y": -46.6766,
+          "width": 324,
+          "height": 171.72
+        },
+        {
+          "species": "robot",
+          "x": 84.7,
+          "y": -43.2673,
+          "width": 330,
+          "height": 174.9
+        },
+        {
+          "species": "dragon",
+          "x": 132.77,
+          "y": -1.6835,
+          "width": 273,
+          "height": 144.69
+        }
+      ]
+    },
+    {
+      "id": "crusader",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 79.8,
+          "y": 29.0208,
+          "width": 408.0,
+          "height": 352.72
+        },
+        {
+          "species": "alien",
+          "x": 58.18,
+          "y": 11.9199,
+          "width": 429.0,
+          "height": 397.28
+        },
+        {
+          "species": "golem",
+          "x": 35.65,
+          "y": -0.1866,
+          "width": 435.42,
+          "height": 368.33,
+          "bodySprite": "Fits/crusader/golem/body_helmeted"
+        },
+        {
+          "species": "robot",
+          "x": 8.18,
+          "y": -0.9973,
+          "width": 460.0,
+          "height": 393.12
+        },
+        {
+          "species": "dragon",
+          "x": 51.34,
+          "y": 32.8165,
+          "width": 378.0,
+          "height": 317.52
+        }
+      ]
+    },
+    {
+      "id": "wizard",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 72.24,
+          "y": -107.5992,
+          "width": 368,
+          "height": 279.68
+        },
+        {
+          "species": "alien",
+          "x": 75.83,
+          "y": -110.6601,
+          "width": 381,
+          "height": 289.56
+        },
+        {
+          "species": "golem",
+          "x": 24.86,
+          "y": -127.6766,
+          "width": 402,
+          "height": 305.52
+        },
+        {
+          "species": "robot",
+          "x": 15.88,
+          "y": -133.3473,
+          "width": 416,
+          "height": 316.16
+        },
+        {
+          "species": "dragon",
+          "x": 81.62,
+          "y": -48.7435,
+          "width": 334,
+          "height": 253.84
+        }
+      ]
+    },
+    {
+      "id": "cowboy",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 81.12,
+          "y": -93.6892,
+          "width": 372,
+          "height": 252.96
+        },
+        {
+          "species": "alien",
+          "x": 89.96,
+          "y": -93.8801,
+          "width": 376,
+          "height": 255.68
+        },
+        {
+          "species": "golem",
+          "x": 34.76,
+          "y": -108.5366,
+          "width": 406,
+          "height": 276.08
+        },
+        {
+          "species": "robot",
+          "x": 23.5,
+          "y": -120.0773,
+          "width": 425,
+          "height": 289.0
+        },
+        {
+          "species": "dragon",
+          "x": 84.08,
+          "y": -64.6335,
+          "width": 348,
+          "height": 236.64
+        }
+      ]
+    },
+    {
+      "id": "ninja",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": -45.34,
+          "y": -3.1092,
+          "width": 542,
+          "height": 369.9
+        },
+        {
+          "species": "alien",
+          "x": -33.58,
+          "y": -19.7001,
+          "width": 520,
+          "height": 399.52
+        },
+        {
+          "species": "golem",
+          "x": -124.98,
+          "y": -39.7366,
+          "width": 601,
+          "height": 412.28,
+          "bodySprite": "Fits/ninja/golem/body_helmeted"
+        },
+        {
+          "species": "robot",
+          "x": -146.57,
+          "y": -40.0773,
+          "width": 624,
+          "height": 441.62
+        },
+        {
+          "species": "dragon",
+          "x": -35.68,
+          "y": -23.6135,
+          "width": 480,
+          "height": 423.52,
+          "bodySprite": "Fits/ninja/dragon/body_helmeted"
+        }
+      ]
+    },
+    {
+      "id": "thunder",
+      "showEars": true,
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 24.4,
+          "y": -71.0992,
+          "width": 479,
+          "height": 271.4
+        },
+        {
+          "species": "alien",
+          "x": 29.6,
+          "y": -80.3401,
+          "width": 470,
+          "height": 283.4
+        },
+        {
+          "species": "golem",
+          "x": -52.3,
+          "y": -76.5466,
+          "width": 571,
+          "height": 302.64
+        },
+        {
+          "species": "robot",
+          "x": -36.85,
+          "y": -114.2173,
+          "width": 539,
+          "height": 318.18
+        },
+        {
+          "species": "dragon",
+          "x": 53.85,
+          "y": -34.8935,
+          "width": 402,
+          "height": 260.46
+        }
+      ]
+    },
+    {
+      "id": "infernal",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 44.41,
+          "y": -79.6792,
+          "width": 489,
+          "height": 428.5
+        },
+        {
+          "species": "alien",
+          "x": 62.49,
+          "y": -69.2601,
+          "width": 472,
+          "height": 415.6
+        },
+        {
+          "species": "golem",
+          "x": -25.94,
+          "y": -122.8666,
+          "width": 573,
+          "height": 469.3
+        },
+        {
+          "species": "robot",
+          "x": -28.39,
+          "y": -141.4073,
+          "width": 561,
+          "height": 492.3
+        },
+        {
+          "species": "dragon",
+          "x": 27.25,
+          "y": -69.5235,
+          "width": 468,
+          "height": 399.5
+        }
+      ]
+    },
+    {
+      "id": "druid",
+      "fits": [
+        {
+          "species": "raccoon",
+          "x": 92.87,
+          "y": -15.6892,
+          "width": 420.0,
+          "height": 345.0
+        },
+        {
+          "species": "alien",
+          "x": 30.94,
+          "y": -27.8401,
+          "width": 492.94,
+          "height": 367.11
+        },
+        {
+          "species": "golem",
+          "x": 30.5,
+          "y": -45.8666,
+          "width": 494.0,
+          "height": 399.28
+        },
+        {
+          "species": "robot",
+          "x": 39.3,
+          "y": -59.2673,
+          "width": 460.0,
+          "height": 423.2
+        },
+        {
+          "species": "dragon",
+          "x": 92.58,
+          "y": -18.4835,
+          "width": 378.0,
+          "height": 347.76
+        }
+      ]
+    }
+  ],
+  "rects": [
+    {
+      "id": "body",
+      "x": 125,
+      "y": 62,
+      "w": 485,
+      "h": 433
+    },
+    {
+      "id": "body_helmeted",
+      "x": 125,
+      "y": 62,
+      "w": 485,
+      "h": 433
+    },
+    {
+      "id": "foot",
+      "x": 308,
+      "y": 476,
+      "w": 78,
+      "h": 38
+    },
+    {
+      "id": "paw",
+      "x": 262,
+      "y": 391,
+      "w": 77,
+      "h": 65
+    },
+    {
+      "id": "far_paw",
+      "x": 516,
+      "y": 376,
+      "w": 70,
+      "h": 61
+    },
+    {
+      "id": "grip",
+      "x": 262,
+      "y": 391,
+      "w": 77,
+      "h": 65,
+      "gripAngle": 98
+    },
+    {
+      "id": "plasma_weapon",
+      "x": 264,
+      "y": 242,
+      "w": 299,
+      "h": 271,
+      "hiltX": 53,
+      "hiltY": 172
+    },
+    {
+      "id": "centurion_helmet",
+      "x": 160,
+      "y": -100,
+      "w": 409,
+      "h": 422
+    },
+    {
+      "id": "pharaoh_helmet",
+      "x": 219,
+      "y": 36,
+      "w": 394,
+      "h": 378
+    },
+    {
+      "id": "trickster_helmet",
+      "x": 276,
+      "y": -105,
+      "w": 328,
+      "h": 361
+    },
+    {
+      "id": "stovepipe_helmet",
+      "x": 306,
+      "y": -85,
+      "w": 303,
+      "h": 271
+    },
+    {
+      "id": "samurai_helmet",
+      "x": 178,
+      "y": -82,
+      "w": 445,
+      "h": 466
+    },
+    {
+      "id": "pirate_helmet",
+      "x": 206,
+      "y": -79,
+      "w": 434,
+      "h": 330
+    },
+    {
+      "id": "astronaut_helmet",
+      "x": 179,
+      "y": 21,
+      "w": 423,
+      "h": 400
+    },
+    {
+      "id": "caesar_helmet",
+      "x": 274,
+      "y": 26,
+      "w": 339,
+      "h": 202
+    },
+    {
+      "id": "crusader_helmet",
+      "x": 238,
+      "y": 102,
+      "w": 394,
+      "h": 346
+    },
+    {
+      "id": "wizard_helmet",
+      "x": 204,
+      "y": -96,
+      "w": 445,
+      "h": 338
+    },
+    {
+      "id": "cowboy_helmet",
+      "x": 232,
+      "y": -22,
+      "w": 412,
+      "h": 271
+    },
+    {
+      "id": "ninja_helmet",
+      "x": 120,
+      "y": 29,
+      "w": 496,
+      "h": 444
+    },
+    {
+      "id": "thunder_helmet",
+      "x": 219,
+      "y": -24,
+      "w": 427,
+      "h": 329
+    },
+    {
+      "id": "infernal_helmet",
+      "x": 166,
+      "y": 6,
+      "w": 456,
+      "h": 403
+    },
+    {
+      "id": "druid_helmet",
+      "x": 213,
+      "y": 1,
+      "w": 431,
+      "h": 394
+    },
+    {
+      "id": "centurion_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 92,
+      "h": 254,
+      "hiltX": 46,
+      "hiltY": 201,
+      "gripAngle": 0
+    },
+    {
+      "id": "centurion_shield",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 181
+    },
+    {
+      "id": "centurion_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 81,
+      "hiltX": 52,
+      "hiltY": 61,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "centurion_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "pharaoh_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 105,
+      "h": 254,
+      "hiltX": 57,
+      "hiltY": 210,
+      "gripAngle": 0
+    },
+    {
+      "id": "pharaoh_shield",
+      "x": 0,
+      "y": 0,
+      "w": 119,
+      "h": 181
+    },
+    {
+      "id": "pharaoh_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 82,
+      "hiltX": 52,
+      "hiltY": 62,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "pharaoh_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "trickster_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 118,
+      "h": 254,
+      "hiltX": 53,
+      "hiltY": 185,
+      "gripAngle": 0
+    },
+    {
+      "id": "trickster_shield",
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 173
+    },
+    {
+      "id": "trickster_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 92,
+      "hiltX": 52,
+      "hiltY": 69,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "trickster_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "stovepipe_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 158,
+      "h": 254,
+      "hiltX": 85,
+      "hiltY": 188,
+      "gripAngle": 0
+    },
+    {
+      "id": "stovepipe_shield",
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 160
+    },
+    {
+      "id": "stovepipe_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 88,
+      "hiltX": 52,
+      "hiltY": 66,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "stovepipe_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "samurai_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 94,
+      "h": 254,
+      "hiltX": 45,
+      "hiltY": 201,
+      "gripAngle": -5.5
+    },
+    {
+      "id": "samurai_shield",
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 181
+    },
+    {
+      "id": "samurai_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 92,
+      "hiltX": 52,
+      "hiltY": 69,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "samurai_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "pirate_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 124,
+      "h": 254,
+      "hiltX": 71,
+      "hiltY": 201,
+      "gripAngle": -10
+    },
+    {
+      "id": "pirate_shield",
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 163
+    },
+    {
+      "id": "pirate_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 101,
+      "hiltX": 52,
+      "hiltY": 76,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "pirate_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "astronaut_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 240,
+      "hiltX": 80,
+      "hiltY": 185,
+      "gripAngle": 0
+    },
+    {
+      "id": "astronaut_shield",
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 142
+    },
+    {
+      "id": "astronaut_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 85,
+      "hiltX": 52,
+      "hiltY": 64,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "astronaut_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "caesar_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 162,
+      "h": 254,
+      "hiltX": 81,
+      "hiltY": 188,
+      "gripAngle": 0
+    },
+    {
+      "id": "caesar_shield",
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 169
+    },
+    {
+      "id": "caesar_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 90,
+      "hiltX": 52,
+      "hiltY": 68,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "caesar_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "crusader_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 150,
+      "h": 254,
+      "hiltX": 74,
+      "hiltY": 198,
+      "gripAngle": 0
+    },
+    {
+      "id": "crusader_shield",
+      "x": 0,
+      "y": 0,
+      "w": 150,
+      "h": 181
+    },
+    {
+      "id": "crusader_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 85,
+      "hiltX": 52,
+      "hiltY": 64,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "crusader_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "wizard_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 127,
+      "h": 254,
+      "hiltX": 61,
+      "hiltY": 201,
+      "gripAngle": 0
+    },
+    {
+      "id": "wizard_shield",
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 151
+    },
+    {
+      "id": "wizard_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 85,
+      "hiltX": 52,
+      "hiltY": 64,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "wizard_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "cowboy_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 230,
+      "hiltX": 84,
+      "hiltY": 191,
+      "gripAngle": 0
+    },
+    {
+      "id": "cowboy_shield",
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 174
+    },
+    {
+      "id": "cowboy_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 87,
+      "hiltX": 52,
+      "hiltY": 66,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "cowboy_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "ninja_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 215,
+      "hiltX": 91,
+      "hiltY": 185,
+      "gripAngle": 0
+    },
+    {
+      "id": "ninja_shield",
+      "x": 0,
+      "y": 0,
+      "w": 114,
+      "h": 151
+    },
+    {
+      "id": "ninja_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 92,
+      "hiltX": 52,
+      "hiltY": 69,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "ninja_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "thunder_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 234,
+      "hiltX": 89,
+      "hiltY": 173,
+      "gripAngle": 0
+    },
+    {
+      "id": "thunder_shield",
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 167
+    },
+    {
+      "id": "thunder_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 86,
+      "hiltX": 52,
+      "hiltY": 65,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "thunder_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "infernal_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 243,
+      "hiltX": 66,
+      "hiltY": 175,
+      "gripAngle": 0
+    },
+    {
+      "id": "infernal_shield",
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 181
+    },
+    {
+      "id": "infernal_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 98,
+      "hiltX": 52,
+      "hiltY": 74,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "infernal_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    },
+    {
+      "id": "druid_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 254,
+      "hiltX": 85,
+      "hiltY": 208,
+      "gripAngle": 0
+    },
+    {
+      "id": "druid_shield",
+      "x": 0,
+      "y": 0,
+      "w": 147,
+      "h": 181
+    },
+    {
+      "id": "druid_gloves",
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 100,
+      "hiltX": 52,
+      "hiltY": 75,
+      "gripAngle": -54,
+      "inwardThumb": true
+    },
+    {
+      "id": "druid_boots",
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 44,
+      "soleGap": 3
+    }
+  ]
+}

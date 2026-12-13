@@ -13,11 +13,6 @@ namespace Game.Gameplay.Battle.Simulation
 {
     public sealed partial class BattleSimulation
     {
-        public void SetPlayerTurnTimerPaused(bool paused)
-        {
-            _playerTurnTimerPaused = paused;
-        }
-
         /// <summary>
         /// Ends the active turn without an action, the same way the turn timer does.
         /// Used when a combatant gives their turn up explicitly - a remote player
@@ -25,7 +20,7 @@ namespace Game.Gameplay.Battle.Simulation
         /// </summary>
         public void EndActiveTurn()
         {
-            if (Result.IsFinished || GetActiveUnitOrNull() == null)
+            if (_stationaryTarget || Result.IsFinished || GetActiveUnitOrNull() == null)
             {
                 return;
             }
@@ -35,6 +30,7 @@ namespace Game.Gameplay.Battle.Simulation
 
         public void AdvanceTurnDueToNoUsableWeapon()
         {
+            if (_stationaryTarget) return;
             ProcessPoisonForEndingActiveTurn();
             ProcessElementalForEndingActiveTurn(_chillEffects);
             ProcessElementalForEndingActiveTurn(_fireEffects);
@@ -47,15 +43,15 @@ namespace Game.Gameplay.Battle.Simulation
             ConsumeAimJamForActiveTurn();
             ConsumeEmpStunForActiveTurn();
             ExpireGroundersForEndingTurn();
+            DischargeNearbyRobots(GetActiveUnitOrNull());
+            if (Result.IsFinished) return;
             _turnService.AdvanceTurn(_state);
             _turnSequence++;
             ResetMotionForNewTurn();
             ProcessRepairEffectsForActiveTurn();
             ProcessBurnForActiveTurn();
             ProcessEmpWeakenForActiveTurn();
-            LaunchPendingOrbitalStrikeIfDue();
-            TurnAdvanced?.Invoke(_state.Turn.ActiveTeam, TurnAdvanceReason.OpponentSkippedNoUsableWeapon);
-            UnitsMoved?.Invoke();
+            PublishNewTurn(TurnAdvanceReason.OpponentSkippedNoUsableWeapon);
         }
 
         /// <summary>
@@ -65,9 +61,18 @@ namespace Game.Gameplay.Battle.Simulation
         /// </summary>
         private void AdvanceTurnOrStartRetreat(TurnAdvanceReason reason)
         {
-            if (_state.Turn.ActiveTeam == BattleTeamId.Player)
+            if (_weaponAuditRange && _state.Turn.ActiveTeam == BattleTeamId.Player)
             {
-                var retreat = Mathf.Min(RetreatSeconds, _playerMovement.RemainingTurnSeconds);
+                // Resolve the physical action normally, then rearm its owner in the same turn.
+                // Marked strikes and explicit passes still use the regular turn boundary.
+                RearmActiveTurn();
+                return;
+            }
+            if (_state.Turn.ActiveTeam == BattleTeamId.Player || _humanOpponent || BotCanRetreat)
+            {
+                var retreat = _humanOpponent || _state.Turn.ActiveTeam == BattleTeamId.Opponent
+                    ? RetreatSeconds
+                    : Mathf.Min(RetreatSeconds, _playerMovement.RemainingTurnSeconds);
                 if (retreat > 0.01f)
                 {
                     // Instant utilities (C4, heal) reach here without a spent
@@ -86,6 +91,13 @@ namespace Game.Gameplay.Battle.Simulation
 
         private void AdvanceTurnNow(TurnAdvanceReason reason)
         {
+            if (_stationaryTarget)
+            {
+                RearmActiveTurn();
+                LaunchPendingOrbitalStrikeIfDue();
+                return;
+            }
+
             ProcessPoisonForEndingActiveTurn();
             ProcessElementalForEndingActiveTurn(_chillEffects);
             ProcessElementalForEndingActiveTurn(_fireEffects);
@@ -98,14 +110,22 @@ namespace Game.Gameplay.Battle.Simulation
             ConsumeAimJamForActiveTurn();
             ConsumeEmpStunForActiveTurn();
             ExpireGroundersForEndingTurn();
+            DischargeNearbyRobots(GetActiveUnitOrNull());
+            if (Result.IsFinished) return;
             _turnService.AdvanceTurn(_state);
             _turnSequence++;
             ResetMotionForNewTurn();
             ProcessRepairEffectsForActiveTurn();
             ProcessBurnForActiveTurn();
             ProcessEmpWeakenForActiveTurn();
-            LaunchPendingOrbitalStrikeIfDue();
-            TurnAdvanced?.Invoke(_state.Turn.ActiveTeam, reason);
+            PublishNewTurn(reason);
+        }
+
+        private void RearmActiveTurn()
+        {
+            var turn = _state.Turn;
+            _state.SetTurn(new TurnState(turn.ActiveTeam, turn.ActiveUnitId, turn.TurnNumber, false));
+            ResetMotionForNewTurn();
             UnitsMoved?.Invoke();
         }
 
@@ -140,7 +160,8 @@ namespace Game.Gameplay.Battle.Simulation
             {
                 _controlledProjectileId = -1;
             }
-            _blasterShotsThisTurn = 0;
+            _repeatedShotsThisTurn = 0;
+            _repeatedShotWeapon = null;
             _minesDeployedThisTurn = 0;
             _laserFenceNodesDeployedThisTurn = 0;
             _activeShotEndsTurn = true;
@@ -311,36 +332,55 @@ namespace Game.Gameplay.Battle.Simulation
             ConsumeAimJamForActiveTurn();
             ConsumeEmpStunForActiveTurn();
             ExpireGroundersForEndingTurn();
+            DischargeNearbyRobots(GetActiveUnitOrNull());
+            if (Result.IsFinished) return;
             _turnService.AdvanceTurn(_state);
             _turnSequence++;
             ResetMotionForNewTurn();
             ProcessRepairEffectsForActiveTurn();
             ProcessBurnForActiveTurn();
             ProcessEmpWeakenForActiveTurn();
-            TurnAdvanced?.Invoke(_state.Turn.ActiveTeam, TurnAdvanceReason.PlayerTimerExpired);
+            PublishNewTurn(TurnAdvanceReason.PlayerTimerExpired);
+        }
+
+        private void PublishNewTurn(TurnAdvanceReason reason)
+        {
+            ResetSpeciesTurn();
+            AdvanceSalvageLarva();
+            LaunchPendingOrbitalStrikeIfDue();
+            RefreshHunterCage();
+            TurnAdvanced?.Invoke(_state.Turn.ActiveTeam, reason);
             UnitsMoved?.Invoke();
         }
 
-        private void StepPlayerTurnTimer(float tickSeconds)
+        public void AdvancePlayerTurnClock(float elapsedSeconds)
         {
-            // HasPendingGroundAction: a burning C4 fuse must resolve within the
-            // owner's turn - if the timer expired mid-fuse the turn would pass
-            // to the bot while TryFire stays blocked, deadlocking its turn.
-            if (_playerTurnTimerPaused
-                || _state.Turn.ActiveTeam != BattleTeamId.Player
-                || _state.Turn.ActionSpent
-                || HasProjectilesInFlight
-                || HasPendingGroundAction
-                || Result.IsFinished)
+            if (_weaponAuditRange || _state.Turn.ActiveTeam != BattleTeamId.Player || Result.IsFinished)
             {
                 return;
             }
 
-            _playerMovement.Tick(tickSeconds);
-            if (!_playerMovement.HasTimeRemaining)
+            _playerMovement.Tick(elapsedSeconds);
+            // The deadline blocks new actions. An already launched shot or fuse
+            // still resolves for the player who started it.
+            if (!_playerMovement.HasTimeRemaining && !_state.Turn.ActionSpent
+                && !HasProjectilesInFlight && !HasPendingGroundAction && !HasActiveWeaponEffect)
             {
                 EndPlayerTurnFromTimer();
             }
+        }
+
+        public bool Forfeit(BattleTeamId leavingTeam)
+        {
+            if (Result.IsFinished || leavingTeam is not (BattleTeamId.Player or BattleTeamId.Opponent))
+            {
+                return false;
+            }
+
+            var winner = leavingTeam == BattleTeamId.Player ? BattleTeamId.Opponent : BattleTeamId.Player;
+            Result = BattleResult.Win(winner);
+            BattleFinished?.Invoke(Result, BattleFinishReason.Forfeit);
+            return true;
         }
     }
 }

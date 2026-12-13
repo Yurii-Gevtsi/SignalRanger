@@ -42,6 +42,10 @@ namespace Game.Gameplay.Battle.Domain
                     continue;
                 }
 
+                if (unit.Species == "raccoon" && distance >= settings.Radius * (2f / 3f))
+                    damage = Mathf.CeilToInt(damage * .5f);
+                if (unit.Species == "golem")
+                    damage = Mathf.RoundToInt(damage * .92f);
                 if (damageModifier != null)
                 {
                     damage = Mathf.Max(0, damageModifier(unit, damage));

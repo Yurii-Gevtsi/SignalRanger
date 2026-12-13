@@ -54,10 +54,17 @@ namespace Game.Gameplay.Battle.Simulation
         {
             if (direction == 0)
             {
+                if (_dragonGliding && _walkIntentDirection != 0) _dragonHeading = 0;
                 _walkIntentDirection = 0;
                 return BattleWalkOutcome.None;
             }
 
+            var walker = GetActiveUnitOrNull();
+            if (walker?.Species is "alien" or "dragon" && CanAcceptMovementInput() && !CanUseMovement())
+            {
+                _walkIntentDirection = Math.Sign(direction);
+                return BattleWalkOutcome.None;
+            }
             if (!CanUseMovement() || direction == 0)
             {
                 _walkIntentDirection = 0;
@@ -84,13 +91,40 @@ namespace Game.Gameplay.Battle.Simulation
             return BattleWalkOutcome.Moved;
         }
 
-        /// <summary>
-        /// Starts the single player jump arc toward the requested screen side.
-        /// Its horizontal launch speed is capped below running speed, keeping the
-        /// jump useful for obstacles and pits without making repeated jumps faster.
-        /// </summary>
+        public bool TurnTo(int direction)
+        {
+            if (direction == 0 || !CanUseMovement()) return false;
+            var unit = GetActiveUnitOrNull();
+            if (unit == null || unit.FacingDirectionX == Math.Sign(direction)) return false;
+            var motor = GetMotor(unit.UnitId);
+            if (motor == null || !motor.IsStable) return false;
+            _walkIntentDirection = 0;
+            motor.ResetWalk();
+            unit.SetFacing(direction);
+            UnitsMoved?.Invoke();
+            return true;
+        }
+
+        /// <summary>Starts the jump toward a screen side, selecting the arc relative to takeoff facing.</summary>
         public BattleJumpOutcome TryStartJump(int directionX)
         {
+            var active = GetActiveUnitOrNull();
+            if (directionX != 0 && active?.Species == "dragon" && TryOpenDragonWings(active, directionX))
+                return BattleJumpOutcome.Jumped;
+            if (directionX != 0 && active?.Species == "robot" && !_airImpulseUsed && CanAcceptMovementInput())
+            {
+                var airborne = GetMotor(active.UnitId);
+                if (airborne != null && airborne.IsJumping)
+                {
+                    var profile = ArchetypeFor(active.TeamId);
+                    airborne.StartJump(Math.Sign(directionX) * profile.FrontJumpDistance * .48f, profile.FrontJumpHeight * .62f);
+                    active.SetFacing(Math.Sign(directionX));
+                    active.SpeciesFlash = .25f;
+                    _airImpulseUsed = true;
+                    UnitsMoved?.Invoke();
+                    return BattleJumpOutcome.Jumped;
+                }
+            }
             if (!TryGetJumpReadyMotor(out var unit, out var motor, out var blocked))
             {
                 return blocked;
@@ -103,18 +137,25 @@ namespace Game.Gameplay.Battle.Simulation
                 return BattleJumpOutcome.NotAllowed;
             }
 
-            var apexHeight = Mathf.Lerp(archetype.FrontJumpHeight, archetype.BackJumpHeight, 0.5f);
-            var desiredDistance = Mathf.Lerp(archetype.FrontJumpDistance, archetype.BackJumpDistance, 0.5f);
-            var verticalSpeed = Mathf.Sqrt(2f * motor.Profile.Gravity * apexHeight);
-            var flightTime = 2f * verticalSpeed / motor.Profile.Gravity;
-            var runSpeedDistanceCap = motor.Profile.WalkSpeed * StandardJumpHorizontalSpeedRatio * flightTime;
-            var horizontalDistance = Mathf.Min(desiredDistance, runSpeedDistanceCap) * direction;
-
+            var (horizontalDistance, apexHeight) = ResolveJumpArc(archetype, motor.Profile, direction, unit.FacingDirectionX);
+            motor.StartJump(horizontalDistance, apexHeight, unit.FacingDirectionX, animateBackflip: unit.Species != "dragon");
             unit.SetFacing(direction);
-
-            motor.StartJump(horizontalDistance, apexHeight);
+            _jumpHeld = unit.Species == "alien" ? direction : 0;
+            _clingEligible = unit.Species == "alien";
             UnitsMoved?.Invoke();
             return BattleJumpOutcome.Jumped;
+        }
+
+        internal static (float Distance, float Height) ResolveJumpArc(CharacterArchetype archetype,
+            UnitMotionProfile profile, int direction, int facing)
+        {
+            bool backflip = direction != facing;
+            float height = backflip ? archetype.BackJumpHeight : archetype.FrontJumpHeight;
+            float distance = backflip ? archetype.BackJumpDistance : archetype.FrontJumpDistance;
+            float flightTime = 2f * Mathf.Sqrt(2f * height / profile.Gravity);
+            float cap = profile.WalkSpeed * StandardJumpHorizontalSpeedRatio * flightTime;
+            if (backflip) cap /= UnitMotor.ReverseJumpPeakSpeedFactor;
+            return (direction * Mathf.Min(distance, cap), height);
         }
 
         private bool TryGetJumpReadyMotor(out BattleUnitState unit, out UnitMotor motor, out BattleJumpOutcome blocked)
@@ -219,7 +260,7 @@ namespace Game.Gameplay.Battle.Simulation
         private Vector2 ResolveFreeBodyCenter(Vector2 point, BattleTeamId teamId)
         {
             var halfHeight = ArchetypeFor(teamId).BodyHeight * 0.5f;
-            var halfWidth = _settings.UnitCollisionHalfWidth;
+            var halfWidth = _settings.UnitCollisionHalfWidth * ArchetypeFor(teamId).BodyWidthScale;
             if (!BodyOverlapsTerrain(point, halfWidth, halfHeight))
             {
                 return point;
@@ -314,6 +355,7 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             // The shared cold and fire halve the droid's own walking while the status lasts.
+            var previous = motor.Position;
             var outcome = motor.Walk(direction, tickSeconds * ResolveManualMovementFactor(unit.UnitId));
             if (outcome == WalkOutcome.None)
             {
@@ -322,6 +364,8 @@ namespace Game.Gameplay.Battle.Simulation
 
             unit.SetFacing(direction);
             unit.MoveTo(motor.Position);
+            if (unit.Species == "dragon" && outcome == WalkOutcome.Moved && motor.IsStable)
+                LeaveDragonFootprint(unit, motor, Vector2.Distance(previous, motor.Position));
             UnitsMoved?.Invoke();
 
             if (outcome != WalkOutcome.Moved)
@@ -352,6 +396,14 @@ namespace Game.Gameplay.Battle.Simulation
                 {
                     if (unit.IsDefeated || !_motors.TryGetValue(unit.UnitId, out var motor))
                     {
+                        continue;
+                    }
+
+                    if (_stationaryTarget && unit.TeamId == BattleTeamId.Opponent)
+                    {
+                        if (!motor.IsStable || motor.Position != unit.RecoveryPosition)
+                            motor.Teleport(unit.RecoveryPosition);
+                        unit.MoveTo(unit.RecoveryPosition);
                         continue;
                     }
 
@@ -388,10 +440,41 @@ namespace Game.Gameplay.Battle.Simulation
 
         private void DefeatFromFall(BattleUnitState unit, UnitMotor motor)
         {
+            if (_stationaryTarget)
+            {
+                unit.MoveTo(ResolveTestRecoveryPosition(unit));
+                motor.Teleport(unit.Position);
+                return;
+            }
+
             unit.MoveTo(new Vector2(motor.Position.x, _settings.FallDeathY));
             motor.Teleport(unit.Position);
             ApplyDamage(unit, unit.MaxHealth, "fall.out-of-bounds", BattleTeamId.None, canBeProtected: false);
+            if (unit.RangeRecoveryEnabled)
+            {
+                unit.MoveTo(unit.RecoveryPosition);
+                motor.Teleport(unit.Position);
+                unit.RestoreHealth(unit.MaxHealth);
+                return;
+            }
             UnitDefeated?.Invoke(new UnitDefeatedEvent(unit.UnitId, "fall.out-of-bounds"));
+        }
+
+        private Vector2 ResolveTestRecoveryPosition(BattleUnitState unit)
+        {
+            var spawn = unit.RecoveryPosition;
+            if (TryResolveGroundPosition(spawn, unit.TeamId, out var ground) && ground.y > _settings.FallDeathY)
+                return ground;
+            for (int distance = 1; distance <= 24; distance++)
+            {
+                if (TryResolveGroundPosition(spawn + Vector2.right * distance, unit.TeamId, out ground)
+                    && ground.y > _settings.FallDeathY)
+                    return ground;
+                if (TryResolveGroundPosition(spawn + Vector2.left * distance, unit.TeamId, out ground)
+                    && ground.y > _settings.FallDeathY)
+                    return ground;
+            }
+            return spawn;
         }
 
         private void NudgeApartFromOthers(BattleUnitState unit, UnitMotor motor)

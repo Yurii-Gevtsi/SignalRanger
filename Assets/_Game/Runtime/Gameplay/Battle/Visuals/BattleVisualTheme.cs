@@ -31,9 +31,12 @@ namespace Game.Gameplay.Battle.Visuals
             float cameraBottomPanAllowance = 0f,
             float killZoneOffsetY = 0f,
             bool hasKillZone = true,
-            Color? arenaTint = null)
+            Color? arenaTint = null,
+            bool startAtFullFrame = false,
+            KillZoneAnimation killZoneAnimation = null)
         {
             CameraFrame = cameraFrame;
+            StartAtFullFrame = startAtFullFrame;
             WorldOffset = worldOffset ?? Vector2.zero;
             ArenaContentOffset = arenaContentOffset ?? WorldOffset;
             ArenaScale = arenaScale ?? Vector2.one;
@@ -42,6 +45,7 @@ namespace Game.Gameplay.Battle.Visuals
             CameraBottomPanAllowance = Mathf.Max(0f, cameraBottomPanAllowance);
             KillZoneOffsetY = killZoneOffsetY;
             HasKillZone = hasKillZone;
+            KillZoneAnimation = killZoneAnimation;
             ArenaTint = arenaTint ?? Color.white;
             Background = background;
             Foreground = foreground;
@@ -72,6 +76,7 @@ namespace Game.Gameplay.Battle.Visuals
         public IReadOnlyList<BattleVisualLayer> AdditionalDestructibleLayers { get; }
         public IReadOnlyList<BattleVisualLayer> OverlayLayers { get; }
         public Rect? CameraFrame { get; }
+        public bool StartAtFullFrame { get; }
 
         /// <summary>Placement offset for the camera-filling background.</summary>
         public Vector2 WorldOffset { get; }
@@ -87,6 +92,7 @@ namespace Game.Gameplay.Battle.Visuals
         public float CameraBottomPanAllowance { get; }
         public float KillZoneOffsetY { get; }
         public bool HasKillZone { get; }
+        public KillZoneAnimation KillZoneAnimation { get; }
         public Color ArenaTint { get; }
 
         /// <summary>Which way the source art looks before any runtime flip.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Game.Core.Localization;
 using Game.Data.Progression;
@@ -18,7 +19,7 @@ namespace Game.App
     /// The empty nodes are part of the supplied artwork and are intentionally left
     /// ready for future construction and progression content.
     /// </summary>
-    public sealed class ArchitectScreenController : MonoBehaviour
+    public sealed partial class ArchitectScreenController : MonoBehaviour
     {
         private const string MenuResourceRoot = "UI/Menu/";
         private const string ShopResourceRoot = "UI/Shop/";
@@ -29,18 +30,20 @@ namespace Game.App
         private static readonly Vector2 BackButtonPosition = new(30f, 0f);
         private static readonly Vector2 SettingsButtonSize = new(104f, 104f);
         private static readonly Vector2 SettingsButtonPosition = new(-26f, -10f);
-        private static readonly Vector2 TitlePanelSize = new(850f, 110f);
-        private static readonly Vector2 TitlePanelPosition = new(190f, 0f);
+        // The tab bar sits where the screen title used to be: between the back button and the
+        // centred player-level panel, so it has to stay narrower than the old title panel.
         private static readonly Color NormalSlotColor = new(0.72f, 0.82f, 0.92f, 0.88f);
         private static readonly Color LockedLevelColor = SciFiTextStyle.WarningText;
         private static readonly Vector2 CarouselArrowSize = new(195f, 260f);
-        // Keep the carousel controls inside the safe visual area; the right control sits
-        // slightly lower to align with the weapon row.
-        private static readonly Vector2 CarouselLeftArrowOffset = new(130f, 135f);
-        private static readonly Vector2 CarouselRightArrowOffset = new(-130f, 120f);
-        private static readonly Vector2 WeaponStripPosition = new(220f, -160f);
-        private static readonly Vector2 WeaponSlotSize = new(220f, 220f);
-        private static readonly Vector2 WeaponArtSize = new(145f, 145f);
+        // Match the visible button edges, accounting for the transparent margins in the artwork.
+        private static float WorkshopLeftEdgeInset => BackButtonPosition.x + BackButtonSize.x * PhoneElementScale * (215f / 1254f);
+        private static float WorkshopRightEdgeInset => -SettingsButtonPosition.x + SettingsButtonSize.x * PhoneElementScale * (167f / 1254f);
+        private static float CarouselArrowOuterExtent => CarouselArrowSize.x * (871f / 1254f - 0.5f);
+        private static Vector2 CarouselLeftArrowOffset => new(WorkshopLeftEdgeInset + CarouselArrowOuterExtent, 135f);
+        private static Vector2 CarouselRightArrowOffset => new(-WorkshopRightEdgeInset - CarouselArrowOuterExtent, 120f);
+        private static readonly Vector2 WeaponStripPosition = new(0f, -160f);
+        private static readonly Vector2 WeaponSlotSize = new(180f, 180f);
+        private static readonly Vector2 WeaponArtSize = new(140f, 140f);
         private static readonly Vector2 SelectedWeaponNodePosition = new(-820f, 20f);
         // Sized to fill the enlarged rank-1/5/10 cells painted on the background.
         private static readonly Vector2 SelectedWeaponNodeSize = new(182f, 182f);
@@ -53,15 +56,13 @@ namespace Game.App
         // Per-rank because the rank-5 and rank-10 cells differ in width.
         private static readonly Vector2 EvolutionCheckmarkPositionRank5 = new(-70f, 50f);
         private static readonly Vector2 EvolutionCheckmarkPositionRank10 = new(-55f, 60f);
-        private static readonly Vector2 DetailsCardSize = new(1200f, 800f);
-        private static readonly Vector2 DetailsCardSizeEvolution = new(1200f, 1080f);
+        private static readonly Vector2 DetailsCardSize = new(920f, 525f);
+        private static readonly Vector2 DetailsCardSizeEvolution = new(1100f, 890f);
         private static readonly Vector2 DetailsArtMaxSize = new(430f, 280f);
         private static readonly Vector2 DetailsArtCenterOffset = new(0f, 130f);
-        private static readonly Vector2 DetailsCardVisualInset = new(160f, 110f);
         private static readonly Vector2 DetailsLeftPosition = new(-240f, 0f);
         private static readonly Vector2 DetailsRightPosition = new(240f, 0f);
-        private static readonly Vector2 DetailsCloseFixedPosition = new(340f, 300f);
-        private static readonly Vector2 PurchaseButtonSize = new(324f, 149f);
+        private static readonly Vector2 PurchaseButtonSize = new(290f, 85f);
         private static readonly Vector2 PurchaseIconSize = new(60f, 60f);
         private static readonly Vector2 ResetButtonSize = new(300f, 130f);
         private static readonly Vector2 ResetButtonPosition = new(750f, 300f);
@@ -70,31 +71,35 @@ namespace Game.App
         private static readonly Vector2 BlueprintBalanceIconSize = new(96f, 96f);
         private const float BlueprintBalanceGap = 24f;
         private static readonly Color BlueprintBalanceColor = new Color32(0x00, 0xFF, 0x00, 0xFF);
-        private const string WorkshopSelectedCardResource = "UI/Common/card_lighted";
-        private const string WorkshopCarouselCardResource = "UI/Shop/card";
-        private const string WorkshopLeftPanelResource = "UI/Common/rect_long_card";
-        private const string WorkshopRightPanelResource = "UI/Common/rect_card_long";
-        private static readonly Vector2 WorkshopLeftPanelPosition = new(-720f, 40f);
-        private static readonly Vector2 WorkshopRightPanelPosition = new(780f, 40f);
-        private static readonly Vector2 WorkshopLeftPanelSize = new(580f, 720f);
-        private static readonly Vector2 WorkshopRightPanelSize = new(500f, 620f);
-        private static readonly Vector2 WorkshopCardSize = new(250f, 300f);
-        private static readonly float WorkshopCardsY = -75f;
-        private static readonly float[] WorkshopCardPositionsX = { -390f, -180f, 20f, 220f, 420f };
-        private static readonly Vector2 WorkshopIconSize = new(120f, 110f);
+        private const string WorkshopSelectedCardResource = "UI/Generated/Workshop/slot";
+        private const string WorkshopCarouselCardResource = "UI/Generated/Workshop/slot";
+        private const string WorkshopLeftPanelResource = "UI/Generated/Workshop/panel_blue";
+        private const string WorkshopRightPanelResource = "UI/Generated/Workshop/panel_blue";
+        private static readonly Vector2 WorkshopLeftPanelSize = new(500f, 650f);
+        private static readonly Vector2 WorkshopRightPanelSize = new(500f, 650f);
+        private static readonly Vector2 WorkshopLeftFrameSize = new(500f, 650f);
+        private static float WorkshopLeftFrameOuterX => -WorkshopLeftFrameSize.x * 0.5f;
+        private const float WorkshopLeftFrameVisibleWidth = 827f / 1024f;
+        // The right frame rotates by 90 degrees; the source texture's bottom edge becomes the right edge.
+        private const float WorkshopRightFrameOuterXFactor = 0.5f;
+        private const float WorkshopRightFrameVisibleWidth = 664f / 852f;
+        private static readonly Vector2 WorkshopCardSize = new(160f, 170f);
+        private const float WorkshopCardFrameWidth = 170f;
+        // The selected sprite has less transparent padding than the regular frame.
+        private const float WorkshopSelectedFrameWidthScale = 0.86f;
+        private static readonly float WorkshopCardsY = -110f;
+        private static readonly float[] WorkshopCardPositionsX = { -340f, -170f, 0f, 170f, 340f };
+        private static readonly Vector2 WorkshopIconSize = new(124f, 112f);
+        private const float WorkshopCheckpointSpacing = 30f;
+        private const float WorkshopCheckpointTrackHeight = 8f;
         private const string WorkshopStatIconsResource = "UI/Menu/Architect/icons";
         private static readonly Vector2 WorkshopStatIconSize = new(70f, 70f);
-        private static readonly Vector2 WorkshopCurrentArtCenterPosition = new(-50f, 200f);
-        private static readonly Color WorkshopBarBackground = new(0.10f, 0.19f, 0.28f, 0.95f);
+        private static readonly Vector2 WorkshopCurrentArtCenterPosition = new(0f, 96f);
         private static readonly Color WorkshopBarOuter = new Color32(0x12, 0x2F, 0x49, 0xFF);
         private static readonly Color WorkshopBarTrack = new Color32(0x09, 0x34, 0x5D, 0xFF);
         private static readonly Color WorkshopCurrentBarFill = new Color32(0x29, 0xD8, 0xFF, 0xFF);
-        private static readonly Color WorkshopBarFill = new(0.22f, 0.86f, 0.38f, 1f);
         private static readonly Color WorkshopDisabledCardColor = new(0.22f, 0.25f, 0.29f, 1f);
         private static readonly Color WorkshopDisabledContentColor = new(0.58f, 0.62f, 0.68f, 1f);
-        private static readonly Color WorkshopDividerColor = new Color32(0x8A, 0x95, 0xA2, 0xB8);
-        private static readonly Vector2 WorkshopDividerSize = new(300f, 2f);
-        private static readonly Vector2 WorkshopLeftDividerSize = new(340f, 2f);
         private const string WorkshopUpgradeGreenHex = "72FF86";
         // Artwork that carries enough empty margin to read far smaller than the rest once
         // aspect-fitted, so it gets a per-weapon boost on the detail card.
@@ -118,7 +123,7 @@ namespace Game.App
         };
         private const float PhoneElementScale = 1.2f;
         private const int WeaponsPerPage = 7;
-        private const float CarouselSpacing = 200f;
+        private const float CarouselSpacing = 205f;
         private const float CarouselStartCenter = -180f;
         private const float CarouselEdgeAllowance = 100f;
         private const int MinimumVisibleCarouselCards = 3;
@@ -132,9 +137,12 @@ namespace Game.App
         private readonly Dictionary<WeaponUpgradeBranch, List<GameObject>> _branchObjects = new();
         private Sprite _whiteSprite;
         private Sprite _roundedBarSprite;
-        private Sprite _workshopSegmentSprite;
-        private Sprite _workshopDisabledMarkerSprite;
+        private Sprite _workshopWave;
+        private Sprite _workshopCheckpointTrack;
+        private Sprite _workshopCheckpoint;
+        private Sprite _workshopLitCheckpoint;
         private Transform _screenRoot;
+        private RectTransform _weaponsContent;
         private Action _onClosed;
         private Button _leftArrowButton;
         private Button _rightArrowButton;
@@ -142,9 +150,13 @@ namespace Game.App
         private Image _selectedWeaponNodeImage;
         private GameObject _detailsOverlay;
         private RectTransform _detailsCard;
-        private RectTransform _detailsCloseRect;
         private TMP_Text _detailsNameText;
+        private RectTransform _workshopPurchaseContent;
+        private TMP_Text _workshopPurchaseItem;
+        private (Button Button, TMP_Text Price, Image Icon) _workshopConfirmation;
+        private (string WeaponId, int TargetRank, WeaponUpgradeCost Cost, bool UseCrystals) _workshopPurchase;
         private RectTransform _detailsDescriptionViewport;
+        private ScrollRect _detailsDescriptionScroll;
         private TMP_Text _detailsDescriptionText;
         private Image _detailsArtImage;
         private Image _detailsOwnedCheckmark;
@@ -163,13 +175,18 @@ namespace Game.App
         private int _pageStart;
         private Vector2 _carouselDragStart;
         private float _carouselScroll;
+        private Coroutine _carouselSnapRoutine;
         private float _carouselDragStartScroll;
+        private float _carouselDragLastPosition;
+        private float _carouselDragLastTime;
+        private float _carouselDragVelocity;
         private int _visibleCarouselCount = WeaponsPerPage;
         private bool _carouselDragMoved;
         private bool _suppressNextCarouselClick;
         private WeaponUpgradeBranch _pendingBranch;
         private WeaponUpgradePath _pendingPath;
         private string _pendingEvolutionOptionId;
+        private string _selectedWorkshopEvolutionOptionId;
         private GameObject _evolutionChoiceRoot;
         private int _pendingUpgradeRank;
         private TMP_Text _workshopCurrentName;
@@ -182,7 +199,6 @@ namespace Game.App
         private TMP_Text _workshopNextLevel;
         private TMP_Text _workshopNextDescription;
         private ScrollRect _workshopNextDescriptionScroll;
-        private Image _workshopNextDescriptionTopDivider;
         private Image _workshopNextDescriptionBottomDivider;
         private Image _workshopNextRequiredChipsTopDivider;
         private Image _workshopNextCostTopDivider;
@@ -194,12 +210,8 @@ namespace Game.App
         private TMP_Text _workshopNextCostLabel;
         private TMP_Text _workshopNextMaxLevelText;
         private Image _workshopNextChipIcon;
-        private Image _workshopNextCoinIcon;
-        private Image _workshopNextCrystalIcon;
-        private TMP_Text _workshopNextCoinAmount;
-        private TMP_Text _workshopNextCrystalAmount;
-        private TMP_Text _workshopNextOrText;
-        private Button _workshopNextButton;
+        private (Button Button, TMP_Text Price, Image Icon) _workshopNextCoinPayment;
+        private (Button Button, TMP_Text Price, Image Icon) _workshopNextCrystalPayment;
         private ResourceInfoPopupController _resourceInfoPopup;
         private int _selectedWorkshopCardIndex;
 
@@ -270,12 +282,13 @@ namespace Game.App
             public WeaponUpgradePath Path;
             public Image Frame;
             public Image Icon;
-            public TMP_Text Title;
             public Button CardButton;
             public Outline SelectionOutline;
             public Image Lock;
-            public Image DisabledMarker;
             public Image[] ProgressBars;
+            public GameObject Progress;
+            public RectTransform ProgressTrack;
+            public RectTransform ProgressFill;
         }
 
         private sealed class WorkshopStatRow
@@ -365,8 +378,7 @@ namespace Game.App
             _whiteSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f),
                 new Vector2(0.5f, 0.5f), 1f);
             _roundedBarSprite = CreateRoundedRectSprite();
-            _workshopSegmentSprite = CreateRoundedRectSprite(5f);
-            _workshopDisabledMarkerSprite = CreateDisabledWorkshopMarkerSprite();
+            BuildWorkshopDecorationSprites();
             BuildItems();
             Build();
         }
@@ -406,14 +418,27 @@ namespace Game.App
             var root = canvasObject.transform;
             _screenRoot = root;
             MenuScreenInputShield.Create(root, "Architect Input Shield");
-            _resourceInfoPopup = ResourceInfoPopupController.Create(root);
+            _resourceInfoPopup = ResourceInfoPopupController.Create(root, workshopStyle: true);
             _blueprintBackgroundImage = CreateImage("Architect Blueprint", root, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
-                MenuResourceRoot + "arch_menu", false, Color.white).GetComponent<Image>();
+                "UI/Generated/Workshop/workshop_background_v3", false, Color.white).GetComponent<Image>();
 
             BuildTopBar(root);
-            BuildWorkshopLayout(root);
-            BuildWeaponCarousel(root);
+            _weaponsContent = CreateStretchedRect("Architect Weapons Content", root);
+            BuildWorkshopLayout(_weaponsContent);
+            BuildWeaponCarousel(_weaponsContent);
+            HideWeaponDetails();
+        }
+
+        private static RectTransform CreateStretchedRect(string name, Transform parent)
+        {
+            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            return rect;
         }
 
         private void BuildWorkshopLayout(Transform root)
@@ -429,24 +454,23 @@ namespace Game.App
             for (var i = 0; i < WorkshopCardDefinitions.Length; i++)
             {
                 var definition = WorkshopCardDefinitions[i];
-                var card = CreateImage($"Architect Upgrade Card {i}", root,
+                var cardIndex = i;
+                var card = CreateTransparentButton($"Architect Upgrade Card {i}", root,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    WorkshopCardSize,
-                    new Vector2(WorkshopCardPositionsX[i], WorkshopCardsY),
-                    WorkshopCarouselCardResource, false, Color.white);
-                var frame = card.GetComponent<Image>();
-                frame.raycastTarget = true;
+                    WorkshopCardSize, new Vector2(WorkshopCardPositionsX[i], WorkshopCardsY),
+                    () => ShowWorkshopCard(cardIndex));
+                var frame = CreateImage("Frame", card,
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                    new Vector2(WorkshopCardFrameWidth, WorkshopCardSize.y), Vector2.zero,
+                    "UI/Generated/Workshop/upgrade_open", true, Color.white).GetComponent<Image>();
 
-                var cardButton = card.gameObject.AddComponent<Button>();
+                var cardButton = card.GetComponent<Button>();
                 cardButton.targetGraphic = frame;
                 cardButton.transition = Selectable.Transition.ColorTint;
                 var cardButtonColors = CreateButtonColors();
                 cardButtonColors.disabledColor = Color.white;
                 cardButton.colors = cardButtonColors;
-                var cardIndex = i;
-                cardButton.onClick.AddListener(() => ShowWorkshopCard(cardIndex));
-
-                var selectionOutline = card.gameObject.AddComponent<Outline>();
+                var selectionOutline = frame.gameObject.AddComponent<Outline>();
                 selectionOutline.effectColor = new Color(0.12f, 1f, 0.40f, 0.95f);
                 selectionOutline.effectDistance = new Vector2(4f, 4f);
                 selectionOutline.useGraphicAlpha = true;
@@ -454,78 +478,78 @@ namespace Game.App
 
                 var icon = CreateImage($"Architect Upgrade Icon {i}", card, new Vector2(0.5f, 0.5f),
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WorkshopIconSize,
-                    new Vector2(0f, 12f), definition.IconResource, true, Color.white).GetComponent<Image>();
+                    new Vector2(0f, 13f), definition.IconResource, true, Color.white).GetComponent<Image>();
                 icon.raycastTarget = false;
 
-                var title = CreateText($"Architect Upgrade Title {i}", card, new Vector2(0.08f, 0.70f),
-                    new Vector2(0.92f, 0.82f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
-                    24, TextAlignmentOptions.Center, string.Empty, GameTextRole.DisplayTitle);
-                title.enableAutoSizing = true;
-                title.fontSizeMin = 16f;
-                title.fontSizeMax = 24f;
-
+                var center = new Vector2(0.5f, 0.5f);
+                var progress = CreateRect("Checkpoint Progress", card, center, center, center,
+                    new Vector2(126f, 32f), new Vector2(0f, -52f));
+                var track = CreatePanel("Checkpoint Track", progress, center, center, center,
+                    Vector2.zero, Vector2.zero, new Color(0.64f, 0.52f, 1f, 0.64f));
+                var fill = CreatePanel("Lit Track", progress, center, center, new Vector2(0f, 0.5f),
+                    Vector2.zero, Vector2.zero, Color.white);
+                track.sprite = fill.sprite = _workshopCheckpointTrack;
+                track.raycastTarget = fill.raycastTarget = false;
                 var bars = new Image[4];
                 for (var barIndex = 0; barIndex < bars.Length; barIndex++)
                 {
-                    var bar = CreatePanel($"Architect Upgrade Progress {i} {barIndex}", card,
-                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                        new Vector2(34f, 14f), new Vector2(-60f + barIndex * 40f, -70f),
-                        WorkshopBarBackground);
-                    bar.sprite = _workshopSegmentSprite;
-                    bar.type = Image.Type.Sliced;
-                    bar.fillCenter = true;
+                    var bar = CreatePanel($"Architect Upgrade Progress {i} {barIndex}", progress,
+                        center, center, center, new Vector2(32f, 32f), Vector2.zero, Color.white);
+                    bar.sprite = _workshopCheckpoint;
                     bar.raycastTarget = false;
                     bars[barIndex] = bar;
                 }
 
                 var lockImage = CreateImage($"Architect Upgrade Lock {i}", card,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(62f, 62f), new Vector2(0f, -70f), ShopResourceRoot + "lock", true,
-                    new Color(0.72f, 0.78f, 0.84f, 1f)).GetComponent<Image>();
+                    new Vector2(137f, 115f), new Vector2(0f, -50f), "UI/Generated/Workshop/upgrade_lock", true,
+                    new Color(1f, 0.60f, 0.90f)).GetComponent<Image>();
+                lockImage.raycastTarget = false;
                 lockImage.gameObject.SetActive(false);
-
-                var disabledMarker = CreateImage($"Architect Upgrade Disabled Marker {i}", card,
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(58f, 58f), new Vector2(0f, -70f), string.Empty, true,
-                    WorkshopDisabledContentColor).GetComponent<Image>();
-                disabledMarker.sprite = _workshopDisabledMarkerSprite;
-                disabledMarker.raycastTarget = false;
-                disabledMarker.gameObject.SetActive(false);
 
                 _workshopCards.Add(new WorkshopCardView
                 {
                     Path = definition.Path,
                     Frame = frame,
                     Icon = icon,
-                    Title = title,
                     CardButton = cardButton,
                     SelectionOutline = selectionOutline,
                     Lock = lockImage,
-                    DisabledMarker = disabledMarker,
-                    ProgressBars = bars
+                    ProgressBars = bars,
+                    Progress = progress.gameObject,
+                    ProgressTrack = track.rectTransform,
+                    ProgressFill = fill.rectTransform
                 });
             }
         }
 
+        private static RectTransform CreateWorkshopSidePanel(string name, Transform root, Vector2 size,
+            bool onRight, float visibleOuterEdgeX)
+        {
+            var anchor = new Vector2(onRight ? 1f : 0f, 0.5f);
+            var rail = onRight ? -WorkshopRightEdgeInset : WorkshopLeftEdgeInset;
+            return CreateRect(name, root, anchor, anchor, new Vector2(0.5f, 0.5f),
+                size, new Vector2(rail - visibleOuterEdgeX, 65f));
+        }
+
         private void BuildWorkshopSidePanels(Transform root)
         {
-            var leftPanel = CreateRect("Architect Current Weapon Panel", root,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                WorkshopLeftPanelSize, WorkshopLeftPanelPosition);
-            var leftFrame = CreateImage("Architect Current Weapon Frame", leftPanel, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560f, 720f), Vector2.zero,
-                WorkshopLeftPanelResource, false, Color.white);
-            CreateWorkshopDivider(leftPanel, "Architect Current Divider Above Description", new Vector2(0f, 220f), WorkshopLeftDividerSize);
-            CreateWorkshopDivider(leftPanel, "Architect Current Divider Below Description", new Vector2(0f, 20f), WorkshopLeftDividerSize);
+            var leftPanel = CreateWorkshopSidePanel("Architect Current Weapon Panel", root,
+                WorkshopLeftPanelSize, false, WorkshopLeftFrameOuterX);
+            CreateImage("Architect Current Weapon Frame", leftPanel, new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), WorkshopLeftFrameSize, Vector2.zero,
+                WorkshopLeftPanelResource, true, Color.white);
+            CreateWorkshopWave(leftPanel, "Weapon Description Section", 213f);
+            CreateWorkshopWave(leftPanel, "Weapon Stats Section", -20f);
 
             _workshopCurrentName = CreateText("Architect Current Weapon Name", leftPanel,
-                new Vector2(0.20f, 0.80f), new Vector2(0.90f, 0.89f), new Vector2(0f, 0.5f),
-                Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.MidlineLeft, string.Empty, GameTextRole.DisplayTitle);
+                new Vector2(0.15f, 0.835f), new Vector2(0.85f, 0.925f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Center, string.Empty, GameTextRole.DisplayTitle);
             _workshopCurrentName.enableAutoSizing = true;
             _workshopCurrentName.fontSizeMin = 22f;
             _workshopCurrentName.fontSizeMax = 30f;
             _workshopCurrentDescription = CreateWorkshopDescriptionScroll("Architect Current Weapon Description",
-                leftPanel, new Vector2(0.20f, 0.53f), new Vector2(0.80f, 0.805f), 22,
+                leftPanel, new Vector2(0.18f, 0.48f), new Vector2(0.82f, 0.795f), 22,
                 out _workshopCurrentDescriptionScroll);
             _workshopCurrentDescription.enableAutoSizing = false;
             _workshopCurrentDescription.fontSizeMin = 20f;
@@ -534,27 +558,22 @@ namespace Game.App
             _workshopCurrentDescription.overflowMode = TextOverflowModes.Truncate;
             _workshopCurrentStats = new[]
             {
-                CreateWorkshopStatRow(leftPanel, "Architect Current Damage", "architect.detail.statDamage", 0.45f, 0),
-                CreateWorkshopStatRow(leftPanel, "Architect Current Accuracy", "architect.detail.statAccuracy", 0.36f, 1),
-                CreateWorkshopStatRow(leftPanel, "Architect Current Ammo", "architect.detail.statAmmo", 0.27f, 2),
-                CreateWorkshopStatRow(leftPanel, "Architect Current Radius", "architect.detail.statRadius", 0.18f, 3)
+                CreateWorkshopStatRow(leftPanel, "Architect Current Damage", "architect.detail.statDamage", 0.38f, 0),
+                CreateWorkshopStatRow(leftPanel, "Architect Current Accuracy", "architect.detail.statAccuracy", 0.29f, 1),
+                CreateWorkshopStatRow(leftPanel, "Architect Current Ammo", "architect.detail.statAmmo", 0.20f, 2),
+                CreateWorkshopStatRow(leftPanel, "Architect Current Radius", "architect.detail.statRadius", 0.11f, 3)
             };
 
-            var rightPanel = CreateRect("Architect Next Upgrade Panel", root,
+            var rightPanel = CreateWorkshopSidePanel("Architect Next Upgrade Panel", root,
+                WorkshopRightPanelSize, true, WorkshopRightPanelSize.x * WorkshopRightFrameOuterXFactor);
+            CreateImage("Architect Next Upgrade Frame", rightPanel,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                WorkshopRightPanelSize, WorkshopRightPanelPosition);
-            var rightFrame = CreateImage("Architect Next Upgrade Frame", rightPanel,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(620f, 500f), Vector2.zero, WorkshopRightPanelResource, false, Color.white);
-            rightFrame.localEulerAngles = new Vector3(0f, 0f, 90f);
-            _workshopNextDescriptionTopDivider = CreateWorkshopDivider(rightPanel,
-                "Architect Divider Above Description", new Vector2(-30f, 160f));
-            _workshopNextDescriptionBottomDivider = CreateWorkshopDivider(rightPanel,
-                "Architect Divider Below Description", new Vector2(-30f, 55f));
-            _workshopNextRequiredChipsTopDivider = CreateWorkshopDivider(rightPanel,
-                "Architect Divider Above Required Chips", new Vector2(-30f, 10f));
-            _workshopNextCostTopDivider = CreateWorkshopDivider(rightPanel,
-                "Architect Divider Above Cost", new Vector2(-30f, -105f));
+                WorkshopRightPanelSize, Vector2.zero,
+                WorkshopRightPanelResource, true, Color.white);
+            CreateWorkshopWave(rightPanel, "Upgrade Description Section", 156f);
+            _workshopNextDescriptionBottomDivider = CreateWorkshopWave(rightPanel, "Upgrade Stat Section", 13f);
+            _workshopNextRequiredChipsTopDivider = CreateWorkshopWave(rightPanel, "Required Chips Section", -47f);
+            _workshopNextCostTopDivider = CreateWorkshopWave(rightPanel, "Currency Choice Section", -122f);
             _workshopNextIcon = CreateImage("Architect Selected Upgrade Icon", rightPanel,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(132f, 120f), new Vector2(80f, 220f), string.Empty, true, Color.white).GetComponent<Image>();
@@ -584,48 +603,36 @@ namespace Game.App
                 new Vector2(70f, 70f), new Vector2(0f, 10f), string.Empty, true, Color.white).GetComponent<Image>();
             _workshopNextStatIcon.gameObject.SetActive(false);
             _workshopNextStatLabel = CreateText("Architect Selected Upgrade Stat Label", rightPanel,
-                new Vector2(0.24f, 0.43f), new Vector2(0.46f, 0.49f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(0f, 60f), 21, TextAlignmentOptions.MidlineLeft, string.Empty, GameTextRole.Body);
+                new Vector2(0.20f, 0.5f), new Vector2(0.50f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 42f), new Vector2(0f, -17f), 21, TextAlignmentOptions.Center, string.Empty, GameTextRole.Body);
             _workshopNextStatValue = CreateText("Architect Selected Upgrade Stat Value", rightPanel,
-                new Vector2(0.44f, 0.43f), new Vector2(0.72f, 0.49f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(0f, 60f), 23, TextAlignmentOptions.MidlineRight, string.Empty, GameTextRole.Numeric);
+                new Vector2(0.47f, 0.5f), new Vector2(0.80f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 42f), new Vector2(0f, -17f), 23, TextAlignmentOptions.Center, string.Empty, GameTextRole.Numeric);
             _workshopNextStatValue.richText = true;
             _workshopNextRequiredChipsLabel = CreateText("Architect Required Chips Label", rightPanel,
-                new Vector2(0.10f, 0.50f), new Vector2(0.45f, 0.50f), new Vector2(0f, 0.5f),
-                new Vector2(0f, 40f), new Vector2(8f, -70f), 20, TextAlignmentOptions.MidlineLeft,
+                new Vector2(0.19f, 0.50f), new Vector2(0.51f, 0.50f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 40f), new Vector2(0f, -83f), 20, TextAlignmentOptions.Center,
                 GameText.Localized("architect.requiredChips", string.Empty), GameTextRole.Body);
             _workshopNextRequiredChipsLabel.enableAutoSizing = true;
             _workshopNextRequiredChipsLabel.fontSizeMin = 16f;
             _workshopNextRequiredChipsLabel.fontSizeMax = 20f;
             _workshopNextChipIcon = CreateImage("Architect Required Chips Icon", rightPanel,
-                new Vector2(0.88f, 0.5f), new Vector2(0.88f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(70f, 70f), new Vector2(0f, -70f), "UI/Common/chip_2", true, Color.white).GetComponent<Image>();
+                new Vector2(0.75f, 0.5f), new Vector2(0.75f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(54f, 54f), new Vector2(0f, -83f), "UI/Common/chip_2", true, Color.white).GetComponent<Image>();
             _resourceInfoPopup.BindResourceIcon(_workshopNextChipIcon, ResourceInfoKind.Chips);
             _workshopNextChips = CreateText("Architect Required Chips Value", rightPanel,
-                new Vector2(0.45f, 0.50f), new Vector2(0.75f, 0.50f), new Vector2(0f, 0.5f),
-                new Vector2(0f, 40f), new Vector2(14f, -70f), 23, TextAlignmentOptions.MidlineLeft, string.Empty, GameTextRole.Numeric);
+                new Vector2(0.50f, 0.50f), new Vector2(0.70f, 0.50f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 40f), new Vector2(0f, -83f), 23, TextAlignmentOptions.Center, string.Empty, GameTextRole.Numeric);
             _workshopNextCostLabel = CreateText("Architect Upgrade Cost Label", rightPanel,
                 new Vector2(0.10f, 0.20f), new Vector2(0.90f, 0.25f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(-20f, 50f), 20, TextAlignmentOptions.Center,
+                Vector2.zero, new Vector2(0f, 21f), 20, TextAlignmentOptions.Center,
                 GameText.Localized("architect.cost", string.Empty), GameTextRole.Body);
-            _workshopNextCoinIcon = CreateImage("Architect Upgrade Coin Icon", rightPanel,
-                new Vector2(0.25f, 0.5f), new Vector2(0.25f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(70f, 70f), new Vector2(0f, -180f), ShopResourceRoot + "coin", true, Color.white).GetComponent<Image>();
-            _resourceInfoPopup.BindResourceIcon(_workshopNextCoinIcon, ResourceInfoKind.Coins);
-            _workshopNextCoinAmount = CreateText("Architect Upgrade Coin Amount", rightPanel,
-                new Vector2(0.29f, 0.13f), new Vector2(0.43f, 0.19f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(20f, 30f), 21, TextAlignmentOptions.MidlineLeft, string.Empty, GameTextRole.CurrencyGold);
-            _workshopNextOrText = CreateText("Architect Upgrade Or", rightPanel,
-                new Vector2(0.44f, 0.13f), new Vector2(0.56f, 0.19f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(10f, 30f), 19, TextAlignmentOptions.Center,
-                GameText.Localized("architect.or", string.Empty), GameTextRole.Caption);
-            _workshopNextCrystalIcon = CreateImage("Architect Upgrade Crystal Icon", rightPanel,
-                new Vector2(0.61f, 0.5f), new Vector2(0.61f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(70f, 70f), new Vector2(0f, -180f), ShopResourceRoot + "vip_coin", true, Color.white).GetComponent<Image>();
-            _resourceInfoPopup.BindResourceIcon(_workshopNextCrystalIcon, ResourceInfoKind.Crystals);
-            _workshopNextCrystalAmount = CreateText("Architect Upgrade Crystal Amount", rightPanel,
-                new Vector2(0.67f, 0.13f), new Vector2(0.90f, 0.19f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(0f, 30f), 21, TextAlignmentOptions.MidlineLeft, string.Empty, GameTextRole.CurrencyCrystal);
+            var paymentCenter = new Vector2(0.5f, 0.5f);
+            var paymentSize = new Vector2(166f, 76f);
+            _workshopNextCoinPayment = CreateWorkshopPaymentButton("Architect Upgrade Coins", rightPanel,
+                paymentCenter, paymentSize, new Vector2(-89f, -224f), false, () => ShowUpgradeConfirmation(false));
+            _workshopNextCrystalPayment = CreateWorkshopPaymentButton("Architect Upgrade Crystals", rightPanel,
+                paymentCenter, paymentSize, new Vector2(89f, -224f), true, () => ShowUpgradeConfirmation(true));
             _workshopNextMaxLevelText = CreateText("Architect Upgrade Max Level", rightPanel,
                 new Vector2(0.22f, 0.08f), new Vector2(0.78f, 0.19f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, new Vector2(-20f, 30f), 22, TextAlignmentOptions.Center,
@@ -635,17 +642,28 @@ namespace Game.App
             _workshopNextMaxLevelText.fontSizeMax = 22f;
             _workshopNextMaxLevelText.textWrappingMode = TextWrappingModes.Normal;
             _workshopNextMaxLevelText.gameObject.SetActive(false);
-            var nextButton = CreateImageButton("Architect Next Upgrade Action", rightPanel,
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f),
-                new Vector2(300f, 120f), new Vector2(-25f, 65f), ShopResourceRoot + "btn_green",
-                ShowNextWorkshopDetails);
-            nextButton.GetComponent<Image>().preserveAspect = false;
-            _workshopNextButton = nextButton.GetComponent<Button>();
-            var nextLabel = CreateText("Architect Next Upgrade Action Label", nextButton,
-                Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
-                25, TextAlignmentOptions.Center, GameText.Localized("architect.upgradeButton", string.Empty),
-                GameTextRole.Button);
-            nextLabel.raycastTarget = false;
+        }
+
+        private (Button Button, TMP_Text Price, Image Icon) CreateWorkshopPaymentButton(string name,
+            Component parent, Vector2 anchor, Vector2 size, Vector2 position, bool useCrystals, Action onClick)
+        {
+            var center = new Vector2(0.5f, 0.5f);
+            var iconAnchor = new Vector2(0f, 0.5f);
+            var rect = CreateImageButton(name, parent, anchor, anchor, center, size, position,
+                WorkshopDialogStyle.ButtonResource, onClick);
+            var icon = CreateImage(name + " Icon", rect, iconAnchor, iconAnchor, iconAnchor,
+                Vector2.one * Mathf.Min(PurchaseIconSize.x, size.x * 0.28f), new Vector2(size.x * 0.13f, 0f),
+                ShopResourceRoot + (useCrystals ? "vip_coin" : "coin"), true, Color.white).GetComponent<Image>();
+            icon.raycastTarget = false;
+            var price = CreateText(name + " Price", rect, new Vector2(0.38f, 0.12f), new Vector2(0.9f, 0.88f),
+                center, Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.Center, string.Empty,
+                useCrystals ? GameTextRole.CurrencyCrystal : GameTextRole.CurrencyGold);
+            price.enableAutoSizing = true;
+            price.fontSizeMin = 18f;
+            price.fontSizeMax = Mathf.Min(32f, size.x * 0.16f);
+            price.fontStyle = FontStyles.Bold;
+            price.raycastTarget = false;
+            return (rect.GetComponent<Button>(), price, icon);
         }
 
         private WorkshopStatRow CreateWorkshopStatRow(Component parent, string name, string labelKey, float y,
@@ -750,11 +768,6 @@ namespace Game.App
             RefreshWorkshopDescriptionScrolls();
         }
 
-        private void ShowNextWorkshopDetails()
-        {
-            ShowUpgradeConfirmation();
-        }
-
         private void RefreshWorkshopCards()
         {
             if (_workshopCards.Count == 0 || _selectedWeaponIndex < 0 || _selectedWeaponIndex >= _items.Count)
@@ -775,10 +788,9 @@ namespace Game.App
                 var view = _workshopCards[i];
                 var cardDefinition = WorkshopCardDefinitions[i];
                 view.Path = cardDefinition.Path;
-                view.Title.text = GameText.Localized(cardDefinition.TitleKey, string.Empty);
                 var isSupported = IsWorkshopCardVisible(cardDefinition, definition, progress);
                 var shouldDisplay = !cardDefinition.IsSpecial || isSupported;
-                view.Frame.gameObject.SetActive(shouldDisplay);
+                view.CardButton.gameObject.SetActive(shouldDisplay);
                 if (!shouldDisplay)
                 {
                     continue;
@@ -801,14 +813,14 @@ namespace Game.App
                     cardDefinition.IsSpecial, isAvailable, specialPurchaseLimit);
                 var isDisabled = !isAvailable;
                 var selected = _selectedWorkshopCardIndex == i && !isDisabled;
-                view.Frame.sprite = selected
-                    ? LoadSprite(WorkshopSelectedCardResource)
-                    : LoadSprite(WorkshopCarouselCardResource);
-                view.Frame.color = isDisabled ? WorkshopDisabledCardColor : Color.white;
+                view.Frame.sprite = LoadSprite(isDisabled
+                    ? "UI/Generated/Workshop/upgrade_locked" : "UI/Generated/Workshop/upgrade_open");
+                view.Frame.rectTransform.localScale = isDisabled ? Vector3.one * 1.18f : Vector3.one;
+                view.Frame.color = Color.white;
                 view.Icon.color = isDisabled ? WorkshopDisabledContentColor : Color.white;
-                view.Title.color = isDisabled ? WorkshopDisabledContentColor : SciFiTextStyle.GoldText;
-                view.Lock.gameObject.SetActive(false);
-                view.DisabledMarker.gameObject.SetActive(isDisabled);
+                view.Lock.gameObject.SetActive(isDisabled);
+                var showsProgress = !isDisabled && presentation.ShowsProgressScale;
+                view.Progress.SetActive(showsProgress);
                 view.CardButton.interactable = presentation.IsInteractable;
                 view.CardButton.transition = isDisabled
                     ? Selectable.Transition.None
@@ -817,30 +829,26 @@ namespace Game.App
                 view.CardButton.transform.localScale = selected
                     ? new Vector3(1.03f, 1.03f, 1f)
                     : Vector3.one;
+                if (!showsProgress)
+                    continue;
+
+                var checkpoints = cardDefinition.IsSpecial
+                    ? Mathf.Min(specialPurchaseLimit, view.ProgressBars.Length) : view.ProgressBars.Length;
+                var purchasedSteps = cardDefinition.IsSpecial
+                    ? definition.GetSpecialPurchaseCount(progress, specialRank)
+                    : WeaponUpgradeChoiceResolver.Count(progress, cardDefinition.Path);
+                var trackWidth = Mathf.Max(0, checkpoints - 1) * WorkshopCheckpointSpacing;
+                view.ProgressTrack.sizeDelta = new Vector2(trackWidth, WorkshopCheckpointTrackHeight);
+                view.ProgressFill.anchoredPosition = new Vector2(-trackWidth / 2f, 0f);
+                view.ProgressFill.sizeDelta = new Vector2(
+                    Mathf.Clamp(purchasedSteps - 1, 0, Mathf.Max(0, checkpoints - 1)) * WorkshopCheckpointSpacing,
+                    WorkshopCheckpointTrackHeight);
                 for (var barIndex = 0; barIndex < view.ProgressBars.Length; barIndex++)
                 {
-                    if (!presentation.ShowsProgressScale)
-                    {
-                        view.ProgressBars[barIndex].gameObject.SetActive(false);
-                        continue;
-                    }
-
-                    if (cardDefinition.IsSpecial)
-                    {
-                        var purchasedSteps = definition.GetSpecialPurchaseCount(progress, specialRank);
-                        var exists = barIndex < specialPurchaseLimit;
-                        view.ProgressBars[barIndex].gameObject.SetActive(exists);
-                        view.ProgressBars[barIndex].color = barIndex < purchasedSteps
-                            ? WorkshopBarFill
-                            : WorkshopBarBackground;
-                    }
-                    else
-                    {
-                        view.ProgressBars[barIndex].gameObject.SetActive(true);
-                        view.ProgressBars[barIndex].color = barIndex < Mathf.Clamp(
-                            WeaponUpgradeChoiceResolver.Count(progress, cardDefinition.Path), 0, 4)
-                            ? WorkshopBarFill : WorkshopBarBackground;
-                    }
+                    var dot = view.ProgressBars[barIndex];
+                    dot.gameObject.SetActive(barIndex < checkpoints);
+                    dot.rectTransform.anchoredPosition = new Vector2(barIndex * WorkshopCheckpointSpacing - trackWidth / 2f, 0f);
+                    dot.sprite = barIndex < purchasedSteps ? _workshopLitCheckpoint : _workshopCheckpoint;
                 }
             }
         }
@@ -902,6 +910,7 @@ namespace Game.App
             ApplyWorkshopArtFit(_workshopCurrentArt);
             WeaponIconVisualTuning.ApplyWorkshopCurrentArt(
                 _workshopCurrentArt.rectTransform, weapon.WeaponId, progress.rank);
+            _workshopCurrentArt.rectTransform.anchoredPosition = WorkshopCurrentArtCenterPosition;
             RefreshCurrentWorkshopStats(weapon, definition, progress, currentBranch);
 
             var selectedIndex = Mathf.Clamp(_selectedWorkshopCardIndex, 0, WorkshopCardDefinitions.Length - 1);
@@ -961,7 +970,6 @@ namespace Game.App
                     return;
                 }
 
-                SetWorkshopUpgradeCostVisible(true);
                 var options = definition.GetEvolutionOptions(specialRank);
                 var hasSelectedOption = TryResolveWorkshopSpecialOption(definition, progress, specialRank, out var option);
                 var hasPurchasedSpecial = WeaponEvolutionSelectionResolver.TryGetChoice(
@@ -979,19 +987,7 @@ namespace Game.App
                 var specialCost = default(WeaponUpgradeCost);
                 var specialHasCost = hasOptions && WeaponUpgradeEconomy.TryGetSpecialCost(
                     progress.rank + 1, specialRank, !hasPurchasedSpecial, out specialCost);
-                _workshopNextChipIcon.gameObject.SetActive(specialHasCost);
-                _workshopNextCoinIcon.gameObject.SetActive(specialHasCost);
-                _workshopNextCrystalIcon.gameObject.SetActive(specialHasCost);
-                _workshopNextChips.text = specialHasCost ? $"{progress.blueprints}/{specialCost.Blueprints}" : string.Empty;
-                _workshopNextChips.color = specialHasCost && progress.blueprints >= specialCost.Blueprints
-                    ? SciFiTextStyle.GoldText
-                    : SciFiTextStyle.WarningText;
-                _workshopNextCostLabel.text = specialHasCost ? GameText.Localized("architect.cost", string.Empty) : string.Empty;
-                _workshopNextCoinAmount.text = specialHasCost ? specialCost.Credits.ToString() : string.Empty;
-                _workshopNextCrystalAmount.text = specialHasCost ? specialCost.Crystals.ToString() : string.Empty;
-                _workshopNextOrText.text = specialHasCost ? GameText.Localized("architect.or", string.Empty) : string.Empty;
-                _workshopNextButton.gameObject.SetActive(hasOptions);
-                _workshopNextButton.interactable = hasOptions && progress.rank >= specialRank;
+                RefreshWorkshopUpgradeCost(progress, specialCost, specialHasCost, progress.rank >= specialRank);
                 return;
             }
 
@@ -1007,9 +1003,6 @@ namespace Game.App
                 _workshopNextMaxLevelText.gameObject.SetActive(true);
                 return;
             }
-
-            SetWorkshopUpgradeCostVisible(true);
-            _workshopNextOrText.text = GameText.Localized("architect.or", string.Empty);
 
             if (selectedCard.Parameter != WorkshopParameter.None)
             {
@@ -1028,15 +1021,25 @@ namespace Game.App
             WeaponUpgradeCost cost = default;
             var hasCost = progress.rank < definition.MaxRank && nextWeaponRank > 1
                 && WeaponUpgradeEconomy.TryGetCost(nextWeaponRank, selectedCard.Path, out cost);
-            var ownedChips = progress.blueprints;
-            var requiredChips = hasCost ? cost.Blueprints : 0;
-            _workshopNextChips.text = GameText.WorkshopChipProgress(ownedChips, requiredChips);
-            _workshopNextChips.color = ownedChips >= requiredChips ? SciFiTextStyle.GoldText : SciFiTextStyle.WarningText;
-            _workshopNextCoinAmount.text = hasCost ? cost.Credits.ToString() : "-";
-            _workshopNextCrystalAmount.text = hasCost ? cost.Crystals.ToString() : "-";
-            _workshopNextCostLabel.text = GameText.Localized("architect.cost", string.Empty);
-            _workshopNextButton.gameObject.SetActive(true);
-            _workshopNextButton.interactable = true;
+            RefreshWorkshopUpgradeCost(progress, cost, hasCost, true);
+        }
+
+        private void RefreshWorkshopUpgradeCost(SaveWeaponProgressData progress, WeaponUpgradeCost cost,
+            bool hasCost, bool canOpen)
+        {
+            SetWorkshopUpgradeCostVisible(hasCost);
+            if (!hasCost)
+            {
+                return;
+            }
+
+            _workshopNextChips.text = GameText.WorkshopChipProgress(progress.blueprints, cost.Blueprints);
+            _workshopNextChips.color = progress.blueprints >= cost.Blueprints
+                ? SciFiTextStyle.GoldText : SciFiTextStyle.WarningText;
+            _workshopNextCoinPayment.Price.text = cost.Credits.ToString();
+            _workshopNextCrystalPayment.Price.text = cost.Crystals.ToString();
+            _workshopNextCoinPayment.Button.interactable = canOpen;
+            _workshopNextCrystalPayment.Button.interactable = canOpen;
         }
 
         private void SetWorkshopUpgradeCostVisible(bool visible)
@@ -1045,12 +1048,8 @@ namespace Game.App
             _workshopNextChipIcon.gameObject.SetActive(visible);
             _workshopNextChips.gameObject.SetActive(visible);
             _workshopNextCostLabel.gameObject.SetActive(visible);
-            _workshopNextCoinIcon.gameObject.SetActive(visible);
-            _workshopNextCoinAmount.gameObject.SetActive(visible);
-            _workshopNextOrText.gameObject.SetActive(visible);
-            _workshopNextCrystalIcon.gameObject.SetActive(visible);
-            _workshopNextCrystalAmount.gameObject.SetActive(visible);
-            _workshopNextButton.gameObject.SetActive(visible);
+            _workshopNextCoinPayment.Button.gameObject.SetActive(visible);
+            _workshopNextCrystalPayment.Button.gameObject.SetActive(visible);
             _workshopNextMaxLevelText.gameObject.SetActive(false);
             _workshopNextRequiredChipsTopDivider.gameObject.SetActive(visible);
             _workshopNextCostTopDivider.gameObject.SetActive(visible);
@@ -1088,43 +1087,14 @@ namespace Game.App
                     || definition.GetSpecialPurchaseCount(progress, 10) > 0);
         }
 
-        private bool CanUpgradeWorkshopCard(int cardIndex, WeaponProgressionDefinition definition,
-            SaveWeaponProgressData progress)
+        private static bool CanOpenBaseUpgrade(WeaponProgressionDefinition definition, SaveWeaponProgressData progress,
+            WeaponUpgradePath path, int targetRank)
         {
-            if (cardIndex < 0 || cardIndex >= WorkshopCardDefinitions.Length || definition == null || progress == null)
-            {
-                return false;
-            }
-
-            var card = WorkshopCardDefinitions[cardIndex];
-            if (card.IsSpecial)
-            {
-                return false;
-            }
-            if (!definition.CanPurchaseBaseUpgrade(progress, card.Path))
-            {
-                return false;
-            }
-            var targetRank = progress.rank + 1;
             var commanderLevel = CommanderProgressionTable.GetLevel(AppServices.Economy.CommanderExperience);
-            if (targetRank > 10
-                || targetRank > WeaponUpgradeEconomy.GetMaxRankForCommanderLevel(definition, commanderLevel))
-            {
-                return false;
-            }
-
-            if (!WeaponUpgradeEconomy.TryGetCost(targetRank, card.Path, out var cost))
-            {
-                return false;
-            }
-
-            var hasStandardResources = AppServices.Economy.CanSpend(cost.Credits)
-                && (AppServices.Economy.AdminModeEnabled || progress.blueprints >= cost.Blueprints);
-            var hasCrystalResources = AppServices.Economy.AdminModeEnabled
-                || AppServices.Economy.CanSpendPremium(cost.Crystals);
-            return CommanderProgressionTable.GetLevel(AppServices.Economy.CommanderExperience)
-                    >= WeaponUpgradeEconomy.GetFreeChoiceRequiredCommanderLevel(definition, targetRank)
-                && (hasStandardResources || hasCrystalResources);
+            return definition.CanPurchaseBaseUpgrade(progress, path)
+                && targetRank <= 10
+                && targetRank <= WeaponUpgradeEconomy.GetMaxRankForCommanderLevel(definition, commanderLevel)
+                && commanderLevel >= WeaponUpgradeEconomy.GetFreeChoiceRequiredCommanderLevel(definition, targetRank);
         }
 
         private void RefreshCurrentWorkshopStats(WeaponDefinition weapon, WeaponProgressionDefinition definition,
@@ -1156,7 +1126,9 @@ namespace Game.App
                     ? Mathf.Clamp01(value / maxValues[i])
                     : 1f;
                 var rowWidth = Mathf.Max(1f, stat.Row.rect.width);
-                var barRight = rowWidth * 0.19f + 10f;
+                var valueRect = stat.Value.rectTransform;
+                var valueRight = rowWidth * (valueRect.anchorMax.x - 0.5f) + valueRect.anchoredPosition.x;
+                var barRight = Mathf.Min(rowWidth * 0.19f + 10f, valueRight - stat.Value.preferredWidth - 8f);
                 var labelLeft = rowWidth * (stat.Label.rectTransform.anchorMin.x - 0.5f)
                     + stat.Label.rectTransform.anchoredPosition.x;
                 var barLeft = labelLeft + stat.Label.preferredWidth + 8f;
@@ -1238,8 +1210,8 @@ namespace Game.App
             }
 
             var aspect = art.sprite.rect.width / art.sprite.rect.height;
-            const float maxWidth = 360f;
-            const float maxHeight = 220f;
+            const float maxWidth = 520f;
+            const float maxHeight = 260f;
             art.rectTransform.sizeDelta = aspect >= maxWidth / maxHeight
                 ? new Vector2(maxWidth, maxWidth / aspect)
                 : new Vector2(maxHeight * aspect, maxHeight);
@@ -1316,44 +1288,8 @@ namespace Game.App
 
         private void BuildTopBar(Transform root)
         {
-            var saveData = AppServices.SaveService.Current;
-            var softCurrency = Mathf.Max(0, saveData?.economy.softCurrency ?? 0);
-            var premiumCurrency = Mathf.Max(0, saveData?.economy.premiumCurrency ?? 0);
-
-            var backButton = CreateImageButton("Architect Back", root, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), BackButtonSize, BackButtonPosition, ShopResourceRoot + "back_btn", Close);
-            backButton.localScale = new Vector3(PhoneElementScale, PhoneElementScale, 1f);
-
-            var titlePanel = CreateImage("Architect Title Panel", root, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), TitlePanelSize, TitlePanelPosition, ShopResourceRoot + "info_panel", true, Color.white);
-            titlePanel.localScale = new Vector3(PhoneElementScale, PhoneElementScale, 1f);
-            CreateText("Architect Title", titlePanel.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(-60f, -12f), new Vector2(-260f, 0f), 38, TextAlignmentOptions.Center,
-                GameText.ConstructorBureau(), GameTextRole.DisplayTitle);
-            MenuPlayerLevelPanel.Create(root, "Architect Player Level Panel", new Vector2(0f, 10f), new Vector2(520f, 172f));
-
-            var coins = CreateImage("Architect Coins", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(372f, 155f), new Vector2(-486f, 0f),
-                ShopResourceRoot + "Coin_panel", true, Color.white);
-            _resourceInfoPopup.BindResourceIcon(coins.GetComponent<Image>(), ResourceInfoKind.Coins);
-            var coinsValue = CreateText("Architect Coins Value", coins, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center,
-                softCurrency.ToString(), GameTextRole.CurrencyGold);
-            CurrencyBalanceText.Bind(coinsValue, false);
-
-            var premium = CreateImage("Architect Premium", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(372f, 155f), new Vector2(-166f, 0f),
-                ShopResourceRoot + "vip_coins_panel", true, Color.white);
-            _resourceInfoPopup.BindResourceIcon(premium.GetComponent<Image>(), ResourceInfoKind.Crystals);
-            var premiumValue = CreateText("Architect Premium Value", premium, new Vector2(0.40f, 0.24f), new Vector2(0.80f, 0.80f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 35, TextAlignmentOptions.Center,
-                premiumCurrency.ToString(), GameTextRole.CurrencyCrystal);
-            CurrencyBalanceText.Bind(premiumValue, true);
-
-            var settingsButton = CreateImageButton("Architect Settings", root, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(1f, 1f), SettingsButtonSize, SettingsButtonPosition, ShopResourceRoot + "settings_btn",
-                () => SettingsScreenController.Open(null));
-            settingsButton.localScale = new Vector3(PhoneElementScale, PhoneElementScale, 1f);
+            GlassMenuHeader.Create(root, "Architect", GameText.ConstructorBureau(), Close)
+                .BindCommanderBalances("Architect Coins", "Architect Premium", _resourceInfoPopup, () => ShopScreenController.Open(null));
         }
 
         private void BuildBlueprintNodeLabels(Transform root)
@@ -1546,6 +1482,8 @@ namespace Game.App
             rightArrow.GetComponent<Image>().preserveAspect = false;
             rightArrow.localScale = Vector3.one;
             _rightArrowButton = rightArrow.GetComponent<Button>();
+            leftArrow.gameObject.SetActive(false);
+            rightArrow.gameObject.SetActive(false);
             ApplyPage();
             SelectWeapon(0);
         }
@@ -1572,10 +1510,11 @@ namespace Game.App
                 _selectedWorkshopCardIndex = 0;
             }
             _pendingEvolutionOptionId = null;
+            _selectedWorkshopEvolutionOptionId = null;
             _pendingUpgradeRank = 0;
             if (_blueprintBackgroundImage != null)
             {
-                _blueprintBackgroundImage.sprite = LoadSprite(MenuResourceRoot + "arch_menu");
+                _blueprintBackgroundImage.sprite = LoadSprite("UI/Generated/Workshop/workshop_background_v3");
             }
 
             RefreshCarouselSlots();
@@ -1698,25 +1637,25 @@ namespace Game.App
                 return;
             }
 
-            SelectWeapon(itemIndex);
+            AnimateCarouselTo(itemIndex);
         }
 
         private void BuildDetailsOverlay(Transform root)
         {
             var overlay = CreatePanel("Architect Weapon Details Overlay", root, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.35f));
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, WorkshopDialogStyle.Scrim);
             _detailsOverlay = overlay.gameObject;
             var overlayClickHandler = _detailsOverlay.AddComponent<DetailsOverlayClickHandler>();
             overlayClickHandler.Initialize(this);
 
             _detailsCard = CreateImage("Architect Weapon Details Card", _detailsOverlay.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                DetailsCardSize, Vector2.zero, "UI/Battle/card", false, Color.white).GetComponent<RectTransform>();
+                DetailsCardSize, Vector2.zero, string.Empty, false, Color.white).GetComponent<RectTransform>();
             var cardImage = _detailsCard.GetComponent<Image>();
+            cardImage.sprite = WorkshopDialogStyle.Frame;
             cardImage.type = Image.Type.Sliced;
             cardImage.preserveAspect = false;
-            // The source card texture contains transparent outer padding. Let the overlay
-            // receive clicks in that padding and decide whether they are outside the visible card.
+            // Let the overlay decide whether the click was inside the dialog.
             cardImage.raycastTarget = false;
 
             _detailsNameText = CreateText("Architect Weapon Details Name", _detailsCard,
@@ -1728,19 +1667,11 @@ namespace Game.App
             _detailsNameText.textWrappingMode = TextWrappingModes.Normal;
             _detailsNameText.overflowMode = TextOverflowModes.Truncate;
 
-            _detailsDescriptionViewport = CreateRect("Architect Weapon Details Description Viewport", _detailsCard,
-                new Vector2(0.18f, 0.48f), new Vector2(0.82f, 0.61f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero);
-            _detailsDescriptionViewport.offsetMin = new Vector2(20f, _detailsDescriptionViewport.offsetMin.y);
-            // Nudge the top edge down so the description never rides up under the artwork.
-            _detailsDescriptionViewport.offsetMax = new Vector2(_detailsDescriptionViewport.offsetMax.x, -20f);
-            _detailsDescriptionViewport.gameObject.AddComponent<RectMask2D>();
-            _detailsDescriptionText = CreateText("Architect Weapon Details Description", _detailsDescriptionViewport,
-                Vector2.zero, Vector2.one, new Vector2(0.5f, 1f),
-                Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Top, string.Empty, GameTextRole.Body);
-            _detailsDescriptionText.enableAutoSizing = true;
-            _detailsDescriptionText.fontSizeMin = 22f;
-            _detailsDescriptionText.fontSizeMax = 30f;
+            _detailsDescriptionText = CreateWorkshopDescriptionScroll("Architect Weapon Details Description",
+                _detailsCard, new Vector2(0.12f, 0.48f), new Vector2(0.88f, 0.61f), 26, out _detailsDescriptionScroll);
+            _detailsDescriptionViewport = _detailsDescriptionScroll.viewport;
+            _detailsDescriptionText.enableAutoSizing = false;
+            _detailsDescriptionText.horizontalAlignment = HorizontalAlignmentOptions.Center;
             _detailsDescriptionText.textWrappingMode = TextWrappingModes.Normal;
             _detailsDescriptionText.overflowMode = TextOverflowModes.Truncate;
 
@@ -1760,8 +1691,7 @@ namespace Game.App
 
             var coinButton = CreateImageButton("Architect Buy Coins", _detailsCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                PurchaseButtonSize, new Vector2(-176f, 160f), ShopResourceRoot + "btn_green", BuyDetailsWithCoins);
-            coinButton.GetComponent<Image>().preserveAspect = false;
+                PurchaseButtonSize, new Vector2(-164f, 74f), WorkshopDialogStyle.ButtonResource, BuyDetailsWithCoins);
             _detailsCoinBuyButton = coinButton.GetComponent<Button>();
             var detailsCoinIcon = CreateImage("Architect Buy Coins Icon", coinButton, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
                 new Vector2(0f, 0.5f), PurchaseIconSize, new Vector2(46f, 0f), ShopResourceRoot + "coin", true, Color.white);
@@ -1773,8 +1703,7 @@ namespace Game.App
 
             var crystalButton = CreateImageButton("Architect Spend Blueprints", _detailsCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                PurchaseButtonSize, new Vector2(176f, 160f), ShopResourceRoot + "btn_yellow", BuyDetailsWithBlueprints);
-            crystalButton.GetComponent<Image>().preserveAspect = false;
+                PurchaseButtonSize, new Vector2(164f, 74f), WorkshopDialogStyle.ButtonResource, BuyDetailsWithBlueprints);
             _detailsCrystalBuyButton = crystalButton.GetComponent<Button>();
             var detailsCrystalIcon = CreateImage("Architect Spend Blueprints Icon", crystalButton, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
                 new Vector2(0f, 0.5f), PurchaseIconSize, new Vector2(46f, 0f), ShopResourceRoot + "vip_coin", true, Color.white);
@@ -1784,16 +1713,37 @@ namespace Game.App
                 Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.Center, string.Empty, GameTextRole.CurrencyCrystal);
             _detailsCrystalPriceText.fontStyle = FontStyles.Bold;
 
+            var center = new Vector2(0.5f, 0.5f);
+            _workshopPurchaseContent = CreateRect("Architect Purchase Confirmation", _detailsCard,
+                Vector2.zero, Vector2.one, center, Vector2.zero, Vector2.zero);
+            var title = CreateText("Architect Purchase Confirmation Title", _workshopPurchaseContent,
+                new Vector2(0.13f, 0.65f), new Vector2(0.87f, 0.83f), center, Vector2.zero, Vector2.zero,
+                42, TextAlignmentOptions.Center, GameText.Localized("shop.confirmPurchase", string.Empty),
+                GameTextRole.DisplayTitle);
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 25f;
+            title.fontSizeMax = 42f;
+            title.raycastTarget = false;
+            _workshopPurchaseItem = CreateText("Architect Purchase Confirmation Item", _workshopPurchaseContent,
+                new Vector2(0.12f, 0.46f), new Vector2(0.88f, 0.62f), center, Vector2.zero, Vector2.zero,
+                30, TextAlignmentOptions.Center, string.Empty, GameTextRole.Body);
+            _workshopPurchaseItem.enableAutoSizing = true;
+            _workshopPurchaseItem.fontSizeMin = 22f;
+            _workshopPurchaseItem.fontSizeMax = 30f;
+            _workshopPurchaseItem.raycastTarget = false;
+            _workshopConfirmation = CreateWorkshopPaymentButton("Architect Confirm Purchase", _workshopPurchaseContent,
+                new Vector2(0.5f, 0f), PurchaseButtonSize, new Vector2(0f, 95f), false, ConfirmWorkshopPurchase);
+            _workshopPurchaseContent.gameObject.SetActive(false);
+
             _detailsOwnedCheckmark = CreateImage("Architect Details Owned Checkmark", _detailsCard,
                 new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(90f, 90f), new Vector2(0f, 200f), CheckmarkResource, true, Color.white)
                 .GetComponent<Image>();
             _detailsOwnedCheckmark.gameObject.SetActive(false);
 
-            _detailsCloseRect = CreateRect("Architect Weapon Details Close", _detailsCard,
+            var closeRect = CreateRect("Architect Weapon Details Close", _detailsCard,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(180f, 180f), DetailsCloseFixedPosition);
-            var closeRect = _detailsCloseRect;
+                Vector2.zero, Vector2.zero);
             var closeImage = closeRect.gameObject.AddComponent<Image>();
             closeImage.sprite = _whiteSprite;
             closeImage.color = new Color(1f, 1f, 1f, 0f);
@@ -1805,7 +1755,7 @@ namespace Game.App
             var closeText = CreateText("Architect Weapon Details Close Label", closeRect, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 100, TextAlignmentOptions.Center,
                 "\u00D7", GameTextRole.DisplayTitle);
-            closeText.color = new Color(1f, 0.18f, 0.16f, 1f);
+            WorkshopDialogStyle.ApplyClose(closeImage, closeText);
             closeRect.SetAsLastSibling();
 
             _detailsOverlay.SetActive(false);
@@ -1864,11 +1814,15 @@ namespace Game.App
             var isBaseConfiguration = displayRank == 1;
             _pendingBranch = branch;
             _pendingPath = ResolveLegacyUpgradePath(definition, displayRank, branch);
+            _pendingEvolutionOptionId = null;
             _pendingUpgradeRank = isBaseConfiguration ? 0 : displayRank;
             _selectedWeaponIndex = index;
             _detailsOverlay.transform.SetAsLastSibling();
             ApplyDetailsLayout(isEvolution || isBaseConfiguration);
             _detailsCard.anchoredPosition = cardPosition;
+            _workshopPurchaseContent.gameObject.SetActive(false);
+            _detailsNameText.gameObject.SetActive(true);
+            _detailsDescriptionViewport.gameObject.SetActive(true);
             // Rank 1 documents the weapon as it shipped, so it shows the base art the
             // same way ranks 5/10 show their evolution art.
             var artResource = isEvolution
@@ -1986,6 +1940,7 @@ namespace Game.App
             _detailsCoinBuyButton.interactable = !isOwned;
             _detailsCrystalBuyButton.interactable = !isOwned;
             _detailsOverlay.SetActive(true);
+            RefreshWorkshopDescriptionScroll(_detailsDescriptionScroll, _detailsDescriptionText, true);
         }
 
         private void ResetSelectedWeaponUpgrade()
@@ -2006,9 +1961,10 @@ namespace Game.App
             HideWeaponDetails();
         }
 
-        private void ShowUpgradeConfirmation()
+        private void ShowUpgradeConfirmation(bool useCrystals)
         {
-            if (_selectedWeaponIndex < 0 || _selectedWeaponIndex >= _items.Count
+            if ((_detailsOverlay != null && _detailsOverlay.activeSelf)
+                || _selectedWeaponIndex < 0 || _selectedWeaponIndex >= _items.Count
                 || _selectedWorkshopCardIndex < 0 || _selectedWorkshopCardIndex >= WorkshopCardDefinitions.Length)
             {
                 return;
@@ -2025,67 +1981,65 @@ namespace Game.App
             if (selectedCard.IsSpecial)
             {
                 var rank = ResolveWorkshopSpecialRank(definition, progress);
-                var options = definition.GetEvolutionOptions(rank);
+                if (rank == 0 || progress.rank < rank)
+                {
+                    return;
+                }
                 if (TryResolveWorkshopSpecialOption(definition, progress, rank, out var selectedOption))
                 {
-                    ShowEvolutionPurchaseConfirmation(weapon, rank, selectedOption);
+                    ShowEvolutionPurchaseConfirmation(weapon, definition, progress, rank, selectedOption, useCrystals);
                     return;
                 }
-                if (options.Count > 1 && progress.rank >= rank)
+                var options = definition.GetEvolutionOptions(rank);
+                if (options.Count > 1)
                 {
                     ShowEvolutionChoiceModal(weapon, rank, options);
-                    return;
                 }
-                if (options.Count != 1 || progress.rank < rank
-                    || !WeaponUpgradeEconomy.TryGetSpecialCost(progress.rank + 1, rank, true, out _))
-                {
-                    return;
-                }
-                ShowEvolutionPurchaseConfirmation(weapon, rank, options[0]);
                 return;
             }
-            if (!CanUpgradeWorkshopCard(_selectedWorkshopCardIndex, definition, progress))
+            var targetRank = progress.rank + 1;
+            if (!CanOpenBaseUpgrade(definition, progress, selectedCard.Path, targetRank)
+                || !WeaponUpgradeEconomy.TryGetCost(targetRank, selectedCard.Path, out var cost))
             {
                 ShowUpgradeRequirements(_selectedWorkshopCardIndex, definition, progress);
                 return;
             }
 
-            var card = selectedCard;
-            var targetRank = progress.rank + 1;
-            if (!WeaponUpgradeEconomy.TryGetCost(targetRank, card.Path, out var cost))
+            _pendingBranch = (WeaponUpgradeBranch)progress.branch;
+            _pendingPath = selectedCard.Path;
+            _pendingEvolutionOptionId = null;
+            _pendingUpgradeRank = targetRank;
+            ShowWorkshopPurchaseConfirmation(weapon, targetRank, cost, useCrystals);
+        }
+
+        private void ShowWorkshopPurchaseConfirmation(WeaponDefinition weapon, int targetRank, WeaponUpgradeCost cost,
+            bool useCrystals)
+        {
+            EnsureDetailsOverlay();
+            if (_detailsOverlay == null)
             {
                 return;
             }
 
-            EnsureDetailsOverlay();
-            _pendingBranch = (WeaponUpgradeBranch)progress.branch;
-            _pendingPath = card.Path;
-            _pendingUpgradeRank = targetRank;
+            _workshopPurchase = (weapon.WeaponId, targetRank, cost, useCrystals);
+            _workshopPurchaseItem.text = WeaponDisplayNames.Get(weapon.WeaponId);
+            var payment = useCrystals ? _workshopNextCrystalPayment : _workshopNextCoinPayment;
+            _workshopConfirmation.Icon.sprite = payment.Icon.sprite;
+            _workshopConfirmation.Price.text = (useCrystals ? cost.Crystals : cost.Credits).ToString();
+            _workshopConfirmation.Price.color = payment.Price.color;
+
             _detailsOverlay.transform.SetAsLastSibling();
-            ApplyDetailsLayout(false);
+            _detailsCard.sizeDelta = new Vector2(720f, 352f);
             _detailsCard.anchoredPosition = Vector2.zero;
+            _detailsNameText.gameObject.SetActive(false);
+            _detailsDescriptionViewport.gameObject.SetActive(false);
             _detailsArtImage.gameObject.SetActive(false);
-            _detailsNameText.text = WeaponDisplayNames.Get(weapon.WeaponId);
-            ApplyDetailsNameFit();
-            _detailsDescriptionText.gameObject.SetActive(true);
-            _detailsDescriptionText.text = GameText.Localized("architect.confirmParameter", string.Empty,
-                new LocalizationArgument("parameter", ResolveWorkshopParameterTitle(card.Parameter)));
             _detailsDamageText.transform.parent.gameObject.SetActive(false);
             _detailsUsesText.transform.parent.gameObject.SetActive(false);
             _detailsOwnedCheckmark.gameObject.SetActive(false);
-            _detailsCoinPriceText.text = cost.Credits.ToString();
-            _detailsCrystalPriceText.text = cost.Crystals.ToString();
-            _detailsCoinPriceText.color = AppServices.Economy.CanSpend(cost.Credits)
-                ? SciFiTextStyle.GoldText
-                : SciFiTextStyle.WarningText;
-            _detailsCrystalPriceText.color = AppServices.Economy.AdminModeEnabled
-                || AppServices.Economy.CanSpendPremium(cost.Crystals)
-                ? SciFiTextStyle.GoldText
-                : SciFiTextStyle.WarningText;
-            _detailsCoinBuyButton.gameObject.SetActive(true);
-            _detailsCrystalBuyButton.gameObject.SetActive(true);
-            _detailsCoinBuyButton.interactable = true;
-            _detailsCrystalBuyButton.interactable = true;
+            _detailsCoinBuyButton.gameObject.SetActive(false);
+            _detailsCrystalBuyButton.gameObject.SetActive(false);
+            _workshopPurchaseContent.gameObject.SetActive(true);
             _detailsOverlay.SetActive(true);
         }
 
@@ -2120,7 +2074,7 @@ namespace Game.App
             var canSpendCoins = AppServices.Economy.CanSpend(cost.Credits)
                 && (AppServices.Economy.AdminModeEnabled || progress.blueprints >= cost.Blueprints);
             var canSpendCrystals = AppServices.Economy.AdminModeEnabled
-                || AppServices.Economy.CanSpendPremium(cost.Crystals);
+                || (AppServices.Economy.CanSpendPremium(cost.Crystals) && progress.blueprints >= cost.Blueprints);
             if (!canSpendCoins && !canSpendCrystals)
             {
                 if (!AppServices.Economy.CanSpend(cost.Credits)
@@ -2153,8 +2107,7 @@ namespace Game.App
             if (_evolutionChoiceRoot != null) Destroy(_evolutionChoiceRoot);
             _detailsOverlay.transform.SetAsLastSibling();
             _detailsCard.sizeDelta = new Vector2(1320f, 760f);
-            _detailsCard.GetComponent<Image>().sprite = LoadSprite(WorkshopRightPanelResource);
-            _detailsCard.GetComponent<Image>().type = Image.Type.Sliced;
+            _detailsCard.anchoredPosition = Vector2.zero;
             _detailsNameText.gameObject.SetActive(false);
             _detailsDescriptionViewport.gameObject.SetActive(false);
             _detailsArtImage.gameObject.SetActive(false);
@@ -2163,19 +2116,20 @@ namespace Game.App
             _detailsCoinBuyButton.gameObject.SetActive(false);
             _detailsCrystalBuyButton.gameObject.SetActive(false);
             _detailsOwnedCheckmark.gameObject.SetActive(false);
-            _detailsCloseRect.anchoredPosition = new Vector2(555f, 285f);
+            _workshopPurchaseContent.gameObject.SetActive(false);
 
             _evolutionChoiceRoot = new GameObject("Architect Evolution Choice Cards", typeof(RectTransform));
             _evolutionChoiceRoot.transform.SetParent(_detailsCard, false);
             var root = _evolutionChoiceRoot.GetComponent<RectTransform>();
             root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = Vector2.zero; root.offsetMax = Vector2.zero;
             var modalTitle = CreateText("Architect Evolution Choice Modal Title", root,
-                new Vector2(.15f, .80f), new Vector2(.85f, .91f), new Vector2(.5f, .5f), Vector2.zero,
+                new Vector2(.15f, .855f), new Vector2(.85f, .93f), new Vector2(.5f, .5f), Vector2.zero,
                 Vector2.zero, 32, TextAlignmentOptions.Center,
                 GameText.Localized("architect.chooseOneProperty", string.Empty), GameTextRole.DisplayTitle);
             modalTitle.enableAutoSizing = true;
             modalTitle.fontSizeMin = 24f;
             modalTitle.fontSizeMax = 32f;
+            _detailsOverlay.SetActive(true);
             var width = Mathf.Min(500f, 1080f / Mathf.Max(1, options.Count));
             for (var index = 0; index < options.Count; index++)
             {
@@ -2183,67 +2137,45 @@ namespace Game.App
                 var x = (index - (options.Count - 1) * 0.5f) * (width + 60f);
                 var card = CreateImageButton($"Architect Evolution Choice {rank} {index}", root,
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(width, 500f), new Vector2(x, 5f), WorkshopLeftPanelResource,
-                    () => SelectWorkshopEvolutionOption(option, rank));
-                card.GetComponent<Image>().preserveAspect = false;
+                    new Vector2(width, 480f), new Vector2(x, -15f), string.Empty,
+                    () => SelectWorkshopEvolutionOption(option));
+                var optionImage = card.GetComponent<Image>();
+                optionImage.sprite = WorkshopDialogStyle.Frame;
+                optionImage.type = Image.Type.Sliced;
                 var art = CreateImage($"Architect Evolution Choice Art {rank} {index}", card,
-                    new Vector2(.5f,.5f), new Vector2(.5f,.5f), new Vector2(.5f,.5f), new Vector2(360f,260f), new Vector2(0f,105f),
+                    new Vector2(.5f,.5f), new Vector2(.5f,.5f), new Vector2(.5f,.5f), new Vector2(width * 0.76f,195f), new Vector2(0f,104f),
                     WeaponEvolutionIconResolver.ResolveEvolutionIconResource(weapon.IconId, rank, option.LegacyBranch), true, Color.white);
-                var description = CreateText($"Architect Evolution Choice Description {rank} {index}", card,
-                    new Vector2(.18f,.31f), new Vector2(.82f,.48f), new Vector2(.5f,.5f), Vector2.zero, Vector2.zero,
-                    22, TextAlignmentOptions.Center, GameText.WeaponEvolutionDescription(option.Id, string.Empty), GameTextRole.Body);
-                description.textWrappingMode = TextWrappingModes.Normal;
-                description.enableAutoSizing = true;
-                description.fontSizeMin = 18f;
-                description.fontSizeMax = 22f;
+                var description = CreateWorkshopDescriptionScroll($"Architect Evolution Choice Description {rank} {index}",
+                    card, new Vector2(.10f,.14f), new Vector2(.90f,.49f), 20, out var scroll);
+                description.text = GameText.WeaponEvolutionDescription(option.Id, string.Empty);
+                description.horizontalAlignment = HorizontalAlignmentOptions.Center;
+                description.enableAutoSizing = false;
+                RefreshWorkshopDescriptionScroll(scroll, description, true);
             }
-            _detailsOverlay.SetActive(true);
         }
 
-        private void ShowEvolutionPurchaseConfirmation(WeaponDefinition weapon, int rank,
-            WeaponEvolutionOptionDefinition option)
+        private void ShowEvolutionPurchaseConfirmation(WeaponDefinition weapon, WeaponProgressionDefinition definition,
+            SaveWeaponProgressData progress, int rank, WeaponEvolutionOptionDefinition option, bool useCrystals)
         {
-            if (_evolutionChoiceRoot != null) { Destroy(_evolutionChoiceRoot); _evolutionChoiceRoot = null; }
-            EnsureDetailsOverlay();
-            if (_detailsOverlay == null || _detailsCard == null)
-            {
-                return;
-            }
-            if (!WeaponProgressionCatalog.TryGet(weapon.WeaponId, out var definition) || definition == null)
-            {
-                return;
-            }
-            var progress = AppServices.SaveService.Current.inventory.GetOrCreateWeaponProgress(weapon.WeaponId);
+            var targetRank = progress.rank + 1;
             var isInitialChoice = !WeaponEvolutionSelectionResolver.TryGetChoice(definition, progress, rank, out _);
-            if (!WeaponUpgradeEconomy.TryGetSpecialCost(progress.rank + 1, rank, isInitialChoice, out var cost)) return;
+            if (!WeaponUpgradeEconomy.TryGetSpecialCost(targetRank, rank, isInitialChoice, out var cost))
+            {
+                return;
+            }
+
             _pendingEvolutionOptionId = option.Id;
             _pendingUpgradeRank = rank;
             _pendingPath = WeaponUpgradePath.None;
-            _detailsCard.sizeDelta = DetailsCardSize;
-            _detailsCard.GetComponent<Image>().sprite = LoadSprite("UI/Battle/card");
-            _detailsNameText.gameObject.SetActive(true);
-            _detailsNameText.text = WeaponDisplayNames.Get(weapon.WeaponId);
-            _detailsDescriptionViewport.gameObject.SetActive(true);
-            _detailsDescriptionText.gameObject.SetActive(true);
-            _detailsDescriptionText.text = GameText.WeaponEvolutionDescription(option.Id, string.Empty);
-            _detailsArtImage.gameObject.SetActive(false);
-            _detailsDamageText.transform.parent.gameObject.SetActive(false);
-            _detailsUsesText.transform.parent.gameObject.SetActive(false);
-            _detailsOwnedCheckmark.gameObject.SetActive(false);
-            _detailsCoinPriceText.text = cost.Credits.ToString();
-            _detailsCrystalPriceText.text = cost.Crystals.ToString();
-            _detailsCoinBuyButton.gameObject.SetActive(true);
-            _detailsCrystalBuyButton.gameObject.SetActive(true);
-            _detailsCloseRect.anchoredPosition = DetailsCloseFixedPosition;
-            _detailsOverlay.SetActive(true);
+            ShowWorkshopPurchaseConfirmation(weapon, targetRank, cost, useCrystals);
         }
 
         private bool TryResolveWorkshopSpecialOption(WeaponProgressionDefinition definition,
             SaveWeaponProgressData progress, int rank, out WeaponEvolutionOptionDefinition option)
         {
-            if (!string.IsNullOrWhiteSpace(_pendingEvolutionOptionId)
+            if (!string.IsNullOrWhiteSpace(_selectedWorkshopEvolutionOptionId)
                 && definition != null
-                && definition.TryGetEvolutionOption(rank, _pendingEvolutionOptionId, out option))
+                && definition.TryGetEvolutionOption(rank, _selectedWorkshopEvolutionOptionId, out option))
             {
                 return true;
             }
@@ -2264,7 +2196,7 @@ namespace Game.App
             return false;
         }
 
-        private void SelectWorkshopEvolutionOption(WeaponEvolutionOptionDefinition option, int rank)
+        private void SelectWorkshopEvolutionOption(WeaponEvolutionOptionDefinition option)
         {
             if (_evolutionChoiceRoot != null)
             {
@@ -2272,8 +2204,7 @@ namespace Game.App
                 _evolutionChoiceRoot = null;
             }
 
-            _pendingEvolutionOptionId = option.Id;
-            _pendingUpgradeRank = rank;
+            _selectedWorkshopEvolutionOptionId = option.Id;
             _selectedWorkshopCardIndex = WorkshopCardDefinitions.Length - 1;
             _detailsOverlay.SetActive(false);
             RefreshWorkshopCards();
@@ -2283,60 +2214,28 @@ namespace Game.App
 
         private void ApplyWorkshopNextPanelLayout(bool isSpecial)
         {
-            var nameRect = _workshopNextName.rectTransform;
             var iconRect = _workshopNextIcon.rectTransform;
             var descriptionRect = _workshopNextDescriptionScroll.viewport;
-
-            if (isSpecial)
-            {
-                _workshopNextName.gameObject.SetActive(false);
-
-                iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
-                iconRect.sizeDelta = new Vector2(264f, 240f);
-                iconRect.anchoredPosition = new Vector2(-25f, 250f);
-
-                descriptionRect.anchorMin = descriptionRect.anchorMax = new Vector2(0.5f, 0.5f);
-                descriptionRect.sizeDelta = new Vector2(340f, 80f);
-                descriptionRect.anchoredPosition = new Vector2(-25f, 105f);
-                _workshopNextDescription.alignment = TextAlignmentOptions.TopLeft;
-                _workshopNextDescriptionTopDivider.rectTransform.anchoredPosition = new Vector2(-30f, 115f);
-                _workshopNextDescriptionBottomDivider.rectTransform.anchoredPosition = new Vector2(-30f, 15f);
-                _workshopNextRequiredChipsTopDivider.rectTransform.anchoredPosition = new Vector2(-30f, 15f);
-                _workshopNextCostTopDivider.rectTransform.anchoredPosition = new Vector2(-30f, -85f);
-                SetWorkshopCostRowVerticalOffset(20f);
-                return;
-            }
-
             _workshopNextName.gameObject.SetActive(true);
-            nameRect.anchorMin = new Vector2(0.12f, 0.82f);
-            nameRect.anchorMax = new Vector2(0.56f, 0.91f);
-            nameRect.sizeDelta = Vector2.zero;
-            nameRect.anchoredPosition = new Vector2(20f, 10f);
-            _workshopNextName.alignment = TextAlignmentOptions.MidlineLeft;
 
             iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
-            iconRect.sizeDelta = new Vector2(132f, 120f);
-            iconRect.anchoredPosition = new Vector2(80f, 220f);
+            iconRect.sizeDelta = new Vector2(160f, 145f);
+            iconRect.anchoredPosition = new Vector2(108f, 236f);
 
-            descriptionRect.anchorMin = new Vector2(0.18f, 0.55f);
-            descriptionRect.anchorMax = new Vector2(0.82f, 0.69f);
-            descriptionRect.sizeDelta = Vector2.zero;
-            descriptionRect.anchoredPosition = new Vector2(-20f, 30f);
-            _workshopNextDescription.alignment = TextAlignmentOptions.TopLeft;
-            _workshopNextDescriptionTopDivider.rectTransform.anchoredPosition = new Vector2(-30f, 160f);
-            _workshopNextDescriptionBottomDivider.rectTransform.anchoredPosition = new Vector2(-30f, 55f);
-            _workshopNextRequiredChipsTopDivider.rectTransform.anchoredPosition = new Vector2(-30f, 10f);
-            _workshopNextCostTopDivider.rectTransform.anchoredPosition = new Vector2(-30f, -105f);
-            SetWorkshopCostRowVerticalOffset(0f);
+            descriptionRect.anchorMin = descriptionRect.anchorMax = new Vector2(0.5f, 0.5f);
+            var descriptionHeight = isSpecial ? 176f : 124f;
+            descriptionRect.sizeDelta = new Vector2(324f, descriptionHeight);
+            descriptionRect.anchoredPosition = new Vector2(0f, 145f - descriptionHeight / 2f);
+            _workshopNextDescription.horizontalAlignment = HorizontalAlignmentOptions.Center;
         }
 
         private void RefreshWorkshopDescriptionScrolls()
         {
-            RefreshWorkshopDescriptionScroll(_workshopCurrentDescriptionScroll, _workshopCurrentDescription);
-            RefreshWorkshopDescriptionScroll(_workshopNextDescriptionScroll, _workshopNextDescription);
+            RefreshWorkshopDescriptionScroll(_workshopCurrentDescriptionScroll, _workshopCurrentDescription, false);
+            RefreshWorkshopDescriptionScroll(_workshopNextDescriptionScroll, _workshopNextDescription, true);
         }
 
-        private static void RefreshWorkshopDescriptionScroll(ScrollRect scroll, TMP_Text description)
+        private static void RefreshWorkshopDescriptionScroll(ScrollRect scroll, TMP_Text description, bool centerShortText)
         {
             if (scroll == null || description == null || scroll.content == null || scroll.viewport == null)
             {
@@ -2345,17 +2244,10 @@ namespace Game.App
 
             Canvas.ForceUpdateCanvases();
             var preferredHeight = description.GetPreferredValues(description.text, scroll.viewport.rect.width, 0f).y;
+            description.verticalAlignment = centerShortText && preferredHeight <= scroll.viewport.rect.height
+                ? VerticalAlignmentOptions.Middle : VerticalAlignmentOptions.Top;
             scroll.content.sizeDelta = new Vector2(0f, Mathf.Max(scroll.viewport.rect.height, preferredHeight));
             scroll.verticalNormalizedPosition = 1f;
-        }
-
-        private void SetWorkshopCostRowVerticalOffset(float offsetY)
-        {
-            _workshopNextCoinIcon.rectTransform.anchoredPosition = new Vector2(0f, -180f + offsetY);
-            _workshopNextCoinAmount.rectTransform.anchoredPosition = new Vector2(20f, 30f + offsetY);
-            _workshopNextOrText.rectTransform.anchoredPosition = new Vector2(10f, 30f + offsetY);
-            _workshopNextCrystalIcon.rectTransform.anchoredPosition = new Vector2(0f, -180f + offsetY);
-            _workshopNextCrystalAmount.rectTransform.anchoredPosition = new Vector2(0f, 30f + offsetY);
         }
 
         private static WeaponUpgradePath ResolveLegacyUpgradePath(
@@ -2379,18 +2271,6 @@ namespace Game.App
             };
         }
 
-        private string ResolveWorkshopParameterTitle(WorkshopParameter parameter)
-        {
-            return parameter switch
-            {
-                WorkshopParameter.Core => GameText.Localized("architect.card.core", string.Empty),
-                WorkshopParameter.Aim => GameText.Localized("architect.card.aim", string.Empty),
-                WorkshopParameter.Loadout => GameText.Localized("architect.detail.loadoutTitle", string.Empty),
-                WorkshopParameter.EffectScale => GameText.Localized("architect.card.radius", string.Empty),
-                _ => GameText.Localized("architect.card.special", string.Empty)
-            };
-        }
-
         /// <summary>
         /// Ranks that carry artwork - the 5/10 evolutions and the rank-1 base
         /// configuration - get a taller card with a big weapon image slotted between the
@@ -2405,11 +2285,8 @@ namespace Game.App
             var damageRowRect = (RectTransform)_detailsDamageText.transform.parent;
             var usesRowRect = (RectTransform)_detailsUsesText.transform.parent;
 
-            // Widest symmetric column that still clears the fixed-position close button
-            // (its left edge sits at card-local x 250), so names get as much single-line
-            // room as possible before <see cref="ApplyDetailsNameFit"/> allows a wrap.
-            nameRect.anchorMin = new Vector2(0.30f, nameRect.anchorMin.y);
-            nameRect.anchorMax = new Vector2(0.70f, nameRect.anchorMax.y);
+            nameRect.anchorMin = new Vector2(0.14f, nameRect.anchorMin.y);
+            nameRect.anchorMax = new Vector2(0.86f, nameRect.anchorMax.y);
 
             if (showsArt)
             {
@@ -2426,19 +2303,14 @@ namespace Game.App
             {
                 nameRect.anchorMin = new Vector2(nameRect.anchorMin.x, 0.72f);
                 nameRect.anchorMax = new Vector2(nameRect.anchorMax.x, 0.82f);
-                descriptionRect.anchorMin = new Vector2(descriptionRect.anchorMin.x, 0.48f);
-                descriptionRect.anchorMax = new Vector2(descriptionRect.anchorMax.x, 0.61f);
+                descriptionRect.anchorMin = new Vector2(descriptionRect.anchorMin.x, 0.40f);
+                descriptionRect.anchorMax = new Vector2(descriptionRect.anchorMax.x, 0.69f);
                 damageRowRect.anchorMin = new Vector2(damageRowRect.anchorMin.x, 0.39f);
                 damageRowRect.anchorMax = new Vector2(damageRowRect.anchorMax.x, 0.46f);
                 usesRowRect.anchorMin = new Vector2(usesRowRect.anchorMin.x, 0.39f);
                 usesRowRect.anchorMax = new Vector2(usesRowRect.anchorMax.x, 0.46f);
             }
 
-            if (_detailsCloseRect != null)
-            {
-                _detailsCloseRect.anchoredPosition = new Vector2(
-                    DetailsCloseFixedPosition.x, showsArt ? 340f : 250f);
-            }
         }
 
         /// <summary>
@@ -2505,6 +2377,8 @@ namespace Game.App
 
         private void HideWeaponDetails()
         {
+            _workshopPurchase = default;
+            _pendingEvolutionOptionId = null;
             if (_evolutionChoiceRoot != null)
             {
                 Destroy(_evolutionChoiceRoot);
@@ -2514,6 +2388,48 @@ namespace Game.App
             {
                 _detailsOverlay.SetActive(false);
             }
+        }
+
+        private void ConfirmWorkshopPurchase()
+        {
+            if (!_workshopConfirmation.Button.isActiveAndEnabled
+                || _selectedWeaponIndex < 0 || _selectedWeaponIndex >= _items.Count)
+            {
+                return;
+            }
+
+            var weapon = _items[_selectedWeaponIndex];
+            var progress = AppServices.SaveService.Current.inventory.GetOrCreateWeaponProgress(weapon.WeaponId);
+            var (weaponId, targetRank, cost, useCrystals) = _workshopPurchase;
+            if (weapon.WeaponId != weaponId || progress.rank + 1 != targetRank)
+            {
+                HideWeaponDetails();
+                _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(), GameText.ResourceUnavailable());
+                return;
+            }
+
+            if (!CanPayWorkshopPrice(cost, progress.blueprints, useCrystals))
+            {
+                ShowWorkshopPaymentRequirements(cost, progress.blueprints, useCrystals);
+                return;
+            }
+
+            if (useCrystals)
+            {
+                BuyDetailsWithBlueprints();
+            }
+            else
+            {
+                BuyDetailsWithCoins();
+            }
+        }
+
+        private static bool CanPayWorkshopPrice(WeaponUpgradeCost cost, int ownedChips, bool useCrystals)
+        {
+            return AppServices.Economy.AdminModeEnabled
+                || (ownedChips >= cost.Blueprints && (useCrystals
+                    ? AppServices.Economy.CanSpendPremium(cost.Crystals)
+                    : AppServices.Economy.CanSpend(cost.Credits)));
         }
 
         private void BuyDetailsWithCoins()
@@ -2592,7 +2508,7 @@ namespace Game.App
             }
 
             if (!WeaponUpgradeEconomy.TryGetCost(_pendingUpgradeRank, _pendingPath, out var cost)
-                || (!AppServices.Economy.AdminModeEnabled && !AppServices.Economy.CanSpendPremium(cost.Crystals)))
+                || (!AppServices.Economy.AdminModeEnabled && (!AppServices.Economy.CanSpendPremium(cost.Crystals) || progress.blueprints < cost.Blueprints)))
             {
                 ShowPendingUpgradeRequirements(true);
                 return;
@@ -2619,20 +2535,20 @@ namespace Game.App
                 return;
             }
 
-            var message = useCrystals
-                ? GameText.ResourceInsufficientBalance()
-                : GameText.ResourceInsufficientBalance();
-            if (!useCrystals && !AppServices.Economy.AdminModeEnabled)
+            var progress = AppServices.SaveService.Current.inventory.GetOrCreateWeaponProgress(_items[_selectedWeaponIndex].WeaponId);
+            ShowWorkshopPaymentRequirements(cost, progress.blueprints, useCrystals);
+        }
+
+        private void ShowWorkshopPaymentRequirements(WeaponUpgradeCost cost, int ownedChips, bool useCrystals)
+        {
+            var message = GameText.ResourceInsufficientBalance();
+            if (!AppServices.Economy.AdminModeEnabled && ownedChips < cost.Blueprints)
             {
-                var progress = AppServices.SaveService.Current.inventory.GetOrCreateWeaponProgress(_items[_selectedWeaponIndex].WeaponId);
-                if (progress.blueprints < cost.Blueprints && AppServices.Economy.CanSpend(cost.Credits))
-                {
-                    message = GameText.ResourceInsufficientChips();
-                }
-                else if (progress.blueprints < cost.Blueprints)
-                {
-                    message += "\n\n" + GameText.ResourceInsufficientChips();
-                }
+                var canPayCurrency = useCrystals
+                    ? AppServices.Economy.CanSpendPremium(cost.Crystals)
+                    : AppServices.Economy.CanSpend(cost.Credits);
+                message = canPayCurrency ? GameText.ResourceInsufficientChips()
+                    : message + "\n\n" + GameText.ResourceInsufficientChips();
             }
 
             _resourceInfoPopup.ShowMessage(GameText.ResourceRequirementsTitle(), message,
@@ -2650,18 +2566,14 @@ namespace Game.App
             return image;
         }
 
-        private Image CreateWorkshopDivider(Component parent, string name, Vector2 anchoredPosition)
+        private Image CreateWorkshopWave(Component parent, string name, float top)
         {
-            return CreateWorkshopDivider(parent, name, anchoredPosition, WorkshopDividerSize);
-        }
-
-        private Image CreateWorkshopDivider(Component parent, string name, Vector2 anchoredPosition, Vector2 size)
-        {
-            var divider = CreatePanel(name, parent,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                size, anchoredPosition, WorkshopDividerColor);
-            divider.raycastTarget = false;
-            return divider;
+            var center = new Vector2(0.5f, 0.5f);
+            var wave = CreatePanel(name, parent, center, center, center,
+                new Vector2(376f, 64f), new Vector2(0f, top - 22f), Color.white);
+            wave.sprite = _workshopWave;
+            wave.raycastTarget = false;
+            return wave;
         }
 
         private void ChangePage(int direction)
@@ -2672,12 +2584,35 @@ namespace Game.App
                 return;
             }
 
-            _carouselScroll = Mathf.Clamp(
-                Mathf.Round(_carouselScroll) + direction * _visibleCarouselCount,
-                0f,
-                maxStart);
-            _pageStart = Mathf.RoundToInt(_carouselScroll);
+            AnimateCarouselTo(Mathf.Clamp(Mathf.RoundToInt(_carouselScroll) + direction, 0, maxStart));
+        }
+
+        private void AnimateCarouselTo(int index)
+        {
+            if (_carouselSnapRoutine != null)
+                StopCoroutine(_carouselSnapRoutine);
+            _carouselSnapRoutine = StartCoroutine(SnapCarousel(index));
+        }
+
+        private IEnumerator SnapCarousel(int index)
+        {
+            var start = _carouselScroll;
+            var target = Mathf.Clamp(index, 0, GetMaxPageStart());
+            var elapsed = 0f;
+            const float duration = 0.28f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                var t = Mathf.Clamp01(elapsed / duration);
+                _carouselScroll = Mathf.Lerp(start, target, 1f - (1f - t) * (1f - t) * (1f - t));
+                ApplyPage();
+                yield return null;
+            }
+            _carouselScroll = target;
+            _pageStart = target;
+            SelectWeapon(target);
             ApplyPage();
+            _carouselSnapRoutine = null;
         }
 
         private void ApplyPage()
@@ -2686,18 +2621,37 @@ namespace Game.App
             var maxStart = GetMaxPageStart();
             _carouselScroll = Mathf.Clamp(_carouselScroll, 0f, maxStart);
             _pageStart = Mathf.RoundToInt(_carouselScroll);
-            var startX = CarouselStartCenter - (_visibleCarouselCount - 1) * CarouselSpacing * 0.5f;
-
             for (var i = 0; i < _slots.Count; i++)
             {
                 var visibleIndex = i - _carouselScroll;
-                var visible = visibleIndex >= -0.75f && visibleIndex < _visibleCarouselCount - 0.25f;
+                var distance = Mathf.Abs(visibleIndex);
+                const float fadeEdge = 4.25f;
+                var visible = distance < fadeEdge;
                 _slots[i].Root.gameObject.SetActive(visible);
                 if (visible)
                 {
                     _slots[i].Root.anchoredPosition = new Vector2(
-                        startX + visibleIndex * CarouselSpacing, 90f);
+                        visibleIndex * CarouselSpacing, 90f);
+                    var scale = Mathf.Max(0.62f, 1.04f - distance * 0.103f);
+                    _slots[i].Root.localScale = Vector3.one * scale;
+                    var opacity = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((fadeEdge - distance) / (fadeEdge - 1.12f)));
+                    var group = _slots[i].Root.GetComponent<CanvasGroup>();
+                    if (group == null)
+                        group = _slots[i].Root.gameObject.AddComponent<CanvasGroup>();
+                    group.alpha = opacity;
+                    group.blocksRaycasts = opacity > 0.25f;
                 }
+            }
+
+            var centerIndex = Mathf.RoundToInt(_carouselScroll);
+            for (var offset = 5; offset >= 0; offset--)
+            {
+                var left = centerIndex - offset;
+                var right = centerIndex + offset;
+                if (left >= 0 && left < _slots.Count && _slots[left].Root.gameObject.activeSelf)
+                    _slots[left].Root.SetAsLastSibling();
+                if (offset > 0 && right >= 0 && right < _slots.Count && _slots[right].Root.gameObject.activeSelf)
+                    _slots[right].Root.SetAsLastSibling();
             }
 
             if (_leftArrowButton != null)
@@ -2728,7 +2682,7 @@ namespace Game.App
                 ApplySlotWeaponVisual(slot.Weapon, weapon.WeaponId);
                 slot.Frame.sprite = slot.SlotIndex == _selectedWeaponIndex
                     ? LoadSprite(WorkshopSelectedCardResource)
-                    : LoadSprite(ShopResourceRoot + "card");
+                    : LoadSprite(WorkshopCarouselCardResource);
                 slot.Frame.color = NormalSlotColor;
                 slot.Lock.enabled = false;
                 var maximumRank = hasProgression && progression != null ? progression.MaxRank : progress.rank;
@@ -2745,7 +2699,7 @@ namespace Game.App
 
         private int GetMaxPageStart()
         {
-            return Mathf.Max(0, _items.Count - _visibleCarouselCount);
+            return Mathf.Max(0, _items.Count - 1);
         }
 
         private int GetVisibleCarouselCount()
@@ -2786,18 +2740,18 @@ namespace Game.App
             {
                 if (data is PointerEventData pointer)
                 {
+                    if (_carouselSnapRoutine != null)
+                    {
+                        StopCoroutine(_carouselSnapRoutine);
+                        _carouselSnapRoutine = null;
+                    }
                     _carouselDragStart = pointer.position;
                     _carouselDragStartScroll = _carouselScroll;
+                    _carouselDragLastPosition = pointer.position.x;
+                    _carouselDragLastTime = Time.unscaledTime;
+                    _carouselDragVelocity = 0f;
                     _carouselDragMoved = false;
                     _suppressNextCarouselClick = false;
-                }
-            });
-            AddEvent(trigger, EventTriggerType.BeginDrag, data =>
-            {
-                if (data is PointerEventData pointer)
-                {
-                    _carouselDragStart = pointer.position;
-                    _carouselDragStartScroll = _carouselScroll;
                 }
             });
             AddEvent(trigger, EventTriggerType.Drag, data =>
@@ -2815,6 +2769,12 @@ namespace Game.App
 
                 _carouselDragMoved = true;
                 var canvasUnitsPerPixel = GetCarouselCanvasWidth() / Mathf.Max(1f, Screen.width);
+                var now = Time.unscaledTime;
+                var elapsed = Mathf.Max(0.012f, now - _carouselDragLastTime);
+                _carouselDragVelocity = Mathf.Clamp((_carouselDragLastPosition - pointer.position.x)
+                    * canvasUnitsPerPixel / elapsed, -2600f, 2600f);
+                _carouselDragLastPosition = pointer.position.x;
+                _carouselDragLastTime = now;
                 _carouselScroll = Mathf.Clamp(
                     _carouselDragStartScroll - delta.x * canvasUnitsPerPixel / CarouselSpacing,
                     0f,
@@ -2834,10 +2794,11 @@ namespace Game.App
                 }
 
                 _suppressNextCarouselClick = true;
-                _carouselScroll = Mathf.Clamp(Mathf.Round(_carouselScroll), 0f, GetMaxPageStart());
-                _pageStart = Mathf.RoundToInt(_carouselScroll);
+                var fling = Time.unscaledTime - _carouselDragLastTime < 0.11f
+                    ? _carouselDragVelocity * 0.065f / CarouselSpacing : 0f;
+                var target = Mathf.RoundToInt(_carouselScroll + fling);
                 _carouselDragMoved = false;
-                ApplyPage();
+                AnimateCarouselTo(target);
             });
             AddEvent(trigger, EventTriggerType.Scroll, data =>
             {
@@ -2945,6 +2906,7 @@ namespace Game.App
                 new Vector2(0.5f, 1f), new Vector2(0f, 1f), Vector2.zero);
             var text = CreateText(name, content, Vector2.zero, Vector2.one, new Vector2(0.5f, 1f),
                 Vector2.zero, Vector2.zero, fontSize, TextAlignmentOptions.TopLeft, string.Empty, GameTextRole.Body);
+            text.textWrappingMode = TextWrappingModes.Normal;
             text.raycastTarget = false;
 
             scroll = viewport.gameObject.AddComponent<ScrollRect>();
@@ -3012,35 +2974,85 @@ namespace Game.App
                 100f, 0u, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
         }
 
-        private static Sprite CreateDisabledWorkshopMarkerSprite()
+        private void BuildWorkshopDecorationSprites()
         {
-            const int size = 64;
-            const float outerRadius = 25f;
-            const float innerRadius = 20f;
-            const float slashHalfWidth = 3.5f;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            var pixels = new Color32[size * size];
-            var center = (size - 1) * 0.5f;
-
-            for (var y = 0; y < size; y++)
+            _workshopWave = PaintWorkshopSprite(256, 64, point =>
             {
-                for (var x = 0; x < size; x++)
-                {
-                    var horizontal = x - center;
-                    var vertical = y - center;
-                    var distance = Mathf.Sqrt(horizontal * horizontal + vertical * vertical);
-                    var isCircle = distance >= innerRadius && distance <= outerRadius;
-                    var isSlash = Mathf.Abs(horizontal - vertical) <= slashHalfWidth
-                        && distance <= outerRadius;
-                    pixels[y * size + x] = isCircle || isSlash
-                        ? new Color32(255, 255, 255, 255)
-                        : new Color32(255, 255, 255, 0);
-                }
+                var leftCurve = 1f - Mathf.SmoothStep(0f, 1f, point.x / 0.22f);
+                var edge = 0.84f - 0.70f * leftCurve * leftCurve;
+                var distance = point.y - edge;
+                var rim = Mathf.Exp(-Mathf.Abs(distance) * 80f) * 0.68f;
+                var highlight = Mathf.Exp(-Mathf.Abs(distance) * 18f) * 0.23f;
+                var glass = distance < 0f ? Mathf.Exp(distance * 5f) * 0.19f : 0f;
+                var fade = Mathf.SmoothStep(0f, 1f, point.x / 0.06f)
+                    * (1f - Mathf.SmoothStep(0.32f, 1f, point.x));
+                return new Color(0.22f + rim * 0.5f, 0.68f + rim * 0.4f, 1f,
+                    Mathf.Clamp01(rim + highlight + glass) * fade);
+            });
+            _workshopCheckpointTrack = PaintWorkshopSprite(128, 24, point =>
+            {
+                var distance = Mathf.Abs(point.y - 0.5f);
+                var beam = WorkshopLightFalloff(distance, 0.045f, 0.17f);
+                var halo = WorkshopLightFalloff(distance, 0.05f, 0.50f) * 0.44f;
+                var tint = Color.Lerp(new Color(0.13f, 0.86f, 1f), new Color(0.48f, 0.56f, 1f), point.x);
+                var color = Color.Lerp(tint, new Color(0.83f, 0.99f, 1f), beam * 0.85f);
+                color.a = Mathf.Clamp01(beam + halo);
+                return color;
+            });
+            _workshopCheckpoint = PaintWorkshopSprite(64, 64, point => PaintCheckpoint(point, false));
+            _workshopLitCheckpoint = PaintWorkshopSprite(64, 64, point => PaintCheckpoint(point, true));
+        }
+
+        private static Color PaintCheckpoint(Vector2 point, bool lit)
+        {
+            var radius = (point - new Vector2(0.5f, 0.5f)).magnitude;
+            var rim = WorkshopLightFalloff(Mathf.Abs(radius - 0.20f), 0.013f, 0.053f);
+            var core = WorkshopLightFalloff(radius, 0.17f, 0.21f);
+            var halo = WorkshopLightFalloff(radius, 0.19f, 0.49f) * (lit ? 0.90f : 0.25f);
+            var light = Mathf.InverseLerp(0.30f, 0.70f, point.y);
+            var inner = lit
+                ? Color.Lerp(new Color(0.06f, 0.36f, 0.96f), new Color(0.20f, 0.96f, 1f), light)
+                : Color.Lerp(new Color(0.025f, 0.09f, 0.26f), new Color(0.12f, 0.26f, 0.47f), light);
+            var edge = lit ? new Color(0.86f, 1f, 1f) : new Color(0.39f, 0.68f, 0.99f);
+            var glow = lit ? new Color(0.06f, 0.81f, 1f) : new Color(0.30f, 0.45f, 1f);
+            var color = Color.Lerp(glow, Color.Lerp(inner, edge, rim), Mathf.Max(core, rim));
+            color.a = Mathf.Clamp01(core + rim + halo);
+            return color;
+        }
+
+        private static float WorkshopLightFalloff(float distance, float solidUntil, float fadesAt)
+        {
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(solidUntil, fadesAt, distance));
+        }
+
+        private static Sprite PaintWorkshopSprite(int width, int height, Func<Vector2, Color> paint)
+        {
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[width * height];
+            for (var y = 0; y < height; y++)
+            {
+                for (var x = 0; x < width; x++)
+                    pixels[y * width + x] = paint(new Vector2((x + 0.5f) / width, (y + 0.5f) / height));
             }
 
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
-            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f),
+                100f, 0, SpriteMeshType.FullRect);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var sprite in new[] { _workshopWave, _workshopCheckpointTrack, _workshopCheckpoint, _workshopLitCheckpoint })
+            {
+                if (sprite == null)
+                    continue;
+                Destroy(sprite.texture);
+                Destroy(sprite);
+            }
+
+            if (_sprites.TryGetValue("workshop.wallet.sliced", out var wallet))
+                Destroy(wallet);
         }
 
         private Sprite LoadSprite(string resourceName)
@@ -3114,9 +3126,7 @@ namespace Game.App
                 }
 
                 var cardRect = _owner._detailsCard.rect;
-                var visibleHalfWidth = cardRect.width * 0.5f - DetailsCardVisualInset.x;
-                var visibleHalfHeight = cardRect.height * 0.5f - DetailsCardVisualInset.y;
-                if (Mathf.Abs(localPoint.x) > visibleHalfWidth || Mathf.Abs(localPoint.y) > visibleHalfHeight)
+                if (!cardRect.Contains(localPoint))
                 {
                     _owner.HideWeaponDetails();
                 }

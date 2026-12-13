@@ -19,18 +19,16 @@ namespace Game.Gameplay.Battle.AI
         }
 
         /// <summary>
-        /// Easy leaves the aiming to the heuristic shooter (which adds its own
-        /// error), so scatter is disabled and every shot is treated as "perfect"
-        /// by the scatter stage. Movement is off — the tutorial opponent stands.
+        /// Easy uses fewer ballistic samples and larger target scatter while staying at its spawn.
         /// </summary>
         public static BotProfile Easy()
         {
             return BotProfile.CreateRuntime(
                 powerSteps: 4,
                 angleStepDegrees: 3f,
-                scatterBase: 0f,
-                scatterPerDistance: 0f,
-                perfectShotChance: 1f,
+                scatterBase: 0.7f,
+                scatterPerDistance: 0.085f,
+                perfectShotChance: 0.05f,
                 scoreJitter: 0.6f,
                 evaluateAllWeapons: false,
                 movementEnabled: false,

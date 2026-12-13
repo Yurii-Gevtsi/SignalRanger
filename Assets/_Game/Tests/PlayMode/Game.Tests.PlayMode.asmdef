@@ -13,6 +13,7 @@
         "Game.Audio",
         "Game.Economy",
         "Game.Tutorial",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "Unity.InputSystem"
     ],

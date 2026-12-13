@@ -346,7 +346,7 @@ namespace Game.Gameplay.Battle.Assembly
         /// </summary>
         private BattleArenaReward GrantArenaReward(BattleResult result)
         {
-            if (!GameSessionContext.SelectedBattleMode.IsArena() || result.Outcome == BattleOutcome.InProgress)
+            if (_adminTestBattle || !GameSessionContext.SelectedBattleMode.IsArena() || result.Outcome == BattleOutcome.InProgress)
             {
                 return BattleArenaReward.None;
             }
@@ -413,7 +413,7 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void RecordFinishedBattleActivity(BattleResult result)
         {
-            if (_activityBattleRecorded || result.Outcome == BattleOutcome.InProgress)
+            if (_adminTestBattle || _activityBattleRecorded || result.Outcome == BattleOutcome.InProgress)
             {
                 return;
             }
@@ -595,7 +595,7 @@ namespace Game.Gameplay.Battle.Assembly
             reward.transform.position = new Vector3(worldPosition.x, worldPosition.y + 0.62f, 0f);
             _arenaObjects.Add(reward);
 
-            var icon = LoadFloatingRewardIcon(iconReference);
+            var icon = string.IsNullOrEmpty(iconReference) ? null : LoadFloatingRewardIcon(iconReference);
             if (icon != null)
             {
                 var iconObject = new GameObject("Reward Icon");

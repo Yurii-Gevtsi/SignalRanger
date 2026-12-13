@@ -9,11 +9,11 @@ namespace Game.Gameplay.Battle.Motion
         private const float HookStepLength = 0.06f;
 
         public RopeTraversal(string ownerUnitId, Vector2 origin, Vector2 direction, float maximumLength, float hookSpeed,
-            float sectorDegrees, float swingAcceleration)
+            float swingAcceleration)
         {
             OwnerUnitId = ownerUnitId;
             Origin = origin;
-            Direction = ClampToUpwardSector(direction, sectorDegrees);
+            Direction = direction == Vector2.zero ? Vector2.up : direction.normalized;
             MaximumLength = Mathf.Max(0.5f, maximumLength);
             HookSpeed = Mathf.Max(0.1f, hookSpeed);
             SwingAcceleration = Mathf.Max(0.1f, swingAcceleration);
@@ -42,6 +42,7 @@ namespace Game.Gameplay.Battle.Motion
             var step = displacement / steps;
             for (var i = 0; i < steps; i++)
             {
+                var before = HookPosition;
                 HookPosition += step;
                 if (Vector2.Distance(Origin, HookPosition) > MaximumLength)
                 {
@@ -53,7 +54,16 @@ namespace Game.Gameplay.Battle.Motion
                     continue;
                 }
 
-                Anchor = HookPosition;
+                // Move the anchor back to the surface of the first solid cell.
+                // This also keeps the last preview marker from sinking into the ground.
+                var contact = HookPosition;
+                for (var refinement = 0; refinement < 6; refinement++)
+                {
+                    var middle = (before + contact) * 0.5f;
+                    if (terrain.Grid.IsSolidWorld(middle)) contact = middle;
+                    else before = middle;
+                }
+                Anchor = HookPosition = contact;
                 IsAttached = true;
                 return true;
             }
@@ -86,14 +96,6 @@ namespace Game.Gameplay.Battle.Motion
         public void Detach(UnitMotor motor)
         {
             motor?.DetachRope();
-        }
-
-        private static Vector2 ClampToUpwardSector(Vector2 direction, float sectorDegrees)
-        {
-            var radians = Mathf.Atan2(direction.y, direction.x);
-            var halfSector = Mathf.Deg2Rad * Mathf.Clamp(sectorDegrees, 0f, 179f) * 0.5f;
-            radians = Mathf.Clamp(radians, Mathf.PI * 0.5f - halfSector, Mathf.PI * 0.5f + halfSector);
-            return new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
         }
     }
 }

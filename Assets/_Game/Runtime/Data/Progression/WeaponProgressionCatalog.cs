@@ -111,12 +111,16 @@ namespace Game.Data.Progression
             int loadoutUpgradeLimit = 4,
             int radiusUpgradeLimit = 4,
             int special5PurchaseCount = 0,
-            int special10PurchaseCount = 0)
+            int special10PurchaseCount = 0,
+            int modeShopPrice = 0,
+            int modeShopAlternatePrice = 0)
         {
             WeaponId = weaponId ?? string.Empty;
             RequiredCommanderLevel = requiredCommanderLevel < 1 ? 1 : requiredCommanderLevel;
             CreditPrice = creditPrice < 0 ? 0 : creditPrice;
             PremiumPrice = premiumPrice < 0 ? 0 : premiumPrice;
+            ModeShopPrice = Math.Max(0, modeShopPrice);
+            ModeShopAlternatePrice = Math.Max(0, modeShopAlternatePrice);
             GrantedAtStart = grantedAtStart;
             BranchAId = branchAId ?? string.Empty;
             BranchBId = branchBId ?? string.Empty;
@@ -133,6 +137,8 @@ namespace Game.Data.Progression
         public int RequiredCommanderLevel { get; }
         public int CreditPrice { get; }
         public int PremiumPrice { get; }
+        public int ModeShopPrice { get; }
+        public int ModeShopAlternatePrice { get; }
         public bool GrantedAtStart { get; }
         public string BranchAId { get; }
         public string BranchBId { get; }
@@ -178,9 +184,15 @@ namespace Game.Data.Progression
 
             // Saves created before repeatable special steps existed already retain the
             // selected option. Treat that one-time choice as the first paid step.
-            return WeaponEvolutionSelectionResolver.TryGetChoice(this, progress, milestoneRank, out _)
-                ? 1
-                : 0;
+            if (!WeaponEvolutionSelectionResolver.TryGetChoice(this, progress, milestoneRank, out _))
+                return 0;
+
+            // The old repair tree extended its chosen branch to two turns at rank 10.
+            if (WeaponId == "weapon.heal" && milestoneRank == 5 && progress.rank >= 10
+                && (progress.evolutionChoices == null || progress.evolutionChoices.Count == 0))
+                return 2;
+
+            return 1;
         }
 
         public int GetBaseUpgradeLimit(WeaponUpgradePath path)
@@ -604,22 +616,22 @@ namespace Game.Data.Progression
             Catalog("weapon.repair-jammer", 25, 16000, false, 0, 0, 2, 2),
             Catalog("weapon.missle", 30, 22000, false, 4, 4, 0, 4),
             Catalog("weapon.orbital-rocket", 36, 30000, false, 4, 0, 2, 4),
-            Catalog("weapon.guardian-drone", 6, 0, false, 4, 0, 2, 4, 1, 0, "stealth"),
-            Catalog("weapon.emp", 15, 0, false, 4, 4, 2, 2, 2, 2, "aim-jam", string.Empty, "movement-lock"),
-            Catalog("weapon.turn-transfer", 15, 0, false, 0, 0, 1, 0),
-            Catalog("weapon.electric-harpoon", 20, 0, false, 4, 0, 2, 4, 1, 1, "impact-pull", string.Empty, "double-grab"),
-            Catalog("weapon.swap-jump", 25, 0, false, 0, 4, 0, 4),
-            Catalog("weapon.grounder", 30, 0, false, 4, 0, 0, 4),
-            Catalog("weapon.force-field", 42, 0, false, 4, 0, 0, 4),
-            Catalog("weapon.boost", 6, 0, false, 0, 0, 4, 4),
-            Catalog("weapon.sky-hook", 9, 0, false, 4, 0, 0, 0),
+            Catalog("weapon.guardian-drone", 6, 0, false, 4, 0, 2, 4, 1, 0, "stealth", modeShopPrice: 300),
+            Catalog("weapon.emp", 15, 0, false, 4, 4, 2, 2, 2, 2, "aim-jam", string.Empty, "movement-lock", modeShopPrice: 1000),
+            Catalog("weapon.turn-transfer", 15, 0, false, 0, 0, 1, 0, modeShopPrice: 300),
+            Catalog("weapon.electric-harpoon", 20, 0, false, 4, 0, 2, 4, 1, 1, "impact-pull", string.Empty, "double-grab", modeShopPrice: 1200),
+            Catalog("weapon.swap-jump", 25, 0, false, 0, 4, 0, 4, modeShopPrice: 1600),
+            Catalog("weapon.grounder", 30, 0, false, 4, 0, 0, 4, modeShopPrice: 1800),
+            Catalog("weapon.force-field", 42, 0, false, 4, 0, 0, 4, modeShopPrice: 2400),
+            Catalog("weapon.boost", 6, 0, false, 0, 0, 4, 4, modeShopPrice: 500),
+            Catalog("weapon.sky-hook", 9, 0, false, 4, 0, 0, 0, modeShopPrice: 1000),
             Catalog("weapon.spider-mine", 12, 0, false, 4, 0, 2, 4, 1, 0, "spider-freeze", string.Empty,
-                string.Empty, string.Empty, "spider-burn", "spider-poison"),
-            Catalog("weapon.virus", 25, 0, false, 4, 0, 0, 0),
-            Catalog("weapon.bomber", 30, 0, false, 4, 0, 0, 4),
-            Catalog("weapon.ufo-carrier", 30, 0, false, 0, 0, 0, 4),
-            Catalog("weapon.self-destruct", 36, 0, false, 4, 0, 0, 4),
-            Catalog("weapon.nuclear-charge", 42, 0, false, 4, 0, 0, 4),
+                string.Empty, string.Empty, "spider-burn", "spider-poison", modeShopPrice: 1500),
+            Catalog("weapon.virus", 25, 0, false, 4, 0, 0, 0, modeShopPrice: 2000),
+            Catalog("weapon.bomber", 30, 0, false, 4, 0, 0, 4, modeShopPrice: 3000),
+            Catalog("weapon.ufo-carrier", 30, 0, false, 0, 0, 0, 4, modeShopPrice: 2500),
+            Catalog("weapon.self-destruct", 36, 0, false, 4, 0, 0, 4, modeShopPrice: 4000),
+            Catalog("weapon.nuclear-charge", 42, 0, false, 4, 0, 0, 4, modeShopPrice: 5000),
             Catalog("weapon.laser-fence", 12, 0, false, 4, 4, 4, 4),
             Catalog("weapon.freeze", 15, 0, false, 4, 4, 2, 2, 2, 3, "full-freeze", string.Empty, "cold-bonus"),
             Catalog("weapon.fire-gun", 20, 0, false, 4, 4, 2, 2, 2, 3, "movement-lock-burn", string.Empty, "burn-bonus"),
@@ -663,7 +675,9 @@ namespace Game.Data.Progression
             string special10A = "",
             string special10B = "",
             string special5C = "",
-            string special5D = "")
+            string special5D = "",
+            int modeShopPrice = 0,
+            int modeShopAlternatePrice = 0)
         {
             var nodes = new List<WeaponUpgradeNodeDefinition>();
             if (special5Steps > 0)
@@ -699,7 +713,8 @@ namespace Game.Data.Progression
                 weaponId,
                 requiredLevel,
                 creditPrice,
-                0,
+                creditPrice > 0 && WeaponCatalogAvailability.GetSource(weaponId) == WeaponAcquisitionSource.CoreShop
+                    ? BaseShopCrystalPrice(requiredLevel) : 0,
                 grantedAtStart,
                 special5A,
                 special5B,
@@ -709,7 +724,16 @@ namespace Game.Data.Progression
                 loadout,
                 radius,
                 special5Steps,
-                special10Steps);
+                special10Steps,
+                modeShopPrice,
+                modeShopAlternatePrice);
+        }
+
+        private static int BaseShopCrystalPrice(int requiredLevel)
+        {
+            if (requiredLevel <= 12)
+                return 99;
+            return requiredLevel <= 25 ? 149 : 199;
         }
 
         private static WeaponProgressionDefinition Track(

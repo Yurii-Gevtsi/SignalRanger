@@ -1,0 +1,113 @@
+{
+  "canvas": [
+    500,
+    450
+  ],
+  "draw_order_back_to_front": [
+    {
+      "file": "foot_far.png",
+      "top_left": [
+        274,
+        383
+      ],
+      "display_size": [
+        66,
+        28
+      ],
+      "pivot_top_left_normalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "foot_near.png",
+      "top_left": [
+        184,
+        384
+      ],
+      "display_size": [
+        70,
+        29
+      ],
+      "pivot_top_left_normalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "idle_far.png",
+      "top_left": [
+        332,
+        318
+      ],
+      "display_size": [
+        61,
+        49
+      ],
+      "pivot_top_left_normalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "wing_far.png",
+      "top_left": [
+        350,
+        133
+      ],
+      "display_size": [
+        123,
+        111
+      ],
+      "pivot_top_left_normalized": [
+        0.07,
+        0.87
+      ]
+    },
+    {
+      "file": "wing_near.png",
+      "top_left": [
+        26,
+        121
+      ],
+      "display_size": [
+        156,
+        127
+      ],
+      "pivot_top_left_normalized": [
+        0.96,
+        0.82
+      ]
+    },
+    {
+      "file": "body.png",
+      "top_left": [
+        123,
+        69
+      ],
+      "display_size": [
+        290,
+        331
+      ],
+      "pivot_top_left_normalized": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "file": "idle_near.png",
+      "top_left": [
+        153,
+        326
+      ],
+      "display_size": [
+        68,
+        55
+      ],
+      "pivot_top_left_normalized": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

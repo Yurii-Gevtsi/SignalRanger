@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 248eee57d16cedf45979b74acbd707cf, type: 3}
+  m_Name: arena.salvage
+  m_EditorClassIdentifier:
+  _arenaId: arena.salvage
+  _displayName:
+  _cameraPosition: {x: 0, y: 4.125, z: -10}
+  _cameraSize: 10
+  _playerSpawn: {x: 8.53, y: -0.7}
+  _opponentSpawn: {x: 1.625, y: 0.9}
+  _terrainBlocks: []
+  _spriteSurfaces:
+  - _instanceId: hinge
+    _visualResourcePath: Visuals/Arenas/Salvage/hinge_visual
+    _maskResourcePath: Visuals/Arenas/Salvage/hinge_mask
+    _position: {x: -13.4453, y: -0.929688}
+    _scale: 4
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: upper_deck
+    _visualResourcePath: Visuals/Arenas/Salvage/upper_deck_visual
+    _maskResourcePath: Visuals/Arenas/Salvage/upper_deck_mask
+    _position: {x: -3.32812, y: 0.75}
+    _scale: 4
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: lower_deck
+    _visualResourcePath: Visuals/Arenas/Salvage/lower_deck_visual
+    _maskResourcePath: Visuals/Arenas/Salvage/lower_deck_mask
+    _position: {x: -5.0625, y: -5.3125}
+    _scale: 4
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: scrap_steps
+    _visualResourcePath: Visuals/Arenas/Salvage/scrap_steps_visual
+    _maskResourcePath: Visuals/Arenas/Salvage/scrap_steps_mask
+    _position: {x: 3.07812, y: -4.94531}
+    _scale: 4
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  - _instanceId: reclaimer
+    _visualResourcePath: Visuals/Arenas/Salvage/reclaimer_visual
+    _maskResourcePath: Visuals/Arenas/Salvage/reclaimer_mask
+    _position: {x: 10.1406, y: -3.14844}
+    _scale: 4
+    _sortingOrder: -5
+    _horizontalMotionRange: 0
+    _horizontalMotionSpeed: 0
+  _limitZoomOutToSpriteBounds: 0
+  _spriteArenaVerticalAnchor: 0
+  _spriteArenaVerticalScreenOffset: 0
+  _lockCameraAtZoomOutLimit: 1

@@ -11,7 +11,8 @@ namespace Game.Core.Modes
             int commanderLevel,
             long historicalPower,
             string[] unlockedArenaIds,
-            string[] loadoutWeaponIds)
+            string[] loadoutWeaponIds,
+            string droidId = null)
         {
             PlayerId = playerId ?? string.Empty;
             DisplayName = displayName ?? string.Empty;
@@ -19,6 +20,7 @@ namespace Game.Core.Modes
             HistoricalPower = historicalPower < 0 ? 0 : historicalPower;
             UnlockedArenaIds = unlockedArenaIds ?? Array.Empty<string>();
             LoadoutWeaponIds = loadoutWeaponIds ?? Array.Empty<string>();
+            DroidId = droidId ?? string.Empty;
         }
 
         public string PlayerId { get; }
@@ -27,6 +29,7 @@ namespace Game.Core.Modes
         public long HistoricalPower { get; }
         public string[] UnlockedArenaIds { get; }
         public string[] LoadoutWeaponIds { get; }
+        public string DroidId { get; }
     }
 
     public enum MatchmakingDenial

@@ -16,6 +16,7 @@ namespace Game.Gameplay.Battle.Arenas
         private readonly float _rayStartHeight;
         private readonly float _rayDistance;
         private readonly int _searchRadiusCells;
+        private readonly bool _floorBelowAnchor;
 
         public BattleSpawnResolver(
             TerrainGrid terrain,
@@ -23,13 +24,14 @@ namespace Game.Gameplay.Battle.Arenas
             float killY,
             float rayStartHeight,
             float rayDistance,
-            float searchRadius = 2.5f)
+            float searchRadius = 2.5f, bool floorBelowAnchor = false)
         {
             _terrain = terrain;
             _profile = profile;
             _killY = killY;
             _rayStartHeight = Mathf.Max(0f, rayStartHeight);
             _rayDistance = Mathf.Max(0f, rayDistance);
+            _floorBelowAnchor = floorBelowAnchor;
             _searchRadiusCells = terrain == null
                 ? 0
                 : Mathf.Max(1, Mathf.CeilToInt(searchRadius / terrain.CellSize.x));
@@ -67,12 +69,17 @@ namespace Game.Gameplay.Battle.Arenas
         private bool TryCandidate(Vector2 desiredPoint, int offsetCells, out Vector2 resolvedPoint)
         {
             var candidateX = desiredPoint.x + offsetCells * _terrain.CellSize.x;
-            var scanTop = Mathf.Max(
+            var scanTop = _floorBelowAnchor ? desiredPoint.y : Mathf.Max(
                 desiredPoint.y + _rayStartHeight,
                 _profile.HalfHeight + _rayStartHeight);
-            var maxDrop = _rayDistance + _rayStartHeight;
+            var maxDrop = _floorBelowAnchor ? _rayStartHeight : _rayDistance + _rayStartHeight;
             if (_terrain.IsSolidWorld(new Vector2(candidateX, scanTop)))
             {
+                if (_floorBelowAnchor)
+                {
+                    resolvedPoint = desiredPoint;
+                    return false;
+                }
                 // An authored anchor can fall inside a tall open-world prop
                 // (for example, a ring or canyon wall). Starting the ray in
                 // solid skips the upper surface and may land inside a lower

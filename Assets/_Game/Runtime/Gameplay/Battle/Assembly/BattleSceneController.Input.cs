@@ -110,9 +110,9 @@ namespace Game.Gameplay.Battle.Assembly
                 return false;
             }
 
-            if (Touchscreen.current != null)
+            var touch = Touchscreen.current?.primaryTouch;
+            if (touch != null && (touch.press.isPressed || touch.press.wasReleasedThisFrame))
             {
-                var touch = Touchscreen.current.primaryTouch;
                 pressed = touch.press.isPressed;
                 pressStarted = touch.press.wasPressedThisFrame;
                 released = touch.press.wasReleasedThisFrame;
@@ -142,6 +142,11 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void SetUiHorizontalInput(int direction)
         {
+            if (!CanUseLocalTurnControls())
+            {
+                return;
+            }
+
             // While the turn transfer is choosing, left/right browse the allies instead of walking.
             if (_simulation != null && _simulation.HasTurnTransferSelection)
             {
@@ -189,6 +194,11 @@ namespace Game.Gameplay.Battle.Assembly
             StopUiWalkInput(direction);
         }
 
+        private const float ReverseWalkHoldSeconds = .15f;
+        private int _walkGestureDirection, _publishedWalkDirection;
+        private float _walkReadyAt;
+        private int RequestedWalkDirection => _keyboardWalkInputDirection != 0 ? _keyboardWalkInputDirection : _uiWalkInputDirection;
+
         private void SetUiWalkInput(int direction)
         {
             if (_firstBattleGuide != null
@@ -211,7 +221,7 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             _uiWalkInputDirection = NormalizeDirection(direction);
-            EmitDuelCommand(BattleCommandKind.WalkIntent, _uiWalkInputDirection);
+            RefreshWalkGesture();
         }
 
         private void StopUiWalkInput(int direction)
@@ -219,17 +229,47 @@ namespace Game.Gameplay.Battle.Assembly
             if (_uiWalkInputDirection == NormalizeDirection(direction))
             {
                 _uiWalkInputDirection = 0;
-                EmitDuelCommand(BattleCommandKind.WalkIntent, 0);
+                RefreshWalkGesture();
             }
         }
 
         private void SetKeyboardWalkInput(int direction)
         {
             var normalizedDirection = NormalizeDirection(direction);
-            _keyboardWalkInputDirection = CanPlayerAcceptMovementInput()
+            var walkDirection = CanPlayerAcceptMovementInput()
                 && (_firstBattleGuide == null || !_firstBattleGuide.IsActive || _firstBattleGuide.AllowsWalkDirection(normalizedDirection))
                     ? normalizedDirection
                     : 0;
+            if (walkDirection != _keyboardWalkInputDirection)
+            {
+                _keyboardWalkInputDirection = walkDirection;
+                RefreshWalkGesture();
+            }
+        }
+
+        private void RefreshWalkGesture()
+        {
+            var direction = RequestedWalkDirection;
+            if (direction == _walkGestureDirection) return;
+            _walkGestureDirection = direction;
+            _walkReadyAt = Time.unscaledTime;
+            PublishWalkIntent(0);
+            if (_simulation == null || direction == 0 && _pendingTutorialWalkDirection != 0) return;
+            _simulation.Walk(0, 0f);
+            if (direction == 0 || _simulation.IsPlayerRopeAttached || _simulation.HasPlayerBoost || !CanPlayerUseMovement()) return;
+            if (_simulation.TurnTo(direction))
+            {
+                _walkReadyAt += ReverseWalkHoldSeconds;
+                ResetAimState();
+                EmitDuelCommand(BattleCommandKind.Face, direction);
+            }
+        }
+
+        private void PublishWalkIntent(int direction)
+        {
+            if (direction == _publishedWalkDirection) return;
+            _publishedWalkDirection = direction;
+            EmitDuelCommand(BattleCommandKind.WalkIntent, direction);
         }
 
         private static int NormalizeDirection(int direction)
@@ -239,21 +279,16 @@ namespace Game.Gameplay.Battle.Assembly
 
         private bool CanPlayerUseMovement()
         {
-            return IsBattleReady()
-                && IsPlayerControlTurn(_battleState.Turn.ActiveTeam)
+            return CanUseLocalTurnControls() && !_arsenalMenuOpen
+                && _jumpWindupUnit == null
                 && _simulation.CanUseMovement();
         }
 
         private bool CanPlayerAcceptMovementInput()
         {
-            return IsBattleReady()
-                && IsPlayerControlTurn(_battleState.Turn.ActiveTeam)
+            return CanUseLocalTurnControls() && !_arsenalMenuOpen
+                && _jumpWindupUnit == null
                 && _simulation.CanAcceptMovementInput();
-        }
-
-        private static bool IsPlayerControlTurn(BattleTeamId activeTeam)
-        {
-            return activeTeam == BattleTeamId.Player;
         }
 
         private bool IsMovementBlockedByGuide()
@@ -268,7 +303,9 @@ namespace Game.Gameplay.Battle.Assembly
                 UpdateRopeTraversalInput();
                 return;
             }
-            var walkDirection = _keyboardWalkInputDirection != 0 ? _keyboardWalkInputDirection : _uiWalkInputDirection;
+            RefreshWalkGesture();
+            var walkDirection = _walkGestureDirection;
+            if (Time.unscaledTime < _walkReadyAt) return;
             if (walkDirection == 0)
             {
                 // During the two mandatory navigation steps, preserve an accepted
@@ -283,11 +320,14 @@ namespace Game.Gameplay.Battle.Assembly
 
             if (!CanPlayerUseMovement())
             {
+                if (CanPlayerAcceptMovementInput()) PublishWalkIntent(walkDirection);
+                _simulation.Walk(walkDirection, 0f);
                 // Preserve the held direction while the motor is airborne. The
                 // command is submitted again automatically after landing.
                 return;
             }
 
+            PublishWalkIntent(walkDirection);
             var outcome = _simulation.Walk(walkDirection, 0f);
             switch (outcome)
             {
@@ -320,6 +360,16 @@ namespace Game.Gameplay.Battle.Assembly
             }
         }
 
+        private void SetFlightVertical(int vertical)
+        {
+            if (_simulation != null && _simulation.DragonGliding && CanUseLocalTurnControls())
+            {
+                if (_simulation.ControlDragonFlight(vertical)) EmitDuelCommand(BattleCommandKind.DragonFlight, vertical);
+                return;
+            }
+            _ropeVerticalInput = -vertical;
+        }
+
         private void UpdateRopeTraversalInput()
         {
             if (_simulation == null)
@@ -345,9 +395,11 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void ClearWalkInput()
         {
-            EmitDuelCommand(BattleCommandKind.WalkIntent, 0);
+            PublishWalkIntent(0);
             _uiWalkInputDirection = 0;
             _keyboardWalkInputDirection = 0;
+            _walkGestureDirection = 0;
+            _walkReadyAt = 0f;
             _controlledUiHorizontalInput = 0;
             _ropeVerticalInput = 0;
             _pendingTutorialWalkDirection = 0;
@@ -374,15 +426,32 @@ namespace Game.Gameplay.Battle.Assembly
             ClearWalkInput();
         }
 
+        private const float JumpWindupSeconds = .135f;
+        private BattleUnitPresenter _jumpWindupUnit;
+        private float _jumpWindupStartedAt;
+        private int _jumpWindupDirection;
+        private bool _jumpReleasedDuringWindup;
+
+        private void ReleaseSpeciesJump()
+        {
+            if (_jumpWindupUnit != null)
+            {
+                _jumpReleasedDuringWindup = true;
+                return;
+            }
+
+            if (CanUseLocalTurnControls() && _simulation.ReleaseSpeciesJump())
+                EmitDuelCommand(BattleCommandKind.Jump, 0);
+        }
+
         private void TryStartJump(int direction)
         {
-            EmitDuelCommand(BattleCommandKind.Jump, direction);
             if (_firstBattleGuide != null && _firstBattleGuide.IsActive && !_firstBattleGuide.AllowsJumpDirection(direction))
             {
                 return;
             }
 
-            if (!CanPlayerUseMovement())
+            if (!CanPlayerAcceptMovementInput())
             {
                 if (IsMovementBlockedByGuide())
                 {
@@ -392,13 +461,64 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            var outcome = _simulation.TryStartJump(direction);
-            if (outcome == BattleJumpOutcome.Jumped)
+            var unit = GetActivePresenter();
+            if (unit != null && unit.View.HasRoundFighter && _simulation.CanUseMovement()
+                && _unitMotors.TryGetValue(unit.State.UnitId, out var motor) && motor.IsStable)
             {
-                ResetAimState();
-                _status = GameText.Jumped(DescribeTeam(BattleTeamId.Player));
-                _firstBattleGuide?.ObserveJump(direction);
+                ClearWalkInput();
+                _jumpWindupUnit = unit;
+                _jumpWindupDirection = direction;
+                _jumpWindupStartedAt = Time.time;
+                _jumpReleasedDuringWindup = false;
+                return;
             }
+
+            LaunchJump(direction);
+        }
+
+        private void AdvanceJumpWindup()
+        {
+            if (_jumpWindupUnit == null) return;
+            var unit = _jumpWindupUnit;
+            if (!CanUseLocalTurnControls() || _arsenalMenuOpen || !_simulation.CanUseMovement()
+                || _battleState.Turn.ActiveUnitId != unit.State.UnitId
+                || !_unitMotors.TryGetValue(unit.State.UnitId, out var motor) || !motor.IsStable)
+            {
+                ClearJumpWindup();
+                return;
+            }
+
+            float phase = (Time.time - _jumpWindupStartedAt) / JumpWindupSeconds;
+            if (phase < 1f)
+            {
+                unit.View.SetJumpWindup(phase);
+                return;
+            }
+
+            int direction = _jumpWindupDirection;
+            bool released = _jumpReleasedDuringWindup;
+            _jumpWindupUnit = null;
+            if (LaunchJump(direction))
+                unit.View.LowerJumpArms();
+            else
+                unit.View.SetJumpWindup(-1f);
+            if (released) ReleaseSpeciesJump();
+        }
+
+        private void ClearJumpWindup()
+        {
+            _jumpWindupUnit?.View.SetJumpWindup(-1f);
+            _jumpWindupUnit = null;
+        }
+
+        private bool LaunchJump(int direction)
+        {
+            if (_simulation.TryStartJump(direction) != BattleJumpOutcome.Jumped) return false;
+            EmitDuelCommand(BattleCommandKind.Jump, direction);
+            ResetAimState();
+            _status = GameText.Jumped(DescribeTeam(BattleTeamId.Player));
+            _firstBattleGuide?.ObserveJump(direction);
+            return true;
         }
 
         private static bool IsPointerOverUi()

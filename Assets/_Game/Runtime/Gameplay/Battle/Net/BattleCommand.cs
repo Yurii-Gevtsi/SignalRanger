@@ -23,7 +23,9 @@ namespace Game.Gameplay.Battle.Net
         ProjectileInput = 5,
 
         /// <summary>Give up the rest of the turn.</summary>
-        EndTurn = 6
+        EndTurn = 6,
+        DragonFlight = 7,
+        Face = 8
     }
 
     /// <summary>

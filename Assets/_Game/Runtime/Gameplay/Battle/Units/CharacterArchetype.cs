@@ -20,11 +20,13 @@ namespace Game.Gameplay.Battle.Units
             float frontJumpHeight,
             float backJumpDistance,
             float backJumpHeight,
-            float maxWalkSlopeDegrees = 60f)
+            float maxWalkSlopeDegrees = 60f,
+            float bodyWidthScale = 1f)
         {
             Id = string.IsNullOrWhiteSpace(id) ? "archetype.unknown" : id;
             DisplayName = displayName ?? string.Empty;
             MaxHealth = Mathf.Max(1, maxHealth);
+            BodyWidthScale = bodyWidthScale;
             BodyHeight = Mathf.Max(0.4f, bodyHeight);
             WalkBudget = Mathf.Max(0.5f, walkBudget);
             WalkSpeed = Mathf.Max(0.5f, walkSpeed);
@@ -39,6 +41,7 @@ namespace Game.Gameplay.Battle.Units
         public string Id { get; }
         public string DisplayName { get; }
         public int MaxHealth { get; }
+        public float BodyWidthScale { get; }
         public float BodyHeight { get; }
         public float WalkBudget { get; }
         public float WalkSpeed { get; }

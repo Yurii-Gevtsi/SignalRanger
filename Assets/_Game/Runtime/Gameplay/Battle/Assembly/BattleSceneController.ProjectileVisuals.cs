@@ -32,62 +32,25 @@ namespace Game.Gameplay.Battle.Assembly
 {
     public sealed partial class BattleSceneController
     {
-        /// <summary>
-        /// Drill rockets don't get a fully baked "in flight" sprite per rank/branch
-        /// body variant - instead the shared exhaust trail art is overlaid as a
-        /// second layer behind the body sprite. The homing missile uses its own
-        /// baked missle_fly sprite and must not receive this overlay.
-        /// </summary>
-        /// <summary>The shared exhaust is attached under the nose-up signal rocket body.</summary>
-        private void SpawnSkyHookTail(Transform visualTransform, SpriteRenderer bodyRenderer)
+        private void SpawnRocketTrail(SpriteRenderer bodyRenderer, Vector2 nozzle, float tailScale, bool emitting)
         {
-            var trailSprite = LoadCenteredTextureSprite(RocketTrailResourcePath, "Rocket Exhaust Trail");
-            if (trailSprite == null || bodyRenderer.sprite == null)
-            {
-                return;
-            }
+            var sprite = LoadCenteredTextureSprite(RocketTrailResourcePath, "Rocket Exhaust Trail");
+            if (sprite == null || bodyRenderer.sprite == null) return;
 
-            var trailObject = new GameObject("Rocket Trail");
-            trailObject.transform.SetParent(visualTransform, false);
-            // The exhaust art trails to the left; a quarter turn makes it trail downwards.
-            trailObject.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            var baseY = -bodyRenderer.sprite.bounds.extents.y * 0.92f;
-            var trailLength = trailSprite.bounds.size.x;
-            trailObject.transform.localPosition = new Vector3(0f, baseY - trailLength * 0.35f, 0f);
-            var trailRenderer = trailObject.AddComponent<SpriteRenderer>();
-            trailRenderer.sprite = trailSprite;
-            trailRenderer.sortingOrder = 29;
-            // The body is scaled down about 20x; the exhaust must follow it.
-            trailObject.transform.localScale = Vector3.one * 1.0f;
-        }
-
-        private void SpawnRocketTrail(Transform visualTransform, SpriteRenderer bodyRenderer, bool isDrillRocket)
-        {
-            var trailSprite = LoadCenteredTextureSprite(RocketTrailResourcePath, "Rocket Exhaust Trail");
-            if (trailSprite == null || bodyRenderer.sprite == null)
-            {
-                return;
-            }
-
-            var trailObject = new GameObject("Rocket Trail");
-            trailObject.transform.SetParent(visualTransform, false);
-
-            // Body sprites face +X (nose right); the engine sits inset from the
-            // sprite's left edge rather than exactly on it. Best-effort placement -
-            // nudge RocketTrailAttachFraction if the flame doesn't line up with the
-            // engine once seen in the editor.
-            var bodyHalfWidth = bodyRenderer.sprite.bounds.extents.x;
-            var trailHalfWidth = trailSprite.bounds.extents.x;
-            var attachX = -bodyHalfWidth * RocketTrailAttachFraction;
-            trailObject.transform.localPosition = new Vector3(attachX - trailHalfWidth * 0.7f, 0f, 0f);
-
-            var trailRenderer = trailObject.AddComponent<SpriteRenderer>();
-            trailRenderer.sprite = trailSprite;
-            // The drill rocket has a larger body and a heavier exhaust plume;
-            // extend only its shared tail so the ordinary missile keeps its
-            // established silhouette.
-            trailObject.transform.localScale = isDrillRocket ? Vector3.one * 1.35f : Vector3.one;
-            trailRenderer.sortingOrder = 29;
+            var tail = new GameObject("Rocket Trail");
+            tail.transform.SetParent(bodyRenderer.transform, false);
+            // The nozzle is measured from the canvas centre in half-extents. The bright end of the
+            // exhaust sprite is on the right, so its local +X axis points back toward the body.
+            var extent = (Vector2)bodyRenderer.sprite.bounds.extents;
+            var attachment = Vector2.Scale(extent, nozzle);
+            var forward = -nozzle.normalized;
+            tail.transform.localScale = Vector3.one * tailScale;
+            tail.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
+            tail.transform.localPosition = attachment - forward * (sprite.bounds.extents.x * tailScale * 0.98f);
+            var renderer = tail.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingOrder = bodyRenderer.sortingOrder - 1;
+            tail.SetActive(emitting);
         }
 
         private void ApplyProjectileVisualTransform(Transform projectileTransform, SimProjectile projectile)
@@ -116,9 +79,9 @@ namespace Game.Gameplay.Battle.Assembly
 
             if (projectile.Definition.ProjectileId == "projectile.weapon.bomber.bomb")
             {
-                // An enlarged blaster bolt standing vertically along the fall (about 0.35 long and 0.11 thick).
-                projectileTransform.localScale = Vector3.one * 0.045f;
-                projectileTransform.rotation = Quaternion.Euler(0f, 0f, -90f);
+                // The capsule texture is already upright in the direction of the fall.
+                projectileTransform.localScale = Vector3.one * .095f;
+                projectileTransform.rotation = Quaternion.identity;
                 return;
             }
 
@@ -213,7 +176,7 @@ namespace Game.Gameplay.Battle.Assembly
 
             if (projectile?.Definition != null && projectile.Definition.ProjectileId == "projectile.weapon.bomber.bomb")
             {
-                return LoadWeaponIconSprite("blaster_shot");
+                return LoadWeaponIconSprite("bomber_pod");
             }
 
             // The thrown guardian body flies with the same skin it shows on the ground; only its bullet is small.
@@ -236,9 +199,9 @@ namespace Game.Gameplay.Battle.Assembly
                 "weapon.freeze" => "ice_shot",
                 "weapon.toxic" => "toxic_shot",
                 "weapon.missle" => MissileInFlightSpriteId,
-                "weapon.orbital-rocket" => MissileInFlightSpriteId,
+                "weapon.orbital-rocket" => "orbital_rocket_fly",
                 "weapon.nuclear-charge" => "nuclear_charge",
-                "weapon.bur-rocket" => "bur_rocket",
+                "weapon.bur-rocket" => ResolveOwnerAwareEvolvedIconId(weapon, projectile.OwnerUnitId),
                 "weapon.bur" => "bur_lazer",
                 "weapon.fire-gun" => "fire_shot_1",
                 // The following launch their actual placed/thrown object. Their
@@ -261,8 +224,8 @@ namespace Game.Gameplay.Battle.Assembly
                 "weapon.virus" => ResolveOwnerAwareEvolvedIconId(weapon, projectile.OwnerUnitId),
                 "weapon.sky-hook" => ResolveOwnerAwareEvolvedIconId(weapon, projectile.OwnerUnitId),
                 "weapon.spider-mine" => ResolveOwnerAwareEvolvedIconId(weapon, projectile.OwnerUnitId),
-                "weapon.bomber" => ResolveOwnerAwareEvolvedIconId(weapon, projectile.OwnerUnitId),
-                "weapon.ufo-carrier" => ResolveOwnerAwareEvolvedIconId(weapon, projectile.OwnerUnitId),
+                "weapon.bomber" => "bomber_body",
+                "weapon.ufo-carrier" => "ufo_carrier_body",
                 _ => null
             };
             return LoadWeaponIconSprite(spriteId);
@@ -311,7 +274,7 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             // The thrown guardian body; without this it had no weapon and flew as a plain black ball.
-            if (projectileId == GuardianDeployProjectileId)
+            if (projectileId == GuardianDeployProjectileId || projectileId == "projectile.weapon.guardian-drone.shot")
             {
                 return _weaponsById.TryGetValue("weapon.guardian-drone", out var guardian) ? guardian : null;
             }
@@ -342,6 +305,54 @@ namespace Game.Gameplay.Battle.Assembly
             return null;
         }
 
+        private void AddArsenalProjectileLayers(SimProjectile projectile, SpriteRenderer body)
+        {
+            switch (projectile.Definition.ProjectileId)
+            {
+                case "projectile.weapon.bomber":
+                    for (var index = 0; index < 4; index++)
+                    {
+                        var pod = AddProjectilePart(body, "Bomb Pod " + index, "bomber_pod");
+                        var extents = body.sprite.bounds.extents;
+                        var specificY = index == 0 || index == 3 ? -.40f : -.44f;
+                        pod.transform.localPosition = new Vector3(extents.x * (-.382f + .268f * index),
+                            extents.y * specificY);
+                        pod.transform.localScale = Vector3.one * .58f;
+                    }
+                    break;
+                case "projectile.weapon.ufo-carrier":
+                case "projectile.weapon.ufo-carrier.fall":
+                    var claw = AddProjectilePart(body, "Carrier Claw", "ufo_carrier_claw");
+                    claw.transform.localPosition = new Vector3(0f, -4.7f);
+                    claw.transform.localScale = Vector3.one * .76f;
+                    var line = new GameObject("Carrier Cable").AddComponent<LineRenderer>();
+                    line.transform.SetParent(body.transform, false);
+                    line.useWorldSpace = false;
+                    line.sharedMaterial = body.sharedMaterial;
+                    line.startColor = line.endColor = new Color(.64f, .71f, .74f);
+                    line.widthMultiplier = .19f;
+                    line.sortingOrder = body.sortingOrder - 1;
+                    line.positionCount = 2;
+                    line.SetPosition(0, Vector3.down * 2.95f);
+                    line.SetPosition(1, claw.transform.localPosition);
+                    break;
+                case "projectile.weapon.hopping-grenade":
+                    var hop = body.gameObject.AddComponent<HoppingGrenadeVisual>();
+                    hop.Initialize(body, LoadWeaponIconSprite("hopping_grenade_open"),
+                        LoadWeaponIconSprite("hopping_grenade_down"));
+                    break;
+            }
+        }
+
+        private SpriteRenderer AddProjectilePart(SpriteRenderer body, string partName, string iconId)
+        {
+            var renderer = new GameObject(partName).AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(body.transform, false);
+            renderer.sprite = LoadWeaponIconSprite(iconId);
+            renderer.sortingOrder = body.sortingOrder + 1;
+            return renderer;
+        }
+
         private void SyncProjectileVisuals()
         {
             if (_simulation == null)
@@ -354,6 +365,19 @@ namespace Game.Gameplay.Battle.Assembly
                 if (_projectileVisuals.TryGetValue(projectile.Id, out var projectileObject) && projectileObject != null)
                 {
                     projectileObject.transform.position = projectile.Position;
+                    if (projectileObject.transform.childCount > 0
+                        && projectileObject.transform.GetChild(0).TryGetComponent<HoppingGrenadeVisual>(out var hopping))
+                        hopping.Sync(projectile);
+                    if (projectile.Definition.ProjectileId == "projectile.weapon.sky-hook"
+                        && projectileObject.transform.childCount > 0)
+                    {
+                        var rocket = projectileObject.transform.GetChild(0);
+                        if (rocket.childCount > 0) rocket.GetChild(0).gameObject.SetActive(!projectile.IsSkyHookArming);
+                        var sprite = rocket.GetComponent<SpriteRenderer>().sprite;
+                        rocket.localPosition = projectile.IsSkyHookArming
+                            ? Vector3.up * GroundStandingLift(projectile.Position, sprite, rocket.localScale.y)
+                            : Vector3.zero;
+                    }
                     if (IsCopterBody(projectile.Definition.ProjectileId)
                         && projectileObject.transform.childCount > 0)
                     {
@@ -361,6 +385,26 @@ namespace Game.Gameplay.Battle.Assembly
                         var body = projectileObject.transform.GetChild(0);
                         var facing = projectile.Velocity.x < -0.05f ? -1f : projectile.Velocity.x > 0.05f ? 1f : Mathf.Sign(body.localScale.x);
                         body.localScale = new Vector3(Mathf.Abs(body.localScale.x) * facing, body.localScale.y, body.localScale.z);
+                        if (projectile.Definition.ProjectileId == "projectile.weapon.bomber")
+                        {
+                            for (var i = 0; i < body.childCount; i++)
+                                body.GetChild(i).gameObject.SetActive(i < _simulation.BomberBombsRemaining);
+                        }
+                        else if (body.childCount == 2)
+                        {
+                            var claw = body.GetChild(0);
+                            var cable = body.GetChild(1).GetComponent<LineRenderer>();
+                            // The existing cargo follows the controlled craft at its simulation anchor.
+                            // Raise the rendered hull so the claw can visibly hang above the cargo.
+                            var carrying = projectile.Definition.ProjectileId == "projectile.weapon.ufo-carrier"
+                                && _simulation.CopterHasCargo;
+                            var hullOffset = carrying ? .63f : 0f;
+                            body.localPosition = Vector3.Lerp(body.localPosition, Vector3.up * hullOffset,
+                                1f - Mathf.Exp(-16f * Time.deltaTime));
+                            var clawY = carrying ? (.27f - body.localPosition.y) / body.localScale.y : -4.7f;
+                            claw.localPosition = new Vector3(0f, Mathf.Min(-3.7f, clawY));
+                            cable.SetPosition(1, claw.localPosition + Vector3.up * .85f);
+                        }
                     }
                     else if (projectile.Definition.ProjectileId == "projectile.weapon.bomber.bomb"
                         || projectile.Definition.ProjectileId == GuardianDeployProjectileId)

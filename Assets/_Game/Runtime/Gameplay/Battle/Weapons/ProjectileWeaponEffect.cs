@@ -28,21 +28,19 @@ namespace Game.Gameplay.Battle.Weapons
             }
 
             var modifiers = context.Modifiers;
-            var terrainBounceLimit = context.Evolution.TerrainBounceLimit;
-            if (weapon.WeaponId == "weapon.titanium-disc")
-            {
-                terrainBounceLimit = Mathf.Max(2, terrainBounceLimit);
-            }
+            var isShuriken = weapon.WeaponId == "weapon.titanium-disc";
+            var terrainBounceLimit = isShuriken ? 0 : context.Evolution.TerrainBounceLimit;
+            var contactRadius = isShuriken ? weapon.ProjectileRadius * modifiers.ImpactRadiusMultiplier : weapon.ProjectileRadius;
 
             var request = new ProjectileSpawnRequest(
                 weapon.CreateProjectileDefinition(
                     Mathf.RoundToInt(weapon.Damage * modifiers.DamageMultiplier),
                     impactRadiusOverride: weapon.ImpactRadius * modifiers.ImpactRadiusMultiplier,
-                    terrainBounceLimit: terrainBounceLimit),
+                    terrainBounceLimit: terrainBounceLimit, projectileRadiusOverride: contactRadius),
                 context.OwnerUnitId,
                 context.Origin + context.Direction * MuzzleOffset,
                 context.Direction * context.Power,
-                weapon.ProjectileRadius * 2f,
+                contactRadius * 2f,
                 GetProjectileColor(weapon.Role));
 
             context.Spawner.Spawn(request);

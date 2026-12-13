@@ -168,42 +168,45 @@ namespace Game.Economy
             int blueprints,
             string sourceType,
             string sourceId,
-            string transactionId)
+            string transactionId,
+            bool usePremium = false)
         {
+            var balance = usePremium ? PremiumCurrency : SoftCurrency;
             if (credits < 0 || blueprints < 0 || string.IsNullOrWhiteSpace(weaponId))
             {
-                return new EconomyTransactionResult(false, SoftCurrency, sourceType);
+                return new EconomyTransactionResult(false, balance, sourceType);
             }
 
             if (_saveData.ledger.ContainsTransaction(transactionId))
             {
-                return new EconomyTransactionResult(true, SoftCurrency, sourceType, transactionId, true);
+                return new EconomyTransactionResult(true, balance, sourceType, transactionId, true);
             }
 
             var progress = _saveData.inventory.GetOrCreateWeaponProgress(weaponId);
-            if (!AdminModeEnabled && (!CanSpend(credits) || progress.blueprints < blueprints))
+            if (!AdminModeEnabled && (!(usePremium ? CanSpendPremium(credits) : CanSpend(credits)) || progress.blueprints < blueprints))
             {
-                return new EconomyTransactionResult(false, SoftCurrency, sourceType);
+                return new EconomyTransactionResult(false, balance, sourceType);
             }
 
             if (AdminModeEnabled)
             {
-                return new EconomyTransactionResult(true, SoftCurrency, sourceType, transactionId, false);
+                return new EconomyTransactionResult(true, balance, sourceType, transactionId, false);
             }
 
-            _saveData.economy.softCurrency -= credits;
+            if (usePremium) _saveData.economy.premiumCurrency -= credits;
+            else _saveData.economy.softCurrency -= credits;
             progress.blueprints -= blueprints;
             var recordedId = RecordTransaction(
                 transactionId,
                 sourceType,
                 sourceId,
-                -credits,
-                0,
+                usePremium ? 0 : -credits,
+                usePremium ? -credits : 0,
                 0,
                 weaponId,
                 -blueprints);
             BalanceChanged?.Invoke();
-            return new EconomyTransactionResult(true, SoftCurrency, sourceType, recordedId, false);
+            return new EconomyTransactionResult(true, usePremium ? PremiumCurrency : SoftCurrency, sourceType, recordedId, false);
         }
 
         private string RecordTransaction(

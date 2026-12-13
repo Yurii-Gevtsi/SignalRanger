@@ -19,7 +19,7 @@ namespace Game.Gameplay.Battle.Domain
         /// <summary>
         /// Pull length (from the press anchor) at which power reaches <see cref="MaxPower"/>.
         /// Power is interpolated across [MinInputDistance, MaxInputDistance], so power is
-        /// controlled by how far you drag the slingshot back, in world units, and is
+        /// controlled by the length of the slingshot pull in input units, and is
         /// independent of where on screen the pull begins.
         /// </summary>
         public float MaxInputDistance { get; }

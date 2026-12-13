@@ -7,7 +7,7 @@ namespace Game.Data.Save
     [Serializable]
     public sealed class SaveData
     {
-        public const int CurrentSchemaVersion = 9;
+        public const int CurrentSchemaVersion = 11;
 
         public int schemaVersion;
         public long lastWriteUtcTicks;
@@ -76,11 +76,14 @@ namespace Game.Data.Save
         public long weeklyPeriodStartUtcTicks;
         public long lastLoginDailyPeriodStartUtcTicks;
         public long dailyLoginRewardClaimedPeriodStartUtcTicks;
+        public long rewardedAdUtcDayTicks;
+        public int rewardedAdCompletions;
         public int dailyLoginStreakDay;
         public SaveActivityCounterData daily;
         public SaveActivityCounterData weekly;
         public List<string> dailyClaimedQuestIds;
         public List<string> weeklyClaimedQuestIds;
+        public List<string> claimedFestiveRewardIds;
 
         public static SaveActivityProgressData CreateDefault()
         {
@@ -95,10 +98,12 @@ namespace Game.Data.Save
             weekly ??= SaveActivityCounterData.CreateDefault();
             dailyClaimedQuestIds ??= new List<string>();
             weeklyClaimedQuestIds ??= new List<string>();
+            claimedFestiveRewardIds ??= new List<string>();
             daily.EnsureDefaults();
             weekly.EnsureDefaults();
             dailyClaimedQuestIds.RemoveAll(string.IsNullOrWhiteSpace);
             weeklyClaimedQuestIds.RemoveAll(string.IsNullOrWhiteSpace);
+            claimedFestiveRewardIds.RemoveAll(string.IsNullOrWhiteSpace);
             if (dailyLoginStreakDay < 1 || dailyLoginStreakDay > DailyLoginStreakLength)
             {
                 dailyLoginStreakDay = 1;
@@ -164,6 +169,7 @@ namespace Game.Data.Save
         public int commanderExperience;
         /// <summary>Highest account-strength score ever observed for PvP matching.</summary>
         public long historicalPower;
+        public long peakCrewCombatPower;
 
         public static SaveProfileData CreateDefault()
         {
@@ -207,6 +213,7 @@ namespace Game.Data.Save
         public int highestUnlockedMissionIndex;
         public string lastPlayedPlanetChapterId;
         public List<string> completedMissionIds;
+        public List<string> defeatedBossIds;
 
         public static SaveCampaignData CreateDefault()
         {
@@ -223,6 +230,7 @@ namespace Game.Data.Save
             }
 
             completedMissionIds ??= new List<string>();
+            defeatedBossIds ??= new List<string>();
             lastPlayedPlanetChapterId ??= string.Empty;
         }
     }
@@ -230,9 +238,18 @@ namespace Game.Data.Save
     [Serializable]
     public sealed class SaveInventoryData
     {
+        public PortalWardrobe portalGear;
+        public int supplyChests;
+        public int superChests;
         public List<string> unlockedWeaponIds;
         public List<string> selectedLoadoutWeaponIds;
         public List<SaveWeaponProgressData> weaponProgress;
+        /// <summary>Droids the player owns; the starter droid is always present.</summary>
+        public List<string> unlockedDroidIds;
+        public string selectedDroidId;
+        public string selectedSpecies = "raccoon";
+        public SaveCrewRoster crew;
+        public List<SaveDroidProgressData> droidProgress;
         /// <summary>Non-cosmetic drone upgrades that contribute to account strength.</summary>
         public int droneUpgradePower;
 
@@ -245,9 +262,15 @@ namespace Game.Data.Save
 
         public void EnsureDefaults()
         {
+            portalGear ??= new PortalWardrobe();
+            portalGear.Normalize();
+            crew ??= new SaveCrewRoster();
+            crew.EnsureDefaults(selectedSpecies);
+            selectedSpecies = crew.active[0];
             unlockedWeaponIds ??= new List<string>();
             selectedLoadoutWeaponIds ??= new List<string>();
             weaponProgress ??= new List<SaveWeaponProgressData>();
+            EnsureDroidDefaults();
             if (droneUpgradePower < 0)
             {
                 droneUpgradePower = 0;
@@ -292,6 +315,60 @@ namespace Game.Data.Save
             {
                 GetOrCreateWeaponProgress(unlockedWeaponIds[index]);
             }
+        }
+
+        private void EnsureDroidDefaults()
+        {
+            unlockedDroidIds ??= new List<string>();
+            unlockedDroidIds.RemoveAll(id => !Game.Data.Progression.DroidCatalog.TryGet(id, out _));
+            var uniqueDroidIds = new HashSet<string>(unlockedDroidIds);
+            unlockedDroidIds.Clear();
+            unlockedDroidIds.AddRange(uniqueDroidIds);
+            if (!unlockedDroidIds.Contains(Game.Data.Progression.DroidCatalog.StarterDroidId))
+            {
+                unlockedDroidIds.Insert(0, Game.Data.Progression.DroidCatalog.StarterDroidId);
+            }
+
+            if (string.IsNullOrWhiteSpace(selectedDroidId) || !unlockedDroidIds.Contains(selectedDroidId))
+            {
+                selectedDroidId = Game.Data.Progression.DroidCatalog.StarterDroidId;
+            }
+
+            droidProgress ??= new List<SaveDroidProgressData>();
+            droidProgress.RemoveAll(item => item == null
+                || !Game.Data.Progression.DroidCatalog.TryGet(item.droidId, out _));
+            for (var index = 0; index < droidProgress.Count; index++)
+            {
+                droidProgress[index].EnsureDefaults();
+            }
+        }
+
+        public bool IsDroidUnlocked(string droidId)
+        {
+            return !string.IsNullOrWhiteSpace(droidId) && unlockedDroidIds != null && unlockedDroidIds.Contains(droidId);
+        }
+
+        public SaveDroidProgressData GetOrCreateDroidProgress(string droidId)
+        {
+            if (string.IsNullOrWhiteSpace(droidId))
+            {
+                return null;
+            }
+
+            droidProgress ??= new List<SaveDroidProgressData>();
+            for (var index = 0; index < droidProgress.Count; index++)
+            {
+                if (droidProgress[index].droidId == droidId)
+                {
+                    droidProgress[index].EnsureDefaults();
+                    return droidProgress[index];
+                }
+            }
+
+            var progress = new SaveDroidProgressData { droidId = droidId };
+            progress.EnsureDefaults();
+            droidProgress.Add(progress);
+            return progress;
         }
 
         public SaveWeaponProgressData GetOrCreateWeaponProgress(string weaponId)
@@ -351,6 +428,62 @@ namespace Game.Data.Save
         }
     }
 
+    /// <summary>Upgrade levels of one droid's parts. A part with no entry is at level 1.</summary>
+    [Serializable]
+    public sealed class SaveDroidProgressData
+    {
+        public string droidId;
+        public List<SaveDroidPartLevelData> parts;
+
+        public void EnsureDefaults()
+        {
+            droidId ??= string.Empty;
+            parts ??= new List<SaveDroidPartLevelData>();
+            parts.RemoveAll(part => part == null || part.part < 0 || part.part > 3);
+            for (var index = 0; index < parts.Count; index++)
+            {
+                parts[index].level = Game.Data.Progression.DroidCatalog.ClampLevel(parts[index].level);
+            }
+        }
+
+        public int GetLevel(Game.Data.Progression.DroidPartKind kind)
+        {
+            parts ??= new List<SaveDroidPartLevelData>();
+            for (var index = 0; index < parts.Count; index++)
+            {
+                if (parts[index] != null && parts[index].part == (int)kind)
+                {
+                    return Game.Data.Progression.DroidCatalog.ClampLevel(parts[index].level);
+                }
+            }
+
+            return 1;
+        }
+
+        public void SetLevel(Game.Data.Progression.DroidPartKind kind, int level)
+        {
+            parts ??= new List<SaveDroidPartLevelData>();
+            var clamped = Game.Data.Progression.DroidCatalog.ClampLevel(level);
+            for (var index = 0; index < parts.Count; index++)
+            {
+                if (parts[index] != null && parts[index].part == (int)kind)
+                {
+                    parts[index].level = clamped;
+                    return;
+                }
+            }
+
+            parts.Add(new SaveDroidPartLevelData { part = (int)kind, level = clamped });
+        }
+    }
+
+    [Serializable]
+    public sealed class SaveDroidPartLevelData
+    {
+        public int part;
+        public int level;
+    }
+
     [Serializable]
     public sealed class SaveWeaponProgressData
     {
@@ -408,6 +541,16 @@ namespace Game.Data.Save
                 specialUpgrades[index].purchaseCount = Math.Min(limit, specialUpgrades[index].purchaseCount);
             }
 
+            if (weaponId == "weapon.heal" && rank >= 5 && branch != 0 && evolutionChoices.Count == 0
+                && Game.Data.Progression.WeaponProgressionCatalog.TryGet(weaponId, out var repair)
+                && Game.Data.Progression.WeaponEvolutionSelectionResolver.TryGetChoice(repair, this, 5, out var choice))
+            {
+                var steps = repair.GetSpecialPurchaseCount(this, 5);
+                evolutionChoices.Add(new SaveWeaponEvolutionChoiceData { rank = 5, optionId = choice.Id });
+                if (!specialUpgrades.Exists(upgrade => upgrade.rank == 5))
+                    specialUpgrades.Add(new SaveWeaponSpecialUpgradeData { rank = 5, purchaseCount = steps });
+            }
+
             if (resetCycle < 0)
             {
                 resetCycle = 0;
@@ -441,6 +584,9 @@ namespace Game.Data.Save
     {
         public int softCurrency;
         public int premiumCurrency;
+        public int arenaGlory;
+        public int arenaTrophies;
+        public int dungeonDarkMatter;
 
         public static SaveEconomyData CreateDefault()
         {
@@ -451,6 +597,9 @@ namespace Game.Data.Save
 
         public void EnsureDefaults()
         {
+            arenaGlory = Math.Max(0, arenaGlory);
+            arenaTrophies = Math.Max(0, arenaTrophies);
+            dungeonDarkMatter = Math.Max(0, dungeonDarkMatter);
             if (softCurrency < 0)
             {
                 softCurrency = 0;
@@ -471,6 +620,7 @@ namespace Game.Data.Save
         public bool hasVolumeSettings;
         public float musicVolume;
         public float sfxVolume;
+        public bool vibrationEnabled;
         /// <summary>
         /// QA/debug toggle: max commander level and unlimited currency/blueprints,
         /// without mutating the player's real saved progress (see

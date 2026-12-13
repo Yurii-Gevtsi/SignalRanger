@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Боси · Вибір режиму гри</title>
+<style>
+@font-face{font-family:Exo;src:url('../../../../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf')}
+*{box-sizing:border-box}body{margin:0;background:#030a15;display:grid;place-items:center;min-height:100svh;color:#dbfaff;font-family:Exo,system-ui,sans-serif}
+main{position:relative;width:min(100vw,211svh);aspect-ratio:2.11;container-type:inline-size;background:url('../../../../../Assets/_Game/Content/Resources/UI/Common/rect_card_long.png') center/100% 100% no-repeat}
+nav{position:absolute;left:7%;right:7%;top:7.2%;height:10%;display:flex;align-items:stretch;justify-content:center;gap:.7%;border-bottom:2px solid #46c4f4}
+nav span{display:grid;place-items:center;width:18%;font-size:2.03cqw;font-weight:700;color:#8deeff;background:url('../../../../../Assets/_Game/Content/Resources/UI/Generated/campaign_mode_tab_inactive.png') center/100% 100%}
+nav span[aria-current]{color:#ffd376;background-image:url('../../../../../Assets/_Game/Content/Resources/UI/Generated/campaign_mode_tab_active.png')}
+.screen{position:absolute;inset:18.7% 5.1% 7.6%;overflow:hidden;isolation:isolate;border:1px solid #23516b;background:#05132d url(solar_chart.png) center/cover}
+#route{position:absolute;width:100%;height:100%;pointer-events:none}
+button{font:inherit;cursor:pointer;color:inherit}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.target{position:absolute;width:7.5%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #477596;background:radial-gradient(circle at 35% 18%,#193e57,#091c33 60%,#153449);box-shadow:inset 0 0 .7cqw #4cc5ff44,0 0 .4cqw #39c4fe33}
+.target:disabled{cursor:default}.target:enabled{width:9%;border:2px solid #78e7ff;box-shadow:inset 0 0 1cqw #46c5ff77,0 0 .8cqw #57d9ff55}
+.target:enabled:hover,.target[aria-expanded=true]{border-color:#ffd080;box-shadow:inset 0 0 1cqw #d17d3044,0 0 .9cqw #ffa83799}
+.target img{width:85%;height:80%;object-fit:contain;filter:drop-shadow(0 3px 2px #000a)}
+.target small{font-size:1.22cqw;position:absolute;top:calc(100% + .18cqw);left:50%;transform:translateX(-50%);border-radius:.25cqw;background:#041326eb;padding:.08cqw .5cqw;color:#f4fbff;line-height:1.2}
+.target svg{width:66%;height:66%;display:block;opacity:.76}
+.card{position:absolute;inset:3% 1.5% 3% auto;width:36%;background:#06162ff2 url('../../../../../Assets/_Game/Content/Resources/UI/Common/rect_card.png') center/100% 100%;border-radius:4%;display:grid;grid-template-rows:1fr auto auto auto;gap:.45cqw;padding:2.15cqw 2.55cqw 1.8cqw;box-shadow:-1.2cqw 0 3cqw #01071588}
+[hidden]{display:none!important}.card>.portrait{min-height:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .3cqw .35cqw #000a)}
+h1,p{margin:0}h1{color:#ffce73;font-size:2.15cqw;line-height:1.1}p{font-size:1.46cqw;line-height:1.31}
+.dismiss{position:absolute;top:6%;right:6%;width:2.8cqw;height:2.8cqw;border:1px solid #4b98bb;background:#082943;border-radius:25%;font-size:2cqw;line-height:1}
+.start{background:linear-gradient(#295d24,#103d1c);border:1px solid #a2e180;color:#f4fff2;border-radius:.3cqw;padding:.35cqw;font-weight:700;font-size:1.55cqw}
+.arena{position:absolute;inset:0;background:#051225}.arena img{width:100%;height:100%;object-fit:contain}
+main{background-size:101% 132%;background-position:center 21%}
+.card{background-size:123% 119%;background-color:#071c32;box-shadow:-.5cqw 0 1.8cqw #01071588;border-radius:1.2cqw;padding:1.7cqw 3.15cqw 1.75cqw}
+.dismiss{z-index:2}
+.target:before{content:"";position:absolute;inset:6% 15%;border-radius:50%;transform:rotate(-32deg);border-left:1px solid #7bdfff18;pointer-events:none}
+.target:after{content:"";position:absolute;inset:3%;border-radius:50%;background:radial-gradient(ellipse at 29% 11%,#b5f4ff2c,transparent 33%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.card:not([hidden]){animation:appear .16s ease-out}@keyframes appear{from{opacity:.3;transform:translateX(2%)}}}
+</style>
+<main>
+  <nav aria-label="Режими гри"><span>Мапа</span><span>Рейд</span><span>Арена</span><span aria-current="page">Боси</span><span>Портал</span></nav>
+  <section class="screen" aria-label="Зоряна мапа босів">
+    <canvas id="route" aria-hidden="true"></canvas>
+    <div id="targets"></div>
+    <article class="card" hidden aria-labelledby="name">
+      <button class="dismiss" aria-label="Закрити картку">×</button>
+      <img class="portrait" alt=""><h1 id="name"></h1><p id="hint"></p>
+      <button class="start" title="Показати кадр бою з гри">Почати</button>
+    </article>
+    <div class="arena" hidden><img alt="Кадр бою з гри"><button class="dismiss" aria-label="Повернутися до картки">×</button></div>
+  </section>
+</main>
+<script>
+const resource='../../../../../Assets/_Game/Content/Resources/UI/Generated/Bosses/';
+const bosses=[
+  {name:'Мисливець',image:'hunter_tracker.png',tip:'Мисливець замикає твого дроїда в лазерній клітці. Можеш стріляти з місця або вибити кутовий генератор і виїхати крізь пролом.',battle:'hunter/cloud_fleet_launch/03_battle.png'},
+  {name:'Утилізатор',image:'salvage_portrait.png',tip:'Утилізатор ковтає личинок, щоб залатати пробоїни. Підбери личинку першим — і вона полагодить твого дроїда.',battle:'salvage/salvage-battle.png'}
+];
+const map=document.querySelector('.screen'), card=document.querySelector('.card'), arena=document.querySelector('.arena');
+const nodes=[]; let active=-1;
+function point(step){
+  const t=step/9, angle=(155+t*495)*Math.PI/180, radius=1-.65*t;
+  return [0.5+0.42*radius*Math.cos(angle),0.50+0.39*radius*Math.sin(angle)];
+}
+function drawRoute(){
+  const canvas=document.querySelector('canvas'), w=map.clientWidth, h=map.clientHeight, scale=devicePixelRatio;
+  canvas.width=w*scale; canvas.height=h*scale;
+  const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+  for(let i=0;i<9;i++){
+    ctx.beginPath();ctx.setLineDash(i===0?[]:[w*.005,w*.004]);ctx.lineWidth=Math.max(1,w*.00145);
+    ctx.strokeStyle=i===0?'#fec57c':'#5997b5';ctx.shadowBlur=i===0?7:2;ctx.shadowColor=ctx.strokeStyle;
+    for(let s=0;s<=32;s++){const [x,y]=point(i+s/32);if(s===0)ctx.moveTo(x*w,y*h);else ctx.lineTo(x*w,y*h);}
+    ctx.stroke();
+  }
+}
+// Eight provisional star emblems for the uncharted targets.
+const glyphs=[
+ [[4,17],[12,5],[17,12],[27,6],[24,22],[17,26],[9,21],[4,17]],
+ [[3,20],[8,10],[20,8],[27,4],[25,14],[18,18],[21,25],[10,23],[3,20]],
+ [[3,7],[12,12],[16,5],[21,13],[29,7],[25,21],[16,27],[8,21],[3,7]],
+ [[4,22],[11,15],[8,8],[17,4],[24,10],[20,16],[26,21],[15,26],[4,22]],
+ [[3,13],[11,12],[15,4],[19,12],[28,13],[21,19],[22,26],[15,22],[9,26],[10,18],[3,13]],
+ [[3,24],[8,13],[16,8],[26,8],[23,15],[15,18],[20,24],[11,22],[3,24]],
+ [[5,10],[12,13],[15,5],[19,13],[26,10],[23,21],[16,26],[9,21],[5,10]],
+ [[3,18],[10,7],[16,13],[22,7],[29,18],[22,22],[17,19],[11,25],[3,18]]
+];
+function emblem(points){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('aria-hidden','true');
+  const line=document.createElementNS(svg.namespaceURI,'polyline');
+  line.setAttribute('points',points.map(p=>p.join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#91d6ee');line.setAttribute('stroke-width','.7');svg.append(line);
+  for(const [x,y] of points.slice(1)){const star=document.createElementNS(svg.namespaceURI,'circle');star.setAttribute('cx',x);star.setAttribute('cy',y);star.setAttribute('r','.95');star.setAttribute('fill','#c2f4ff');svg.append(star);}
+  return svg;
+}
+function openCard(index){
+  active=index;const boss=bosses[index];
+  card.querySelector('h1').textContent=boss.name;card.querySelector('p').textContent=boss.tip;
+  card.querySelector('.portrait').src=resource+boss.image;
+  nodes.forEach((node,i)=>{if(!node.disabled)node.setAttribute('aria-expanded',String(i===index));});
+  card.hidden=false;arena.hidden=true;card.querySelector('.dismiss').focus({preventScroll:true});
+}
+function closeCard(){
+  if(!arena.hidden){arena.hidden=true;card.querySelector('.start').focus();return;}
+  if(active<0)return;
+  card.hidden=true;nodes[active].setAttribute('aria-expanded','false');nodes[active].focus();active=-1;
+}
+for(let i=0;i<10;i++){
+  const button=document.createElement('button'), [x,y]=point(i);
+  button.className='target';button.style.left=x*100+'%';button.style.top=y*100+'%';
+  if(i<bosses.length){
+    const img=document.createElement('img');img.src=resource+bosses[i].image;img.alt='';
+    const label=document.createElement('small');label.textContent=bosses[i].name;button.append(img,label);
+    button.setAttribute('aria-expanded','false');button.onclick=()=>openCard(i);
+  }else{button.disabled=true;button.setAttribute('aria-label','Невідкрита ціль');button.append(emblem(glyphs[i-2]));}
+  document.querySelector('#targets').append(button);nodes.push(button);
+}
+card.querySelector('.dismiss').onclick=closeCard;arena.querySelector('.dismiss').onclick=closeCard;
+card.querySelector('.start').onclick=()=>{arena.querySelector('img').src='../../../../../Captures/'+bosses[active].battle;arena.hidden=false;arena.querySelector('.dismiss').focus();};
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeCard();});
+map.addEventListener('click',event=>{if(active>=0&&(event.target===map||event.target.id==='route'))closeCard();});
+new ResizeObserver(drawRoute).observe(map);
+const initial=new URLSearchParams(location.search).get('boss');
+if(initial==='hunter'||initial==='salvage')openCard(initial==='hunter'?0:1);
+</script>
+</html>

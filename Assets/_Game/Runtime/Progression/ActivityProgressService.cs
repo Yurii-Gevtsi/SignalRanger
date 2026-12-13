@@ -219,9 +219,20 @@ namespace Game.Progression
         public long GetPeriodStartUtcTicks(ActivityPeriod period)
         {
             EnsureCurrentPeriods();
-            return period == ActivityPeriod.Daily
+            return StoredPeriodStartUtcTicks(period);
+        }
+
+        private long StoredPeriodStartUtcTicks(ActivityPeriod period) =>
+            period == ActivityPeriod.Daily
                 ? _saveData.activity.dailyPeriodStartUtcTicks
                 : _saveData.activity.weeklyPeriodStartUtcTicks;
+
+        public TimeSpan GetTimeUntilReset(ActivityPeriod period)
+        {
+            var now = _utcNow().ToUniversalTime();
+            EnsureCurrentPeriods(now);
+            var start = new DateTime(StoredPeriodStartUtcTicks(period), DateTimeKind.Utc);
+            return start.AddDays(period == ActivityPeriod.Daily ? 1 : 7) - now;
         }
 
         public bool IsClaimed(ActivityPeriod period, string questId)
@@ -247,10 +258,12 @@ namespace Game.Progression
             return true;
         }
 
-        public void EnsureCurrentPeriods()
+        public void EnsureCurrentPeriods() => EnsureCurrentPeriods(_utcNow().ToUniversalTime());
+
+        private void EnsureCurrentPeriods(DateTime utcNow)
         {
             _saveData.EnsureDefaults();
-            var now = _utcNow().ToUniversalTime().Date;
+            var now = utcNow.Date;
             var dailyStartTicks = now.Ticks;
             var weekStart = now.AddDays(-((int)now.DayOfWeek + 6) % 7);
             var weeklyStartTicks = weekStart.Ticks;

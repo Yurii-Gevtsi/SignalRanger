@@ -176,10 +176,24 @@ namespace Game.EditorTools.Art
             importer.filterMode = FilterMode.Bilinear;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.maxTextureSize = UiMaxTextureSize;
-            importer.textureCompression = TextureImporterCompression.Compressed;
+            var format = UiTextureFormat(importer.assetPath);
+            importer.textureCompression = format == TextureImporterFormat.RGBA32
+                ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
             importer.compressionQuality = 100;
             importer.crunchedCompression = false;
-            ConfigureAndroidCompression(importer, UiMaxTextureSize, TextureImporterFormat.ASTC_4x4);
+            ConfigureAndroidCompression(importer, UiMaxTextureSize, format);
+        }
+
+        // Block compression leaves visible squares in the faint outer edge on dark skies.
+        private static TextureImporterFormat UiTextureFormat(string path)
+        {
+            const string home = GeneratedUiRoot + "MainMenu/Satin/";
+            bool satinPanel = IsUnder(path, home)
+                && (path.EndsWith("-base.png", StringComparison.OrdinalIgnoreCase)
+                    || path.EndsWith("/shared-pill.png", StringComparison.OrdinalIgnoreCase)
+                    || path.EndsWith("/panel-divider.png", StringComparison.OrdinalIgnoreCase));
+            return satinPanel || path.StartsWith(GeneratedUiRoot + "Campaign/selection_glow_", StringComparison.OrdinalIgnoreCase)
+                ? TextureImporterFormat.RGBA32 : TextureImporterFormat.ASTC_4x4;
         }
 
         private static void ConfigureSprite(
@@ -342,7 +356,7 @@ namespace Game.EditorTools.Art
                     issues.Add($"{assetPath}: generated UI must remain a sRGB Default Texture2D");
                 }
 
-                ValidateAndroidSettings(assetPath, importer, UiMaxTextureSize, TextureImporterFormat.ASTC_4x4, issues);
+                ValidateAndroidSettings(assetPath, importer, UiMaxTextureSize, UiTextureFormat(assetPath), issues);
 
                 return;
             }

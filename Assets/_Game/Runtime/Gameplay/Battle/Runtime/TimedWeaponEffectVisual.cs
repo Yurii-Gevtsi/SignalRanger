@@ -13,9 +13,14 @@ namespace Game.Gameplay.Battle.Runtime
         private float _elapsed;
         private float _thicknessMultiplier = 1f;
 
-        public void SetThickness(float multiplier)
+        private float _left;
+        private float _right = 1f;
+
+        public void SetArtwork(float left, float right, float thickness)
         {
-            _thicknessMultiplier = Mathf.Max(0.01f, multiplier);
+            _left = left;
+            _right = right;
+            _thicknessMultiplier = thickness;
         }
 
         public void Play(Vector2 origin, Vector2 direction, float range, float durationSeconds)
@@ -37,69 +42,16 @@ namespace Game.Gameplay.Battle.Runtime
         private void Apply(float normalizedTime)
         {
             var length = Mathf.Lerp(0.25f, _range, normalizedTime);
-            transform.position = _origin + _direction * (length * 0.5f);
+            var canvasLength = length / (_right - _left);
+            transform.position = _origin + _direction * (canvasLength * (.5f - _left));
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(_direction.y, _direction.x) * Mathf.Rad2Deg);
 
             var spriteSize = _renderer != null && _renderer.sprite != null
                 ? _renderer.sprite.bounds.size
                 : Vector3.one;
-            var widthScale = length / Mathf.Max(0.01f, spriteSize.x);
+            var widthScale = canvasLength / Mathf.Max(0.01f, spriteSize.x);
             var heightScale = 1.2f * _thicknessMultiplier / Mathf.Max(0.01f, spriteSize.y);
             transform.localScale = new Vector3(widthScale, heightScale, 1f);
-        }
-    }
-
-    public sealed class FireBlobVisual : MonoBehaviour
-    {
-        // How fast the flame visual glides toward the simulation's burn point
-        // (which creeps down as the fire eats the ground, or drops to a fresh
-        // surface after burning through).
-        private const float BurnPointFollowSpeed = 9f;
-
-        private Vector2 _origin;
-        private Vector2 _initialVelocity;
-        private Vector2 _gravity;
-        private Vector2 _burnPoint;
-        private float _travelSeconds = 0.2f;
-        private float _elapsed;
-
-        public void Play(
-            Vector2 origin,
-            Vector2 initialVelocity,
-            Vector2 gravity,
-            Vector2 impactPoint,
-            float travelSeconds,
-            float burnLifetimeSeconds)
-        {
-            _origin = origin;
-            _initialVelocity = initialVelocity;
-            _gravity = gravity;
-            _burnPoint = impactPoint;
-            _travelSeconds = Mathf.Max(0.01f, travelSeconds);
-            transform.position = origin;
-        }
-
-        /// <summary>
-        /// Simulation-driven burn position: the flame follows the puddle it
-        /// represents instead of animating an independent downward drift.
-        /// </summary>
-        public void SetBurnPoint(Vector2 point)
-        {
-            _burnPoint = point;
-        }
-
-        private void Update()
-        {
-            _elapsed += Time.deltaTime;
-            if (_elapsed >= _travelSeconds)
-            {
-                var follow = 1f - Mathf.Exp(-BurnPointFollowSpeed * Time.deltaTime);
-                transform.position = Vector2.Lerp(transform.position, _burnPoint, follow);
-                return;
-            }
-
-            var t = Mathf.Min(_elapsed, _travelSeconds);
-            transform.position = _origin + _initialVelocity * t + 0.5f * _gravity * (t * t);
         }
     }
 

@@ -36,7 +36,7 @@ namespace Game.Gameplay.Battle.AI.Movement
         /// toward <paramref name="direction"/> (-1/+1), or false if it never settles
         /// on safe ground.
         /// </summary>
-        public bool TryJumpLanding(Vector2 start, int direction, out Vector2 landing)
+        public bool TryJumpLanding(Vector2 start, int direction, out Vector2 landing, int facing = 0)
         {
             landing = start;
             if (direction == 0)
@@ -50,14 +50,10 @@ namespace Game.Gameplay.Battle.AI.Movement
                 return false;
             }
 
-            var apexHeight = Mathf.Lerp(_archetype.FrontJumpHeight, _archetype.BackJumpHeight, 0.5f);
-            var desiredDistance = Mathf.Lerp(_archetype.FrontJumpDistance, _archetype.BackJumpDistance, 0.5f);
-            var verticalSpeed = Mathf.Sqrt(2f * _profile.Gravity * apexHeight);
-            var flightTime = 2f * verticalSpeed / _profile.Gravity;
-            var runSpeedCap = _profile.WalkSpeed * BattleSimulation.StandardJumpHorizontalSpeedRatio * flightTime;
-            var horizontalDistance = Mathf.Min(desiredDistance, runSpeedCap) * (direction > 0 ? 1 : -1);
-
-            motor.StartJump(horizontalDistance, apexHeight);
+            direction = direction > 0 ? 1 : -1;
+            int takeoff = facing == 0 ? direction : facing;
+            var (horizontalDistance, apexHeight) = BattleSimulation.ResolveJumpArc(_archetype, _profile, direction, takeoff);
+            motor.StartJump(horizontalDistance, apexHeight, takeoff);
             for (var i = 0; i < StepBudget && !motor.IsStable; i++)
             {
                 if (motor.Step(StepSeconds) == MotorStepOutcome.FellOutOfBounds)

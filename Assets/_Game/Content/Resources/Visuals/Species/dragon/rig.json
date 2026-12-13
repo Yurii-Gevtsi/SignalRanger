@@ -1,0 +1,264 @@
+{
+  "idle_run": [
+    {
+      "id": "tail",
+      "src": "dragon/tail.png",
+      "x": 103.24,
+      "y": 306.4285,
+      "width": 144.861,
+      "height": 96.792,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wing_far",
+      "src": "dragon/wing_far.png",
+      "x": 437.762,
+      "y": 201.6255,
+      "width": 116.085,
+      "height": 118.701,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "hinge": [
+        0.26197,
+        0.56198
+      ],
+      "flightSrc": "dragon/wing_far_flight.png"
+    },
+    {
+      "id": "wing_near",
+      "src": "dragon/wing_near.png",
+      "x": 92.94,
+      "y": 195.4125,
+      "width": 133.416,
+      "height": 133.743,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "hinge": [
+        0.8799,
+        0.61125
+      ],
+      "flightSrc": "dragon/wing_near_flight.png"
+    },
+    {
+      "id": "foot_far",
+      "src": "dragon/foot_far.png",
+      "x": 328.291,
+      "y": 389.9065,
+      "width": 115.0,
+      "height": 37.0,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foot_near",
+      "src": "dragon/foot.png",
+      "x": 182.82,
+      "y": 391.4065,
+      "width": 118.0,
+      "height": 38.0,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "idle_far",
+      "src": "dragon/idle_far.png",
+      "x": 414.91,
+      "y": 308.7615,
+      "width": 85.02,
+      "height": 79.0686,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "body_skin",
+      "src": "dragon/body.png",
+      "x": 273.281,
+      "y": 213.0695,
+      "width": 312.285,
+      "height": 316.863,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "idle_near",
+      "src": "dragon/idle_near.png",
+      "x": 157.037,
+      "y": 306.3095,
+      "width": 95.2224,
+      "height": 86.2953,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "two_handed": [
+    {
+      "id": "tail",
+      "src": "dragon/tail.png",
+      "x": 103.24,
+      "y": 306.4285,
+      "width": 144.861,
+      "height": 96.792,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wing_far",
+      "src": "dragon/wing_far.png",
+      "x": 437.762,
+      "y": 201.6255,
+      "width": 116.085,
+      "height": 118.701,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "hinge": [
+        0.26197,
+        0.56198
+      ],
+      "flightSrc": "dragon/wing_far_flight.png"
+    },
+    {
+      "id": "wing_near",
+      "src": "dragon/wing_near.png",
+      "x": 92.94,
+      "y": 195.4125,
+      "width": 133.416,
+      "height": 133.743,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "hinge": [
+        0.8799,
+        0.61125
+      ],
+      "flightSrc": "dragon/wing_near_flight.png"
+    },
+    {
+      "id": "foot_far",
+      "src": "dragon/foot_far.png",
+      "x": 328.291,
+      "y": 389.9065,
+      "width": 115.0,
+      "height": 37.0,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foot_near",
+      "src": "dragon/foot.png",
+      "x": 182.82,
+      "y": 391.4065,
+      "width": 118.0,
+      "height": 38.0,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "body_skin",
+      "src": "dragon/body.png",
+      "x": 273.281,
+      "y": 213.0695,
+      "width": 312.285,
+      "height": 316.863,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fire_far_tips",
+      "src": "dragon/fire_far_tips.png",
+      "x": 422.0,
+      "y": 337.4065,
+      "width": 55.0,
+      "height": 24.0,
+      "flipX": false,
+      "angle": 177.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "weapon",
+      "src": "weapons/ion_shotgun.png",
+      "x": 325.0,
+      "y": 285.4065,
+      "width": 344.0,
+      "height": 258.0,
+      "flipX": false,
+      "angle": -5.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fire_near",
+      "src": "dragon/fire_near.png",
+      "x": 205.0,
+      "y": 285.4065,
+      "width": 61.88,
+      "height": 61.88,
+      "flipX": true,
+      "angle": 90.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

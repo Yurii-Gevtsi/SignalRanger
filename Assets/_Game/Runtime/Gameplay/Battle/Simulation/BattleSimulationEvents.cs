@@ -21,7 +21,8 @@ namespace Game.Gameplay.Battle.Simulation
     {
         ProjectileImpactResolved,
         UnitMotionSettled,
-        InstantActionCompleted
+        InstantActionCompleted,
+        Forfeit
     }
 
     /// <summary>Outcome of <see cref="BattleSimulation.TryFire"/>.</summary>
@@ -200,13 +201,15 @@ namespace Game.Gameplay.Battle.Simulation
             string ownerUnitId,
             Vector2 point,
             WeaponDefinition weapon,
-            BattleTeamId team)
+            BattleTeamId team,
+            int cageCorner = -1)
         {
             NodeId = nodeId;
             OwnerUnitId = ownerUnitId;
             Point = point;
             Weapon = weapon;
             Team = team;
+            CageCorner = cageCorner;
         }
 
         public int NodeId { get; }
@@ -215,6 +218,7 @@ namespace Game.Gameplay.Battle.Simulation
         public Vector2 Position => Point;
         public WeaponDefinition Weapon { get; }
         public BattleTeamId Team { get; }
+        public int CageCorner { get; }
     }
 
     public readonly struct ChargeDeployedEvent
@@ -314,6 +318,36 @@ namespace Game.Gameplay.Battle.Simulation
         public Vector2 ImpactPoint { get; }
         public float TravelSeconds { get; }
         public float LifetimeSeconds { get; }
+    }
+
+    public readonly struct FireBlobPose
+    {
+        public readonly int Id, StreamId, IgnitionTurn;
+        public readonly Vector2 Position, Velocity, Origin;
+        public readonly bool InLaunchFlight, IsMuzzlePulse, IsPending;
+        public readonly bool FacesLeft;
+        public readonly float SurfaceReach, Contact, TrailX, Heat, Age;
+
+        public FireBlobPose(int id, int streamId, Vector2 origin, bool isMuzzlePulse, bool isPending, bool inLaunchFlight,
+            Vector2 position, Vector2 velocity, bool facesLeft, float surfaceReach,
+            float contact, float trailX, float heat, float age, int ignitionTurn)
+        {
+            Id = id;
+            StreamId = streamId;
+            Origin = origin;
+            IsMuzzlePulse = isMuzzlePulse;
+            IsPending = isPending;
+            InLaunchFlight = inLaunchFlight;
+            Position = position;
+            Velocity = velocity;
+            FacesLeft = facesLeft;
+            SurfaceReach = surfaceReach;
+            Contact = contact;
+            TrailX = trailX;
+            Heat = heat;
+            Age = age;
+            IgnitionTurn = ignitionTurn;
+        }
     }
 
     public readonly struct SwordSwingEvent

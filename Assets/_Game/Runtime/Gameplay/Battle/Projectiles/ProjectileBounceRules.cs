@@ -11,6 +11,8 @@ namespace Game.Gameplay.Battle.Projectiles
     {
         public const float SpeedRetain = 0.46f;
         public const int MaxBounces = 5;
+        public const float GroundFuseSeconds = 3f;
+        public static bool UsesGroundFuse(string weaponId) => weaponId is "weapon.granata" or "weapon.cryo-grenade";
         public const float RestingFuseMinSpeed = 0.35f;
 
         public static Vector2 ReflectOffTerrain(

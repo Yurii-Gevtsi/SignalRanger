@@ -14,8 +14,7 @@ namespace Game.EditorTools.Characters
     {
         private const string ArtFolder = "Assets/_Game/Art/Characters/Droid";
         private const string SourceFolder = ArtFolder + "/Source";
-        private const string BodyTexturePath = ArtFolder + "/droid_no_platform_no_face.png";
-        private const string FaceTexturePath = ArtFolder + "/face.png";
+        private const string BodyTexturePath = ArtFolder + "/droid_no_platform.png";
         private const string IdleClipPath = ArtFolder + "/DroidIdle.anim";
         private const string MoveClipPath = ArtFolder + "/DroidMove.anim";
         private const string ControllerPath = ArtFolder + "/DroidRig.controller";
@@ -25,17 +24,12 @@ namespace Game.EditorTools.Characters
         private const float PixelsPerUnit = 100f;
         private const float PlatformFrameSeconds = 0.125f;
         private const int PlatformSortingOrder = 19;
-        private const int ScreenSortingOrder = 20;
         private const int BodySortingOrder = 21;
-        private const int FaceSortingOrder = 22;
 
         private static readonly Vector3 PlatformPosition = new(0f, -1.82f, 0f);
         private static readonly Vector3 PlatformScale = new(0.6f, 0.6f, 1f);
-        private static readonly Vector3 BodyPosition = new(0f, 1.8f, 0f);
-        private static readonly Vector3 BodyScale = new(1f, 1f, 1f);
-        private static readonly Vector3 FacePosition = new(1.49f, 0.54f, 0f);
-        private static readonly Vector3 FaceScale = new(0.35f, 0.35f, 1f);
-        private static readonly Vector3 ScreenScale = new(3.18f, 2.72f, 1f);
+        private static readonly Vector3 BodyPosition = new(-0.219f, 2.115f, 0f);
+        private static readonly Vector3 BodyScale = new(0.625f, 0.625f, 1f);
 
         private static readonly string[] PlatformSourcePaths =
         {
@@ -81,7 +75,6 @@ namespace Game.EditorTools.Characters
         private static void ConfigureRuntimeImporters()
         {
             ConfigureSprite(BodyTexturePath, false);
-            ConfigureSprite(FaceTexturePath, false);
             foreach (var platformPath in PlatformTexturePaths)
             {
                 ConfigureSprite(platformPath, false);
@@ -297,10 +290,9 @@ namespace Game.EditorTools.Characters
         private static void BuildPrefab(RuntimeAnimatorController controller, Sprite idlePlatform)
         {
             var bodySprite = AssetDatabase.LoadAssetAtPath<Sprite>(BodyTexturePath);
-            var faceSprite = AssetDatabase.LoadAssetAtPath<Sprite>(FaceTexturePath);
-            if (bodySprite == null || faceSprite == null)
+            if (bodySprite == null)
             {
-                throw new InvalidDataException("Droid body or face failed to import.");
+                throw new InvalidDataException("Droid body failed to import.");
             }
 
             var root = new GameObject("DroidRig");
@@ -313,15 +305,6 @@ namespace Game.EditorTools.Characters
                 var body = CreateChild(root.transform, "Body", BodyPosition);
                 body.localScale = BodyScale;
                 AddSprite(body, bodySprite, BodySortingOrder);
-
-                var screen = CreateChild(body, "Screen Background", FacePosition);
-                screen.localScale = ScreenScale;
-                var screenRenderer = AddSprite(screen, null, ScreenSortingOrder);
-                screenRenderer.color = Color.white;
-
-                var face = CreateChild(body, "Face", FacePosition);
-                face.localScale = FaceScale;
-                AddSprite(face, faceSprite, FaceSortingOrder);
 
                 var animator = root.AddComponent<Animator>();
                 animator.runtimeAnimatorController = controller;

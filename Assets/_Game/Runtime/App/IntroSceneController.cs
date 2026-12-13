@@ -12,8 +12,8 @@ namespace Game.App
     public sealed class IntroSceneController : MonoBehaviour
     {
         private const string ResourceRoot = "UI/Menu/";
-        private const string IntroBackground = "intro";
-        private const string NextButton = "UI/Shop/btn_blue";
+        private const string IntroBackground = "UI/Generated/MainMenu/intro_observatory";
+        private const string NextButton = GlassUiStyle.Button;
 
         private static readonly Color TextShadowColor = new(0.02f, 0.03f, 0.05f, 0.92f);
         private static readonly IntroPage[] Pages =
@@ -96,29 +96,36 @@ namespace Game.App
             canvasObject.AddComponent<GraphicRaycaster>();
 
             var root = canvasObject.transform;
-            CreateImage("Intro Background", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
+            var background = CreateImage("Intro Background", root, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero, IntroBackground, false, false);
+            var sprite = background.GetComponent<Image>().sprite;
+            var fit = background.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio = sprite.rect.width / sprite.rect.height;
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
             var introContent = CreateRect("Intro Content", canvasObject.transform, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
             _introContentRoot = introContent.gameObject;
+            var panel = CreateImage("Intro Story Panel", introContent, new Vector2(.229f, .482f), new Vector2(.771f, .946f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, GlassUiStyle.Dialog, false, false);
+            GlassUiStyle.ApplyFrame(panel.GetComponent<Image>());
 
-            _title = CreateText("Intro Title", introContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 1f), new Vector2(900f, 90f), new Vector2(0f, 400f),
+            _title = CreateText("Intro Title", panel, new Vector2(.08f, .75f), new Vector2(.92f, .88f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero,
                 42, TextAlignmentOptions.Center, GameTextRole.ScreenTitle);
 
-            _body = CreateText("Intro Body", introContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(860f, 390f), new Vector2(0f, 100f),
+            _body = CreateText("Intro Body", panel, new Vector2(.09f, .26f), new Vector2(.91f, .73f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero,
                 27, TextAlignmentOptions.TopLeft, GameTextRole.Body);
             _body.textWrappingMode = TextWrappingModes.Normal;
             _body.overflowMode = TextOverflowModes.Truncate;
             _body.enableAutoSizing = true;
-            _body.fontSizeMin = 21f;
+            _body.fontSizeMin = 17f;
             _body.fontSizeMax = 27f;
 
-            var next = CreateImageButton("Intro Next Button", introContent, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(1f, 0f), new Vector2(250f, 120f),
-                new Vector2(520f, -120f), NextButton, Advance);
+            var next = CreateImageButton("Intro Next Button", panel, new Vector2(.60f, .09f),
+                new Vector2(.91f, .24f), Vector2.one * .5f, Vector2.zero,
+                Vector2.zero, NextButton, Advance);
             _nextLabel = CreateText("Intro Next Label", next.transform, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 30,
                 TextAlignmentOptions.Center, GameTextRole.Button);

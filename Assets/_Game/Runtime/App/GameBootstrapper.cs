@@ -1,5 +1,6 @@
 using System.Collections;
 using Game.Core;
+using Game.Core.Modes;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -30,6 +31,9 @@ namespace Game.App
                 return;
             }
 
+#if UNITY_EDITOR
+            AppServices.PrepareDuelPlayMode();
+#endif
             var root = new GameObject("Game Bootstrapper");
             root.AddComponent<GameBootstrapper>();
         }
@@ -67,6 +71,13 @@ namespace Game.App
             if (!_initialSceneResolved)
             {
                 _initialSceneResolved = true;
+#if UNITY_EDITOR
+                // The content scene can also be opened directly for iteration in Unity.
+                if (scene.path == GameSceneNames.DungeonPath)
+                {
+                    return;
+                }
+#endif
 #if UNITY_INCLUDE_TESTS
                 // Preserve the framework's temporary runner scene until its tests
                 // load an application scene themselves. Normal launches still boot.
@@ -87,6 +98,11 @@ namespace Game.App
 
             if (scene.name == GameSceneNames.Boot)
             {
+                if (EditorDuelScenario.IsActive)
+                {
+                    return;
+                }
+
                 if (!_startupSequenceStarted)
                 {
                     _startupSequenceStarted = true;

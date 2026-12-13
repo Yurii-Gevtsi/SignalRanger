@@ -1,0 +1,2493 @@
+{
+ "items": [
+  {
+   "id": "force_field_deployed",
+   "groundInset": 0.26522,
+   "visibleSpan": 0.82622
+  },
+  {
+   "id": "titanium_shuriken:left",
+   "oneHanded": { "x": 0.7778, "y": 0.242 },
+   "near": {
+    "x": 0.7778,
+    "y": 0.242
+   },
+   "far": {
+    "x": 0.75,
+    "y": 0.2
+   },
+   "visibleSpan": 0.9922
+  },
+  {
+   "id": "titanium_shuriken",
+   "oneHanded": { "x": 0.2222, "y": 0.242 },
+   "near": {
+    "x": 0.2222,
+    "y": 0.242
+   },
+   "far": {
+    "x": 0.75,
+    "y": 0.2
+   },
+   "visibleSpan": 0.9922
+  },
+  {
+   "id": "blaster_caset",
+   "near": {
+    "x": 0.20545,
+    "y": 0.30193
+   },
+   "far": {
+    "x": 0.64508,
+    "y": 0.42105
+   },
+   "visibleSpan": 0.98917,
+   "nearSize": 0.17,
+   "farSize": 0.125,
+   "nearAngle": 102,
+   "farAngle": 172,
+   "farPalm": false,
+   "chargeLights": [
+    {
+     "x": 0.35712,
+     "y": 0.57378
+    },
+    {
+     "x": 0.42526,
+     "y": 0.57378
+    },
+    {
+     "x": 0.49341,
+     "y": 0.57378
+    }
+   ],
+   "chargeLightWidth": 0.05045
+  },
+  {
+   "id": "blaster_caset:left",
+   "near": {
+    "x": 0.79455,
+    "y": 0.30193
+   },
+   "far": {
+    "x": 0.35492,
+    "y": 0.42105
+   },
+   "visibleSpan": 0.98917,
+   "nearSize": 0.17,
+   "farSize": 0.125,
+   "nearAngle": 102,
+   "farAngle": 172,
+   "farPalm": false,
+   "chargeLights": [
+    {
+     "x": 0.64288,
+     "y": 0.57378
+    },
+    {
+     "x": 0.57474,
+     "y": 0.57378
+    },
+    {
+     "x": 0.50659,
+     "y": 0.57378
+    }
+   ],
+   "chargeLightWidth": 0.05045
+  },
+  {
+   "id": "blaster_shot",
+   "near": {
+    "x": 0.3525,
+    "y": 0.4978
+   },
+   "far": {
+    "x": 0.689,
+    "y": 0.4327
+   }
+  },
+  {
+   "id": "blaster_shot:left",
+   "near": {
+    "x": 0.2863,
+    "y": 0.4999
+   },
+   "far": {
+    "x": 0.6228,
+    "y": 0.4231
+   }
+  },
+  {
+   "id": "bomber",
+   "near": {
+    "x": 0.2177,
+    "y": 0.5492
+   },
+   "far": {
+    "x": 0.7528,
+    "y": 0.3222
+   },
+   "visibleSpan": 0.9681
+  },
+  {
+   "id": "bomber:left",
+   "near": {
+    "x": 0.2081,
+    "y": 0.505
+   },
+   "far": {
+    "x": 0.7432,
+    "y": 0.4604
+   },
+   "visibleSpan": 0.9681
+  },
+  {
+   "id": "bonus_box",
+   "near": {
+    "x": 0.2695,
+    "y": 0.5076
+   },
+   "far": {
+    "x": 0.6973,
+    "y": 0.3668
+   },
+   "visibleSpan": 0.8154
+  },
+  {
+   "id": "bonus_box:left",
+   "near": {
+    "x": 0.2705,
+    "y": 0.5076
+   },
+   "far": {
+    "x": 0.6982,
+    "y": 0.3666
+   },
+   "visibleSpan": 0.8154
+  },
+  {
+   "id": "boost",
+   "near": {
+    "x": 0.268,
+    "y": 0.4101
+   },
+   "far": {
+    "x": 0.7375,
+    "y": 0.137
+   },
+   "visibleSpan": 0.86641
+  },
+  {
+   "id": "boost:left",
+   "near": {
+    "x": 0.2278,
+    "y": 0.4708
+   },
+   "far": {
+    "x": 0.6973,
+    "y": 0.0636
+   },
+   "visibleSpan": 0.86641
+  },
+  {
+   "id": "bur",
+   "near": {
+    "x": 0.2795,
+    "y": 0.14859
+   },
+   "far": {
+    "x": 0.34056,
+    "y": 0.90015
+   },
+   "visibleSpan": 0.95464,
+   "nearSize": 0.152,
+   "farSize": 0.165,
+   "nearAngle": 91,
+   "farAngle": 93,
+   "farPalm": true
+  },
+  {
+   "id": "bur:left",
+   "near": {
+    "x": 0.7205,
+    "y": 0.14859
+   },
+   "far": {
+    "x": 0.65944,
+    "y": 0.90015
+   },
+   "visibleSpan": 0.95464,
+   "nearSize": 0.152,
+   "farSize": 0.165,
+   "nearAngle": 91,
+   "farAngle": 93,
+   "farPalm": true
+  },
+  {
+   "id": "bur_lazer",
+   "near": {
+    "x": 0.3296,
+    "y": 0.4737
+   },
+   "far": {
+    "x": 0.6733,
+    "y": 0.2936
+   }
+  },
+  {
+   "id": "bur_lazer:left",
+   "near": {
+    "x": 0.3017,
+    "y": 0.4737
+   },
+   "far": {
+    "x": 0.6453,
+    "y": 0.2936
+   }
+  },
+  {
+   "id": "bur_rocket",
+   "near": {
+    "x": 0.2503,
+    "y": 0.4718
+   },
+   "far": {
+    "x": 0.7193,
+    "y": 0.2988
+   },
+   "visibleSpan": 0.51466
+  },
+  {
+   "id": "bur_rocket:left",
+   "near": {
+    "x": 0.2458,
+    "y": 0.4581
+   },
+   "far": {
+    "x": 0.7148,
+    "y": 0.2999
+   },
+   "visibleSpan": 0.51466
+  },
+  {
+   "id": "C4",
+   "groundInset": 0.2847,
+   "oneHanded": { "x": 0.3158, "y": 0.4299 },
+   "near": {
+    "x": 0.2855,
+    "y": 0.5076
+   },
+   "far": {
+    "x": 0.7033,
+    "y": 0.3119
+   },
+   "visibleSpan": 0.6077
+  },
+  {
+   "id": "C4:left",
+   "groundInset": 0.2847,
+   "oneHanded": { "x": 0.6842, "y": 0.4299 },
+   "near": {
+    "x": 0.2656,
+    "y": 0.4804
+   },
+   "far": {
+    "x": 0.6834,
+    "y": 0.3308
+   },
+   "visibleSpan": 0.6077
+  },
+  {
+   "id": "cryo_grenade",
+   "oneHanded": { "x": 0.3172, "y": 0.3474 },
+   "near": {
+    "x": 0.26,
+    "y": 0.3348
+   },
+   "far": {
+    "x": 0.7416,
+    "y": 0.2058
+   },
+   "visibleSpan": 0.9434
+  },
+  {
+   "id": "cryo_grenade:left",
+   "oneHanded": { "x": 0.6828, "y": 0.3474 },
+   "near": {
+    "x": 0.2225,
+    "y": 0.5023
+   },
+   "far": {
+    "x": 0.7041,
+    "y": 0.0771
+   },
+   "visibleSpan": 0.9434
+  },
+  {
+   "id": "electric_harpoon",
+   "near": {
+    "x": 0.157,
+    "y": 0.235
+   },
+   "far": {
+    "x": 0.39,
+    "y": 0.235
+   },
+   "visibleSpan": 0.653
+  },
+  {
+   "id": "electric_harpoon:left",
+   "near": {
+    "x": 0.843,
+    "y": 0.235
+   },
+   "far": {
+    "x": 0.61,
+    "y": 0.235
+   },
+   "visibleSpan": 0.653
+  },
+  {
+   "id": "electric_harpoon_5A",
+   "near": {
+    "x": 0.2309,
+    "y": 0.2955
+   },
+   "far": {
+    "x": 0.7416,
+    "y": 0.4249
+   },
+   "visibleSpan": 0.9474
+  },
+  {
+   "id": "electric_harpoon_5A:left",
+   "near": {
+    "x": 0.2201,
+    "y": 0.6402
+   },
+   "far": {
+    "x": 0.7309,
+    "y": 0.032
+   },
+   "visibleSpan": 0.9474
+  },
+  {
+   "id": "electric_harpoon_5A_shot",
+   "near": {
+    "x": 0.2135,
+    "y": 0.2851
+   },
+   "far": {
+    "x": 0.6794,
+    "y": 0.3671
+   }
+  },
+  {
+   "id": "electric_harpoon_5A_shot:left",
+   "near": {
+    "x": 0.2865,
+    "y": 0.5695
+   },
+   "far": {
+    "x": 0.7524,
+    "y": 0.0332
+   }
+  },
+  {
+   "id": "electric_harpoon_shot",
+   "near": {
+    "x": 0.1328,
+    "y": 0.2666
+   },
+   "far": {
+    "x": 0.4336,
+    "y": 0.3717
+   }
+  },
+  {
+   "id": "electric_harpoon_shot:left",
+   "near": {
+    "x": 0.5443,
+    "y": 0.4956
+   },
+   "far": {
+    "x": 0.8451,
+    "y": 0.108
+   }
+  },
+  {
+   "id": "emp",
+   "near": {
+    "x": 0.22578,
+    "y": 0.19316
+   },
+   "far": {
+    "x": 0.66453,
+    "y": 0.16222
+   },
+   "visibleSpan": 0.80501,
+   "nearSize": 0.155,
+   "farSize": 0.125,
+   "nearAngle": 99,
+   "farAngle": 175,
+   "farPalm": false
+  },
+  {
+   "id": "emp:left",
+   "near": {
+    "x": 0.77422,
+    "y": 0.19316
+   },
+   "far": {
+    "x": 0.33547,
+    "y": 0.16222
+   },
+   "visibleSpan": 0.80501,
+   "nearSize": 0.155,
+   "farSize": 0.125,
+   "nearAngle": 99,
+   "farAngle": 175,
+   "farPalm": false
+  },
+  {
+   "id": "emp_5_10_B",
+   "near": {
+    "x": 0.2583,
+    "y": 0.5249
+   },
+   "far": {
+    "x": 0.6996,
+    "y": 0.1408
+   },
+   "visibleSpan": 0.904
+  },
+  {
+   "id": "emp_5_10_B:left",
+   "near": {
+    "x": 0.268,
+    "y": 0.4317
+   },
+   "far": {
+    "x": 0.7093,
+    "y": 0.2502
+   },
+   "visibleSpan": 0.904
+  },
+  {
+   "id": "emp_shot",
+   "near": {
+    "x": 0.2608,
+    "y": 0.4597
+   },
+   "far": {
+    "x": 0.7081,
+    "y": 0.1722
+   }
+  },
+  {
+   "id": "emp_shot:left",
+   "near": {
+    "x": 0.2584,
+    "y": 0.4593
+   },
+   "far": {
+    "x": 0.7057,
+    "y": 0.1784
+   }
+  },
+  {
+   "id": "fire_gun",
+   "near": {
+    "x": 0.2459,
+    "y": 0.5176
+   },
+   "far": {
+    "x": 0.7169,
+    "y": 0.3684
+   },
+   "visibleSpan": 0.98895
+  },
+  {
+   "id": "fire_gun:left",
+   "near": {
+    "x": 0.2486,
+    "y": 0.4825
+   },
+   "far": {
+    "x": 0.7196,
+    "y": 0.3533
+   },
+   "visibleSpan": 0.98895
+  },
+  {
+   "id": "fire_gun_5_10_A",
+   "near": {
+    "x": 0.2334,
+    "y": 0.4872
+   },
+   "far": {
+    "x": 0.7396,
+    "y": 0.1903
+   },
+   "visibleSpan": 0.9738
+  },
+  {
+   "id": "fire_gun_5_10_A:left",
+   "near": {
+    "x": 0.2231,
+    "y": 0.4077
+   },
+   "far": {
+    "x": 0.7293,
+    "y": 0.2249
+   },
+   "visibleSpan": 0.9738
+  },
+  {
+   "id": "fire_shot_1",
+   "near": {
+    "x": 0.3525,
+    "y": 0.3587
+   },
+   "far": {
+    "x": 0.6284,
+    "y": 0.2063
+   }
+  },
+  {
+   "id": "fire_shot_1:left",
+   "near": {
+    "x": 0.3509,
+    "y": 0.3988
+   },
+   "far": {
+    "x": 0.6268,
+    "y": 0.1944
+   }
+  },
+  {
+   "id": "fire_shot_2",
+   "near": {
+    "x": 0.3525,
+    "y": 0.3591
+   },
+   "far": {
+    "x": 0.6284,
+    "y": 0.2011
+   }
+  },
+  {
+   "id": "fire_shot_2:left",
+   "near": {
+    "x": 0.3509,
+    "y": 0.3601
+   },
+   "far": {
+    "x": 0.6268,
+    "y": 0.1949
+   }
+  },
+  {
+   "id": "fire_shot_3",
+   "near": {
+    "x": 0.3525,
+    "y": 0.3947
+   },
+   "far": {
+    "x": 0.6284,
+    "y": 0.2096
+   }
+  },
+  {
+   "id": "fire_shot_3:left",
+   "near": {
+    "x": 0.3509,
+    "y": 0.4492
+   },
+   "far": {
+    "x": 0.6268,
+    "y": 0.2012
+   }
+  },
+  {
+   "id": "fire_shot_4",
+   "near": {
+    "x": 0.3525,
+    "y": 0.3965
+   },
+   "far": {
+    "x": 0.6284,
+    "y": 0.2111
+   }
+  },
+  {
+   "id": "fire_shot_4:left",
+   "near": {
+    "x": 0.3509,
+    "y": 0.4919
+   },
+   "far": {
+    "x": 0.6268,
+    "y": 0.1974
+   }
+  },
+  {
+   "id": "force_field",
+   "groundInset": 0.09591,
+   "oneHanded": { "x": 0.29299, "y": 0.35319 },
+   "near": {
+    "x": 0.2637,
+    "y": 0.3902
+   },
+   "far": {
+    "x": 0.7088,
+    "y": 0.1956
+   },
+   "visibleSpan": 0.73476
+  },
+  {
+   "id": "force_field:left",
+   "groundInset": 0.09591,
+   "oneHanded": { "x": 0.70701, "y": 0.35319 },
+   "near": {
+    "x": 0.2576,
+    "y": 0.3728
+   },
+   "far": {
+    "x": 0.7027,
+    "y": 0.2171
+   },
+   "visibleSpan": 0.73476
+  },
+  {
+   "id": "force_field_sphere",
+   "groundInset": 0.0598,
+   "oneHanded": { "x": 0.2462, "y": 0.371 },
+   "near": {
+    "x": 0.2392,
+    "y": 0.4541
+   },
+   "far": {
+    "x": 0.7241,
+    "y": 0.1562
+   }
+  },
+  {
+   "id": "force_field_sphere:left",
+   "groundInset": 0.0598,
+   "oneHanded": { "x": 0.7538, "y": 0.371 },
+   "near": {
+    "x": 0.2392,
+    "y": 0.454
+   },
+   "far": {
+    "x": 0.7241,
+    "y": 0.1563
+   }
+  },
+  {
+   "id": "fpv_0",
+   "near": {
+    "x": 0.2337,
+    "y": 0.518
+   },
+   "far": {
+    "x": 0.7408,
+    "y": 0.3335
+   }
+  },
+  {
+   "id": "fpv_0:left",
+   "near": {
+    "x": 0.2217,
+    "y": 0.5068
+   },
+   "far": {
+    "x": 0.7289,
+    "y": 0.3113
+   }
+  },
+  {
+   "id": "fpv_1",
+   "near": {
+    "x": 0.2337,
+    "y": 0.518
+   },
+   "far": {
+    "x": 0.7408,
+    "y": 0.3335
+   }
+  },
+  {
+   "id": "fpv_1:left",
+   "near": {
+    "x": 0.2217,
+    "y": 0.5072
+   },
+   "far": {
+    "x": 0.7289,
+    "y": 0.3113
+   }
+  },
+  {
+   "id": "fpv_2",
+   "near": {
+    "x": 0.2337,
+    "y": 0.518
+   },
+   "far": {
+    "x": 0.7408,
+    "y": 0.3335
+   }
+  },
+  {
+   "id": "fpv_2:left",
+   "near": {
+    "x": 0.2217,
+    "y": 0.5068
+   },
+   "far": {
+    "x": 0.7289,
+    "y": 0.3113
+   }
+  },
+  {
+   "id": "fpv_3",
+   "near": {
+    "x": 0.2344,
+    "y": 0.5163
+   },
+   "far": {
+    "x": 0.7424,
+    "y": 0.3319
+   }
+  },
+  {
+   "id": "fpv_3:left",
+   "near": {
+    "x": 0.2201,
+    "y": 0.5064
+   },
+   "far": {
+    "x": 0.7281,
+    "y": 0.3098
+   }
+  },
+  {
+   "id": "fpv_4",
+   "near": {
+    "x": 0.2337,
+    "y": 0.518
+   },
+   "far": {
+    "x": 0.7408,
+    "y": 0.3335
+   }
+  },
+  {
+   "id": "fpv_4:left",
+   "near": {
+    "x": 0.2217,
+    "y": 0.5068
+   },
+   "far": {
+    "x": 0.7289,
+    "y": 0.3113
+   }
+  },
+  {
+   "id": "freeze",
+   "near": {
+    "x": 0.23,
+    "y": 0.423
+   },
+   "far": {
+    "x": 0.54,
+    "y": 0.365
+   },
+   "visibleSpan": 0.8756,
+   "nearSize": 0.163,
+   "farSize": 0.117,
+   "nearAngle": 94,
+   "farAngle": 176,
+   "farPalm": false
+  },
+  {
+   "id": "freeze:left",
+   "near": {
+    "x": 0.77,
+    "y": 0.423
+   },
+   "far": {
+    "x": 0.46,
+    "y": 0.365
+   },
+   "visibleSpan": 0.8756,
+   "nearSize": 0.163,
+   "farSize": 0.117,
+   "nearAngle": 94,
+   "farAngle": 176,
+   "farPalm": false
+  },
+  {
+   "id": "freeze_5_10_B",
+   "near": {
+    "x": 0.1986,
+    "y": 0.5095
+   },
+   "far": {
+    "x": 0.7087,
+    "y": 0.1628
+   },
+   "visibleSpan": 1.0
+  },
+  {
+   "id": "freeze_5_10_B:left",
+   "near": {
+    "x": 0.2536,
+    "y": 0.4303
+   },
+   "far": {
+    "x": 0.7638,
+    "y": 0.2086
+   },
+   "visibleSpan": 1.0
+  },
+  {
+   "id": "granata",
+   "oneHanded": { "x": 0.2749, "y": 0.3921 },
+   "near": {
+    "x": 0.2671,
+    "y": 0.4581
+   },
+   "far": {
+    "x": 0.6914,
+    "y": 0.187
+   },
+   "visibleSpan": 0.7855
+  },
+  {
+   "id": "granata:left",
+   "oneHanded": { "x": 0.7251, "y": 0.3921 },
+   "near": {
+    "x": 0.2775,
+    "y": 0.4583
+   },
+   "far": {
+    "x": 0.7018,
+    "y": 0.1892
+   },
+   "visibleSpan": 0.7855
+  },
+  {
+   "id": "granata_5_10_B",
+   "oneHanded": { "x": 0.2636, "y": 0.4091 },
+   "near": {
+    "x": 0.256,
+    "y": 0.4814
+   },
+   "far": {
+    "x": 0.6754,
+    "y": 0.216
+   },
+   "visibleSpan": 0.7791
+  },
+  {
+   "id": "granata_5_10_B:left",
+   "oneHanded": { "x": 0.7364, "y": 0.4091 },
+   "near": {
+    "x": 0.2935,
+    "y": 0.4827
+   },
+   "far": {
+    "x": 0.7129,
+    "y": 0.2166
+   },
+   "visibleSpan": 0.7791
+  },
+  {
+   "id": "grounder",
+   "groundInset": 0.02752,
+   "oneHanded": { "x": 0.26418, "y": 0.32964 },
+   "near": {
+    "x": 0.2409,
+    "y": 0.4793
+   },
+   "far": {
+    "x": 0.7226,
+    "y": 0.1264
+   },
+   "visibleSpan": 0.8628,
+   "magnetSplit": 0.40387
+  },
+  {
+   "id": "grounder:left",
+   "groundInset": 0.02752,
+   "oneHanded": { "x": 0.73582, "y": 0.32964 },
+   "near": {
+    "x": 0.2416,
+    "y": 0.4474
+   },
+   "far": {
+    "x": 0.7233,
+    "y": 0.1496
+   },
+   "visibleSpan": 0.8628,
+   "magnetSplit": 0.40387
+  },
+  {
+   "id": "guardian_drone",
+   "groundInset": 0.1443,
+   "oneHanded": { "x": 0.2311, "y": 0.3997 },
+   "near": {
+    "x": 0.2225,
+    "y": 0.5354
+   },
+   "far": {
+    "x": 0.7472,
+    "y": 0.2966
+   },
+   "visibleSpan": 0.9713
+  },
+  {
+   "id": "guardian_drone:left",
+   "groundInset": 0.1443,
+   "oneHanded": { "x": 0.7689, "y": 0.3997 },
+   "near": {
+    "x": 0.2137,
+    "y": 0.4796
+   },
+   "far": {
+    "x": 0.7384,
+    "y": 0.2571
+   },
+   "visibleSpan": 0.9713
+  },
+  {
+   "id": "guardian_drone_5A",
+   "groundInset": 0.0901,
+   "oneHanded": { "x": 0.2312, "y": 0.3737 },
+   "near": {
+    "x": 0.2217,
+    "y": 0.5127
+   },
+   "far": {
+    "x": 0.7496,
+    "y": 0.2669
+   },
+   "visibleSpan": 0.9785
+  },
+  {
+   "id": "guardian_drone_5A:left",
+   "groundInset": 0.0901,
+   "oneHanded": { "x": 0.7688, "y": 0.3737 },
+   "near": {
+    "x": 0.2113,
+    "y": 0.4719
+   },
+   "far": {
+    "x": 0.7392,
+    "y": 0.196
+   },
+   "visibleSpan": 0.9785
+  },
+  {
+   "id": "heal",
+   "oneHanded": { "x": 0.26, "y": 0.3605 },
+   "near": {
+    "x": 0.2839,
+    "y": 0.4525
+   },
+   "far": {
+    "x": 0.6866,
+    "y": 0.1868
+   },
+   "visibleSpan": 0.7273
+  },
+  {
+   "id": "heal:left",
+   "oneHanded": { "x": 0.74, "y": 0.3605 },
+   "near": {
+    "x": 0.2831,
+    "y": 0.4161
+   },
+   "far": {
+    "x": 0.6858,
+    "y": 0.2369
+   },
+   "visibleSpan": 0.7273
+  },
+  {
+   "id": "heal_5_10_A",
+   "oneHanded": { "x": 0.152, "y": 0.2804 },
+   "near": {
+    "x": 0.1874,
+    "y": 0.4337
+   },
+   "far": {
+    "x": 0.6707,
+    "y": 0.153
+   },
+   "visibleSpan": 0.8939
+  },
+  {
+   "id": "heal_5_10_A:left",
+   "oneHanded": { "x": 0.848, "y": 0.2804 },
+   "near": {
+    "x": 0.2935,
+    "y": 0.4062
+   },
+   "far": {
+    "x": 0.7767,
+    "y": 0.2286
+   },
+   "visibleSpan": 0.8939
+  },
+  {
+   "id": "heal_5_10_B",
+   "oneHanded": { "x": 0.1531, "y": 0.284 },
+   "near": {
+    "x": 0.189,
+    "y": 0.4367
+   },
+   "far": {
+    "x": 0.6754,
+    "y": 0.1583
+   },
+   "visibleSpan": 0.9003
+  },
+  {
+   "id": "heal_5_10_B:left",
+   "oneHanded": { "x": 0.8469, "y": 0.284 },
+   "near": {
+    "x": 0.2887,
+    "y": 0.412
+   },
+   "far": {
+    "x": 0.7751,
+    "y": 0.242
+   },
+   "visibleSpan": 0.9003
+  },
+  {
+   "id": "hopping_grenade",
+   "oneHanded": { "x": 0.27783, "y": 0.38156 },
+   "near": {
+    "x": 0.2823,
+    "y": 0.4389
+   },
+   "far": {
+    "x": 0.6842,
+    "y": 0.2111
+   },
+   "visibleSpan": 0.73525
+  },
+  {
+   "id": "hopping_grenade:left",
+   "oneHanded": { "x": 0.72217, "y": 0.38156 },
+   "near": {
+    "x": 0.2863,
+    "y": 0.5046
+   },
+   "far": {
+    "x": 0.6882,
+    "y": 0.2772
+   },
+   "visibleSpan": 0.73525
+  },
+  {
+   "id": "ice_shot",
+   "near": {
+    "x": 0.2783,
+    "y": 0.4722
+   },
+   "far": {
+    "x": 0.6914,
+    "y": 0.2002
+   }
+  },
+  {
+   "id": "ice_shot:left",
+   "near": {
+    "x": 0.2775,
+    "y": 0.4941
+   },
+   "far": {
+    "x": 0.6906,
+    "y": 0.2223
+   }
+  },
+  {
+   "id": "impulse",
+   "near": {
+    "x": 0.38,
+    "y": 0.58
+   },
+   "far": {
+    "x": 0.58,
+    "y": 0.49
+   },
+   "visibleSpan": 0.5208
+  },
+  {
+   "id": "impulse:left",
+   "near": {
+    "x": 0.62,
+    "y": 0.58
+   },
+   "far": {
+    "x": 0.42,
+    "y": 0.49
+   },
+   "visibleSpan": 0.5208
+  },
+  {
+   "id": "impulse_5",
+   "near": {
+    "x": 0.2598,
+    "y": 0.5949
+   },
+   "far": {
+    "x": 0.7214,
+    "y": 0.4136
+   },
+   "visibleSpan": 0.8555
+  },
+  {
+   "id": "impulse_5:left",
+   "near": {
+    "x": 0.2441,
+    "y": 0.5427
+   },
+   "far": {
+    "x": 0.7057,
+    "y": 0.3989
+   },
+   "visibleSpan": 0.8555
+  },
+  {
+   "id": "impulse_5_10_B",
+   "near": {
+    "x": 0.2637,
+    "y": 0.5857
+   },
+   "far": {
+    "x": 0.7161,
+    "y": 0.4078
+   },
+   "visibleSpan": 0.8372
+  },
+  {
+   "id": "impulse_5_10_B:left",
+   "near": {
+    "x": 0.2507,
+    "y": 0.5371
+   },
+   "far": {
+    "x": 0.7031,
+    "y": 0.3885
+   },
+   "visibleSpan": 0.8372
+  },
+  {
+   "id": "impulse_shot",
+   "near": {
+    "x": 0.303,
+    "y": 0.4608
+   },
+   "far": {
+    "x": 0.6699,
+    "y": 0.2249
+   }
+  },
+  {
+   "id": "impulse_shot:left",
+   "near": {
+    "x": 0.303,
+    "y": 0.4609
+   },
+   "far": {
+    "x": 0.6699,
+    "y": 0.2242
+   }
+  },
+  {
+   "id": "incendiary_grenade",
+   "oneHanded": { "x": 0.3397, "y": 0.3659 },
+   "near": {
+    "x": 0.301,
+    "y": 0.3566
+   },
+   "far": {
+    "x": 0.7292,
+    "y": 0.2302
+   },
+   "visibleSpan": 0.8565
+  },
+  {
+   "id": "incendiary_grenade:left",
+   "oneHanded": { "x": 0.6603, "y": 0.3659 },
+   "near": {
+    "x": 0.2389,
+    "y": 0.5172
+   },
+   "far": {
+    "x": 0.6672,
+    "y": 0.1095
+   },
+   "visibleSpan": 0.8565
+  },
+  {
+   "id": "ion_shotgun",
+   "near": {
+    "x": 0.27019,
+    "y": 0.33959
+   },
+   "far": {
+    "x": 0.53369,
+    "y": 0.21447
+   },
+   "visibleSpan": 0.66923,
+   "nearSize": 0.165,
+   "farSize": 0.125,
+   "nearAngle": 96,
+   "farAngle": 86,
+   "farPalm": true
+  },
+  {
+   "id": "ion_shotgun:left",
+   "near": {
+    "x": 0.72981,
+    "y": 0.33959
+   },
+   "far": {
+    "x": 0.46631,
+    "y": 0.21447
+   },
+   "visibleSpan": 0.66923,
+   "nearSize": 0.165,
+   "farSize": 0.125,
+   "nearAngle": 96,
+   "farAngle": 86,
+   "farPalm": true
+  },
+  {
+   "id": "laser_fence",
+   "groundInset": 0.09083,
+   "oneHanded": { "x": 0.27053, "y": 0.35297 },
+   "near": {
+    "x": 0.2275,
+    "y": 0.4623
+   },
+   "far": {
+    "x": 0.7466,
+    "y": 0.1948
+   },
+   "visibleSpan": 0.78779
+  },
+  {
+   "id": "laser_fence:left",
+   "groundInset": 0.09083,
+   "oneHanded": { "x": 0.72947, "y": 0.35297 },
+   "near": {
+    "x": 0.2145,
+    "y": 0.4329
+   },
+   "far": {
+    "x": 0.7336,
+    "y": 0.2267
+   },
+   "visibleSpan": 0.78779
+  },
+  {
+   "id": "mine_off",
+   "groundInset": 0.22925,
+   "oneHanded": { "x": 0.31294, "y": 0.40796 },
+   "near": {
+    "x": 0.3174,
+    "y": 0.4752
+   },
+   "far": {
+    "x": 0.6563,
+    "y": 0.2628
+   },
+   "visibleSpan": 0.62129,
+   "statusLight": {
+    "x": 0.4973,
+    "y": 0.5943
+   }
+  },
+  {
+   "id": "mine_off:left",
+   "groundInset": 0.22925,
+   "oneHanded": { "x": 0.68706, "y": 0.40796 },
+   "near": {
+    "x": 0.3187,
+    "y": 0.4746
+   },
+   "far": {
+    "x": 0.6577,
+    "y": 0.2628
+   },
+   "visibleSpan": 0.62129
+  },
+  {
+   "id": "mine_off_5_10_A",
+   "groundInset": 0.1326,
+   "oneHanded": { "x": 0.2873, "y": 0.3875 },
+   "near": {
+    "x": 0.2797,
+    "y": 0.4733
+   },
+   "far": {
+    "x": 0.6899,
+    "y": 0.2389
+   },
+   "visibleSpan": 0.7597
+  },
+  {
+   "id": "mine_off_5_10_A:left",
+   "groundInset": 0.1326,
+   "oneHanded": { "x": 0.7127, "y": 0.3875 },
+   "near": {
+    "x": 0.2797,
+    "y": 0.4743
+   },
+   "far": {
+    "x": 0.6899,
+    "y": 0.239
+   },
+   "visibleSpan": 0.7597
+  },
+  {
+   "id": "mine_on",
+   "groundInset": 0.1217,
+   "near": {
+    "x": 0.3181,
+    "y": 0.4752
+   },
+   "far": {
+    "x": 0.6563,
+    "y": 0.2628
+   }
+  },
+  {
+   "id": "mine_on:left",
+   "groundInset": 0.1217,
+   "near": {
+    "x": 0.3187,
+    "y": 0.4746
+   },
+   "far": {
+    "x": 0.657,
+    "y": 0.2628
+   }
+  },
+  {
+   "id": "mine_on_5_10_A",
+   "groundInset": 0.1381,
+   "near": {
+    "x": 0.2783,
+    "y": 0.4788
+   },
+   "far": {
+    "x": 0.6885,
+    "y": 0.2453
+   }
+  },
+  {
+   "id": "mine_on_5_10_A:left",
+   "groundInset": 0.1381,
+   "near": {
+    "x": 0.2811,
+    "y": 0.4795
+   },
+   "far": {
+    "x": 0.6913,
+    "y": 0.2453
+   }
+  },
+  {
+   "id": "missle",
+   "near": {
+    "x": 0.3497,
+    "y": 0.4777
+   },
+   "far": {
+    "x": 0.7197,
+    "y": 0.3856
+   },
+   "visibleSpan": 0.40296
+  },
+  {
+   "id": "missle:left",
+   "near": {
+    "x": 0.2534,
+    "y": 0.4846
+   },
+   "far": {
+    "x": 0.6233,
+    "y": 0.3379
+   },
+   "visibleSpan": 0.40296
+  },
+  {
+   "id": "missle_5_10_A",
+   "near": {
+    "x": 0.203,
+    "y": 0.4874
+   },
+   "far": {
+    "x": 0.7251,
+    "y": 0.3521
+   },
+   "visibleSpan": 0.7396
+  },
+  {
+   "id": "missle_5_10_A:left",
+   "near": {
+    "x": 0.2362,
+    "y": 0.493
+   },
+   "far": {
+    "x": 0.7583,
+    "y": 0.3752
+   },
+   "visibleSpan": 0.7396
+  },
+  {
+   "id": "missle_fly",
+   "near": {
+    "x": 0.246,
+    "y": 0.4884
+   },
+   "far": {
+    "x": 0.6867,
+    "y": 0.3857
+   },
+   "visibleSpan": 0.40296
+  },
+  {
+   "id": "missle_fly:left",
+   "near": {
+    "x": 0.281,
+    "y": 0.485
+   },
+   "far": {
+    "x": 0.7217,
+    "y": 0.4049
+   },
+   "visibleSpan": 0.40296
+  },
+  {
+   "id": "missle_tail",
+   "near": {
+    "x": 0.2099,
+    "y": 0.4308
+   },
+   "far": {
+    "x": 0.75,
+    "y": 0.0413
+   }
+  },
+  {
+   "id": "missle_tail:left",
+   "near": {
+    "x": 0.2099,
+    "y": 0.4308
+   },
+   "far": {
+    "x": 0.75,
+    "y": 0.0413
+   }
+  },
+  {
+   "id": "mortira",
+   "near": {
+    "x": 0.17,
+    "y": 0.49
+   },
+   "far": {
+    "x": 0.58,
+    "y": 0.29
+   },
+   "visibleSpan": 0.8236
+  },
+  {
+   "id": "mortira:left",
+   "near": {
+    "x": 0.83,
+    "y": 0.49
+   },
+   "far": {
+    "x": 0.42,
+    "y": 0.29
+   },
+   "visibleSpan": 0.8236
+  },
+  {
+   "id": "mortira_5_10_A",
+   "near": {
+    "x": 0.2535,
+    "y": 0.5351
+   },
+   "far": {
+    "x": 0.7258,
+    "y": 0.3357
+   },
+   "visibleSpan": 0.875
+  },
+  {
+   "id": "mortira_5_10_A:left",
+   "near": {
+    "x": 0.239,
+    "y": 0.4829
+   },
+   "far": {
+    "x": 0.7113,
+    "y": 0.3644
+   },
+   "visibleSpan": 0.875
+  },
+  {
+   "id": "mortira_5_10_B",
+   "near": {
+    "x": 0.2528,
+    "y": 0.5074
+   },
+   "far": {
+    "x": 0.7334,
+    "y": 0.3262
+   },
+   "visibleSpan": 0.8909
+  },
+  {
+   "id": "mortira_5_10_B:left",
+   "near": {
+    "x": 0.2307,
+    "y": 0.4378
+   },
+   "far": {
+    "x": 0.7113,
+    "y": 0.31
+   },
+   "visibleSpan": 0.8909
+  },
+  {
+   "id": "mortira_shot",
+   "near": {
+    "x": 0.2775,
+    "y": 0.4626
+   },
+   "far": {
+    "x": 0.6994,
+    "y": 0.1937
+   }
+  },
+  {
+   "id": "mortira_shot:left",
+   "near": {
+    "x": 0.2695,
+    "y": 0.4604
+   },
+   "far": {
+    "x": 0.6914,
+    "y": 0.1983
+   }
+  },
+  {
+   "id": "nuclear_charge",
+   "near": {
+    "x": 0.2536,
+    "y": 0.2997
+   },
+   "far": {
+    "x": 0.7584,
+    "y": 0.5402
+   }
+  },
+  {
+   "id": "nuclear_charge:left",
+   "near": {
+    "x": 0.2041,
+    "y": 0.6257
+   },
+   "far": {
+    "x": 0.7089,
+    "y": 0.1005
+   }
+  },
+  {
+   "id": "plasma_sword",
+   "near": {
+    "x": 0.3006,
+    "y": 0.228
+   },
+   "far": {
+    "x": 0.7576,
+    "y": 0.5784
+   },
+   "visibleSpan": 0.9386
+  },
+  {
+   "id": "plasma_sword:left",
+   "near": {
+    "x": 0.2081,
+    "y": 0.7273
+   },
+   "far": {
+    "x": 0.6651,
+    "y": 0.2146
+   },
+   "visibleSpan": 0.9386
+  },
+  {
+   "id": "rail_rifle",
+   "near": {
+    "x": 0.17,
+    "y": 0.345
+   },
+   "far": {
+    "x": 0.6,
+    "y": 0.43
+   },
+   "visibleSpan": 0.9734
+  },
+  {
+   "id": "rail_rifle:left",
+   "near": {
+    "x": 0.83,
+    "y": 0.345
+   },
+   "far": {
+    "x": 0.4,
+    "y": 0.43
+   },
+   "visibleSpan": 0.9734
+  },
+  {
+   "id": "rail_rifle_5A",
+   "near": {
+    "x": 0.2148,
+    "y": 0.5393
+   },
+   "far": {
+    "x": 0.7475,
+    "y": 0.3561
+   },
+   "visibleSpan": 0.9876
+  },
+  {
+   "id": "rail_rifle_5A:left",
+   "near": {
+    "x": 0.2131,
+    "y": 0.4752
+   },
+   "far": {
+    "x": 0.7458,
+    "y": 0.2359
+   },
+   "visibleSpan": 0.9876
+  },
+  {
+   "id": "repair_jammer",
+   "oneHanded": { "x": 0.25805, "y": 0.37844 },
+   "near": {
+    "x": 0.2241,
+    "y": 0.4383
+   },
+   "far": {
+    "x": 0.7225,
+    "y": 0.201
+   },
+   "visibleSpan": 0.78389
+  },
+  {
+   "id": "repair_jammer:left",
+   "oneHanded": { "x": 0.74195, "y": 0.37844 },
+   "near": {
+    "x": 0.24,
+    "y": 0.4743
+   },
+   "far": {
+    "x": 0.7384,
+    "y": 0.2356
+   },
+   "visibleSpan": 0.78389
+  },
+  {
+   "id": "rope",
+   "near": {
+    "x": 0.24,
+    "y": 0.45
+   },
+   "far": {
+    "x": 0.55,
+    "y": 0.315
+   },
+   "visibleSpan": 0.9171
+  },
+  {
+   "id": "rope:left",
+   "near": {
+    "x": 0.76,
+    "y": 0.45
+   },
+   "far": {
+    "x": 0.45,
+    "y": 0.315
+   },
+   "visibleSpan": 0.9171
+  },
+  {
+   "id": "rope_shot",
+   "near": {
+    "x": 0.3386,
+    "y": 0.3009
+   },
+   "far": {
+    "x": 0.7443,
+    "y": 0.1409
+   }
+  },
+  {
+   "id": "rope_shot:left",
+   "near": {
+    "x": 0.2253,
+    "y": 0.4342
+   },
+   "far": {
+    "x": 0.631,
+    "y": 0.1801
+   }
+  },
+  {
+   "id": "self_destruct",
+   "near": {
+    "x": 0.3102,
+    "y": 0.3554
+   },
+   "far": {
+    "x": 0.7153,
+    "y": 0.1674
+   }
+  },
+  {
+   "id": "self_destruct:left",
+   "near": {
+    "x": 0.2544,
+    "y": 0.4824
+   },
+   "far": {
+    "x": 0.6595,
+    "y": 0.1232
+   }
+  },
+  {
+   "id": "sky_hook",
+   "groundInset": 0.1276,
+   "oneHanded": { "x": 0.3828, "y": 0.3994 },
+   "near": {
+    "x": 0.377,
+    "y": 0.4328
+   },
+   "far": {
+    "x": 0.6055,
+    "y": 0.1588
+   },
+   "visibleSpan": 0.7767
+  },
+  {
+   "id": "sky_hook:left",
+   "groundInset": 0.1276,
+   "oneHanded": { "x": 0.6172, "y": 0.3994 },
+   "near": {
+    "x": 0.377,
+    "y": 0.4279
+   },
+   "far": {
+    "x": 0.6055,
+    "y": 0.1597
+   },
+   "visibleSpan": 0.7767
+  },
+  {
+   "id": "spider_mine",
+   "groundInset": 0.0283,
+   "oneHanded": { "x": 0.3164, "y": 0.3465 },
+   "near": {
+    "x": 0.2565,
+    "y": 0.5343
+   },
+   "far": {
+    "x": 0.7161,
+    "y": 0.3789
+   },
+   "visibleSpan": 0.6667
+  },
+  {
+   "id": "spider_mine:left",
+   "groundInset": 0.0283,
+   "oneHanded": { "x": 0.6836, "y": 0.3465 },
+   "near": {
+    "x": 0.25,
+    "y": 0.492
+   },
+   "far": {
+    "x": 0.7096,
+    "y": 0.4245
+   },
+   "visibleSpan": 0.6667
+  },
+  {
+   "id": "spider_mine_5A",
+   "groundInset": 0.0283,
+   "oneHanded": { "x": 0.2119, "y": 0.352 },
+   "near": {
+    "x": 0.2025,
+    "y": 0.4693
+   },
+   "far": {
+    "x": 0.6986,
+    "y": 0.3828
+   },
+   "visibleSpan": 0.9186
+  },
+  {
+   "id": "spider_mine_5A:left",
+   "groundInset": 0.0283,
+   "oneHanded": { "x": 0.7881, "y": 0.352 },
+   "near": {
+    "x": 0.2643,
+    "y": 0.5053
+   },
+   "far": {
+    "x": 0.7604,
+    "y": 0.3184
+   },
+   "visibleSpan": 0.9186
+  },
+  {
+   "id": "spider_mine_5A_frame_00",
+   "groundInset": 0.0059,
+   "oneHanded": { "x": 0.2242, "y": 0.3518 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.541
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.2329
+   }
+  },
+  {
+   "id": "spider_mine_5A_frame_00:left",
+   "groundInset": 0.0059,
+   "oneHanded": { "x": 0.7758, "y": 0.3518 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.4397
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.297
+   }
+  },
+  {
+   "id": "spider_mine_5A_frame_01",
+   "groundInset": 0.0059,
+   "oneHanded": { "x": 0.2226, "y": 0.3518 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.4322
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.3284
+   }
+  },
+  {
+   "id": "spider_mine_5A_frame_01:left",
+   "groundInset": 0.0059,
+   "oneHanded": { "x": 0.7774, "y": 0.3518 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.5602
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.1409
+   }
+  },
+  {
+   "id": "spider_mine_5A_frame_02",
+   "groundInset": 0.0098,
+   "oneHanded": { "x": 0.2242, "y": 0.3536 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.4138
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.0509
+   }
+  },
+  {
+   "id": "spider_mine_5A_frame_02:left",
+   "groundInset": 0.0098,
+   "oneHanded": { "x": 0.7758, "y": 0.3536 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.4333
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.0402
+   }
+  },
+  {
+   "id": "spider_mine_5A_frame_03",
+   "groundInset": 0.0117,
+   "oneHanded": { "x": 0.2226, "y": 0.3549 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.3328
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.0391
+   }
+  },
+  {
+   "id": "spider_mine_5A_frame_03:left",
+   "groundInset": 0.0117,
+   "oneHanded": { "x": 0.7774, "y": 0.3549 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.3169
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.0528
+   }
+  },
+  {
+   "id": "spider_mine_frame_00",
+   "groundInset": 0.0078,
+   "oneHanded": { "x": 0.3158, "y": 0.3195 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.541
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.3698
+   }
+  },
+  {
+   "id": "spider_mine_frame_00:left",
+   "groundInset": 0.0078,
+   "oneHanded": { "x": 0.6842, "y": 0.3195 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.5555
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.297
+   }
+  },
+  {
+   "id": "spider_mine_frame_01",
+   "groundInset": 0.0098,
+   "oneHanded": { "x": 0.3295, "y": 0.2764 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.4322
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.3284
+   }
+  },
+  {
+   "id": "spider_mine_frame_01:left",
+   "groundInset": 0.0098,
+   "oneHanded": { "x": 0.6705, "y": 0.2764 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.5602
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.1409
+   }
+  },
+  {
+   "id": "spider_mine_frame_02",
+   "groundInset": 0.0137,
+   "oneHanded": { "x": 0.3075, "y": 0.3541 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.4138
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.0509
+   }
+  },
+  {
+   "id": "spider_mine_frame_02:left",
+   "groundInset": 0.0137,
+   "oneHanded": { "x": 0.6925, "y": 0.3541 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.4333
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.0402
+   }
+  },
+  {
+   "id": "spider_mine_frame_03",
+   "groundInset": 0.0156,
+   "oneHanded": { "x": 0.3171, "y": 0.328 },
+   "near": {
+    "x": 0.2122,
+    "y": 0.3328
+   },
+   "far": {
+    "x": 0.7461,
+    "y": 0.0391
+   }
+  },
+  {
+   "id": "spider_mine_frame_03:left",
+   "groundInset": 0.0156,
+   "oneHanded": { "x": 0.6829, "y": 0.328 },
+   "near": {
+    "x": 0.2135,
+    "y": 0.3169
+   },
+   "far": {
+    "x": 0.7474,
+    "y": 0.0528
+   }
+  },
+  {
+   "id": "spider_mine_sprites_a",
+   "groundInset": 0.0049,
+   "oneHanded": { "x": 0.2218, "y": 0.3521 },
+   "near": {
+    "x": 0.2116,
+    "y": 0.4321
+   },
+   "far": {
+    "x": 0.7487,
+    "y": 0.0454
+   }
+  },
+  {
+   "id": "spider_mine_sprites_a:left",
+   "groundInset": 0.0049,
+   "oneHanded": { "x": 0.7782, "y": 0.3521 },
+   "near": {
+    "x": 0.2116,
+    "y": 0.4171
+   },
+   "far": {
+    "x": 0.7487,
+    "y": 0.044
+   }
+  },
+  {
+   "id": "spider_mine_sprites_b",
+   "groundInset": 0.0,
+   "oneHanded": { "x": 0.22, "y": 0.35 },
+   "near": {
+    "x": 0.2099,
+    "y": 0.4404
+   },
+   "far": {
+    "x": 0.75,
+    "y": 0.133
+   }
+  },
+  {
+   "id": "spider_mine_sprites_b:left",
+   "groundInset": 0.0,
+   "oneHanded": { "x": 0.78, "y": 0.35 },
+   "near": {
+    "x": 0.2099,
+    "y": 0.4177
+   },
+   "far": {
+    "x": 0.75,
+    "y": 0.137
+   }
+  },
+  {
+   "id": "sticky_grenade",
+   "oneHanded": { "x": 0.31962, "y": 0.35955 },
+   "near": {
+    "x": 0.2783,
+    "y": 0.4875
+   },
+   "far": {
+    "x": 0.7161,
+    "y": 0.1456
+   },
+   "visibleSpan": 0.76475
+  },
+  {
+   "id": "sticky_grenade:left",
+   "oneHanded": { "x": 0.68038, "y": 0.35955 },
+   "near": {
+    "x": 0.252,
+    "y": 0.4286
+   },
+   "far": {
+    "x": 0.6898,
+    "y": 0.2749
+   },
+   "visibleSpan": 0.76475
+  },
+  {
+   "id": "sticky_grenade_5A",
+   "oneHanded": { "x": 0.261, "y": 0.3897 },
+   "near": {
+    "x": 0.252,
+    "y": 0.532
+   },
+   "far": {
+    "x": 0.7185,
+    "y": 0.1285
+   },
+   "visibleSpan": 0.8644
+  },
+  {
+   "id": "sticky_grenade_5A:left",
+   "oneHanded": { "x": 0.739, "y": 0.3897 },
+   "near": {
+    "x": 0.2464,
+    "y": 0.414
+   },
+   "far": {
+    "x": 0.7129,
+    "y": 0.2473
+   },
+   "visibleSpan": 0.8644
+  },
+  {
+   "id": "teleport",
+   "oneHanded": { "x": 0.2745, "y": 0.3849 },
+   "near": {
+    "x": 0.2671,
+    "y": 0.4553
+   },
+   "far": {
+    "x": 0.6986,
+    "y": 0.1795
+   },
+   "visibleSpan": 0.7982
+  },
+  {
+   "id": "teleport:left",
+   "oneHanded": { "x": 0.7255, "y": 0.3849 },
+   "near": {
+    "x": 0.2695,
+    "y": 0.4547
+   },
+   "far": {
+    "x": 0.701,
+    "y": 0.181
+   },
+   "visibleSpan": 0.7982
+  },
+  {
+   "id": "teleport_5_10_A",
+   "oneHanded": { "x": 0.2086, "y": 0.3217 },
+   "near": {
+    "x": 0.2584,
+    "y": 0.453
+   },
+   "far": {
+    "x": 0.7097,
+    "y": 0.1692
+   },
+   "visibleSpan": 0.9123
+  },
+  {
+   "id": "teleport_5_10_A:left",
+   "oneHanded": { "x": 0.7914, "y": 0.3217 },
+   "near": {
+    "x": 0.2568,
+    "y": 0.4533
+   },
+   "far": {
+    "x": 0.7081,
+    "y": 0.1692
+   },
+   "visibleSpan": 0.9123
+  },
+  {
+   "id": "titanium_barrier",
+   "near": {
+    "x": 0.2262,
+    "y": 0.1896
+   },
+   "far": {
+    "x": 0.748,
+    "y": 0.6189
+   },
+   "visibleSpan": 0.41344
+  },
+  {
+   "id": "titanium_barrier:left",
+   "near": {
+    "x": 0.2136,
+    "y": 0.7568
+   },
+   "far": {
+    "x": 0.7354,
+    "y": 0.0966
+   },
+   "visibleSpan": 0.41344
+  },
+  {
+   "id": "titanium_disc",
+   "near": {
+    "x": 0.2145,
+    "y": 0.5272
+   },
+   "far": {
+    "x": 0.748,
+    "y": 0.0953
+   },
+   "visibleSpan": 0.8931
+  },
+  {
+   "id": "titanium_disc:left",
+   "near": {
+    "x": 0.2121,
+    "y": 0.3892
+   },
+   "far": {
+    "x": 0.7456,
+    "y": 0.3041
+   },
+   "visibleSpan": 0.8931
+  },
+  {
+   "id": "toxic",
+   "near": {
+    "x": 0.1525,
+    "y": 0.26443
+   },
+   "far": {
+    "x": 0.6002,
+    "y": 0.28818
+   },
+   "visibleSpan": 0.98919,
+   "nearSize": 0.148,
+   "farSize": 0.125,
+   "nearAngle": 102,
+   "farAngle": 176,
+   "farPalm": false
+  },
+  {
+   "id": "toxic:left",
+   "near": {
+    "x": 0.8475,
+    "y": 0.26443
+   },
+   "far": {
+    "x": 0.3998,
+    "y": 0.28818
+   },
+   "visibleSpan": 0.98919,
+   "nearSize": 0.148,
+   "farSize": 0.125,
+   "nearAngle": 102,
+   "farAngle": 176,
+   "farPalm": false
+  },
+  {
+   "id": "toxic_5_10_A",
+   "near": {
+    "x": 0.259,
+    "y": 0.6627
+   },
+   "far": {
+    "x": 0.721,
+    "y": 0.4644
+   },
+   "visibleSpan": 0.9351
+  },
+  {
+   "id": "toxic_5_10_A:left",
+   "near": {
+    "x": 0.2452,
+    "y": 0.631
+   },
+   "far": {
+    "x": 0.7072,
+    "y": 0.478
+   },
+   "visibleSpan": 0.9351
+  },
+  {
+   "id": "toxic_shot",
+   "near": {
+    "x": 0.2536,
+    "y": 0.472
+   },
+   "far": {
+    "x": 0.7041,
+    "y": 0.3255
+   }
+  },
+  {
+   "id": "toxic_shot:left",
+   "near": {
+    "x": 0.2624,
+    "y": 0.4426
+   },
+   "far": {
+    "x": 0.7129,
+    "y": 0.3606
+   }
+  },
+  {
+   "id": "turn_transfer",
+   "near": {
+    "x": 0.2863,
+    "y": 0.4309
+   },
+   "far": {
+    "x": 0.6954,
+    "y": 0.1761
+   }
+  },
+  {
+   "id": "turn_transfer:left",
+   "near": {
+    "x": 0.2743,
+    "y": 0.462
+   },
+   "far": {
+    "x": 0.6834,
+    "y": 0.1465
+   }
+  },
+  {
+   "id": "ufo_carrier",
+   "near": {
+    "x": 0.2209,
+    "y": 0.5239
+   },
+   "far": {
+    "x": 0.7504,
+    "y": 0.3681
+   },
+   "visibleSpan": 0.73684
+  },
+  {
+   "id": "ufo_carrier:left",
+   "near": {
+    "x": 0.2105,
+    "y": 0.5312
+   },
+   "far": {
+    "x": 0.74,
+    "y": 0.3286
+   },
+   "visibleSpan": 0.73684
+  },
+  {
+   "id": "virus",
+   "oneHanded": { "x": 0.2467, "y": 0.3922 },
+   "near": {
+    "x": 0.2344,
+    "y": 0.4632
+   },
+   "far": {
+    "x": 0.7337,
+    "y": 0.2125
+   },
+   "visibleSpan": 0.9155
+  },
+  {
+   "id": "virus:left",
+   "oneHanded": { "x": 0.7533, "y": 0.3922 },
+   "near": {
+    "x": 0.2297,
+    "y": 0.4525
+   },
+   "far": {
+    "x": 0.7289,
+    "y": 0.1819
+   },
+   "visibleSpan": 0.9155
+  },
+  {
+   "id": "rope_launcher",
+   "visibleSpan": 0.8348,
+   "near": {
+    "x": 0.24,
+    "y": 0.45
+   },
+   "far": {
+    "x": 0.55,
+    "y": 0.315
+   }
+  },
+  {
+   "id": "rope_launcher:left",
+   "visibleSpan": 0.8348,
+   "near": {
+    "x": 0.76,
+    "y": 0.45
+   },
+   "far": {
+    "x": 0.45,
+    "y": 0.315
+   }
+  },
+  {
+   "id": "fire_gun_held",
+   "visibleSpan": 0.76,
+   "near": {
+    "x": 0.23795,
+    "y": 0.30275
+   },
+   "far": {
+    "x": 0.55377,
+    "y": 0.36055
+   },
+   "nearSize": 0.15,
+   "farSize": 0.13,
+   "nearAngle": 96,
+   "farAngle": 171,
+   "farPalm": false
+  },
+  {
+   "id": "fire_gun_held:left",
+   "visibleSpan": 0.76,
+   "near": {
+    "x": 0.76205,
+    "y": 0.30275
+   },
+   "far": {
+    "x": 0.44623,
+    "y": 0.36055
+   },
+   "nearSize": 0.15,
+   "farSize": 0.13,
+   "nearAngle": 96,
+   "farAngle": 171,
+   "farPalm": false
+  }
+ ]
+}

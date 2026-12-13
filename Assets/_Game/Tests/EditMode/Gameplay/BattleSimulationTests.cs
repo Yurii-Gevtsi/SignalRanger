@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode.Gameplay
 {
-    public sealed class BattleSimulationTests
+    public sealed partial class BattleSimulationTests
     {
         private sealed class Harness
         {
@@ -50,17 +50,18 @@ namespace Game.Tests.EditMode.Gameplay
             Vector2? secondOpponentPosition = null,
             SaveWeaponProgressData playerWeaponProgress = null,
             Vector2? secondPlayerPosition = null, int playerMaxHealth = 100, float terrainDepth = 4f,
-            SaveWeaponProgressData opponentWeaponProgress = null)
+            SaveWeaponProgressData opponentWeaponProgress = null, string playerSpecies = null, string opponentSpecies = null,
+            CharacterArchetype jumpTestArchetype = null)
         {
             var bounds = new Rect(-10f, -terrainDepth - 4f, 20f, terrainDepth + 12f);
             var terrain = BattleTerrain.CreateProcedural(bounds);
             terrain.StampSolidRect(new Vector2(0f, -1f - terrainDepth * 0.5f), new Vector2(20f, terrainDepth));
 
-            var playerArchetype = CreateArchetype("archetype.player", playerMaxHealth);
+            var playerArchetype = jumpTestArchetype ?? CreateArchetype("archetype.player", playerMaxHealth);
             var opponentArchetype = CreateArchetype("archetype.opponent");
 
-            var playerUnit = new BattleUnitState("player.test.01", BattleTeamId.Player, new Vector2(-3f, 0f), playerArchetype.MaxHealth, 1);
-            var opponentUnit = new BattleUnitState("opponent.test.01", BattleTeamId.Opponent, new Vector2(3f, 0f), opponentArchetype.MaxHealth, -1);
+            var playerUnit = new BattleUnitState("player.test.01", BattleTeamId.Player, new Vector2(-3f, 0f), playerArchetype.MaxHealth, 1, playerSpecies);
+            var opponentUnit = new BattleUnitState("opponent.test.01", BattleTeamId.Opponent, new Vector2(3f, 0f), opponentArchetype.MaxHealth, -1, opponentSpecies);
             var secondPlayer = secondPlayerPosition.HasValue
                 ? new BattleUnitState("player.test.02", BattleTeamId.Player,
                     secondPlayerPosition.Value, playerArchetype.MaxHealth, 1)
@@ -83,7 +84,7 @@ namespace Game.Tests.EditMode.Gameplay
             var opponentTeam = new BattleTeamState(BattleTeamId.Opponent, opponentUnits);
             var state = new BattleState(new[] { playerTeam, opponentTeam }, new TurnState(BattleTeamId.None, string.Empty, 0, false));
 
-            var profile = new UnitMotionProfile(0.34f, 0.5f, 0.3f, 0.42f, 1.6f);
+            var profile = new UnitMotionProfile(0.34f, 0.5f, 0.3f, 0.42f, jumpTestArchetype?.WalkSpeed ?? 1.6f);
             var motors = new Dictionary<string, UnitMotor>(System.StringComparer.Ordinal)
             {
                 [playerUnit.UnitId] = new UnitMotor(terrain.Grid, profile, playerUnit.Position, -6f),
@@ -274,10 +275,10 @@ namespace Game.Tests.EditMode.Gameplay
             }
         }
 
-        [TestCase("weapon.impulse", 1f, 7f)]
+        [TestCase("weapon.impulse", 1f, 1.6f)]
         [TestCase("weapon.impulse", 12f, 12f)]
         [TestCase("weapon.impulse", 30f, 18f)]
-        [TestCase("weapon.granata", 1f, 7f)]
+        [TestCase("weapon.granata", 1f, 1.6f)]
         [TestCase("weapon.granata", 15f, 15f)]
         [TestCase("weapon.granata", 30f, 18f)]
         [TestCase("weapon.bur-rocket", 10f, 10f)]
@@ -285,7 +286,7 @@ namespace Game.Tests.EditMode.Gameplay
         public void ArcingProjectiles_LaunchWithThePulledPowerInsideTheirRange(
             string weaponId, float inputPower, float expectedSpeed)
         {
-            // Owner decision 2026-10-09: the arc's power is pulled like the sticky grenade's, 7 to 18.
+            // The simulation applies the configured range even to out-of-range commands.
             var weapon = System.Array.Find(PrototypeWeaponLibrary.CreateAll(),
                 candidate => candidate.WeaponId == weaponId);
             Assert.That(weapon.MinPower, Is.EqualTo(PrototypeWeaponLibrary.ArcMinPower));
@@ -626,6 +627,41 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
+        public void Grounder_InterceptsARealShotgunVolleyAndTakesEachPelletsDirectDamage()
+        {
+            var arsenal = PrototypeWeaponLibrary.CreateAll();
+            var magnet = arsenal.Single(weapon => weapon.WeaponId == "weapon.grounder");
+            var shotgun = arsenal.Single(weapon => weapon.WeaponId == "weapon.ion-shotgun");
+            var harness = CreateHarness(magnet, opponentWeapon: shotgun);
+            var sim = harness.Simulation;
+            var device = Vector2.zero;
+            var deviceHealth = new List<int>();
+            sim.GrounderDeployed += evt => device = evt.Point;
+            sim.PlacedDeviceHealthChanged += (_, health, _) => deviceHealth.Add(health);
+            Assert.That(sim.TryFire(NoAim).Outcome, Is.EqualTo(BattleFireOutcome.UtilityUsed));
+            sim.EndActiveTurn();
+
+            var shooter = harness.State.GetUnit(harness.State.Turn.ActiveUnitId);
+            var origin = device + new Vector2(1.4f, 0.7f);
+            shooter.MoveTo(origin);
+            harness.Motors[shooter.UnitId].Teleport(origin);
+            var terrainHits = 0;
+            var droidHits = 0;
+            sim.TerrainCraterApplied += (_, _, _) => terrainHits++;
+            sim.DamageApplied += (_, _) => droidHits++;
+            var shot = sim.TryFire(new AimState(origin, (device - origin).normalized, shotgun.MaxPower, true));
+            Assert.That(shot.Outcome, Is.EqualTo(BattleFireOutcome.Fired));
+            Assert.That(sim.ProjectilesInFlight, Is.EqualTo(5));
+            TickMany(sim, 120, 1f / 120f);
+
+            Assert.That(deviceHealth.Count, Is.EqualTo(6), "starting HP and five separate projectile hits");
+            Assert.That(deviceHealth.Last(), Is.EqualTo(deviceHealth.First() - shotgun.Damage));
+            Assert.That(sim.ProjectilesInFlight, Is.Zero);
+            Assert.That(terrainHits, Is.Zero);
+            Assert.That(droidHits, Is.Zero);
+        }
+
+        [Test]
         public void Grounder_HasItsOwnersHealthAndCapturedBlastsWearItDown()
         {
             // Owner decision 2026-10-09: the magnet has real health (for now the owner's full health) shown above it.
@@ -850,19 +886,13 @@ namespace Game.Tests.EditMode.Gameplay
         [Test]
         public void CryoGrenade_ChillsUnitsInsideItsBlast()
         {
-            // It flies past droids like the grenade and goes off on its fuse: 0.3 s at 20 u/s is the opponent's spot.
-            var grenade = CreateWeapon("weapon.cryo-grenade", damage: 20,
-                impactRadius: 1.35f, gravityScale: 0f, timeoutSeconds: 0.3f);
-            var harness = CreateHarness(grenade);
+            var harness = CreateCryoHarness(damage: 20, radius: 1.35f);
             var opponent = harness.State.GetUnit("opponent.test.01");
-            var aim = new AimState(new Vector2(-3f, 0.6f), Vector2.right, 20f, true);
+            var removed = 0;
+            harness.Simulation.TerrainCellsDestroyed += (_, count) => removed += count;
+            DropCryoGrenadeAtOpponent(harness);
 
-            Assert.That(harness.Simulation.TryFire(aim).Outcome, Is.EqualTo(BattleFireOutcome.Fired));
-            for (var frame = 0; frame < 240 && !harness.Simulation.IsUnitChilled(opponent.UnitId); frame++)
-            {
-                harness.Simulation.Tick(1f / 60f);
-            }
-
+            Assert.That(removed, Is.Zero);
             Assert.That(harness.Simulation.IsUnitChilled(opponent.UnitId), Is.True);
             Assert.That(opponent.Health, Is.LessThan(opponent.MaxHealth));
         }
@@ -939,6 +969,40 @@ namespace Game.Tests.EditMode.Gameplay
 
             Assert.IsTrue(advanced);
             Assert.AreEqual(BattleTeamId.Opponent, harness.State.Turn.ActiveTeam);
+        }
+
+        [Test]
+        public void PlayerDeadline_AdvancesEvenWhenWorldIsNotTicking()
+        {
+            var harness = CreateHarness(CreateWeapon("weapon.test.deadline"));
+
+            harness.Simulation.AdvancePlayerTurnClock(29f);
+            Assert.That(harness.Simulation.MovementTimeRemaining, Is.EqualTo(1f));
+            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
+            harness.Simulation.AdvancePlayerTurnClock(1f);
+
+            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Opponent));
+            Assert.That(harness.State.Turn.TurnNumber, Is.EqualTo(2));
+        }
+
+        [TestCase(BattleTeamId.Player, BattleTeamId.Opponent)]
+        [TestCase(BattleTeamId.Opponent, BattleTeamId.Player)]
+        public void Forfeit_ReportsVictoryForRemainingTeamOnlyOnce(BattleTeamId leaving, BattleTeamId winner)
+        {
+            var harness = CreateHarness(CreateWeapon("weapon.test.forfeit"));
+            var results = new List<BattleResult>();
+            harness.Simulation.BattleFinished += (result, reason) =>
+            {
+                Assert.That(reason, Is.EqualTo(BattleFinishReason.Forfeit));
+                results.Add(result);
+            };
+
+            Assert.That(harness.Simulation.Forfeit(BattleTeamId.None), Is.False);
+            Assert.That(harness.Simulation.Forfeit(leaving), Is.True);
+            Assert.That(harness.Simulation.Forfeit(winner), Is.False);
+            Assert.That(harness.Simulation.Result.WinningTeam, Is.EqualTo(winner));
+            Assert.That(results.Count, Is.EqualTo(1));
+            Assert.That(results[0].WinningTeam, Is.EqualTo(winner));
         }
 
         [Test]
@@ -1076,11 +1140,53 @@ namespace Game.Tests.EditMode.Gameplay
         [Test]
         public void StandardJump_LeftMirrorsRight()
         {
-            var rightDisplacement = RunStandardJump(1);
-            var leftDisplacement = RunStandardJump(-1);
+            var (rightDisplacement, rightHeight) = RunStandardJump(1, 1);
+            var (leftDisplacement, leftHeight) = RunStandardJump(-1, -1);
 
             Assert.Greater(rightDisplacement, 0.2f);
-            Assert.AreEqual(rightDisplacement, -leftDisplacement, 0.05f, "left jumps mirror right jumps");
+            Assert.AreEqual(rightDisplacement, -leftDisplacement, 0.05f);
+            Assert.AreEqual(rightHeight, leftHeight, 0.05f);
+        }
+
+        [Test]
+        public void Backflip_IsHigherAndShorterThanTheForwardJump()
+        {
+            var (forward, forwardHeight) = RunStandardJump(1, 1);
+            var (reverse, reverseHeight) = RunStandardJump(1, -1);
+            Assert.That(forward - reverse, Is.GreaterThan(.35f));
+            Assert.That(reverseHeight - forwardHeight, Is.GreaterThan(.15f));
+        }
+
+        [TestCase(1, false)]
+        [TestCase(-1, true)]
+        public void OnlyTheHighBackflip_ReachesTheLedgeFromBesideIt(int facing, bool landsOnLedge)
+        {
+            var harness = CreateHarness(CreateWeapon("weapon.test.high-ledge"), jumpTestArchetype: PrototypeArchetypeLibrary.Striker);
+            // The test floor is y=-1 and the ledge is 1.24 world units above it.
+            harness.Terrain.StampSolidRect(new Vector2(1.36f, -.38f), new Vector2(2f, 1.24f));
+            var unit = harness.State.GetUnit("player.test.01");
+            var motor = harness.Motors[unit.UnitId];
+            unit.MoveTo(new Vector2(0f, -.5f));
+            motor.Teleport(unit.Position);
+            unit.SetFacing(facing);
+
+            Assert.That(harness.Simulation.TryStartJump(1), Is.EqualTo(BattleJumpOutcome.Jumped));
+            TickMany(harness.Simulation, 300, 1f / 120f);
+            Assert.That(motor.IsStable, Is.True);
+            Assert.That(unit.Position.y > .60f, Is.EqualTo(landsOnLedge), unit.Position.ToString());
+        }
+
+        [Test]
+        public void TurnTo_ChangesFacingWithoutTranslatingTheUnit()
+        {
+            var harness = CreateHarness(CreateWeapon("weapon.test.turn"));
+            SettleUnits(harness);
+            var unit = harness.State.GetUnit("player.test.01");
+            var start = unit.Position;
+            Assert.That(harness.Simulation.TurnTo(-unit.FacingDirectionX), Is.True);
+            TickMany(harness.Simulation, 60, 1f / 120f);
+            Assert.That(unit.FacingDirectionX, Is.EqualTo(-1));
+            Assert.That(unit.Position, Is.EqualTo(start));
         }
 
         [Test]
@@ -1124,6 +1230,30 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
+        public void Backflip_HorizontalSpeedRemainsCappedThroughTheWholeArc()
+        {
+            var archetype = new CharacterArchetype("archetype.long-backflip", string.Empty,
+                100, 1f, 3f, 2f, .4f, 1.6f, .9f, 8f, 1.4f);
+            var harness = CreateHarness(CreateWeapon("weapon.test.backflip-speed"), jumpTestArchetype: archetype);
+            SettleUnits(harness);
+            var motor = harness.Motors["player.test.01"];
+            float startX = motor.Position.x;
+            float peakSpeed = 0f;
+
+            Assert.That(harness.Simulation.TryStartJump(-1), Is.EqualTo(BattleJumpOutcome.Jumped));
+            for (int i = 0; i < 240 && motor.IsJumping; ++i)
+            {
+                harness.Simulation.Tick(1f / 120f);
+                peakSpeed = Mathf.Max(peakSpeed, Mathf.Abs(motor.Velocity.x));
+            }
+
+            float speedLimit = motor.Profile.WalkSpeed * BattleSimulation.StandardJumpHorizontalSpeedRatio;
+            Assert.That(peakSpeed, Is.InRange(speedLimit * .9f, speedLimit + .001f));
+            Assert.That(motor.IsStable, Is.True);
+            Assert.That(startX - motor.Position.x, Is.GreaterThan(.5f));
+        }
+
+        [Test]
         public void PlayerTurnTimer_ContinuesWhileJumping()
         {
             var harness = CreateHarness(CreateWeapon("weapon.test.jumptimer"));
@@ -1139,21 +1269,25 @@ namespace Game.Tests.EditMode.Gameplay
                 "jump time is part of the real player turn timer");
         }
 
-        private static float RunStandardJump(int direction)
+        private static (float Displacement, float Height) RunStandardJump(int direction, int facing)
         {
-            var harness = CreateHarness(CreateWeapon("weapon.test.angledjump"));
+            var harness = CreateHarness(CreateWeapon("weapon.test.angledjump"), jumpTestArchetype: PrototypeArchetypeLibrary.Striker);
             SettleUnits(harness);
             var unit = harness.State.GetUnit("player.test.01");
-            var startX = unit.Position.x;
+            var start = unit.Position;
+            unit.SetFacing(facing);
+            float highest = start.y;
 
             Assert.AreEqual(BattleJumpOutcome.Jumped, harness.Simulation.TryStartJump(direction));
+            harness.Simulation.Tick(1f / 120f);
             for (var i = 0; i < 2400 && harness.Simulation.HasActiveMotion; i++)
             {
                 harness.Simulation.Tick(1f / 120f);
+                highest = Mathf.Max(highest, unit.Position.y);
             }
 
             Assert.IsFalse(harness.Simulation.HasActiveMotion, "the jump settles back on the ground");
-            return unit.Position.x - startX;
+            return (unit.Position.x - start.x, highest - start.y);
         }
 
         /// <summary>
@@ -1228,7 +1362,7 @@ namespace Game.Tests.EditMode.Gameplay
             var weapon = System.Array.Find(PrototypeWeaponLibrary.CreateAll(),
                 item => item.WeaponId == "weapon.titanium-barrier");
             var harness = CreateHarness(weapon);
-            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"), 6.2f);
+            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"));
             var requestedCenter = new Vector2(0f, 3f);
             var direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
             CoverDeployedEvent deployed = default;
@@ -1242,8 +1376,8 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(harness.Simulation.IsAttackCommitted, Is.False, "placing the beam does not end the turn");
             Assert.That(harness.State.Turn.ActionSpent, Is.False);
             Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
-            Assert.That(deployed.Size, Is.EqualTo(harness.Simulation.TitaniumBarrierBaseSize * 0.5f));
-            Assert.That(harness.Simulation.TitaniumBarrierBaseSize.x, Is.EqualTo(2f * 2f * 6.2f * 96f / 1080f).Within(0.001f),
+            Assert.That(deployed.Size, Is.EqualTo(TitaniumBarrierRules.Size(0.5f)));
+            Assert.That(harness.Simulation.TitaniumBarrierBaseSize.x, Is.EqualTo(1.10f).Within(0.001f),
                 "the base size is twice the button icon");
             Assert.That(harness.Simulation.ActiveInventory.GetSelectedRemainingAmmo(), Is.EqualTo(1));
             harness.Terrain.Dispose();
@@ -1277,7 +1411,7 @@ namespace Game.Tests.EditMode.Gameplay
             if (unlocked) progress.evolutionChoices.Add(new SaveWeaponEvolutionChoiceData
                 { rank = 5, optionId = TitaniumBarrierRules.SizeFeatureId });
             var harness = CreateHarness(weapon, playerWeaponProgress: progress);
-            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"), 6.2f);
+            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"));
             CoverDeployedEvent deployed = default;
             harness.Simulation.CoverDeployed += value => deployed = value;
             Assert.That(harness.Simulation.TryFire(new AimState(new Vector2(0f, 3f), Vector2.right, 9f, true)).Outcome,
@@ -1297,7 +1431,7 @@ namespace Game.Tests.EditMode.Gameplay
         {
             var weapon = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), item => item.WeaponId == TitaniumBarrierRules.WeaponId);
             var harness = CreateHarness(weapon);
-            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"), 6.2f);
+            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"));
             var center = new Vector2(0f, 3f);
             var axis = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
             CoverDeployedEvent deployed = default;
@@ -1328,7 +1462,7 @@ namespace Game.Tests.EditMode.Gameplay
         {
             var weapon = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), item => item.WeaponId == TitaniumBarrierRules.WeaponId);
             var harness = CreateHarness(weapon);
-            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"), 6.2f);
+            harness.Simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"));
             foreach (var center in new[] { new Vector2(0f, -3f), new Vector2(30f, 3f), new Vector2(-3f, 0f) })
                 Assert.That(harness.Simulation.TryFire(new AimState(center, Vector2.right, 1f, true)).Outcome,
                     Is.EqualTo(BattleFireOutcome.Blocked));
@@ -1555,23 +1689,34 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(crater, Is.EqualTo(radius * 0.62f).Within(0.001f));
         }
 
-        [TestCase(0, 52)]
-        [TestCase(4, 525)]
-        public void CanonicalDisc_TwoRealRicochetsAddLinearDamage(int corePurchases, int expectedDamage)
+        [TestCase(0)]
+        [TestCase(2)]
+        public void Shuriken_ThreeIndependentThrowsEndAtFirstContact(int radiusPurchases)
         {
-            var disc = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), w => w.WeaponId == "weapon.titanium-disc");
-            var harness = CreateHarness(disc, playerWeaponProgress: PurchasedBaseStats(disc.WeaponId, corePurchases, 0));
-            harness.Terrain.StampSolidRect(new Vector2(0f, 2f), new Vector2(0.3f, 3f));
-            harness.Terrain.StampSolidRect(new Vector2(-6f, 2f), new Vector2(0.3f, 3f));
-            ProjectileImpact? impact = null;
-            harness.Simulation.ProjectileExploded += (_, value) => impact = value;
-            harness.Simulation.TryFire(new AimState(new Vector2(-3f, 2f), Vector2.right, 99f, true));
-            var projectile = harness.Simulation.Projectiles[0];
-            Assert.That(projectile.Velocity.magnitude, Is.EqualTo(PrototypeWeaponLibrary.SharedProjectileSpeed));
-            for (var i = 0; i < 600 && !impact.HasValue; i++) harness.Simulation.Tick(1f / 120f);
-            Assert.That(impact.HasValue, Is.True);
-            Assert.That(projectile.BounceCount, Is.EqualTo(2));
-            Assert.That(impact.Value.Damage, Is.EqualTo(expectedDamage));
+            var weapon = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), value => value.WeaponId == "weapon.titanium-disc");
+            var progress = PurchasedBaseStats(weapon.WeaponId, 0, radiusPurchases);
+            var harness = CreateHarness(weapon, playerWeaponProgress: progress);
+            harness.Terrain.StampSolidRect(new Vector2(-.5f, 2f), new Vector2(.3f, 3f));
+            var impacts = 0;
+            harness.Simulation.ProjectileExploded += (_, impact) =>
+            {
+                if (impact.ProjectileId == "projectile.weapon.titanium-disc") impacts++;
+            };
+            var aim = new AimState(new Vector2(-3f, 2f), Vector2.right, 99f, true);
+            for (var shot = 1; shot <= 3; shot++)
+            {
+                Assert.That(harness.Simulation.TryFire(aim).Outcome, Is.EqualTo(BattleFireOutcome.Fired));
+                var projectile = harness.Simulation.Projectiles.Single();
+                Assert.That(projectile.Definition.Radius,
+                    Is.EqualTo(weapon.ProjectileRadius * (1f + radiusPurchases * .10f)).Within(.001f));
+                for (var i = 0; i < 100 && harness.Simulation.HasProjectilesInFlight; i++)
+                    harness.Simulation.Tick(1f / 120f);
+                Assert.That(projectile.BounceCount, Is.Zero);
+                Assert.That(impacts, Is.EqualTo(shot));
+                Assert.That(harness.Simulation.CanContinueRepeatedShot, Is.EqualTo(shot < 3));
+                Assert.That(harness.Terrain.Grid.IsSolidWorld(new Vector2(-.5f, 2f)), Is.True);
+            }
+            Assert.That(harness.Simulation.TryFire(aim).Outcome, Is.EqualTo(BattleFireOutcome.Blocked));
         }
 
         private static SaveWeaponProgressData PurchasedBaseStats(string id, int core, int radius)
@@ -1718,9 +1863,11 @@ namespace Game.Tests.EditMode.Gameplay
             var harness = CreateHarness(blaster);
             var aim = new AimState(new Vector2(-3f, 4f), Vector2.up, 14f, true);
 
+            Assert.That(harness.Simulation.GetVisibleBlasterCharges(blaster, BattleTeamId.Player), Is.EqualTo(3));
             for (var shot = 1; shot <= 3; shot++)
             {
                 Assert.AreEqual(BattleFireOutcome.Fired, harness.Simulation.TryFire(aim).Outcome);
+                Assert.That(harness.Simulation.GetVisibleBlasterCharges(blaster, BattleTeamId.Player), Is.EqualTo(3 - shot));
                 Assert.AreEqual(shot < 3, harness.Simulation.CanContinueBlasterBurst);
                 // The third shot ends the burst: its impact starts the retreat
                 // window, so give it three extra seconds to hand the turn over.
@@ -2175,12 +2322,18 @@ namespace Game.Tests.EditMode.Gameplay
                 "arrival blasts a pocket so the body fits");
         }
 
-        private static Harness CreateCryoHarness(Vector2? ally = null, int damage = 40)
+        private static Harness CreateCryoHarness(Vector2? ally = null, int damage = 40, float radius = 2.5f)
         {
-            // Like the grenade it flies past droids and goes off on its fuse: 0.45 s at 12 u/s from x -2.4 is the opponent.
-            var cryo = CreateWeapon("weapon.cryo-grenade", WeaponRole.ArcingExplosive, damage: damage, impactRadius: 2.5f,
-                gravityScale: 0f, timeoutSeconds: 0.45f);
+            var cryo = CreateWeapon("weapon.cryo-grenade", damage: damage, impactRadius: radius);
             return CreateHarness(cryo, secondPlayerPosition: ally);
+        }
+
+        private static void DropCryoGrenadeAtOpponent(Harness harness)
+        {
+            // A vertical drop keeps both hits at the same distance, including the three-second ground fuse.
+            var aim = new AimState(new Vector2(3f, 1.2f), Vector2.down, 6f, true);
+            Assert.That(harness.Simulation.TryFire(aim).Outcome, Is.EqualTo(BattleFireOutcome.Fired));
+            TickMany(harness.Simulation, 1200, 1f / 120f);
         }
 
         private static void ThrowAtOpponent(Harness harness)
@@ -2197,7 +2350,7 @@ namespace Game.Tests.EditMode.Gameplay
             var enemy = harness.State.GetUnit("opponent.test.01");
             var friend = harness.State.GetUnit("player.test.02");
             var enemyStart = enemy.Health;
-            ThrowAtOpponent(harness);
+            DropCryoGrenadeAtOpponent(harness);
             var direct = enemyStart - enemy.Health;
             Assert.That(direct, Is.GreaterThan(0));
             Assert.That(harness.Simulation.IsUnitChilled(enemy.UnitId), Is.True);
@@ -2222,7 +2375,7 @@ namespace Game.Tests.EditMode.Gameplay
             var harness = CreateCryoHarness(damage: 20);
             var enemy = harness.State.GetUnit("opponent.test.01");
             var start = enemy.Health;
-            ThrowAtOpponent(harness);
+            DropCryoGrenadeAtOpponent(harness);
             var first = start - enemy.Health;
             harness.Simulation.AdvanceTurnDueToNoUsableWeapon();   // victim turn ends: tick one, one turn of cold left
             var beforeSecond = enemy.Health;
@@ -2230,7 +2383,7 @@ namespace Game.Tests.EditMode.Gameplay
             enemy.MoveTo(new Vector2(3f, 0f));
             harness.Motors[enemy.UnitId].Teleport(enemy.Position);
             Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
-            ThrowAtOpponent(harness);
+            DropCryoGrenadeAtOpponent(harness);
             var second = beforeSecond - enemy.Health;
             Assert.That(second, Is.EqualTo(Mathf.CeilToInt(first * 1.25f)).Within(1), "+25% to the direct damage only");
 
@@ -2258,8 +2411,11 @@ namespace Game.Tests.EditMode.Gameplay
             TickMany(harness.Simulation, 240, 1f / 120f);
             Assert.That(blasts, Is.Zero, "touching the ground does not set it off");
             Assert.That(harness.Simulation.ProjectilesInFlight, Is.EqualTo(1), "it is still there, rolling or resting");
-            TickMany(harness.Simulation, 240, 1f / 120f);
-            Assert.That(blasts, Is.EqualTo(1), "the fuse sets it off");
+            var round = harness.Simulation.Projectiles.Single();
+            Assert.That(round.BounceCount, Is.GreaterThan(0), "the grenade reached terrain during the first two seconds");
+            var timeLeft = round.IsRestingFuse ? round.RestingFuseRemaining : round.RemainingLifetime;
+            TickMany(harness.Simulation, Mathf.CeilToInt(timeLeft * 120f) + 2, 1f / 120f);
+            Assert.That(blasts, Is.EqualTo(1), "the running ground fuse sets it off");
         }
 
         [Test]
@@ -2392,7 +2548,7 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void IncendiaryGrenade_GroundFlamesArePresentationOnlyAndNeverIgniteLateComers()
+        public void IncendiaryGrenade_GroundFlamesNeverDamageOrIgniteLateComers()
         {
             var harness = CreateFireHarness(secondOpponent: new Vector2(9f, 0f));
             var puddles = 0;
@@ -2400,7 +2556,7 @@ namespace Game.Tests.EditMode.Gameplay
             var lateComer = harness.State.GetUnit("opponent.test.02");
             var start = lateComer.Health;
             ThrowAtOpponent(harness);
-            Assert.That(puddles, Is.EqualTo(8), "the flames are still shown");
+            Assert.That(puddles, Is.GreaterThan(0), "the late arrival is tested while flames exist");
             // Walk a droid into the burning ground after the blast.
             var enemy = harness.State.GetUnit("opponent.test.01");
             lateComer.MoveTo(enemy.Position);
@@ -3605,6 +3761,16 @@ namespace Game.Tests.EditMode.Gameplay
             var blastAt = -1f;
             var blastX = 0f;
             var elapsed = 0f;
+            var hops = new List<float>();
+            float? floor = null;
+            bool airborne = false;
+            harness.Simulation.GroundObjectRepositioned += e =>
+            {
+                floor ??= e.Point.y;
+                var raised = e.Point.y - floor.Value > .2f;
+                if (raised && !airborne) hops.Add(elapsed);
+                airborne = raised;
+            };
             harness.Simulation.ProjectileExploded += (_, impact) => { blastAt = elapsed; blastX = impact.Point.x; };
             Assert.That(harness.Simulation.TryFire(NoAim).Outcome, Is.EqualTo(BattleFireOutcome.Fired));
             for (var i = 0; i < 840; i++)
@@ -3615,6 +3781,9 @@ namespace Game.Tests.EditMode.Gameplay
 
             Assert.That(blastAt, Is.GreaterThan(0f).And.LessThanOrEqualTo(5.3f),
                 "it blasts at the end of the search or where it can go no further");
+            Assert.That(hops.Count, Is.EqualTo(2), "two distinct airborne arcs on a flat route");
+            Assert.That(hops[0], Is.InRange(1.5f, 2f));
+            Assert.That(hops[1] - hops[0], Is.InRange(1.5f, 2f));
             Assert.That((blastX - (-3f + 0.46f)) / blastAt, Is.EqualTo(2.8f).Within(0.35f), "crawls at about 2.8 u/s");
             Assert.That(enemy.Health, Is.EqualTo(enemy.MaxHealth));
             Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player), "the retreat window follows the blast");
@@ -4614,6 +4783,107 @@ namespace Game.Tests.EditMode.Gameplay
             harness.Motors[unitId].Teleport(point);
         }
 
+
+        [Test]
+        public void HunterCage_RetainsAllFourGeneratorsWhileDroidRemainsInside()
+        {
+            var weapon = PrototypeWeaponLibrary.CreateAll().Single(w => w.WeaponId == "weapon.laser-fence");
+            var harness = CreateHarness(weapon);
+            var sim = harness.Simulation;
+            var deployed = new List<LaserFenceNodeDeployedEvent>();
+            var removed = new List<int>();
+            sim.LaserFenceNodeDeployed += deployed.Add;
+            sim.LaserFenceNodeRemoved += removed.Add;
+            sim.EnableHunterCage("opponent.test.01");
+            Assert.That(deployed, Has.Count.EqualTo(4));
+
+            var player = harness.State.GetUnit("player.test.01");
+            PlaceDroidAt(harness, player.UnitId, player.Position + Vector2.right * 0.25f);
+            sim.EndActiveTurn();
+            sim.EndActiveTurn();
+            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
+            Assert.That(deployed, Has.Count.EqualTo(4), "An intact cage keeps its original four generators.");
+            Assert.That(removed, Is.Empty);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HunterCage_ContactDetonatesOneTimeAndRebuildsOnNextPlayerTurn(bool contactGenerator)
+        {
+            var weapon = PrototypeWeaponLibrary.CreateAll().Single(w => w.WeaponId == "weapon.laser-fence");
+            var harness = CreateHarness(weapon);
+            var sim = harness.Simulation;
+            var deployed = new List<LaserFenceNodeDeployedEvent>();
+            var removed = new List<int>();
+            var blasts = new List<ProjectileImpact>();
+            var reasons = new List<TurnAdvanceReason>();
+            sim.LaserFenceNodeDeployed += deployed.Add;
+            sim.LaserFenceNodeRemoved += removed.Add;
+            sim.ProjectileExploded += (_, impact) => blasts.Add(impact);
+            sim.TurnAdvanced += (_, reason) => reasons.Add(reason);
+            var player = harness.State.GetUnit("player.test.01");
+            PlaceDroidAt(harness, player.UnitId, new Vector2(-3f, -0.5f));
+            sim.EnableHunterCage("opponent.test.01");
+            Assert.That(deployed, Has.Count.EqualTo(4));
+            var originalIds = deployed.Select(node => node.NodeId).ToArray();
+            var lowerRight = deployed.Single(node => node.CageCorner == 1);
+            if (contactGenerator)
+            {
+                PlaceDroidAt(harness, player.UnitId, lowerRight.Point);
+            }
+            else
+            {
+                Assert.That(sim.Walk(1, 0f), Is.EqualTo(BattleWalkOutcome.Moved));
+            }
+
+            for (var tick = 0; tick < 240 && blasts.Count == 0; tick++)
+                sim.Tick(1f / 120f);
+            Assert.That(blasts, Has.Count.EqualTo(1), "Contact detonates the cage.");
+            Assert.That(player.MaxHealth - player.Health, Is.EqualTo(weapon.Damage));
+            Assert.That(removed, Is.EquivalentTo(originalIds));
+            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Opponent));
+            Assert.That(reasons, Is.EqualTo(new[] { TurnAdvanceReason.LaserFenceTriggered }));
+            Assert.That(deployed, Has.Count.EqualTo(4), "No replacement during the Hunter turn.");
+
+            PlaceDroidAt(harness, player.UnitId, new Vector2(-4.25f, -0.5f));
+            sim.EndActiveTurn();
+            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
+            var replacement = deployed.Skip(4).ToArray();
+            Assert.That(replacement, Has.Length.EqualTo(4));
+            Assert.That(replacement.Select(node => node.NodeId).Intersect(originalIds), Is.Empty);
+            Assert.That(replacement.Average(node => node.Point.x), Is.EqualTo(player.Position.x).Within(0.001f));
+            Assert.That(replacement.Average(node => node.Point.y), Is.EqualTo(player.Position.y).Within(0.001f));
+        }
+
+        [Test]
+        public void HunterCage_ReplacesEveryRemainingCornerAfterProjectileBreach()
+        {
+            var fence = PrototypeWeaponLibrary.CreateAll().Single(w => w.WeaponId == "weapon.laser-fence");
+            var harness = CreateHarness(PrototypeWeaponLibrary.CreateHunterEncounterBlaster(), fence);
+            var sim = harness.Simulation;
+            var deployed = new List<LaserFenceNodeDeployedEvent>();
+            var removed = new List<int>();
+            sim.LaserFenceNodeDeployed += deployed.Add;
+            sim.LaserFenceNodeRemoved += removed.Add;
+            sim.EnableHunterCage("opponent.test.01");
+            Assert.That(deployed, Has.Count.EqualTo(4));
+
+            var player = harness.State.GetUnit("player.test.01");
+            var corner = deployed.Single(node => node.CageCorner == 3);
+            var aim = new AimState(player.Position, corner.Point - player.Position, 14f, true);
+            Assert.That(sim.TryFire(aim).Outcome, Is.EqualTo(BattleFireOutcome.Fired));
+            TickMany(sim, 36, 1f / 120f);
+            Assert.That(removed, Is.EqualTo(new[] { corner.NodeId }));
+            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
+
+            sim.EndActiveTurn();
+            sim.EndActiveTurn();
+            var originalIds = deployed.Take(4).Select(node => node.NodeId).ToArray();
+            Assert.That(removed, Is.EquivalentTo(originalIds));
+            Assert.That(deployed.Skip(4).ToArray(), Has.Length.EqualTo(4));
+            Assert.That(deployed.Skip(4).Select(node => node.NodeId).Intersect(originalIds), Is.Empty);
+        }
+
         [Test]
         public void LaserFence_LinkRangeIsThreeTimesTheOldOneAndTheResolverCutsAtIt()
         {
@@ -4634,6 +4904,8 @@ namespace Game.Tests.EditMode.Gameplay
             var weapon = PrototypeWeaponLibrary.CreateAll().Single(w => w.WeaponId == "weapon.laser-fence");
             var midpoint = (nodes[0].Point + nodes[1].Point) * 0.5f;
             var spent = 0;
+            var flashes = 0;
+            harness.Simulation.ProjectileExploded += (_, _) => flashes++;
             harness.Simulation.LaserFenceLinkSpent += (_, _) => spent++;
 
             // The owner's own droid in the beam is not hurt (also not an ally).
@@ -4647,11 +4919,16 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(spent, Is.Zero);
 
             var enemy = harness.State.GetUnit("opponent.test.01");
-            PlaceDroidAt(harness, enemy.UnitId, midpoint);
+            Assert.That(harness.Terrain.Grid.TryFindSurfaceBelow(midpoint.x, midpoint.y + 1f, 2f, out var floor), Is.True);
+            PlaceDroidAt(harness, enemy.UnitId, new Vector2(midpoint.x, floor + harness.Motors[enemy.UnitId].Profile.HalfHeight));
             harness.Simulation.EndActiveTurn();                                      // the enemy's turn: it is the active one
             TickMany(harness.Simulation, 4, 1f / 120f);
             Assert.That(enemy.MaxHealth - enemy.Health, Is.EqualTo(weapon.Damage), "the base damage");
             Assert.That(spent, Is.EqualTo(1), "the beam is spent by one crossing");
+            Assert.That(flashes, Is.EqualTo(1));
+            var recoil = harness.Motors[enemy.UnitId].Velocity;
+            Assert.That(recoil.y, Is.InRange(0.1f, 2.1f));
+            Assert.That(Mathf.Abs(recoil.x), Is.InRange(0.01f, 1.16f));
             Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player), "the struck active droid loses its turn");
         }
 
@@ -5010,6 +5287,8 @@ namespace Game.Tests.EditMode.Gameplay
             harness.Simulation.AdvanceTurnDueToNoUsableWeapon();               // the enemy's turn ends: one tick, one turn of fire left
             Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
             Assert.That(harness.Simulation.IsUnitLavaBurning(enemy.UnitId), Is.True);
+            // Compare the same exposure twice, on identical ground. This test isolates the bonus.
+            harness.Terrain.StampSolidRect(new Vector2(0f, -3f), new Vector2(20f, 4f));
             enemy.MoveTo(spot);
             harness.Motors[enemy.UnitId].Teleport(spot);
             var beforeSecond = enemy.Health;
@@ -5628,43 +5907,28 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(target.Health, Is.EqualTo(targetHealth));
         }
 
-        [Test]
-        public void Grenade_FuseCountsFromThrow_AndExplodesWhileResting()
+        [TestCase("weapon.granata")]
+        [TestCase("weapon.cryo-grenade")]
+        public void RollingGrenade_WaitsThreeSecondsFromFirstTerrainContact(string weaponId)
         {
-            var grenade = CreateWeapon(
-                "weapon.granata",
-                gravityScale: 1.1f,
-                timeoutSeconds: 3f);
+            const float step = 1f / 120f;
+            var grenade = CreateWeapon(weaponId, gravityScale: 1.1f, timeoutSeconds: .25f);
             var harness = CreateHarness(grenade);
-            var exploded = false;
-            harness.Simulation.ProjectileExploded += (id, impact) => exploded = true;
-
-            Assert.AreEqual(
-                BattleFireOutcome.Fired,
-                harness.Simulation.TryFire(new AimState(new Vector2(-3f, 0f), Vector2.down, 6f, true)).Outcome);
-            for (var i = 0;
-                 i < 600
-                 && harness.Simulation.Projectiles.Count > 0
-                 && !harness.Simulation.Projectiles[0].IsRestingFuse;
-                 i++)
+            float contact = -1f, blast = -1f, elapsed = 0f;
+            harness.Simulation.ProjectileExploded += (_, _) => blast = elapsed;
+            Assert.That(harness.Simulation.TryFire(new AimState(new Vector2(-3f, 2f), Vector2.up, 4f, true)).Outcome,
+                Is.EqualTo(BattleFireOutcome.Fired));
+            var round = harness.Simulation.Projectiles.Single();
+            for (var tick = 1; tick < 1000 && blast < 0f; tick++)
             {
-                harness.Simulation.Tick(1f / 120f);
+                elapsed = tick * step;
+                harness.Simulation.Tick(step);
+                if (contact < 0f && (round.BounceCount > 0 || round.IsRestingFuse)) contact = elapsed;
             }
-
-            Assert.AreEqual(1, harness.Simulation.Projectiles.Count);
-            var projectile = harness.Simulation.Projectiles[0];
-            Assert.IsTrue(projectile.IsRestingFuse);
-            Assert.IsFalse(exploded);
-            Assert.LessOrEqual(
-                projectile.RestingFuseRemaining,
-                3f,
-                "the ground fuse continues the from-throw timer instead of restarting");
-
-            TickMany(harness.Simulation, 100, 1f / 120f);
-            Assert.IsFalse(exploded, "the resting grenade waits out the remainder of its fuse");
-            TickMany(harness.Simulation, 300, 1f / 120f);
-            Assert.IsTrue(exploded, "the grenade explodes once the from-throw fuse expires");
-            TickMany(harness.Simulation, 400, 1f / 120f);
+            Assert.That(contact, Is.GreaterThan(.25f), "survives its initial flight");
+            Assert.That(blast - contact, Is.EqualTo(3f).Within(2 * step));
+            Assert.That(round.IsRestingFuse, Is.True);
+            TickMany(harness.Simulation, 400, step);
             Assert.AreEqual(BattleTeamId.Opponent, harness.State.Turn.ActiveTeam);
         }
 
@@ -5775,7 +6039,7 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void IncendiaryGrenade_ImpactSpawnsFourLocalFirePuddles()
+        public void IncendiaryGrenade_ScattersDropsToBothSidesInShortArcs()
         {
             var grenade = CreateWeapon(
                 "weapon.incendiary-grenade",
@@ -5791,16 +6055,19 @@ namespace Game.Tests.EditMode.Gameplay
                 harness.Simulation.TryFire(new AimState(new Vector2(-3f, 0f), Vector2.down, 6f, true)).Outcome);
             TickMany(harness.Simulation, 600, 1f / 120f);
 
-            Assert.AreEqual(8, blobs.Count);
-            Assert.That(blobs, Has.All.Matches<FireBlobEvent>(blob =>
-                Vector2.Distance(blob.Origin, blob.ImpactPoint) <= 1.6f), "they land near the blast: "
-                + string.Join("; ", blobs.ConvertAll(blob => $"{blob.Origin}->{blob.ImpactPoint} in {blob.TravelSeconds:F2}s")));
-            Assert.That(blobs, Has.All.Matches<FireBlobEvent>(blob =>
-                blob.TravelSeconds > 0f && blob.TravelSeconds < 0.2f), "they fall at once and fast, no pause in the air");
-            Assert.That(blobs, Has.All.Matches<FireBlobEvent>(blob => blob.InitialVelocity.y <= 0f),
-                "no drop rises out of the crater first");
-            Assert.That(blobs, Has.All.Matches<FireBlobEvent>(blob => blob.ImpactPoint.y <= blob.Origin.y + 0.05f),
-                "every drop ends on the ground, none hangs above the crater");
+            Assert.AreEqual(18, blobs.Count);
+            var offsets = blobs.Select(blob => blob.ImpactPoint.x - blob.Origin.x).OrderBy(x => x).ToArray();
+            Assert.That(offsets.First(), Is.LessThan(-0.9f));
+            Assert.That(offsets.Last(), Is.GreaterThan(0.9f));
+            // Radial scattering leaves a central cluster and separate outer fires on both sides.
+            Assert.That(offsets.Count(x => Mathf.Abs(x) < 0.50f), Is.GreaterThanOrEqualTo(4));
+            Assert.That(offsets.Count(x => x > 0.90f), Is.GreaterThanOrEqualTo(2));
+            Assert.That(offsets.Count(x => x < -0.90f), Is.GreaterThanOrEqualTo(2));
+            for (var i = 0; i < offsets.Length / 2; i++)
+                Assert.That(offsets[i] + offsets[offsets.Length - 1 - i], Is.EqualTo(0f).Within(0.08f));
+            Assert.That(blobs.Any(blob => blob.InitialVelocity.y > 0f), Is.True);
+            Assert.That(blobs.Any(blob => blob.InitialVelocity.y < 0f), Is.True);
+            Assert.That(blobs.Max(blob => blob.TravelSeconds), Is.LessThan(1.2f));
         }
 
         [Test]

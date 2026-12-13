@@ -1,0 +1,452 @@
+{
+  "entries": [
+    {
+      "name": "blaster_caset",
+      "x": 0.0,
+      "y": 0.12312,
+      "width": 1.0,
+      "height": 0.754699
+    },
+    {
+      "name": "bomber",
+      "x": 0.00638,
+      "y": 0.252791,
+      "width": 0.992026,
+      "height": 0.563796
+    },
+    {
+      "name": "boost",
+      "x": 0.07722,
+      "y": 0.075783,
+      "width": 0.886486,
+      "height": 0.85173
+    },
+    {
+      "name": "bur",
+      "x": 0.010833,
+      "y": 0.0,
+      "width": 0.977657,
+      "height": 1.0
+    },
+    {
+      "name": "bur_rocket",
+      "x": 0.238444,
+      "y": 0.222097,
+      "width": 0.526494,
+      "height": 0.579481
+    },
+    {
+      "name": "C4",
+      "x": 0.198565,
+      "y": 0.276715,
+      "width": 0.62201,
+      "height": 0.515949
+    },
+    {
+      "name": "cryo_grenade",
+      "x": 0.147528,
+      "y": 0.004785,
+      "width": 0.741627,
+      "height": 0.966507
+    },
+    {
+      "name": "electric_harpoon",
+      "x": 0.076823,
+      "y": 0.078125,
+      "width": 0.669271,
+      "height": 0.712891
+    },
+    {
+      "name": "electric_harpoon_5A",
+      "x": 0.020335,
+      "y": 0.0,
+      "width": 0.970096,
+      "height": 0.932979
+    },
+    {
+      "name": "electric_harpoon_5A_shot",
+      "x": 0.020335,
+      "y": 0.0,
+      "width": 0.964115,
+      "height": 0.932979
+    },
+    {
+      "name": "emp",
+      "x": 0.088016,
+      "y": 0.0,
+      "width": 0.823968,
+      "height": 1.0
+    },
+    {
+      "name": "emp_5_10_B",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 0.915055,
+      "height": 0.924494
+    },
+    {
+      "name": "fire_gun",
+      "x": 0.0,
+      "y": 0.085635,
+      "width": 1.0,
+      "height": 0.82965
+    },
+    {
+      "name": "fire_gun_5_10_A",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 0.985497,
+      "height": 0.86372
+    },
+    {
+      "name": "force_field",
+      "x": 0.144055,
+      "y": 0.085905,
+      "width": 0.717226,
+      "height": 0.82402
+    },
+    {
+      "name": "freeze",
+      "x": 0.049442,
+      "y": 0.26874,
+      "width": 0.896332,
+      "height": 0.551037
+    },
+    {
+      "name": "freeze_5_10_B",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 0.923486
+    },
+    {
+      "name": "granata",
+      "x": 0.092504,
+      "y": 0.114035,
+      "width": 0.804625,
+      "height": 0.786284
+    },
+    {
+      "name": "granata_5_10_B",
+      "x": 0.082935,
+      "y": 0.126794,
+      "width": 0.796651,
+      "height": 0.798246
+    },
+    {
+      "name": "grounder",
+      "x": 0.096799,
+      "y": 0.015847,
+      "width": 0.804878,
+      "height": 0.967473
+    },
+    {
+      "name": "guardian_drone",
+      "x": 0.005582,
+      "y": 0.132376,
+      "width": 0.994418,
+      "height": 0.753589
+    },
+    {
+      "name": "guardian_drone_5A",
+      "x": 0.00319,
+      "y": 0.07815,
+      "width": 0.99681,
+      "height": 0.834928
+    },
+    {
+      "name": "heal",
+      "x": 0.125199,
+      "y": 0.127592,
+      "width": 0.748804,
+      "height": 0.715311
+    },
+    {
+      "name": "heal_5_10_A",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 0.888357
+    },
+    {
+      "name": "heal_5_10_B",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 0.899522
+    },
+    {
+      "name": "hopping_grenade",
+      "x": 0.12201,
+      "y": 0.165072,
+      "width": 0.752791,
+      "height": 0.666667
+    },
+    {
+      "name": "impulse",
+      "x": 0.238281,
+      "y": 0.366211,
+      "width": 0.533854,
+      "height": 0.521484
+    },
+    {
+      "name": "impulse_5",
+      "x": 0.069661,
+      "y": 0.306641,
+      "width": 0.876302,
+      "height": 0.588867
+    },
+    {
+      "name": "impulse_5_10_B",
+      "x": 0.078125,
+      "y": 0.331055,
+      "width": 0.856771,
+      "height": 0.561523
+    },
+    {
+      "name": "incendiary_grenade",
+      "x": 0.179209,
+      "y": 0.038525,
+      "width": 0.703646,
+      "height": 0.92623
+    },
+    {
+      "name": "ion_shotgun",
+      "x": 0.157692,
+      "y": 0.005495,
+      "width": 0.684615,
+      "height": 0.989011
+    },
+    {
+      "name": "laser_fence",
+      "x": 0.103817,
+      "y": 0.080833,
+      "width": 0.806107,
+      "height": 0.839167
+    },
+    {
+      "name": "mine_off",
+      "x": 0.181267,
+      "y": 0.218868,
+      "width": 0.636119,
+      "height": 0.579245
+    },
+    {
+      "name": "mine_off_5_10_A",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 0.890193,
+      "height": 0.87477
+    },
+    {
+      "name": "missle",
+      "x": 0.34097,
+      "y": 0.316981,
+      "width": 0.412399,
+      "height": 0.365094
+    },
+    {
+      "name": "missle_5_10_A",
+      "x": 0.373619,
+      "y": 0.0,
+      "width": 0.251381,
+      "height": 1.0
+    },
+    {
+      "name": "mortira",
+      "x": 0.072297,
+      "y": 0.221072,
+      "width": 0.846622,
+      "height": 0.612418
+    },
+    {
+      "name": "mortira_5_10_A",
+      "x": 0.059392,
+      "y": 0.263352,
+      "width": 0.895718,
+      "height": 0.537753
+    },
+    {
+      "name": "mortira_5_10_B",
+      "x": 0.055249,
+      "y": 0.23849,
+      "width": 0.911602,
+      "height": 0.570902
+    },
+    {
+      "name": "nuclear_charge",
+      "x": 0.046252,
+      "y": 0.063796,
+      "width": 0.953748,
+      "height": 0.902711
+    },
+    {
+      "name": "plasma_sword",
+      "x": 0.110845,
+      "y": 0.028708,
+      "width": 0.879585,
+      "height": 0.966507
+    },
+    {
+      "name": "rail_rifle",
+      "x": 0.001902,
+      "y": 0.028075,
+      "width": 0.997147,
+      "height": 0.94385
+    },
+    {
+      "name": "rail_rifle_5A",
+      "x": 0.0,
+      "y": 0.157835,
+      "width": 1.0,
+      "height": 0.688839
+    },
+    {
+      "name": "repair_jammer",
+      "x": 0.092504,
+      "y": 0.118022,
+      "width": 0.799043,
+      "height": 0.80303
+    },
+    {
+      "name": "rope",
+      "x": 0.029026,
+      "y": 0.224471,
+      "width": 0.941949,
+      "height": 0.553818
+    },
+    {
+      "name": "self_destruct",
+      "x": 0.143541,
+      "y": 0.267943,
+      "width": 0.767943,
+      "height": 0.453748
+    },
+    {
+      "name": "sky_hook",
+      "x": 0.273438,
+      "y": 0.116536,
+      "width": 0.452148,
+      "height": 0.798828
+    },
+    {
+      "name": "spider_mine",
+      "x": 0.161458,
+      "y": 0.016602,
+      "width": 0.682943,
+      "height": 0.932617
+    },
+    {
+      "name": "spider_mine_5A",
+      "x": 0.0,
+      "y": 0.011719,
+      "width": 0.939453,
+      "height": 0.958008
+    },
+    {
+      "name": "spider_mine_5A_frame_00",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 1.0
+    },
+    {
+      "name": "spider_mine_5A_frame_01",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 1.0
+    },
+    {
+      "name": "spider_mine_5A_frame_02",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 1.0
+    },
+    {
+      "name": "spider_mine_5A_frame_03",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 1.0
+    },
+    {
+      "name": "sticky_grenade",
+      "x": 0.181818,
+      "y": 0.105263,
+      "width": 0.660287,
+      "height": 0.783892
+    },
+    {
+      "name": "sticky_grenade_5A",
+      "x": 0.057416,
+      "y": 0.088517,
+      "width": 0.889952,
+      "height": 0.851675
+    },
+    {
+      "name": "teleport",
+      "x": 0.089314,
+      "y": 0.100478,
+      "width": 0.818182,
+      "height": 0.80303
+    },
+    {
+      "name": "teleport_5_10_A",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 0.917863,
+      "height": 0.926635
+    },
+    {
+      "name": "titanium_barrier",
+      "x": 0.288114,
+      "y": 0.027586,
+      "width": 0.423773,
+      "height": 0.944828
+    },
+    {
+      "name": "titanium_shuriken",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1.0,
+      "height": 1.0
+    },
+    {
+      "name": "toxic",
+      "x": 0.0,
+      "y": 0.036689,
+      "width": 1.0,
+      "height": 0.926623
+    },
+    {
+      "name": "toxic_5_10_A",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 0.946133,
+      "height": 0.944771
+    },
+    {
+      "name": "turn_transfer",
+      "x": 0.118022,
+      "y": 0.068581,
+      "width": 0.775917,
+      "height": 0.866826
+    },
+    {
+      "name": "ufo_carrier",
+      "x": 0.129984,
+      "y": 0.091707,
+      "width": 0.751196,
+      "height": 0.754386
+    },
+    {
+      "name": "virus",
+      "x": 0.033493,
+      "y": 0.090909,
+      "width": 0.938596,
+      "height": 0.848485
+    }
+  ]
+}

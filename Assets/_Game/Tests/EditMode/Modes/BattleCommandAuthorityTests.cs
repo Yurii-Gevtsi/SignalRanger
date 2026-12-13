@@ -13,6 +13,8 @@ namespace Game.Tests.EditMode.Modes
 
             public void SelectWeapon(int weaponIndex) => Applied.Add($"weapon:{weaponIndex}");
             public void SetWalkIntent(int direction) => Applied.Add($"walk:{direction}");
+            public void Face(int direction) => Applied.Add($"face:{direction}");
+            public void DragonFlight(int vertical) => Applied.Add($"flight:{vertical}");
             public void Jump(int direction) => Applied.Add($"jump:{direction}");
             public void Fire(Vector2 origin, Vector2 direction, float power) => Applied.Add($"fire:{power}");
             public void SetProjectileInput(Vector2 direction) => Applied.Add("projectile");
@@ -133,11 +135,12 @@ namespace Game.Tests.EditMode.Modes
             dispatcher.TryApply(BattleCommand.Jump(1, 3, "unit.a", 1), "player.one", out _);
             dispatcher.TryApply(BattleCommand.Fire(1, 4, "unit.a", Vector2.zero, Vector2.right, 15f), "player.one", out _);
             dispatcher.TryApply(BattleCommand.ProjectileInput(1, 5, "unit.a", Vector2.up), "player.one", out _);
-            dispatcher.TryApply(BattleCommand.EndTurn(1, 6, "unit.a"), "player.one", out _);
+            dispatcher.TryApply(new BattleCommand(1, 6, "unit.a", BattleCommandKind.Face, -1), "player.one", out _);
+            dispatcher.TryApply(BattleCommand.EndTurn(1, 7, "unit.a"), "player.one", out _);
 
             Assert.That(target.Applied, Is.EqualTo(new[]
             {
-                "weapon:2", "walk:-1", "jump:1", "fire:15", "projectile", "end"
+                "weapon:2", "walk:-1", "jump:1", "fire:15", "projectile", "face:-1", "end"
             }));
         }
 

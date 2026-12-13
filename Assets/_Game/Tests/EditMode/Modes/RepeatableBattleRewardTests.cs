@@ -11,6 +11,42 @@ namespace Game.Tests.EditMode.Modes
 {
     public sealed class RepeatableBattleRewardTests
     {
+        [TestCase(RaidDifficulty.Easy, 0, 100, 40, 8)]
+        [TestCase(RaidDifficulty.Normal, 0, 150, 60, 12)]
+        [TestCase(RaidDifficulty.Hard, 9, 220, 90, 18)]
+        [TestCase(RaidDifficulty.Hard, 10, 55, 23, 5)]
+        public void RaidPreviewShowsBaseVictoryRewardWithoutGrantingIt(
+            RaidDifficulty difficulty, int finished, int credits, int experience, int chips)
+        {
+            var save = CreateSave(finished);
+            var service = CreateService(save, out var economy);
+            var preview = service.PreviewRaidVictory(difficulty, finished);
+
+            Assert.That(preview.Credits, Is.EqualTo(credits));
+            Assert.That(preview.CommanderExperience, Is.EqualTo(experience));
+            Assert.That(preview.Blueprints, Is.EqualTo(chips));
+            Assert.That(economy.SoftCurrency, Is.Zero);
+            Assert.That(save.profile.commanderExperience, Is.Zero);
+            Assert.That(save.activity.daily.arenaBattlesPlayed, Is.EqualTo(finished));
+        }
+
+        [Test]
+        public void RaidPreviewShowsZeroChipsWhenNoWeaponIsEligible()
+        {
+            var save = CreateSave(0);
+            var service = CreateService(save, out _);
+            foreach (var weapon in save.inventory.weaponProgress)
+            {
+                weapon.rank = 10;
+            }
+
+            var preview = service.PreviewRaidVictory(RaidDifficulty.Hard, 0);
+
+            Assert.That(preview.Blueprints, Is.Zero);
+            Assert.That(preview.Credits, Is.EqualTo(220));
+            Assert.That(preview.CommanderExperience, Is.EqualTo(90));
+        }
+
         [Test]
         public void TheDailyBudgetPaysInFullAndThenAtTheReducedRate()
         {

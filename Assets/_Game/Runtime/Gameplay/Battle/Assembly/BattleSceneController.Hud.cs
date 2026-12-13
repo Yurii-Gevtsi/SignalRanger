@@ -50,12 +50,13 @@ namespace Game.Gameplay.Battle.Assembly
             _hud.MoveLeftStopped += () => StopUiHorizontalInput(-1);
             _hud.MoveRightStarted += () => SetUiHorizontalInput(1);
             _hud.MoveRightStopped += () => StopUiHorizontalInput(1);
+            _hud.JumpReleased += ReleaseSpeciesJump;
             _hud.JumpLeftRequested += () => TryStartJump(-1);
             _hud.JumpRightRequested += () => TryStartJump(1);
-            _hud.RopeUpStarted += () => _ropeVerticalInput = -1;
-            _hud.RopeUpStopped += () => _ropeVerticalInput = 0;
-            _hud.RopeDownStarted += () => _ropeVerticalInput = 1;
-            _hud.RopeDownStopped += () => _ropeVerticalInput = 0;
+            _hud.RopeUpStarted += () => SetFlightVertical(1);
+            _hud.RopeUpStopped += () => SetFlightVertical(0);
+            _hud.RopeDownStarted += () => SetFlightVertical(-1);
+            _hud.RopeDownStopped += () => SetFlightVertical(0);
             _hud.RestartRequested += RestartScene;
             _hud.ContinueRequested += ContinueFromResult;
             _hud.MenuRequested += ExitToMenu;
@@ -85,31 +86,28 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
+            if (_battleState?.Turn.ActiveTeam == BattleTeamId.Player)
+            {
+                ClearWalkInput();
+            }
+
             _battleSettingsOpen = true;
-            _timeScaleBeforeSettings = Time.timeScale;
-            Time.timeScale = 0f;
             BattleSettingsBridge.Open(
-                RestoreBattleTimeScale,
-                () =>
+                CloseBattleSettings,
+                _duel != null ? null : () =>
                 {
-                    RestoreBattleTimeScale();
+                    CloseBattleSettings();
                     RestartScene();
                 },
                 () =>
                 {
-                    RestoreBattleTimeScale();
+                    CloseBattleSettings();
                     ExitToMenu();
                 });
         }
 
-        private void RestoreBattleTimeScale()
+        private void CloseBattleSettings()
         {
-            if (!_battleSettingsOpen)
-            {
-                return;
-            }
-
-            Time.timeScale = _timeScaleBeforeSettings;
             _battleSettingsOpen = false;
         }
 
@@ -128,6 +126,7 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
+            if (_weaponAuditRange) return;
             var cue = BattleTutorialBridge.Report(triggerKey);
             if (!cue.IsEmpty)
             {
@@ -137,12 +136,12 @@ namespace Game.Gameplay.Battle.Assembly
             }
         }
 
-        private static void EmitFeedback(BattleFeedbackEventType type)
+        private static void EmitFeedback(BattleFeedbackEventType type, bool playerShot = false)
         {
             var key = type switch
             {
                 BattleFeedbackEventType.AimStarted => BattleFeedbackBridge.Aim,
-                BattleFeedbackEventType.ShotFired => BattleFeedbackBridge.Shot,
+                BattleFeedbackEventType.ShotFired => playerShot ? BattleFeedbackBridge.PlayerShot : BattleFeedbackBridge.Shot,
                 BattleFeedbackEventType.ProjectileImpact => BattleFeedbackBridge.Impact,
                 BattleFeedbackEventType.DamageResolved => BattleFeedbackBridge.Damage,
                 BattleFeedbackEventType.UnitDefeated => BattleFeedbackBridge.Defeat,
@@ -158,8 +157,14 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void RestartScene()
         {
+            if (_duel != null)
+            {
+                return;
+            }
+
             // Go through the loading bridge like every other transition, so a retry shows
             // the loading screen instead of freezing on the result card.
+            _openWeaponAuditRange = _weaponAuditRange && !_adminTestBattle;
             if (!SceneLoadingBridge.TryLoad(GameSceneNames.Battle))
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -173,12 +178,22 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void ExitToMenu()
         {
+            ConcedeDuel();
+
             if (IsBattleReady() && _simulation.Result.IsFinished)
             {
                 PrepareResultReturn();
             }
 
             LoadMenuScene();
+        }
+
+        private void ConcedeDuel()
+        {
+            if (_duel != null && _simulation.Forfeit(BattleTeamId.Player))
+            {
+                _duel.Forfeit();
+            }
         }
 
         private void PrepareResultReturn()
@@ -214,6 +229,7 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             var weapon = _inventory.Selected;
+            var localTurnReady = CanUseLocalTurnControls();
             var playerHasTime = _simulation.MovementTimeRemaining > 0f;
             var ropeAttached = _simulation.IsPlayerRopeAttached || _simulation.HasPlayerBoost;
             var directDroneControlActive = _simulation.HasActiveControlledProjectile;
@@ -243,14 +259,13 @@ namespace Game.Gameplay.Battle.Assembly
             var tutorialTargetId = guideActive
                 ? _firstBattleGuide.TargetId
                 : _coachTimer > 0f ? _coachTargetId : string.Empty;
-            var canUseMovement = IsPlayerControlTurn(_battleState.Turn.ActiveTeam)
+            var canUseMovement = localTurnReady
                 && _simulation.CanAcceptMovementInput()
                 && (!guideActive || _firstBattleGuide.AllowsWalkDirection(-1) || _firstBattleGuide.AllowsWalkDirection(1)
                     || _firstBattleGuide.AllowsJumpDirection(-1) || _firstBattleGuide.AllowsJumpDirection(1));
             var mobilityLabel = GameText.MobilityLabel(_simulation.MovementTimeRemaining);
             var opponentWeapon = _opponentInventory?.Selected;
-            var canOpenArsenal = !_simulation.Result.IsFinished
-                && _battleState.Turn.ActiveTeam == BattleTeamId.Player
+            var canOpenArsenal = localTurnReady
                 && !HasProjectilesInFlight
                 && !HasActiveMotion
                 && !HasActiveWeaponEffect
@@ -264,7 +279,7 @@ namespace Game.Gameplay.Battle.Assembly
                 _battleState.Turn.TurnNumber,
                 DescribeTeam(_battleState.Turn.ActiveTeam),
                 _battleState.Turn.ActiveTeam == BattleTeamId.Player ? _simulation.MovementTimeRemaining : 0f,
-                !guideActive || _firstBattleGuide.ShowTurnTimer,
+                (!IsTrainingTurnClockSuspended && !_weaponAuditRange) || ResolveControlledSecondsForHud() >= 0f,
                 GetTeamHealth(BattleTeamId.Player),
                 GetTeamMaxHealth(BattleTeamId.Player),
                 GetTeamHealth(BattleTeamId.Opponent),
@@ -275,10 +290,10 @@ namespace Game.Gameplay.Battle.Assembly
                 DescribeAmmo(_inventory),
                 WeaponPresentationText.DescribeBattleHint(weapon),
                 mobilityLabel,
-                _arsenalHudItems,
+                guideActive && _firstBattleGuide.AllowsArsenal ? _trainingArsenalHudItems : _arsenalHudItems,
                 _playerWeaponSelected ? _inventory.SelectedIndex : -1,
                 _playerWeaponSelected,
-                _playerWeaponSelected && fireInputReady,
+                localTurnReady && _playerWeaponSelected && fireInputReady,
                 canOpenArsenal,
                 tutorialTargetId,
                 showTutorialCard,
@@ -289,7 +304,7 @@ namespace Game.Gameplay.Battle.Assembly
                 _aimState.Power,
                 _aimSettings.MinPower,
                 _aimSettings.MaxPower,
-                canFire && (!guideActive || _firstBattleGuide.AllowsFire),
+                localTurnReady && canFire && (!guideActive || _firstBattleGuide.AllowsFire),
                 canUseMovement,
                 _simulation.Result.IsFinished,
                 _resultScreenState.Title,
@@ -308,9 +323,12 @@ namespace Game.Gameplay.Battle.Assembly
                 ResolveOpponentName(),
                 DescribeWeapon(opponentWeapon),
                 opponentWeapon != null ? _opponentProgression.ResolveRank(opponentWeapon.WeaponId) : 0,
-                ropeAttached || directDroneControlActive || IsTitaniumBarrierPlacementActive(),
-                ResolveControlledBombsForHud(),
-                ResolveControlledSecondsForHud());
+                localTurnReady && (ropeAttached || _simulation.DragonGliding || directDroneControlActive || IsTitaniumBarrierPlacementActive()),
+                localTurnReady ? ResolveControlledBombsForHud() : -1,
+                localTurnReady ? ResolveControlledSecondsForHud() : -1f,
+                showTurnControls: localTurnReady,
+                canRetryResult: GameSessionContext.SelectedBattleMode == BattleMode.Story
+                    && _duel == null && _simulation.Result.Outcome == BattleOutcome.OpponentWon);
 
             _hud.Render(state);
         }
@@ -371,7 +389,8 @@ namespace Game.Gameplay.Battle.Assembly
                         (WeaponUpgradeBranch)progress.branch,
                         DescribeWeapon(weapon))
                     : DescribeWeapon(weapon);
-                var ammoLabel = weapon.HasLimitedAmmo
+                var limitedAmmo = weapon.HasLimitedAmmo && !_inventory.UnlimitedStock;
+                var ammoLabel = limitedAmmo
                     ? GameText.AmmoLimited(remainingAmmo)
                     : GameText.AmmoUnlimited();
                 items[index] = new BattleWeaponHudItem(
@@ -379,8 +398,8 @@ namespace Game.Gameplay.Battle.Assembly
                     displayName,
                     ResolveHudIconId(weapon),
                     ammoLabel,
-                    weapon.HasLimitedAmmo,
-                    remainingAmmo,
+                    limitedAmmo,
+                    limitedAmmo ? remainingAmmo : -1,
                     _simulation != null && _simulation.CanUsePlayerWeapon(weapon),
                     progress?.rank ?? 1,
                     description,
@@ -394,6 +413,10 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             _arsenalHudItems = items;
+            if (_firstBattleGuide?.IsActive == true)
+            {
+                _trainingArsenalHudItems = items.Where(item => SupportsTrainingShot(_inventory.Weapons[item.Index])).ToArray();
+            }
         }
 
         /// <summary>
@@ -435,7 +458,7 @@ namespace Game.Gameplay.Battle.Assembly
         private static string DescribeAmmo(WeaponInventoryRuntime inventory)
         {
             var weapon = inventory.Selected;
-            return weapon != null && weapon.HasLimitedAmmo
+            return weapon != null && weapon.HasLimitedAmmo && !inventory.UnlimitedStock
                 ? GameText.AmmoLimited(inventory.GetSelectedRemainingAmmo())
                 : GameText.AmmoUnlimited();
         }

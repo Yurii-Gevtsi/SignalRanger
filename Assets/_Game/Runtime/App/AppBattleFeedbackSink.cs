@@ -1,3 +1,4 @@
+using System;
 using Game.Audio;
 using Game.Core;
 
@@ -11,20 +12,32 @@ namespace Game.App
     public sealed class AppBattleFeedbackSink : IBattleFeedbackSink
     {
         private readonly IAudioService _audio;
+        private readonly Func<bool> _vibrationEnabled;
+        private readonly Action _vibrate;
 
-        public AppBattleFeedbackSink(IAudioService audio)
+        public AppBattleFeedbackSink(IAudioService audio, Func<bool> vibrationEnabled = null, Action vibrate = null)
         {
             _audio = audio;
+            _vibrationEnabled = vibrationEnabled;
+            _vibrate = vibrate;
         }
 
         public void Report(string feedbackKey)
         {
-            if (_audio == null || string.IsNullOrEmpty(feedbackKey))
+            if (string.IsNullOrEmpty(feedbackKey))
             {
                 return;
             }
 
-            _audio.PlaySfx($"sfx.battle.{feedbackKey}");
+            if (feedbackKey == BattleFeedbackBridge.PlayerShot)
+            {
+                _audio?.PlaySfx($"sfx.battle.{BattleFeedbackBridge.Shot}");
+                if (_vibrationEnabled?.Invoke() == true)
+                    _vibrate?.Invoke();
+                return;
+            }
+
+            _audio?.PlaySfx($"sfx.battle.{feedbackKey}");
         }
     }
 }

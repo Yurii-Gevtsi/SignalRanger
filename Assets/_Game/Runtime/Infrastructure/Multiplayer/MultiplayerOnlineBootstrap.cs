@@ -1,4 +1,5 @@
 using Game.App;
+using Game.Core.Modes;
 using UnityEngine;
 
 namespace Game.Infrastructure.Multiplayer
@@ -17,6 +18,11 @@ namespace Game.Infrastructure.Multiplayer
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
+            if (EditorDuelScenario.IsActive)
+            {
+                return;
+            }
+
             // Subscribing after the fact would miss the event, so a bootstrap that
             // lost the race attaches immediately instead.
             if (AppServices.AreOnlineServicesAttached)

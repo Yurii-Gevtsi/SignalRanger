@@ -12,9 +12,29 @@ namespace Game.Gameplay.Battle.Weapons
         private readonly List<WeaponDefinition> _weapons = new();
         private readonly Dictionary<string, int> _remainingAmmo = new();
         private int _selectedIndex;
+        private readonly int _artifactBonus;
+        private readonly List<WeaponDefinition> _modifiedWeapons = new();
 
-        public WeaponInventoryRuntime(IEnumerable<WeaponDefinition> weapons, int startIndex = 0)
+        private WeaponDefinition ForCombatant(WeaponDefinition weapon)
         {
+            if (_artifactBonus <= 0 || weapon.Damage == 0) return weapon;
+            var copy = weapon.WithDamageBonus(_artifactBonus);
+            _modifiedWeapons.Add(copy);
+            return copy;
+        }
+
+        public void ReleaseModifiedWeapons()
+        {
+            foreach (var weapon in _modifiedWeapons) Object.Destroy(weapon);
+            _modifiedWeapons.Clear();
+        }
+
+        public bool UnlimitedStock { get; }
+
+        public WeaponInventoryRuntime(IEnumerable<WeaponDefinition> weapons, int startIndex = 0, bool unlimitedStock = false, int artifactBonus = 0)
+        {
+            _artifactBonus = artifactBonus;
+            UnlimitedStock = unlimitedStock;
             if (weapons != null)
             {
                 foreach (var weapon in weapons)
@@ -24,7 +44,7 @@ namespace Game.Gameplay.Battle.Weapons
                         continue;
                     }
 
-                    _weapons.Add(weapon);
+                    _weapons.Add(ForCombatant(weapon));
                     _remainingAmmo[weapon.WeaponId] = weapon.HasLimitedAmmo ? weapon.AmmoCount : -1;
                 }
             }
@@ -67,7 +87,7 @@ namespace Game.Gameplay.Battle.Weapons
                 return false;
             }
 
-            _weapons.Add(weapon);
+            _weapons.Add(ForCombatant(weapon));
             _remainingAmmo[weapon.WeaponId] = Mathf.Max(1, ammoCount);
             return true;
         }
@@ -140,7 +160,7 @@ namespace Game.Gameplay.Battle.Weapons
                 return false;
             }
 
-            if (!weapon.HasLimitedAmmo)
+            if (UnlimitedStock || !weapon.HasLimitedAmmo)
             {
                 return true;
             }

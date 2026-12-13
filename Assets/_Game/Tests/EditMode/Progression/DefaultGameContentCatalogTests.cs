@@ -137,11 +137,15 @@ namespace Game.Tests.EditMode.Progression
             {
                 foreach (var planet in sector.Planets)
                 {
-                    if (string.IsNullOrWhiteSpace(planet.ArenaId))
+                    Assert.That(content.HasArena(planet.ArenaId), Is.True, planet.LocalizationKey);
+                    Assert.That(planet.MapResource, Does.StartWith("atlas_planet_"), planet.LocalizationKey);
+                    if (string.IsNullOrWhiteSpace(planet.ChapterId))
                     {
+                        Assert.That(CampaignPlanetCatalog.Planets.Contains(planet), Is.False, planet.LocalizationKey);
                         continue;
                     }
 
+                    Assert.That(planet.ArenaId, Is.Not.Empty, planet.ChapterId);
                     Assert.That(content.TryGetChapter(planet.ChapterId, out var chapter), Is.True, planet.ChapterId);
                     Assert.That(chapter.MissionIds, Is.Not.Empty, planet.ChapterId);
                     foreach (var missionId in chapter.MissionIds)

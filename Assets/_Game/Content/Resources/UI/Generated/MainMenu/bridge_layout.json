@@ -1,0 +1,88 @@
+{
+  "width": 1672,
+  "height": 941,
+  "background": "bridge_satin",
+  "crew": [
+    {
+      "id": "robot",
+
+      "layers": [],
+      "vacantLayers": [
+        {
+          "file": "robot_maintenance",
+          "x": 296,
+          "y": 311,
+          "w": 269,
+          "h": 321
+        }
+      ]
+    },
+    {
+      "id": "alien",
+
+      "layers": [
+        {
+          "file": "alien_console",
+          "x": 220,
+          "y": 600,
+          "w": 50,
+          "h": 104
+        }
+      ],
+      "vacantLayers": [
+        {
+          "file": "alien_delivery",
+          "x": 20,
+          "y": 526,
+          "w": 210,
+          "h": 190
+        }
+      ]
+    },
+    {
+      "id": "golem",
+
+      "layers": [],
+      "vacantLayers": [
+        {
+          "file": "golem_pressure_test",
+          "x": 1084,
+          "y": 490,
+          "w": 236,
+          "h": 186
+        }
+      ]
+    },
+    {
+      "id": "dragon",
+
+      "layers": [
+        {
+          "file": "dragon_monitor",
+          "x": 1486,
+          "y": 351,
+          "w": 164,
+          "h": 178
+        }
+      ],
+      "vacantLayers": [
+        {
+          "file": "dragon_shutter",
+          "x": 1457,
+          "y": 325,
+          "w": 215,
+          "h": 218
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "file": "dragon_keyboard",
+      "x": 1409,
+      "y": 532,
+      "w": 263,
+      "h": 139
+    }
+  ]
+}

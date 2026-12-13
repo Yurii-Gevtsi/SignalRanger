@@ -119,7 +119,7 @@ namespace Game.Gameplay.Battle.Simulation
 
         private void ApplyElementalStatus(
             Dictionary<string, ElementalStatus> effects, BattleUnitState unit, BattleTeamId sourceTeam, int directDamage,
-            int attackId = 0, int turns = ElementalBaseDurationTurns)
+            int attackId = 0, int turns = ElementalBaseDurationTurns, float hitOffsetX = 0f)
         {
             if (unit == null || unit.IsDefeated || directDamage <= 0)
             {
@@ -131,7 +131,8 @@ namespace Game.Gameplay.Battle.Simulation
             var tick = Mathf.Max(1, Mathf.RoundToInt(directDamage * ElementalStatusDamageRatio));
             effects[unit.UnitId] = new ElementalStatus(unit.UnitId, sourceTeam, tick, Mathf.Max(1, turns))
             {
-                AttackId = attackId
+                AttackId = attackId,
+                HitOffsetX = hitOffsetX
             };
         }
 
@@ -161,6 +162,7 @@ namespace Game.Gameplay.Battle.Simulation
                 }
 
                 ApplyDamage(unit, effect.DamagePerTurn, ElementalDamageSourceId, effect.SourceTeam);
+                effect.HasTicked = true;
                 effect.TurnsRemaining--;
                 if (effect.TurnsRemaining <= 0)
                 {
@@ -195,6 +197,8 @@ namespace Game.Gameplay.Battle.Simulation
             public int TurnsRemaining { get; set; }
             /// <summary>The stream that applied it, so that its own later drops do not count as a repeat hit.</summary>
             public int AttackId { get; set; }
+            public bool HasTicked { get; set; }
+            public float HitOffsetX { get; set; }
         }
 
         private void ProcessPoisonForEndingActiveTurn()
@@ -490,18 +494,26 @@ namespace Game.Gameplay.Battle.Simulation
                 && (effect.TurnsRemaining > 0 || effect.ArmorWeakenTurnsRemaining > 0);
         }
 
-        public bool IsUnitLavaBurning(string unitId)
-        {
-            if (string.IsNullOrWhiteSpace(unitId))
-            {
-                return false;
-            }
+        public bool IsUnitLavaBurning(string unitId) => !string.IsNullOrWhiteSpace(unitId)
+            && (_fireEffects.ContainsKey(unitId) || _lavaOverlayRemainingSeconds.ContainsKey(unitId)
+                || _burnEffects.TryGetValue(unitId, out var burn) && burn.TurnsRemaining > 0);
 
-            return (_lavaOverlayRemainingSeconds.TryGetValue(unitId, out var secondsRemaining)
-                    && secondsRemaining > 0f)
-                || _fireEffects.ContainsKey(unitId)
-                || (_burnEffects.TryGetValue(unitId, out var burn)
-                    && burn.TurnsRemaining > 0);
+        public int GetBurnContactCount(string unitId, out bool smolder, out float hitOffsetX)
+        {
+            smolder = false;
+            hitOffsetX = 0f;
+            if (string.IsNullOrWhiteSpace(unitId)) return 0;
+            if (_fireEffects.TryGetValue(unitId, out var fire))
+            {
+                // The flamethrower's applied status still deals damage. Its visible reaction is at the feet.
+                if (fire.AttackId != 0) return 0;
+                smolder = fire.HasTicked;
+                hitOffsetX = fire.HitOffsetX;
+                // Each additional four points of burn damage per turn earns another visible site.
+                return Mathf.Clamp(1 + (fire.DamagePerTurn - 1) / 4, 1, 3);
+            }
+            if (_lavaOverlayRemainingSeconds.TryGetValue(unitId, out var seconds) && seconds > 0f) return 1;
+            return 0;
         }
 
         public bool IsUnitElectrified(string unitId)
@@ -519,6 +531,9 @@ namespace Game.Gameplay.Battle.Simulation
                 || (_empWeakens.TryGetValue(unitId, out var weaken)
                     && weaken.TurnsRemaining > 0);
         }
+
+        internal bool HasElectricalContactVisual(string unitId) =>
+            _electrifiedOverlayRemainingSeconds.ContainsKey(unitId);
 
         private void ApplyElectrifiedOverlay(string unitId)
         {

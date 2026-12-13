@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Game.Gameplay.Battle.AI.Ballistics;
 using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Weapons;
+using Game.Gameplay.Battle.Simulation;
 using UnityEngine;
 
 namespace Game.Gameplay.Battle.AI.Movement
@@ -52,7 +53,7 @@ namespace Game.Gameplay.Battle.AI.Movement
             Vector2 enemyPosition,
             WeaponDefinition weapon,
             AimSettings aimSettings,
-            IReadOnlyList<TrajectoryUnitBody> bodies)
+            IReadOnlyList<TrajectoryUnitBody> bodies, int facing = 0)
         {
             var maxDistance = _profile.MaxWalkBudgetSeconds * _walkSpeed;
             _scanner.ScanReachable(start, maxDistance, SampleSpacing, _positions);
@@ -83,20 +84,38 @@ namespace Game.Gameplay.Battle.AI.Movement
 
             if (_jumpGenerator != null && _profile.JumpEnabled)
             {
-                bestScore = ConsiderJumps(start, scatteredTarget, enemyPosition, weapon, aimSettings, bodies, bestScore, ref best);
+                bestScore = ConsiderJumps(start, scatteredTarget, enemyPosition, weapon, aimSettings, bodies, facing, bestScore, ref best);
             }
 
             return best;
         }
 
+        internal float ChooseCover(Vector2 start, Vector2 enemy, BattleSimulation world)
+        {
+            _scanner.ScanReachable(start, _profile.MaxWalkBudgetSeconds * _walkSpeed, SampleSpacing, _positions);
+            var chosen = start.x;
+            var best = 0f;
+            foreach (var p in _positions)
+            {
+                if (world.IsHazardousForWalker(p)) continue;
+                var covered = world.Terrain.Grid.Raycast(enemy, p, out _);
+                var score = (covered ? 4f : 0f) + Mathf.Clamp(Vector2.Distance(enemy, p) - Vector2.Distance(enemy, start), -2f, 2f)
+                    - 0.2f * Mathf.Abs(p.x - start.x);
+                if (score <= best) continue;
+                best = score;
+                chosen = p.x;
+            }
+            return chosen;
+        }
+
         private float ConsiderJumps(
             Vector2 start, Vector2 scatteredTarget, Vector2 enemyPosition,
             WeaponDefinition weapon, AimSettings aimSettings, IReadOnlyList<TrajectoryUnitBody> bodies,
-            float bestScore, ref BotMoveDecision best)
+            int facing, float bestScore, ref BotMoveDecision best)
         {
             for (var dir = -1; dir <= 1; dir += 2)
             {
-                if (!_jumpGenerator.TryJumpLanding(start, dir, out var landing))
+                if (!_jumpGenerator.TryJumpLanding(start, dir, out var landing, facing))
                 {
                     continue;
                 }

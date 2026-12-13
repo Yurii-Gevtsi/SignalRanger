@@ -66,7 +66,9 @@ namespace Game.Gameplay.Battle.Assembly
             Vector2 direction = default,
             float power = 0f)
         {
-            if (_duel == null || _duel.IsApplyingRemote)
+            if (_duel == null || _duel.IsApplyingRemote
+                || _editorDuelRole.HasValue && (_battleState.Turn.ActiveTeam != BattleTeamId.Player
+                    || !_duel.CanPlayTurn(_battleState.Turn.TurnNumber)))
             {
                 return;
             }
@@ -110,7 +112,8 @@ namespace Game.Gameplay.Battle.Assembly
                 this,
                 authority,
                 CaptureTurnSnapshot,
-                ApplyAuthoritativeTurn);
+                ApplyAuthoritativeTurn,
+                _editorDuelRole.HasValue ? () => _battleState.Turn.ActiveUnitId : null);
             coordinator.OpponentLeft += OnDuelOpponentLeft;
             _duel = coordinator;
 
@@ -133,6 +136,17 @@ namespace Game.Gameplay.Battle.Assembly
             _duel?.ReportReconcileResult(result);
             if (result.CorrectedUnits > 0)
             {
+                if (_editorDuelRole.HasValue)
+                {
+                    foreach (var unit in _battleState.Teams.SelectMany(team => team.Units))
+                    {
+                        if (_unitMotors.TryGetValue(unit.UnitId, out var motor))
+                        {
+                            motor.Teleport(unit.Position);
+                        }
+                    }
+                }
+
                 RefreshUnitViews();
             }
         }
@@ -141,7 +155,10 @@ namespace Game.Gameplay.Battle.Assembly
         {
             // A commander who leaves mid-battle concedes it; the player is not left
             // staring at a turn that will never come.
-            _status = GameText.OpponentLeftDuel();
+            if (string.Equals(playerId, GameSessionContext.SelectedPvpOpponent?.PlayerId, System.StringComparison.Ordinal))
+            {
+                _simulation.Forfeit(BattleTeamId.Opponent);
+            }
         }
 
         /// <summary>
@@ -155,10 +172,25 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void UpdateOpponentBot()
         {
+            if (GameSessionContext.IsQuarryMinerEncounter && _simulation.TryDeployReserveArenaMine())
+                return;
+
             // The bot plans and paces its own turn; ticking the simulation lets any
             // shot it fires (Stage 3: also movement) integrate this frame.
             _botTurnController?.Tick(Time.deltaTime);
-            _simulation.Tick(Time.deltaTime);
+            if (_battleState.Turn.ActiveTeam == BattleTeamId.Opponent && _botTurnController?.Activity == BotActivity.Aiming
+                && _botTurnController.PlannedAim is { } aim
+                && _opponentInventory.Selected is { } weapon)
+            {
+                var shooter = GetActivePresenter();
+                shooter?.SetFacing(aim.Direction.x >= 0f ? 1 : -1);
+                if (shooter != null && !BattleSimulation.IsMarkedStrikeWeapon(weapon) && weapon.WeaponId != "weapon.titanium-barrier")
+                {
+                    EquipBattleWeapon(shooter, weapon, ResolveEvolvedIconId(weapon.IconId, weapon, _opponentProgression));
+                }
+                shooter?.SetWeaponAim(aim.Direction);
+            }
+            _simulation.TickWorld(Time.deltaTime);
             _status = _botTurnController?.Activity switch
             {
                 BotActivity.Repositioning => GameText.Moved(DescribeTeam(BattleTeamId.Opponent)),
@@ -177,11 +209,7 @@ namespace Game.Gameplay.Battle.Assembly
                 GetFallDeathY());
             var profile = BotProfileProvider.Resolve(_aiDifficulty);
             var random = new SystemBotRandom(System.Environment.TickCount);
-            IBotShotPlanner planner = _aiDifficulty == AiDifficulty.Easy
-                ? new HeuristicShotPlanner(
-                    _aiDifficulty,
-                    new BallisticShotPlanner(probe, profile, random, Physics2D.gravity))
-                : new BallisticShotPlanner(probe, profile, random, Physics2D.gravity);
+            IBotShotPlanner planner = new BallisticShotPlanner(probe, profile, random, Physics2D.gravity);
 
             var opponentMotionProfile = CreateMotionProfile(_opponentArchetype);
             var scanner = new WalkReachabilityScanner(_battleTerrain.Grid, opponentMotionProfile, GetFallDeathY());
@@ -203,14 +231,15 @@ namespace Game.Gameplay.Battle.Assembly
         /// <summary>
         /// Who the HUD names as the opponent. Story and training already say it
         /// through the mission briefing, so only the repeatable modes fill this in:
-        /// the antagonist for a raid, the matched commander's call sign for a duel.
+        /// the antagonist for a raid.
         /// </summary>
         private static string ResolveOpponentName()
         {
             return GameSessionContext.SelectedBattleMode switch
             {
+                BattleMode.Bosses when !string.IsNullOrEmpty(GameSessionContext.BossDroidNameKey) => GameText.Localized(GameSessionContext.BossDroidNameKey, string.Empty),
                 BattleMode.Raid => GameText.SigmaName(),
-                BattleMode.Pvp => GameSessionContext.SelectedPvpOpponent?.DisplayName ?? string.Empty,
+                BattleMode.Bosses when GameSessionContext.IsSalvageEncounter => GameText.Localized("bossLobby.salvage", string.Empty),
                 _ => string.Empty
             };
         }

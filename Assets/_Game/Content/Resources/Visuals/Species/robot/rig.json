@@ -1,0 +1,160 @@
+{
+  "idle_run": [
+    {
+      "id": "foot_far",
+      "src": "robot/foot.png",
+      "x": 328.25,
+      "y": 386.1927,
+      "width": 115.5,
+      "height": 49.0,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foot_near",
+      "src": "robot/foot.png",
+      "x": 167.0,
+      "y": 387.3727,
+      "width": 122.5,
+      "height": 50.75,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "idle_far",
+      "src": "robot/idle_far.png",
+      "x": 413.05,
+      "y": 315.5627,
+      "width": 95.942,
+      "height": 77.713,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "body_skin",
+      "src": "robot/body.png",
+      "x": 249,
+      "y": 198.9027,
+      "width": 415,
+      "height": 369,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "idle_near",
+      "src": "robot/idle_near.png",
+      "x": 88.1,
+      "y": 320.5627,
+      "width": 107.8,
+      "height": 87.318,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "two_handed": [
+    {
+      "id": "foot_far",
+      "src": "robot/foot.png",
+      "x": 328.25,
+      "y": 386.1927,
+      "width": 115.5,
+      "height": 49.0,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foot_near",
+      "src": "robot/foot.png",
+      "x": 167.0,
+      "y": 387.3727,
+      "width": 122.5,
+      "height": 50.75,
+      "flipX": false,
+      "angle": 0.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "body_skin",
+      "src": "robot/body.png",
+      "x": 249,
+      "y": 198.9027,
+      "width": 415,
+      "height": 369,
+      "flipX": false,
+      "angle": 0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fire_far_tips",
+      "src": "robot/fire_far_tips.png",
+      "x": 422.0,
+      "y": 333.9027,
+      "width": 55.0,
+      "height": 24.0,
+      "flipX": false,
+      "angle": 177.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "weapon",
+      "src": "weapons/ion_shotgun.png",
+      "x": 325.0,
+      "y": 281.9027,
+      "width": 344.0,
+      "height": 258.0,
+      "flipX": false,
+      "angle": -5.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fire_near",
+      "src": "robot/fire_near.png",
+      "x": 205.0,
+      "y": 281.9027,
+      "width": 70.07,
+      "height": 70.07,
+      "flipX": true,
+      "angle": 90.0,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

@@ -109,7 +109,9 @@ namespace Game.Core.Battle
             int opponentWeaponRank = 0,
             bool ropeControlsActive = false,
             int controlledBombsRemaining = -1,
-            float controlledSecondsRemaining = -1f)
+            float controlledSecondsRemaining = -1f,
+            bool showTurnControls = true,
+            bool canRetryResult = false)
         {
             Status = status;
             TurnNumber = turnNumber;
@@ -149,6 +151,7 @@ namespace Game.Core.Battle
             ResultReward = resultReward ?? string.Empty;
             ResultUnlock = resultUnlock ?? string.Empty;
             CanContinue = canContinue;
+            CanRetryResult = canRetryResult;
             RetryLabel = retryLabel ?? GameText.Restart;
             ContinueLabel = continueLabel ?? GameText.Continue;
             ResultPlayerWon = resultPlayerWon;
@@ -160,6 +163,7 @@ namespace Game.Core.Battle
             RopeControlsActive = ropeControlsActive;
             ControlledBombsRemaining = controlledBombsRemaining;
             ControlledSecondsRemaining = controlledSecondsRemaining;
+            ShowTurnControls = showTurnControls;
         }
 
         /// <summary>Bombs the player's copter can still drop; negative when no bomber is flying.</summary>
@@ -187,6 +191,7 @@ namespace Game.Core.Battle
         /// </summary>
         public int OpponentWeaponRank { get; }
         public bool RopeControlsActive { get; }
+        public bool ShowTurnControls { get; }
 
         public bool ShowOpponentBar => !string.IsNullOrEmpty(OpponentName) && !ShowResult;
         public bool ShowOpponentRank => OpponentWeaponRank > 1;
@@ -239,6 +244,7 @@ namespace Game.Core.Battle
         public string ResultReward { get; }
         public string ResultUnlock { get; }
         public bool CanContinue { get; }
+        public bool CanRetryResult { get; }
         public string RetryLabel { get; }
         public string ContinueLabel { get; }
 

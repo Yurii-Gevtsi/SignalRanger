@@ -35,10 +35,12 @@ namespace Game.App
         private RectTransform _titleRect;
         private RectTransform _descriptionRect;
         private RectTransform _closeRect;
+        private bool _workshopStyle;
 
-        public static ResourceInfoPopupController Create(Transform owner)
+        public static ResourceInfoPopupController Create(Transform owner, bool workshopStyle = true)
         {
             var root = new GameObject("Resource Info Popup", typeof(RectTransform));
+            root.SetActive(false);
             root.transform.SetParent(owner, false);
             var rootRect = (RectTransform)root.transform;
             rootRect.anchorMin = Vector2.zero;
@@ -47,6 +49,15 @@ namespace Game.App
             rootRect.sizeDelta = Vector2.zero;
             rootRect.anchoredPosition = Vector2.zero;
             var popup = root.AddComponent<ResourceInfoPopupController>();
+            popup._workshopStyle = workshopStyle;
+            root.SetActive(true);
+            if (workshopStyle)
+            {
+                // The workshop and its settings already own sorted overlay canvases.
+                // Keeping this dialog in the same canvas lets sibling order handle stacking.
+                return popup;
+            }
+
             var canvas = root.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.overrideSorting = true;
@@ -106,9 +117,18 @@ namespace Game.App
             _description.text = description ?? string.Empty;
             _icon.sprite = icon ?? _whiteSprite;
             _icon.enabled = icon != null;
-            _card.sizeDelta = new Vector2(CardSize.x, icon != null ? CardSize.y : CardSize.y * 0.5f);
-            ApplyTextOnlyLayout(icon == null, !string.IsNullOrWhiteSpace(_title.text));
-            _overlay.transform.SetAsLastSibling();
+            var hasTitle = !string.IsNullOrWhiteSpace(_title.text);
+            if (_workshopStyle)
+                ApplyWorkshopLayout(icon != null, hasTitle);
+            else
+            {
+                _card.sizeDelta = new Vector2(CardSize.x, icon != null ? CardSize.y : CardSize.y * 0.5f);
+                ApplyTextOnlyLayout(icon == null, hasTitle);
+            }
+            if (_workshopStyle)
+                transform.SetAsLastSibling();
+            else
+                _overlay.transform.SetAsLastSibling();
             _overlay.SetActive(true);
         }
 
@@ -132,7 +152,7 @@ namespace Game.App
             _overlay = CreateImage("Resource Info Overlay", transform, Vector2.zero, Vector2.one,
                 Vector2.zero, Vector2.zero, string.Empty).gameObject;
             var overlayImage = _overlay.GetComponent<Image>();
-            overlayImage.color = new Color(0f, 0f, 0f, 0.58f);
+            overlayImage.color = _workshopStyle ? WorkshopDialogStyle.Scrim : new Color(0f, 0f, 0f, 0.58f);
             overlayImage.raycastTarget = true;
             var overlayButton = _overlay.AddComponent<Button>();
             overlayButton.targetGraphic = overlayImage;
@@ -141,9 +161,11 @@ namespace Game.App
 
             var card = CreateImage("Resource Info Card", _overlay.transform,
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), CardSize,
-                Vector2.zero, "UI/Battle/card");
+                Vector2.zero, _workshopStyle ? string.Empty : "UI/Battle/card");
             _card = card.rectTransform;
             var cardImage = card.GetComponent<Image>();
+            if (_workshopStyle)
+                cardImage.sprite = WorkshopDialogStyle.Frame;
             cardImage.type = Image.Type.Sliced;
             cardImage.preserveAspect = false;
             cardImage.raycastTarget = true;
@@ -181,8 +203,36 @@ namespace Game.App
                 76, TextAlignmentOptions.Center, GameTextRole.DisplayTitle);
             closeText.text = GameText.CloseGlyph();
             closeText.color = new Color(1f, 0.18f, 0.16f, 1f);
+            if (_workshopStyle)
+            {
+                WorkshopDialogStyle.ApplyClose(closeImage, closeText);
+                _title.enableAutoSizing = true;
+                _title.fontSizeMin = 25f;
+                _title.fontSizeMax = 40f;
+                _description.enableAutoSizing = true;
+                _description.fontSizeMin = 22f;
+                _description.fontSizeMax = 30f;
+            }
 
             _overlay.SetActive(false);
+        }
+
+        private void ApplyWorkshopLayout(bool hasIcon, bool hasTitle)
+        {
+            _card.sizeDelta = new Vector2(800f, hasIcon ? 520f : 350f);
+            _titleRect.anchorMin = new Vector2(0.15f, 1f);
+            _titleRect.anchorMax = new Vector2(0.85f, 1f);
+            _titleRect.pivot = new Vector2(0.5f, 1f);
+            _titleRect.sizeDelta = new Vector2(0f, 66f);
+            _titleRect.anchoredPosition = new Vector2(0f, -64f);
+
+            _icon.rectTransform.anchoredPosition = new Vector2(0f, 29f);
+            _icon.rectTransform.sizeDelta = new Vector2(128f, 128f);
+            _descriptionRect.anchorMin = new Vector2(0.105f, 0f);
+            _descriptionRect.anchorMax = new Vector2(0.895f, 1f);
+            _descriptionRect.offsetMin = new Vector2(0f, 64f);
+            _descriptionRect.offsetMax = new Vector2(0f, hasIcon ? -314f : hasTitle ? -141f : -64f);
+            _description.alignment = TextAlignmentOptions.Center;
         }
 
         private void ApplyTextOnlyLayout(bool isTextOnly, bool hasTitle)

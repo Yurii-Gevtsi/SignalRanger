@@ -12,6 +12,7 @@ namespace Game.Data.Save
     public static class WeaponProgressionBridge
     {
         public static Func<string, SaveWeaponProgressData> Resolver { get; set; }
+        public static Func<string[]> EquippedGearResolver { get; set; }
         public static Func<string, bool> UnlockedResolver { get; set; }
 
         public static SaveWeaponProgressData Resolve(string weaponId)

@@ -61,7 +61,9 @@ namespace Game.Gameplay.Battle.Assembly
             _maximumCameraSize = Mathf.Max(
                 _minimumCameraSize,
                 CalculateCameraSizeToContainBounds(_cameraWorldBounds, _camera.aspect));
-            _camera.orthographicSize = Mathf.Clamp(arena.CameraSize, _minimumCameraSize, _maximumCameraSize);
+            _camera.orthographicSize = _visualTheme?.StartAtFullFrame == true
+                ? _maximumCameraSize
+                : Mathf.Clamp(arena.CameraSize, _minimumCameraSize, _maximumCameraSize);
             _hasPreviousPinchDistance = false;
             ClampCameraToArena();
         }
@@ -86,7 +88,7 @@ namespace Game.Gameplay.Battle.Assembly
                             _barrierPlacementScale * barrierDistance / _previousPinchDistance, BattleTeamId.Player);
                     _previousPinchDistance = barrierDistance;
                     _hasPreviousPinchDistance = true;
-                    _aimDragActive = false;
+                    EndAimDrag();
                     _cameraPanActive = false;
                 }
                 else _hasPreviousPinchDistance = false;
@@ -102,7 +104,7 @@ namespace Game.Gameplay.Battle.Assembly
 
                 _previousPinchDistance = pinchDistance;
                 _hasPreviousPinchDistance = true;
-                _aimDragActive = false;
+                EndAimDrag();
                 _cameraPanActive = false;
                 return;
             }
@@ -142,9 +144,9 @@ namespace Game.Gameplay.Battle.Assembly
         {
             if (_camera == null
                 || _battleState == null
-                || _battleState.Turn.ActiveTeam != BattleTeamId.Player
                 || _simulation == null
-                || _playerWeaponSelected && SelectedWeaponOwnsTheDrag() && !_simulation.HasActiveControlledProjectile
+                || _battleState.Turn.ActiveTeam == BattleTeamId.Player && _playerWeaponSelected
+                    && SelectedWeaponOwnsTheDrag() && !_simulation.HasActiveControlledProjectile
                 || _simulation.Result.IsFinished
                 || TryGetPinchDistance(out _))
             {
@@ -305,7 +307,7 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            var fallbackCenter = _currentArena != null
+            var fallbackCenter = _currentArena != null && _visualTheme?.StartAtFullFrame != true
                 ? (Vector2)_currentArena.CameraPosition
                 : _cameraWorldBounds.center;
             _camera.transform.position = ClampCameraPositionToBounds(
@@ -319,6 +321,17 @@ namespace Game.Gameplay.Battle.Assembly
                 _camera.orthographicSize,
                 _camera.aspect,
                 fallbackCenter);
+        }
+
+        private void FrameOverheadHealthLabels(float labelsTop)
+        {
+            if (!_camera || _cameraPanActive)
+                return;
+
+            var position = _camera.transform.position;
+            float requiredY = labelsTop - _camera.orthographicSize * .97f;
+            if (requiredY > position.y)
+                _camera.transform.position = new Vector3(position.x, requiredY, position.z);
         }
 
         private static Vector3 ClampCameraPositionToBounds(
@@ -424,12 +437,14 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
+            var keepFullFrame = _visualTheme?.StartAtFullFrame == true &&
+                Mathf.Approximately(_camera.orthographicSize, _maximumCameraSize);
             _cameraWorldBounds = resolvedFrame;
             RefreshCameraPanBounds();
             _maximumCameraSize = Mathf.Max(
                 _minimumCameraSize,
                 CalculateCameraSizeToContainBounds(_cameraWorldBounds, _camera.aspect));
-            _camera.orthographicSize = Mathf.Min(_camera.orthographicSize, _maximumCameraSize);
+            _camera.orthographicSize = keepFullFrame ? _maximumCameraSize : Mathf.Min(_camera.orthographicSize, _maximumCameraSize);
             FitStaticBackgroundToCameraFrame(_staticBackgroundRenderer);
             _animatedBackground?.ConfigureCoverage(_cameraPanBounds, _backgroundWorldOffset, 0f);
             UpdateKillZoneVisual();

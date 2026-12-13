@@ -1,0 +1,8 @@
+piece_id,x_px,y_px,width_px,height_px,ppu,scale
+west_flank,0,263,416,678,256,4.5
+west,416,243,430,698,256,4.5
+central_west,846,278,405,663,256,4.5
+central_east,1251,242,400,699,256,4.5
+east,1651,241,437,700,256,4.5
+east_flank,2088,238,416,703,256,4.5
+ore_cart,1956,680,64,27,256,4.5

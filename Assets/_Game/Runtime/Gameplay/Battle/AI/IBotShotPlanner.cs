@@ -43,16 +43,18 @@ namespace Game.Gameplay.Battle.AI
     /// <summary>A chosen shot, ready to feed straight into <c>BattleSimulation.TryFire</c>.</summary>
     public readonly struct BotShotPlan
     {
-        public BotShotPlan(AimState aim, string weaponId, float score)
+        public BotShotPlan(AimState aim, string weaponId, float score, Vector2? destination = null)
         {
             Aim = aim;
             WeaponId = weaponId;
             Score = score;
+            Destination = destination;
         }
 
         public AimState Aim { get; }
         public string WeaponId { get; }
         public float Score { get; }
+        public Vector2? Destination { get; }
     }
 
     public interface IBotShotPlanner

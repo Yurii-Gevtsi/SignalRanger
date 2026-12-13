@@ -13,11 +13,14 @@ namespace Game.Gameplay.Battle.Runtime
         private readonly BattleUnitView _view;
         private Vector2 _lastPresentedPosition;
         private bool _hasPresentedPosition;
+        private bool _wasGrounded = true;
+        private int _lastPresentedHealth;
 
         public BattleUnitPresenter(BattleUnitState state, BattleUnitView view)
         {
             _state = state;
             _view = view;
+            _lastPresentedHealth = state.Health;
         }
 
         public BattleUnitState State => _state;
@@ -29,14 +32,14 @@ namespace Game.Gameplay.Battle.Runtime
             _view.SetFacing(_state.FacingDirectionX);
         }
 
-        public void SetEquippedWeapon(Sprite sprite, bool sourceFacesRight)
+        public void SetEquippedWeapon(Sprite sprite, bool sourceFacesRight, bool sword = false)
         {
-            _view.SetEquippedWeapon(sprite, sourceFacesRight);
+            _view.SetEquippedWeapon(sprite, sourceFacesRight, sword);
         }
 
-        public void SetWeaponPresentation(Vector2 scaleMultiplier, Vector2 localPosition, float aimAngleOffset)
+        public void SetWeaponPresentation(Vector2 scaleMultiplier, Vector2 localPosition, float aimAngleOffset, Vector2? muzzle = null)
         {
-            _view.SetWeaponPresentation(scaleMultiplier, localPosition, aimAngleOffset);
+            _view.SetWeaponPresentation(scaleMultiplier, localPosition, aimAngleOffset, muzzle);
         }
 
         public void ClearEquippedWeapon()
@@ -86,17 +89,26 @@ namespace Game.Gameplay.Battle.Runtime
             Refresh(isActive, isJumping, isJumping ? 1f : 0f);
         }
 
-        public void Refresh(bool isActive, bool isJumping, float jumpTrailScale)
+        public void Refresh(bool isActive, bool isJumping, float jumpTrailScale, bool isGrounded = true)
         {
-            var isMoving = _hasPresentedPosition
-                && Mathf.Abs(_state.Position.x - _lastPresentedPosition.x) > MinimumHorizontalMovementDelta;
+            var distance = _hasPresentedPosition ? _state.Position.x - _lastPresentedPosition.x : 0f;
+            var isMoving = Mathf.Abs(distance) > MinimumHorizontalMovementDelta;
+            bool landing = isGrounded && !_wasGrounded;
+            _wasGrounded = isGrounded;
             _view.transform.position = _state.Position;
             _lastPresentedPosition = _state.Position;
             _hasPresentedPosition = true;
             _view.SetFacing(_state.FacingDirectionX);
             _view.SetHealth(_state.Health, _state.MaxHealth);
+            if (_state.TeamId == BattleTeamId.Player && _state.Health < _lastPresentedHealth)
+                _view.PlayDamageExpression();
+            _lastPresentedHealth = _state.Health;
             _view.SetDefeated(_state.IsDefeated);
-            _view.SetMoving(isMoving && !_state.IsDefeated);
+            _view.SetMoving(isMoving && !_state.IsDefeated && (!_view.HasRoundFighter || !landing));
+            if (isGrounded && isMoving && !_state.IsDefeated)
+            {
+                _view.AdvanceTracks(-distance * _state.FacingDirectionX);
+            }
             _view.SetJetTrailActive(isJumping && !_state.IsDefeated, jumpTrailScale);
             _view.SetActiveTurn(isActive && !_state.IsDefeated);
         }

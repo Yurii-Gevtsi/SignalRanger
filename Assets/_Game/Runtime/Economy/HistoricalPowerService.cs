@@ -29,8 +29,14 @@ namespace Game.Economy
                 _saveData.profile.historicalPower = current;
             }
 
+            _saveData.profile.peakCrewCombatPower = Math.Max(_saveData.profile.peakCrewCombatPower,
+                Math.Max(_saveData.profile.historicalPower, WithCrew(_saveData, current)));
             return _saveData.profile.historicalPower;
         }
+
+        public static long CalculateCrewCombatPower(SaveData data) => WithCrew(data, CalculateCurrentAccountPower(data));
+
+        private static long WithCrew(SaveData data, long basePower) => basePower + 100L * data.inventory.crew.hired.Count;
 
         public static long CalculateCurrentAccountPower(SaveData data)
         {

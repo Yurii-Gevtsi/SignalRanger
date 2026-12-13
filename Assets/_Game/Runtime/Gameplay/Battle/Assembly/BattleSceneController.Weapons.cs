@@ -34,6 +34,12 @@ namespace Game.Gameplay.Battle.Assembly
     {
         private static WeaponDefinition[] CreateMissionWeapons(IEnumerable<WeaponDefinition> allWeapons)
         {
+            if (EditorDuelScenario.IsActive)
+            {
+                return allWeapons.Where(weapon => weapon != null
+                    && GameSessionContext.SelectedLoadoutWeaponIds.Contains(weapon.WeaponId)).ToArray();
+            }
+
             return allWeapons
                 .Where(IsBattleArsenalWeapon)
                 .ToArray();
@@ -102,6 +108,9 @@ namespace Game.Gameplay.Battle.Assembly
 
         private static WeaponDefinition[] CreateOpponentWeapons(IEnumerable<WeaponDefinition> allWeapons)
         {
+            if (GameSessionContext.SelectedBattleMode is BattleMode.Story or BattleMode.Training or BattleMode.Raid)
+                return CreateMissionWeapons(allWeapons);
+
             var byId = allWeapons
                 .Where(weapon => weapon != null)
                 .ToDictionary(weapon => weapon.WeaponId);
@@ -142,8 +151,7 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void OnHudWeaponSelected(int weaponIndex)
         {
-            if (!IsBattleReady()
-                || _battleState.Turn.ActiveTeam != BattleTeamId.Player
+            if (!CanUseLocalTurnControls()
                 || HasProjectilesInFlight
                 || HasActiveMotion
                 || HasActiveWeaponEffect
@@ -154,15 +162,20 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             var weapon = weaponIndex >= 0 && weaponIndex < _inventory.Count ? _inventory.Weapons[weaponIndex] : null;
-            if (weapon == null || (_firstBattleGuide != null && !_firstBattleGuide.AllowsWeapon(weapon.WeaponId)))
+            if (weapon == null || (_firstBattleGuide?.IsActive == true
+                && (!_firstBattleGuide.AllowsArsenal || !SupportsTrainingShot(weapon) || !_simulation.CanUsePlayerWeapon(weapon))))
             {
                 return;
             }
 
             SelectWeapon(weaponIndex);
-            _firstBattleGuide?.ObserveWeaponSelected(weapon.WeaponId);
+            _firstBattleGuide?.ObserveWeaponSelected();
             _cameraPanActive = false;
         }
+
+        private static bool SupportsTrainingShot(WeaponDefinition weapon) =>
+            weapon.Role is (WeaponRole.DirectProjectile or WeaponRole.ArcingExplosive or WeaponRole.ShortRangeBurst)
+            && BattleSimulation.RequiresAim(weapon);
 
         private void OnHudArsenalVisibilityChanged(bool visible)
         {
@@ -176,9 +189,8 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void ResetSelectedWeapon()
         {
-            if (!IsBattleReady()
+            if (!CanUseLocalTurnControls()
                 || !_playerWeaponSelected
-                || _battleState.Turn.ActiveTeam != BattleTeamId.Player
                 || HasProjectilesInFlight
                 || HasActiveMotion
                 || HasActiveWeaponEffect
@@ -194,7 +206,7 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void Fire()
         {
-            if (!IsBattleReady())
+            if (!CanUseLocalTurnControls() || _arsenalMenuOpen)
             {
                 return;
             }
@@ -260,7 +272,6 @@ namespace Game.Gameplay.Battle.Assembly
                 case BattleFireOutcome.Fired:
                     if (result.Team == BattleTeamId.Player)
                     {
-                        _firstBattleGuide?.ObservePlayerShotFired();
                         ReportTutorial(BattleTutorialBridge.ShotFired);
                     }
 
@@ -327,32 +338,9 @@ namespace Game.Gameplay.Battle.Assembly
                 && _battleState != null
                 && _battleState.Turn.ActiveTeam == BattleTeamId.Player
                 && _battleState.Turn.ActionSpent
-                && !_simulation.CanContinueBlasterBurst
+                && !_simulation.CanContinueRepeatedShot
                 && !_simulation.CanTriggerTeleportEarly()
                 && !_simulation.HasPlayerCopter;
-        }
-
-        private static bool HidesHeldWeaponAfterUse(WeaponDefinition weapon)
-        {
-            return weapon?.WeaponId == "weapon.guardian-drone"
-                || weapon?.WeaponId == "weapon.granata"
-                || weapon?.WeaponId == "weapon.teleport"
-                || weapon?.WeaponId == "weapon.mine"
-                || weapon?.WeaponId == "weapon.bur-rocket"
-                || weapon?.WeaponId == "weapon.titanium-disc"
-                || weapon?.WeaponId == "weapon.missle"
-                || weapon?.WeaponId == "weapon.fpv-drone"
-                || weapon?.WeaponId == "weapon.sticky-grenade"
-                || weapon?.WeaponId == "weapon.hopping-grenade"
-                || weapon?.WeaponId == "weapon.cryo-grenade"
-                || weapon?.WeaponId == "weapon.incendiary-grenade"
-                || weapon?.WeaponId == "weapon.laser-fence"
-                || weapon?.WeaponId == "weapon.repair-jammer"
-                || weapon?.WeaponId == "weapon.virus"
-                || weapon?.WeaponId == "weapon.sky-hook"
-                || weapon?.WeaponId == "weapon.spider-mine"
-                || weapon?.WeaponId == "weapon.bomber"
-                || weapon?.WeaponId == "weapon.ufo-carrier";
         }
 
         private static bool HidesHeldWeaponDuringFlight(WeaponDefinition weapon)
@@ -362,6 +350,8 @@ namespace Game.Gameplay.Battle.Assembly
                 || weapon?.WeaponId == "weapon.titanium-disc"
                 || weapon?.WeaponId == "weapon.granata"
                 || weapon?.WeaponId == "weapon.teleport"
+                || weapon?.WeaponId == "weapon.swap-jump"
+                || weapon?.WeaponId == "weapon.mine"
                 || weapon?.WeaponId == "weapon.missle"
                 || weapon?.WeaponId == "weapon.sticky-grenade"
                 || weapon?.WeaponId == "weapon.hopping-grenade"
@@ -386,6 +376,12 @@ namespace Game.Gameplay.Battle.Assembly
 
         void IBattleCommandTarget.SelectWeapon(int weaponIndex)
         {
+            if (_editorDuelRole.HasValue)
+            {
+                _simulation.ActiveInventory.Select(weaponIndex);
+                return;
+            }
+
             SelectWeapon(weaponIndex);
         }
 
@@ -402,6 +398,9 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
+            // Input can be spent while the distinct round or beam is still leaving the held weapon.
+            if (KeepsFiringPose(presenter, _inventory?.Selected)) return;
+            presenter.View.SetWeaponMountAimLocked(_playerWeaponSelected && _aimState.HasInput);
             if (!_playerWeaponSelected || _inventory?.Selected == null || _hideHeldWeaponForReusableThrow
                 || BattleSimulation.IsMarkedStrikeWeapon(_inventory.Selected)
                 || IsPlayerTurnShotSpent())
@@ -411,32 +410,87 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             var weapon = _inventory.Selected;
-            if (weapon.WeaponId == "weapon.titanium-barrier")
+            if (weapon.WeaponId is "weapon.titanium-barrier" or "weapon.turn-transfer")
             {
                 presenter.ClearEquippedWeapon();
                 return;
             }
-            var presentation = ResolveHeldWeaponPresentation(weapon.WeaponId);
-            presenter.SetWeaponPresentation(
-                presentation.Scale,
-                presentation.Position,
-                presentation.AimAngleOffset);
             var heldIconId = ResolveHudIconId(weapon);
-            if (weapon.WeaponId == "weapon.electric-harpoon" && _simulation != null
-                && _simulation.HasPlayerElectricHarpoon)
-            {
-                heldIconId = heldIconId.EndsWith("_5A", System.StringComparison.Ordinal)
-                    ? $"{heldIconId}_shot"
-                    : "electric_harpoon_shot";
-            }
-            presenter.SetEquippedWeapon(
-                LoadWeaponIconSprite(heldIconId),
-                WeaponIconFacesRight(weapon.IconId));
+            EquipBattleWeapon(presenter, weapon, heldIconId);
             var direction = _aimState.HasInput
                 ? _aimState.Direction
                 : RestingWeaponDirection(weapon.WeaponId, presenter.State.FacingDirectionX);
             presenter.SetWeaponAim(direction);
         }
+
+        private bool KeepsFiringPose(BattleUnitPresenter shooter, WeaponDefinition weapon) =>
+            shooter != null && weapon != null && !HidesHeldWeaponDuringFlight(weapon)
+            && !BattleSimulation.IsMarkedStrikeWeapon(weapon)
+            && _simulation != null && _simulation.IsDischarging(weapon, shooter.State.UnitId);
+
+        private void EquipBattleWeapon(BattleUnitPresenter presenter, WeaponDefinition weapon, string heldIconId)
+        {
+            var presentation = ResolveHeldWeaponPresentation(weapon.WeaponId);
+            var muzzle = ResolveArtReleasePoint(weapon.WeaponId);
+            presenter.View.SetOneHandedWeapon(weapon.WeaponId is "weapon.granata" or "weapon.sticky-grenade"
+                or "weapon.hopping-grenade" or "weapon.cryo-grenade" or "weapon.incendiary-grenade"
+                or "weapon.c4" or "weapon.heal" or "weapon.mine" or "weapon.teleport" or "weapon.swap-jump"
+                or "weapon.titanium-disc" or "weapon.laser-fence" or "weapon.repair-jammer" or "weapon.virus"
+                or "weapon.grounder" or "weapon.force-field" or "weapon.guardian-drone"
+                or "weapon.spider-mine" or "weapon.sky-hook");
+            heldIconId = weapon.WeaponId switch
+            {
+                "weapon.fire-gun" => "fire_gun_held",
+                "weapon.rope" when _simulation.HasPlayerRopeTraversal => "rope_launcher",
+                _ => heldIconId
+            };
+            if (weapon.WeaponId is "weapon.boost" or "weapon.self-destruct" && presenter.View.HasRoundFighter)
+            {
+                presenter.ClearEquippedWeapon();
+                return;
+            }
+            var dischargedHarpoon = weapon.WeaponId == "weapon.electric-harpoon" && _simulation.HasPlayerElectricHarpoon;
+            if (dischargedHarpoon)
+                muzzle = heldIconId == "electric_harpoon_5A" ? new Vector2(.51f, .28f) : new Vector2(0f, .16f);
+            if (presenter.View.HasTracks)
+                presenter.View.SetWeaponArtAlignment(presentation.AimAngleOffset, muzzle);
+            else
+            {
+                var scale = presentation.Scale;
+                // The boss holds his arsenal below the mask without letting its silhouette dominate his body.
+                if (GameSessionContext.IsHunterEncounter && presenter.State.TeamId == BattleTeamId.Opponent)
+                    scale *= .8f;
+                presenter.SetWeaponPresentation(scale, presentation.Position, presentation.AimAngleOffset, muzzle);
+            }
+            presenter.SetEquippedWeapon(
+                dischargedHarpoon ? LoadHarpoonPart(heldIconId, head: false) : LoadWeaponIconSprite(heldIconId),
+                WeaponIconFacesRight(weapon.IconId), weapon.WeaponId == "weapon.plasma-sword");
+            if (weapon.WeaponId == "weapon.blaster-caset")
+                presenter.View.SetWeaponChargeLights(_circleSprite, _simulation.GetVisibleBlasterCharges(weapon, presenter.State.TeamId));
+        }
+
+        // Guns release a separate round at their barrel opening. A thrown body leaves from its held pivot.
+        // Coordinates are relative to the sprite half-extents.
+        private static Vector2 ResolveArtReleasePoint(string weaponId) => weaponId switch
+        {
+            "weapon.bur-rocket" or "weapon.missle" or "weapon.granata" or "weapon.hopping-grenade"
+                or "weapon.teleport" or "weapon.swap-jump" or "weapon.titanium-disc" or "weapon.laser-fence"
+                or "weapon.sticky-grenade" or "weapon.cryo-grenade" or "weapon.incendiary-grenade"
+                or "weapon.c4" or "weapon.mine" or "weapon.heal" or "weapon.virus" or "weapon.repair-jammer" => Vector2.zero,
+            "weapon.bur" => new Vector2(0.8948f, -0.1385f),
+            "weapon.impulse" => new Vector2(.53f, .24f),
+            "weapon.blaster-caset" => new Vector2(0.8529f, 0.343f),
+            "weapon.ion-shotgun" => new Vector2(0.5465f, 0.3208f),
+            "weapon.rope" => new Vector2(.90f, -.02f),
+            "weapon.fire-gun" => new Vector2(0.75f, 0.2165f),
+            "weapon.mortira" => new Vector2(.81f, .03f),
+            "weapon.rail-rifle" => new Vector2(.96f, -.02f),
+            "weapon.freeze" => new Vector2(.86f, .20f),
+            "weapon.emp" => new Vector2(.31f, .12f),
+            "weapon.toxic" => new Vector2(.71f, .19f),
+            "weapon.electric-harpoon" => new Vector2(.47f, .37f),
+            _ => Vector2.right
+        };
 
         /// <summary>
         /// Barrel direction while no aim is committed: heavy tube weapons rest
@@ -466,11 +520,14 @@ namespace Game.Gameplay.Battle.Assembly
         {
             return weaponId switch
             {
-                "weapon.impulse" => (Vector2.one, new Vector2(-0.48f, 0.27f), 0f),
+                "weapon.rope" => (Vector2.one, new Vector2(-0.68f, 0.42f), 13f),
+                "weapon.electric-harpoon" => (Vector2.one, BattleUnitView.DefaultWeaponCradlePosition, -17f),
+                "weapon.ion-shotgun" => (Vector2.one, new Vector2(-0.55f, 0.40f), 0f),
+                "weapon.impulse" => (Vector2.one, BattleUnitView.DefaultWeaponCradlePosition, 0f),
                 "weapon.blaster-caset" => (Vector2.one, new Vector2(-0.56f, 0.34f), 0f),
                 // Positive offsets counter the art's built-in downward barrel
                 // tilt so the barrel axis matches the aim/trajectory exactly.
-                "weapon.bur" => (Vector2.one * 1.5f, new Vector2(-0.54f, 0.42f), 15f),
+                "weapon.bur" => (Vector2.one * 1.03f, new Vector2(-0.54f, 0.42f), 0f),
                 "weapon.mortira" => (Vector2.one * 1.12f, new Vector2(-0.55f, 0.40f), 7f),
                 "weapon.granata" => (Vector2.one * 0.76f, new Vector2(-0.50f, 0.29f), 0f),
                 "weapon.sticky-grenade" => (Vector2.one * 0.70f, new Vector2(-0.50f, 0.29f), 0f),
@@ -482,12 +539,12 @@ namespace Game.Gameplay.Battle.Assembly
                 "weapon.toxic" => (Vector2.one, new Vector2(-0.68f, 0.42f), 11f),
                 "weapon.emp" => (Vector2.one, new Vector2(-0.55f, 0.42f), 0f),
                 "weapon.freeze" => (Vector2.one, new Vector2(-0.55f, 0.42f), 10f),
-                "weapon.fire-gun" => (Vector2.one * 1.5f, new Vector2(-0.68f, 0.42f), 0f),
+                "weapon.fire-gun" => (Vector2.one * 1.5f, new Vector2(-0.36f, 0.56f), 0f),
                 "weapon.missle" => (Vector2.one * 1.5f, new Vector2(-0.54f, 0.30f), 0f),
                 // Raised and moved forward so the hand grips the hilt rather than the middle of the blade.
                 "weapon.plasma-sword" => (Vector2.one * 2f, new Vector2(-0.36f, 0.68f), 0f),
                 "weapon.rail-rifle" => (new Vector2(1f, 1.5f), new Vector2(-0.62f, 0.39f), 0f),
-                "weapon.heal" => (Vector2.one, new Vector2(-0.54f, 0.38f), 180f),
+                "weapon.heal" => (Vector2.one, new Vector2(-0.54f, 0.38f), 0f),
                 "weapon.fpv-drone" => (Vector2.one, new Vector2(-0.28f, 1.08f), 0f),
                 _ => (Vector2.one, new Vector2(-0.68f, 0.42f), 0f)
             };

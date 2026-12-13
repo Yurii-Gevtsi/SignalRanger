@@ -104,6 +104,11 @@ namespace Game.Gameplay.Battle.Simulation
 
             foreach (var node in _activeLaserFenceNodes)
             {
+                if (node.CageCorner >= 0)
+                {
+                    continue;
+                }
+
                 var distance = Vector2.Distance(node.Position, copter.Position);
                 if (distance > bestDistance)
                 {

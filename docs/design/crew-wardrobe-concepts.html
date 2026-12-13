@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Екіпаж, гардероб і магазин — концепція меню</title>
+<style>
+@font-face{font-family:Exo;src:url('../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf')}
+*{box-sizing:border-box}body{margin:0;background:#0d161e;color:#e6edef;font:17px/1.55 Exo,system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:36px 26px 70px}h1,h2,h3{line-height:1.14;text-wrap:balance}h1{font-size:clamp(34px,5.2vw,61px);max-width:850px;margin:.24em 0 .4em}h2{margin:2em 0 .65em;font-size:29px}h3{font-size:21px;color:#f3d588}p{max-width:83ch}small,figcaption{color:#afd1dc}a{color:#91e1f4}nav{display:flex;gap:12px 22px;flex-wrap:wrap;padding:16px 0;border-block:1px solid #38505b}article{border-top:1px solid #354b55;padding:0 0 5px}.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:19px}.ideas article{border-top:3px solid #547481}.ideas article:first-child{border-color:#ffd171}.route{font-weight:700;color:#9de0eb}.mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mode button{color:#dce8e9;background:#172733;border:1px solid #7699a5;padding:9px 19px;border-radius:4px;font:inherit;cursor:pointer}.mode button[aria-pressed=true]{color:#151e23;background:#f5cd78;border-color:#f5cd78}.board{padding:20px;border:1px solid #66899a;background:linear-gradient(125deg,#1d3442,#111e29 58%,#263e4d);border-radius:12px}.board h3{margin:0 0 8px}.shelf{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:15px;align-items:stretch}.panel{background:#101d26b8;padding:14px;border:1px solid #365361;border-radius:6px}.stage{display:grid;align-content:center;justify-items:center;text-align:center}.stage img{width:min(100%,205px);height:172px;object-fit:contain}.shelf-items{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;margin-top:12px}.tile{width:58px;height:57px;object-fit:contain;border:1px solid #63808a;border-bottom:4px solid #8498a1;padding:5px;background:#223340}.tile.on{border-color:#e6c776}.state{color:#a7d9be}.cast{display:flex;justify-content:space-around;flex-wrap:wrap;border-bottom:3px solid #66808c;margin:10px 0}.cast figure{margin:4px;text-align:center}.cast img{height:72px;width:82px;object-fit:contain}.cast figcaption{font-size:13px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}.gallery figure{margin:0}.gallery img{display:block;width:100%;border:1px solid #506470}.gallery figcaption{font-size:14px}.note{font-size:15px;color:#b7c7ce}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #33454d;padding:10px 8px}th{color:#a6dae5}td:first-child{width:23%;font-weight:bold}ul,ol{padding-left:24px}li{margin:.4em 0}[hidden]{display:none!important}@media(max-width:720px){main{padding:20px 16px 42px}.ideas,.shelf{grid-template-columns:1fr}.stage img{height:135px}.cast img{width:54px;height:52px}td:first-child{width:29%}}@media print{body{color:#142632;background:white}nav,.mode{display:none}.board[hidden]{display:block!important}.board{color:white;break-inside:avoid;margin-bottom:8px}h3{color:#90702e}.board h3{color:#f3d588}.gallery{grid-template-columns:repeat(4,1fr)}}
+.rig{position:relative;width:min(100%,210px);aspect-ratio:1;align-self:center}.stage .rig img{position:absolute;max-width:none;object-fit:fill;pointer-events:none}.shelf-items button,.cast button{padding:0;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer}.shelf-items button:focus-visible,.cast button:focus-visible{outline:2px solid #f5cd78}.tile{display:block}.cast button{border-bottom:2px solid transparent}.cast button[aria-pressed=true]{border-color:#f5cd78}.team-control{background:#203541;border:1px solid #7195a4;border-radius:4px;padding:6px 12px;color:white;font:inherit;cursor:pointer}
+</style>
+<main>
+<header><small>Дизайн-пропозиція · 21 листопада 2026</small>
+<h1>Екіпаж, гардероб і магазин</h1>
+<p><b>Уточнений напрям · 22 листопада.</b> На старті єнот сидить під ілюмінатором у центрі П-подібного дивана. Найняті бійці займають місця навколо нього. Натискання на бійця відкриває профіль з описом і характеристиками. У профілі можна призначити його на місце 1, 2 або 3 за форматом мапи або окремою кнопкою відкрити його спорядження.</p>
+<p>У примірочній лівий монітор містить прокручуваний каталог, іконки категорій та пошук. Праворуч видно шість споряджених слотів, включно зі щитом. Ці слоти передбачено для кампанії, Арени й Підземелля. Сьомий слот, зброя ближнього бою, належить Підземеллю. Картка речі показує характеристики й порівнює сумарні показники до та після заміни. Значення для найму й характеристики демонстраційні. Бойові формули й баланс між режимами відкриті до узгодження. <a href="../../output/imagegen/crew_menu_visuals_20261122/revised.html">Відкрити оновлений прототип</a>.</p>
+<p>Нижче збережені початкові три варіанти навігації та огляд наявних меню.</p></header>
+<section id="unity-crew"><h2>Каюта екіпажу в Unity</h2>
+<p>Робочий пункт охоплює екран екіпажу, збереження найму і бойових місць, а також повернення на палубу. Примірочна виконується окремо. Командний спавн, порядок ходу додаткових бійців і баланс PvP також є окремими змінами.</p>
+<p>Сценарій приймання починається з ігрової палуби. Натискання на портрет відкриває каюту зі штатним оформленням шапки. Новий профіль показує єнота під ілюмінатором. Найм доступного бійця додає один портрет, один раз списує ціну і переживає повторне відкриття. Клік по найнятому бійцю відкриває його профіль. Активація у вибраному місці змінює видимий номер. Перше місце визначає портрет і бійця чинних одиночних режимів. Стрілка повертає до попереднього екрана.</p>
+<p>Для Play Mode використовуємо новий локальний профіль та окремий профіль з прогресом. Натискаємо ті самі кнопки, що й гравець. Незалежні твердження перевіряють видимі портрети й номери, відкриття модального профілю, динамічний баланс та відновлення після читання збереження. Кадри і GIF фіксують стан каюти після переходу з головної палуби.</p></section>
+<nav aria-label="Зміст"><a href="#ideas">Три концепти</a><a href="#sketch">Ескізи вікон</a><a href="#crew">Правила команди</a><a href="#shield">Щит</a><a href="#audit">Огляд меню</a><a href="#captures">Кадри гри</a></nav>
+<section id="ideas"><h2>Три способи розмістити нові вікна</h2>
+<div class="ideas">
+<article><h3>1. Каюта екіпажу</h3><div class="route">Портрет → Боєць / Команда</div><p>Тап по єноту відчиняє примірочну. Сусідня вкладка показує весь екіпаж. Знайома крамниця отримує дві полиці — зброю та аксесуари. З Арсеналу є короткий перехід до гардероба.</p><p><b>Перевага.</b> Одяг і склад об’єднані навколо того, кого гравець бачить на палубі. <b>Ціна рішення.</b> Значення портрета треба показати. Під ним варто розмістити короткий підпис «Екіпаж».</p></article>
+<article><h3>2. Спільний склад</h3><div class="route">Інвентар → Арсенал / Гардероб</div><p>За чинною кнопкою інвентарю лежить усе придбане. На одній вкладці стелаж із гарматами, на іншій — шафки з одягом і примірка. Портрет на головній відкриває відразу команду. Магазин теж поділений на дві вкладки.</p><p><b>Перевага.</b> Послідовна логіка «де купити» і «де лежить». <b>Ціна рішення.</b> Щоб перевдягти конкретного напарника, потрібен прямий перехід з його картки у відповідну шафку. Це найкращий варіант, якщо саме колекціонування речей має стати центральним заняттям.</p></article>
+<article><h3>3. Спорядження до вильоту</h3><div class="route">Картка місії → Бойова пара</div><p>На головній портрет веде в гардероб, а власний екіпаж відкривається також із двох місць на картці місії. Це одна й та сама кімната з поверненням до вибраної місії. У крамниці аксесуари мають окрему вітрину.</p><p><b>Перевага.</b> Напарника вибирають, уже знаючи арену й противника. <b>Ціна рішення.</b> Перед коротким боєм легко створити зайвий крок. Якщо пара влаштовує гравця, старт має працювати одним натисканням.</p></article>
+</div><p><b>Мій вибір — каюта екіпажу.</b> На головній уже є зручне місце для входу. Від третього варіанта варто взяти два маленькі портрети біля старту командної місії. Вони відкривають ту саму вкладку «Команда» і повертають до тієї самої місії.</p></section>
+<section id="sketch"><h2>Як виглядає каюта</h2>
+<p>Ескізи для горизонтального телефона, зібрані з графіки проєкту. Тут можна натискати на шоломи, приміряти їх на єнота й міняти напарника. Вітрина й ціна демонстраційні.</p>
+<div class="mode" aria-label="Вікно ескізу"><button type="button" data-target="fighter" aria-pressed="true">Боєць</button><button type="button" data-target="team" aria-pressed="false">Команда</button><button type="button" data-target="market" aria-pressed="false">Магазин аксесуарів</button></div>
+<section class="board" id="fighter"><h3>Боєць · Єнот із кібероком</h3><div class="shelf">
+<div class="panel"><b>Шоломи</b><div class="shelf-items"><img class="tile on" alt="Шолом з арени" src="../../Assets/_Game/Content/Resources/Visuals/PortalGear/arena_helmet.png"><img class="tile" alt="Шолом доків" src="../../Assets/_Game/Content/Resources/Visuals/PortalGear/dock_helmet.png"><img class="tile" alt="Шолом конвою" src="../../Assets/_Game/Content/Resources/Visuals/PortalGear/convoy_helmet.png"></div><p class="note">Оберіть шолом для примірки.</p></div>
+<div class="panel stage"><img alt="Канонічний силует єнота" src="../../Assets/_Game/Content/Resources/Visuals/Species/raccoon/portrait.png"><b>Єнот</b></div>
+<div class="panel"><b>Вибраний шолом</b><p>Косметичний аксесуар · Єнот</p><button type="button" class="team-control wear">Вдягнути</button><p class="state" aria-live="polite"></p></div>
+</div></section>
+<section class="board" id="team" hidden><h3>Команда · Бойова пара</h3><div class="cast">
+<figure><img alt="" src="../../Assets/_Game/Content/Resources/Visuals/Species/raccoon/portrait.png"><figcaption>Єнот · 1</figcaption></figure><figure><img alt="" src="../../Assets/_Game/Content/Resources/Visuals/Species/alien/portrait.png"><figcaption>Прибулець</figcaption></figure><figure><img alt="" src="../../Assets/_Game/Content/Resources/Visuals/Species/golem/portrait.png"><figcaption>Голем · 2</figcaption></figure><figure><img alt="" src="../../Assets/_Game/Content/Resources/Visuals/Species/robot/portrait.png"><figcaption>Робот</figcaption></figure><figure><img alt="" src="../../Assets/_Game/Content/Resources/Visuals/Species/dragon/portrait.png"><figcaption>Дракон</figcaption></figure></div>
+<p><b>Першим ходить єнот. Напарник — астероїдний голем.</b> На картці вибраного бійця видно дві його властивості й дію з огляду на стан. Для доступного резервіста це «У пару», для кандидата — умова контракту, для учасника — «До гардероба». Порядок можна поміняти.</p></section>
+<section class="board" id="market" hidden><h3>Магазин · Аксесуари</h3><div class="shelf">
+<div class="panel"><b>Вітрина шоломів</b><div class="shelf-items"><img class="tile" alt="Базальтовий шолом" src="../../Assets/_Game/Content/Resources/Visuals/PortalGear/basalt_helmet.png"><img class="tile on" alt="Орбітальний шолом" src="../../Assets/_Game/Content/Resources/Visuals/PortalGear/eva_helmet.png"></div><p class="note">Сумісні з єнотом</p></div>
+<div class="panel stage"><img alt="Персонаж для примірки" src="../../Assets/_Game/Content/Resources/Visuals/Species/raccoon/portrait.png"><b>Примірка на єноті</b></div>
+<div class="panel"><b>Шолом доків</b><p>Обладунок техніка вантажної палуби. Косметичний предмет. До покупки видно, кому він пасує.</p><span class="state">Купити за 120 монет</span><div class="note">Умовна ціна для ескізу</div></div>
+</div></section>
+<p><b>Сценарій примірки.</b> Гравець торкається свого єнота, відкриває полицю шоломів і вибирає річ. Кнопка «Вдягнути» зберігає вибір для цього бійця. За порожньої полиці перехід «До магазину» запам’ятовує бійця й категорію. Після підтвердження покупки річ одразу доступна з дією «Вдягнути». Повернення або скасування примірки відновлює попередній образ. Куплену річ повторно не продаємо.</p>
+<p><b>Художній канон.</b> Для кімнати підійдуть графітова обшивка, підсвічена полиця й підставка, споріднена з трюмом Порталу. Бірюзова рамка показує фокус, значок і текст відрізняють приміряне від вдягненого. Великі заголовки використовують наявний стиль Orbitron, щільні підписи — Exo 2. Для кожного виду посадку перевіряємо окремо. Голему залишаємо видимі кам’яні грані, дракону — роги й крила. На полиці черевики завжди показані парою.</p></section>
+<section id="crew"><h2>П’ятеро в екіпажі, до двох на завданні</h2>
+<ol><li><b>Перший виліт.</b> Єнот починає сам. Гравець може відразу переглянути решту чотирьох кандидатів та їхні властивості. Резерв і бойова пара мають окремі місця на екрані.</li>
+<li><b>Перший контракт.</b> Наприклад, на рівні командира 3 гравець безплатно запрошує одного з двох — голема або прибульця. На рівнях 6, 9 і 12 можна відкрити наступні контракти за ігровий прогрес. Це орієнтири для перевірки темпу. Другого кандидата з першого контракту можна найняти пізніше.</li>
+<li><b>Вибір двійки.</b> Перший слот визначає того, хто ходить першим у своїй команді. Другий — напарника. Наприклад, гравець вибирає прибульця в резерві, торкається «У пару», потім портрета голема. Єнот залишається першим, прибулець займає друге місце. Замінений боєць зберігає одяг. Єнота теж можна відправити в резерв. Один боєць займає одне місце.</li>
+<li><b>Вхід у режим.</b> Картка місії показує «1 боєць» або «2 бійці» та портрети саме тих, хто вийде. В одиночній артилерійській місії виходить перший. У командній обидва бійці присутні на арені й ходять почергово через хід суперника. Загиблого пропускають. Резерв під час бою залишається на кораблі. Для Порталу зберігається власний герой і підземельний комплект.</li></ol>
+<p><b>Чому склад має значення.</b> Єнот подовжує видиму підказку траєкторії й реагує на край вибуху. Голем витримує прямі влучання. Це зрозуміла перша пара. На станції з малою гравітацією цікавий інший вибір — прибулець із липкими долонями й регенерацією. Для робота показуємо імпульсний стрибок і контактний розряд, для дракона — короткий переліт і вогняний слід. Властивості вже належать самим видам.</p>
+<p><b>Наявні профілі.</b> Сьогодні всі п’ять доступні перемиканням на головній. Для цих профілів пропоную зарахувати всю п’ятірку й поставити раніше вибраного бійця у перший слот. Це зберігає доступ і тоді, коли історія попередніх виборів відсутня. Новий профіль починає з єнота. Новий найм і бойову двійку варто вперше показати в окремому PvE-завданні. Для рейтингу обидві сторони мають однаковий розмір складу й умови доступу до бойових властивостей.</p></section>
+<section id="shield"><h2>Щит після пострілу</h2>
+<p>Ідея добре працює як видимий кінець ходу. Боєць біжить із вільними лапами, дістає обрану на цьому ході зброю, стріляє, чекає завершення дії, прибирає зброю й опускає прозорий наручний щит перед корпусом. Напрям щита відповідає останньому напрямку погляду. На початку наступного власного ходу він складається. Для пропуску ходу діє та сама кінцева поза.</p>
+<p><b>Якщо щит справді відбиває атаки, гравець має бачити правило.</b> Для прототипу пропоную безплатний штатний щит для всіх видів. До наступного власного ходу він гасить частину шкоди першого прямого фронтального влучання. Спалах і згасання щита показують спрацювання. Влучання з тилу, шкода від вибуху поруч і статуси проходять за звичайними правилами. Необхідно виміряти вплив на тривалість бою та окремо перевірити залпи, вибух прямого влучання й панцир голема. Фізичний рикошет зі зворотним польотом потребує окремого рішення про траєкторію та дружню шкоду.</p>
+<p>У гардеробі з часом можна відкрити слот оформлення наруча. Колір та емблема змінюють вигляд. Захисна дія однакова для кожного оформлення. До готовності правила у звичайному бою краще показувати просте прибирання зброї. Портальний щит з наявними характеристиками далі належить підземельному комплекту.</p></section>
+<section id="audit"><h2>Що вже роблять меню</h2>
+<table><thead><tr><th>Меню</th><th>Роль сьогодні та висновок для нового дизайну</th></tr></thead><tbody>
+<tr><td>Перший вхід</td><td>Вступ і вибір мови знайомлять із грою. Перший контракт доречний після знайомства з базовим ходом.</td></tr>
+<tr><td>Головна палуба</td><td>Портрет перемикає п’ять видів по колу. Унизу є «Грати», Арсенал, Майстерня, Нагороди й Магазин. Портрет уже підказує, звідки почати роботу з бійцем.</td></tr>
+<tr><td>Профіль, ресурси й налаштування</td><td>Натискання на ім’я відкриває перейменування, на валюту — довідку. Рівень командира відображається окремо. Налаштування містять звук і вибір мови. Поріг найму варто повторювати на картці кандидата.</td></tr>
+<tr><td>Магазин зброї</td><td>Карусель, великий предмет, опис, ціна, потрібний рівень і підтвердження. Для нової вкладки запозичуємо прозору ціну та підтвердження, а великий предмет замінюємо приміркою на бійці.</td></tr>
+<tr><td>Арсенал</td><td>На полицях лежить доступна для показу придбана зброя. Натискання відкриває картку. Із Арсеналу є перехід до Майстерні. Це готова візуальна мова для шафки з речами.</td></tr>
+<tr><td>Майстерня</td><td>Гравець покращує зброю та її властивості. Старе креслення вкладки дроїдів уже не описує цей екран. Астероїдний голем належить до екіпажу, колишні дроїди є противниками в розділі босів.</td></tr>
+<tr><td>Нагороди</td><td>Щоденні й щотижневі завдання, окрема семиденна серія входу. Тут можна отримати косметичну річ як нагороду і перейти до її примірки.</td></tr>
+<tr><td>Грати → Мапа</td><td>Сектори, планети, вибір місії, прогрес сектора і старт. Портрети пари мають стояти біля кнопки старту саме вибраної місії.</td></tr>
+<tr><td>Грати → Рейд</td><td>Вибір однієї з трьох складностей і відповідні нагороди. Ліміт бійців має бути видно разом зі складністю.</td></tr>
+<tr><td>Грати → Арена</td><td>Лобі з інформацією про нагороди, рейтинг і сезон веде до дуелі й пошуку суперника. Формат складу слід зафіксувати до початку пошуку. Частина інформаційних карток показує стан недоступності.</td></tr>
+<tr><td>Грати → Боси</td><td>Карта босів, картка обраного суперника, старт доступної зустрічі. Перегляд відповідного напарника має повертати до вибраного боса.</td></tr>
+<tr><td>Грати → Портал</td><td>Брама події веде у трюм із вкладками спорядження, карток, інвентарю й магазину. Для єнота вже є 29 комплектів із семи частин, примірка, купівля за жетони, екіпірування і бонуси наборів. Постійна каюта бере звідси вдалу примірку. Шолом, пояс, черевики, рукавиці й оптика можуть мати загальний художній мотив. Підземельні зброя, щит, жетони й бойові бонуси мають зберігати своє призначення.</td></tr>
+<tr><td>Бій і вихід</td><td>Артилерійський інтерфейс має вибір доступної зброї на хід, налаштування бою і підсумок. У підземеллі свій маршрут, табір і бої. Гардероб не визначає, з чого можна стріляти. У артилерійській сцені звичайний склад нині має одного бійця на сторону.</td></tr>
+</tbody></table></section>
+<section id="captures"><h2>Кадри перевірки</h2><p>31 кадр з поточної гри в Unity Play Mode. Маршрут починався на головній палубі окремого профілю. Браму Порталу перевірено в закритому стані та в локально відкритому вікні події. Бій запущено через «Грати → Боси → Мисливець». У дуелі зафіксовано обмеження першої місії. Онлайн-підбір, усі варіанти оплат і нагород у цьому проході не перевірялися.</p><div class="gallery"><figure><a href="../../Captures/menu-review-2026-11-21/01-home.png"><img loading="lazy" alt="Головна палуба" src="../../Captures/menu-review-2026-11-21/01-home.png"></a><figcaption>Головна палуба</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/02-shop.png"><img loading="lazy" alt="Магазин зброї" src="../../Captures/menu-review-2026-11-21/02-shop.png"></a><figcaption>Магазин зброї</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/03-arsenal.png"><img loading="lazy" alt="Арсенал" src="../../Captures/menu-review-2026-11-21/03-arsenal.png"></a><figcaption>Арсенал</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/05-workshop.png"><img loading="lazy" alt="Майстерня" src="../../Captures/menu-review-2026-11-21/05-workshop.png"></a><figcaption>Майстерня</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/20-portal-inventory.png"><img loading="lazy" alt="Інвентар Порталу" src="../../Captures/menu-review-2026-11-21/20-portal-inventory.png"></a><figcaption>Інвентар Порталу</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/21-portal-shop.png"><img loading="lazy" alt="Магазин Порталу" src="../../Captures/menu-review-2026-11-21/21-portal-shop.png"></a><figcaption>Магазин Порталу</figcaption></figure></div><details><summary>Ще 25 кадрів із меню, Порталу й бою</summary><div class="gallery"><figure><a href="../../Captures/menu-review-2026-11-21/00-intro.png"><img loading="lazy" alt="Вступ" src="../../Captures/menu-review-2026-11-21/00-intro.png"></a><figcaption>Вступ</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/21a-loading.png"><img loading="lazy" alt="Екран завантаження" src="../../Captures/menu-review-2026-11-21/21a-loading.png"></a><figcaption>Екран завантаження</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/04-weapon-card.png"><img loading="lazy" alt="Картка зброї з полиці" src="../../Captures/menu-review-2026-11-21/04-weapon-card.png"></a><figcaption>Картка зброї з полиці</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/06-daily.png"><img loading="lazy" alt="Щоденні завдання та серія входу" src="../../Captures/menu-review-2026-11-21/06-daily.png"></a><figcaption>Щоденні завдання та серія входу</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/07-weekly.png"><img loading="lazy" alt="Щотижневі завдання" src="../../Captures/menu-review-2026-11-21/07-weekly.png"></a><figcaption>Щотижневі завдання</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/08-settings.png"><img loading="lazy" alt="Налаштування" src="../../Captures/menu-review-2026-11-21/08-settings.png"></a><figcaption>Налаштування</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/09-languages.png"><img loading="lazy" alt="Вибір мови" src="../../Captures/menu-review-2026-11-21/09-languages.png"></a><figcaption>Вибір мови</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/10-profile.png"><img loading="lazy" alt="Зміна імені" src="../../Captures/menu-review-2026-11-21/10-profile.png"></a><figcaption>Зміна імені</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/10a-resources.png"><img loading="lazy" alt="Довідка про монети" src="../../Captures/menu-review-2026-11-21/10a-resources.png"></a><figcaption>Довідка про монети</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/11-campaign.png"><img loading="lazy" alt="Мапа та місії планети" src="../../Captures/menu-review-2026-11-21/11-campaign.png"></a><figcaption>Мапа та місії планети</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/12-sector-progress.png"><img loading="lazy" alt="Прогрес сектора" src="../../Captures/menu-review-2026-11-21/12-sector-progress.png"></a><figcaption>Прогрес сектора</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/13-raid.png"><img loading="lazy" alt="Складність рейду та нагороди" src="../../Captures/menu-review-2026-11-21/13-raid.png"></a><figcaption>Складність рейду та нагороди</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/14-arena.png"><img loading="lazy" alt="Лобі Арени" src="../../Captures/menu-review-2026-11-21/14-arena.png"></a><figcaption>Лобі Арени</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/22-duel.png"><img loading="lazy" alt="Умова доступу до дуелі" src="../../Captures/menu-review-2026-11-21/22-duel.png"></a><figcaption>Умова доступу до дуелі</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/15-bosses.png"><img loading="lazy" alt="Карта босів і картка Мисливця" src="../../Captures/menu-review-2026-11-21/15-bosses.png"></a><figcaption>Карта босів і картка Мисливця</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/17-portal-gate.png"><img loading="lazy" alt="Закрита брама" src="../../Captures/menu-review-2026-11-21/17-portal-gate.png"></a><figcaption>Закрита брама</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/17b-portal-open.png"><img loading="lazy" alt="Відкрита брама" src="../../Captures/menu-review-2026-11-21/17b-portal-open.png"></a><figcaption>Відкрита брама</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/18-portal-equipment.png"><img loading="lazy" alt="Екіпірування Порталу" src="../../Captures/menu-review-2026-11-21/18-portal-equipment.png"></a><figcaption>Екіпірування Порталу</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/19-portal-cards.png"><img loading="lazy" alt="Колекція карток" src="../../Captures/menu-review-2026-11-21/19-portal-cards.png"></a><figcaption>Колекція карток</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/26-dungeon.png"><img loading="lazy" alt="Початок забігу" src="../../Captures/menu-review-2026-11-21/26-dungeon.png"></a><figcaption>Початок забігу</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/27-camp.png"><img loading="lazy" alt="Вибір модифікатора у таборі" src="../../Captures/menu-review-2026-11-21/27-camp.png"></a><figcaption>Вибір модифікатора у таборі</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/30-boss-fight.png"><img loading="lazy" alt="Бій із Мисливцем" src="../../Captures/menu-review-2026-11-21/30-boss-fight.png"></a><figcaption>Бій із Мисливцем</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/31-weapons-in-battle.png"><img loading="lazy" alt="Вибір зброї під час ходу" src="../../Captures/menu-review-2026-11-21/31-weapons-in-battle.png"></a><figcaption>Вибір зброї під час ходу</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/25-battle-settings.png"><img loading="lazy" alt="Налаштування в бою" src="../../Captures/menu-review-2026-11-21/25-battle-settings.png"></a><figcaption>Налаштування в бою</figcaption></figure><figure><a href="../../Captures/menu-review-2026-11-21/32-result.png"><img loading="lazy" alt="Підсумок бою" src="../../Captures/menu-review-2026-11-21/32-result.png"></a><figcaption>Підсумок бою</figcaption></figure></div></details><p class="note">У репозиторії також є попередній <a href="../../Captures/portal-gear/shop.png">кадр примірки аксесуара в магазині Порталу</a>. У чинному меню переходи з палуби ведуть до полиць Арсеналу та спільного вікна п’яти режимів. Серед старіших контролерів є окремі екрани вибору озброєння, кампанії та рейду, до яких цей маршрут не веде.</p></section>
+<section><h2>Що перевірити на першому прототипі</h2><p>Гравець без підказки відкриває екіпаж із портрета, приміряє, скасовує, потім купує й одягає шолом. Після перезапуску шолом видно на тому самому бійці. Гравець наймає напарника, міняє другого бійця, повертається до тієї самої місії й бачить обраних двох на арені. Кадри руху, пострілу і кінця ходу показують, коли руки вільні, коли з’являється зброя і яке влучання приймає щит. Після забігу Порталу перевіряємо обидва комплекти окремо.</p>
+<p class="note">Канон проєкту: <a href="starting-character-species.md">стартова п’ятірка</a> · <a href="portal-lobby-ui.md">трюм і спорядження Порталу</a> · <a href="../architecture/team-turn-model-and-turn-transfer.md">черговість ходів</a> · <a href="monetization-and-pvp-policy.md">правила PvP</a>.</p></section>
+</main>
+<script>
+const gearRoot = '../../Assets/_Game/Content/Resources/Visuals/PortalGear/';
+const helmets = {
+  arena_helmet: {label:'Шолом арени',rect:[218,16,378,258]},
+  dock_helmet: {label:'Шолом доків',rect:[218,50,378,224]},
+  convoy_helmet: {label:'Шолом конвою',rect:[218,50,378,224]},
+  basalt_helmet: {label:'Базальтовий шолом',rect:[218,50,378,224]},
+  eva_helmet: {label:'Орбітальний шолом',rect:[218,50,378,224]}
+};
+let worn=null;
+function addPart(rig, name, [x,y,w,h]) {
+  const layer = document.createElement('img');
+  layer.src = gearRoot + name + '.png';
+  layer.alt = '';
+  Object.assign(layer.style, {left:((x-105)/530*100)+'%',top:(y/530*100)+'%',width:(w/530*100)+'%',height:(h/530*100)+'%'});
+  rig.appendChild(layer);
+}
+function renderFitting(board, helmet, bare=false) {
+  const stage=board.querySelector('.stage');
+  let rig=stage.querySelector('.rig');
+  if (!rig) {
+    rig=document.createElement('div');
+    rig.className='rig';
+    rig.setAttribute('role','img');
+    stage.querySelector('img').replaceWith(rig);
+  }
+  rig.replaceChildren();
+  rig.setAttribute('aria-label',bare?'Єнот без шолома':'Єнот приміряє ' + helmets[helmet].label.toLowerCase());
+  addPart(rig,'foot',[441,478,65,34]); addPart(rig,'foot',[308,476,78,38]);
+  addPart(rig,'far_paw',[516,376,70,61]); addPart(rig,'body',[125,62,485,433]);
+  if(!bare) addPart(rig,helmet,helmets[helmet].rect);
+  addPart(rig,'ice_eye',[480,219,116,107]); addPart(rig,'paw',[262,391,77,65]);
+  board.querySelector('.shelf > :last-child b').textContent=helmets[helmet].label;
+  if(board.id==='market') board.querySelector('.shelf > :last-child p').textContent='Косметичний аксесуар · Єнот';
+  if(board.id==='fighter'){
+    const wearing = worn===helmet;
+    const wear=board.querySelector('.wear');
+    wear.textContent=wearing?'Зняти':'Вдягнути';
+    board.querySelector('.state').textContent=wearing?'Вдягнено':bare?'Шолом знято':'Примірка';
+    wear.onclick=()=>{worn=wearing?null:helmet;renderFitting(board,helmet,wearing);};
+  }
+  for(const item of board.querySelectorAll('[data-helmet]')){
+    const selected=item.dataset.helmet===helmet;
+    item.setAttribute('aria-pressed',String(selected));
+    item.firstElementChild.classList.toggle('on',selected);
+  }
+}
+for(const id of ['fighter','market']){
+  const board=document.getElementById(id);
+  for(const tile of board.querySelectorAll('.tile')){
+    const button=document.createElement('button');
+    const name=tile.src.split('/').pop().split('.')[0];
+    button.type='button'; button.dataset.helmet=name;
+    button.setAttribute('aria-label','Приміряти: '+helmets[name].label);
+    tile.replaceWith(button);button.appendChild(tile);
+    button.addEventListener('click',()=>renderFitting(board,name));
+  }
+  renderFitting(board,id==='fighter'?'arena_helmet':'eva_helmet');
+}
+const teamBoard=document.querySelector('#team');
+const teamNames=['Єнот','Прибулець','Голем','Робот','Дракон'];
+const pair=[0,2];
+let position=1;
+const controls=document.createElement('div');
+controls.innerHTML='<button type="button" class="team-control"></button> <span class="note">Потім торкніться портрета в екіпажі.</span>';
+teamBoard.insertBefore(controls,teamBoard.querySelector('.cast'));
+const positionButton=controls.querySelector('button');
+const status=teamBoard.querySelector('p b');
+status.setAttribute('aria-live','polite');
+function showPair(){
+  positionButton.textContent='Замінюємо місце '+(position+1)+' ⇄';
+  status.textContent='Перший боєць — '+teamNames[pair[0]]+'. Напарник — '+teamNames[pair[1]]+'.';
+  teamBoard.querySelectorAll('.cast figure').forEach((figure,i)=>{
+    const slot=pair.indexOf(i);
+    figure.querySelector('figcaption').textContent=teamNames[i]+(slot>=0?' · '+(slot+1):'');
+    figure.querySelector('button').setAttribute('aria-pressed',String(slot>=0));
+  });
+}
+positionButton.onclick=()=>{position=1-position;showPair();};
+teamBoard.querySelectorAll('.cast figure').forEach((figure,i)=>{
+  const img=figure.querySelector('img');
+  const button=document.createElement('button');
+  button.type='button';button.setAttribute('aria-label','Вибрати: '+teamNames[i]);
+  img.replaceWith(button);button.appendChild(img);
+  button.onclick=()=>{
+    if(pair[1-position]===i) pair[1-position]=pair[position];
+    pair[position]=i;showPair();
+  };
+});
+showPair();
+for (const button of document.querySelectorAll('.mode button')) {
+  button.addEventListener('click', () => {
+    for (const choice of document.querySelectorAll('.mode button')) {
+      const active = choice === button;
+      choice.setAttribute('aria-pressed', String(active));
+      document.getElementById(choice.dataset.target).hidden = !active;
+    }
+  });
+}
+</script>
+</html>

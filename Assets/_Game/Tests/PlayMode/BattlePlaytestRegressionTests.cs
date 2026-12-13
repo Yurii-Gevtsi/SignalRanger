@@ -8,6 +8,7 @@ using Game.Core;
 using Game.Data.Save;
 using Game.Gameplay.Battle.Assembly;
 using Game.Gameplay.Battle.Domain;
+using Game.Gameplay.Battle.Net;
 using Game.Gameplay.Battle.Runtime;
 using Game.Gameplay.Battle.Simulation;
 using Game.Gameplay.Battle.Terrain;
@@ -15,8 +16,12 @@ using Game.Gameplay.Battle.Weapons;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
+using InputTouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace Game.Tests.PlayMode
 {
@@ -27,9 +32,13 @@ namespace Game.Tests.PlayMode
     public sealed class BattlePlaytestRegressionTests
     {
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+        private static readonly string[] AnimatedDroidModels = { "02", "03", "04" };
+        private static readonly string[] DragAimWeapons = { "weapon.titanium-disc", "weapon.granata" };
+        private static readonly string[] JumpTrailDroidModels = { "04", "01" };
         private Func<string, bool> _previousUnlocks;
         private Func<string, SaveWeaponProgressData> _previousProgress;
         private string[] _previousOpponentWeapons;
+        private string _previousDroid;
         private BattleSceneController _controller;
 
         [UnitySetUp]
@@ -39,6 +48,7 @@ namespace Game.Tests.PlayMode
             _previousUnlocks = WeaponProgressionBridge.UnlockedResolver;
             _previousProgress = WeaponProgressionBridge.Resolver;
             _previousOpponentWeapons = GameSessionContext.SelectedOpponentWeaponIds;
+            _previousDroid = GameSessionContext.SelectedDroidId;
             WeaponProgressionBridge.UnlockedResolver = _ => true;
             WeaponProgressionBridge.Resolver = _ => null;
             yield return null;
@@ -49,6 +59,7 @@ namespace Game.Tests.PlayMode
         {
             Time.timeScale = 1f;
             SetOpponentWeapons(_previousOpponentWeapons);
+            GameSessionContext.SelectDroid(_previousDroid);
             WeaponProgressionBridge.UnlockedResolver = _previousUnlocks;
             WeaponProgressionBridge.Resolver = _previousProgress;
             var battle = SceneManager.GetSceneByName(GameSceneNames.Battle);
@@ -56,6 +67,217 @@ namespace Game.Tests.PlayMode
             SceneManager.SetActiveScene(cleanup);
             if (battle.IsValid() && battle.isLoaded)
                 yield return SceneManager.UnloadSceneAsync(battle);
+        }
+
+        [UnityTest]
+        public IEnumerator SelectedBattleDroid_AnimatesAndReturnsToIdle([ValueSource(nameof(AnimatedDroidModels))] string model)
+        {
+            GameSessionContext.SelectDroid($"droid.{model}");
+            yield return Load(enabled: true);
+
+            var unit = State.GetTeam(BattleTeamId.Player).Units[0];
+            var player = GameObject.Find(unit.UnitId);
+            var rig = player.transform.Find("Rig Visual");
+            var animator = rig.GetComponent<Animator>();
+            var renderer = rig.Find("Platform").GetComponent<SpriteRenderer>();
+            var expected = Resources.Load<GameObject>($"Visuals/Characters/DroidRig{model}");
+            Assert.That(expected, Is.Not.Null);
+            Assert.That(animator.runtimeAnimatorController, Is.EqualTo(expected.GetComponent<Animator>().runtimeAnimatorController));
+            var idleSprite = expected.transform.Find("Platform").GetComponent<SpriteRenderer>().sprite;
+            Assert.That(renderer.sprite, Is.EqualTo(idleSprite));
+
+            var commands = (IBattleCommandTarget)_controller;
+            var separateIdlePose = model == "04";
+            var upper = rig.Find("Upper Assembly")?.GetComponent<SpriteRenderer>();
+            if (separateIdlePose) Assert.That(upper, Is.Not.Null, "the spider has a stationary upper layer");
+            var upperSprite = upper != null ? upper.sprite : null;
+            var upperPosition = upper != null ? upper.transform.localPosition : Vector3.zero;
+            if (upper != null) Assert.That(upperSprite, Is.Not.Null);
+            var expectedFrames = separateIdlePose ? 6 : 4;
+            foreach (int direction in new[] { 1, -1 })
+            {
+                var visited = new HashSet<Sprite>();
+                var startX = unit.Position.x;
+                commands.SetWalkIntent(direction);
+                try
+                {
+                    float deadline = Time.realtimeSinceStartup + 2f;
+                    while (visited.Count < expectedFrames && Time.realtimeSinceStartup < deadline)
+                    {
+                        yield return null;
+                        if (upper != null)
+                        {
+                            Assert.That(upper.sprite, Is.SameAs(upperSprite));
+                            Assert.That(upper.transform.localPosition, Is.EqualTo(upperPosition));
+                        }
+                        if (animator.GetBool("IsMoving") && (!separateIdlePose || renderer.sprite != idleSprite))
+                            visited.Add(renderer.sprite);
+                    }
+                }
+                finally
+                {
+                    commands.SetWalkIntent(0);
+                }
+
+                Assert.That((unit.Position.x - startX) * direction, Is.GreaterThan(0.01f));
+                Assert.That(visited.Count, Is.EqualTo(expectedFrames), "each locomotion sprite is presented in battle");
+                if (!separateIdlePose) Assert.That(visited, Does.Contain(idleSprite));
+                // Releasing input can leave the unit sliding on the training terrain before it settles.
+                float stopDeadline = Time.realtimeSinceStartup + 4f;
+                while ((animator.GetBool("IsMoving") || renderer.sprite != idleSprite)
+                    && Time.realtimeSinceStartup < stopDeadline)
+                    yield return null;
+                Assert.That(animator.GetBool("IsMoving"), Is.False, "idle after the unit comes to rest");
+                Assert.That(renderer.sprite, Is.EqualTo(idleSprite));
+                var stoppedPosition = unit.Position;
+                yield return new WaitForSecondsRealtime(0.15f);
+                Assert.That(unit.Position.x, Is.EqualTo(stoppedPosition.x).Within(0.001f));
+            }
+
+            Select("weapon.impulse");
+            var mount = player.transform.Find("Weapon Mount");
+            Assert.That(Vector3.Distance(mount.position, rig.Find("WeaponCradle").position), Is.LessThan(0.002f));
+        }
+
+        [UnityTest]
+        public IEnumerator JumpTrail_LightsAtTheSelectedDroidsNozzles([ValueSource(nameof(JumpTrailDroidModels))] string model)
+        {
+            GameSessionContext.SelectDroid($"droid.{model}");
+            yield return Load(enabled: true);
+
+            var unit = State.GetTeam(BattleTeamId.Player).Units[0];
+            var player = GameObject.Find(unit.UnitId);
+            var trails = player.GetComponentsInChildren<SpriteRenderer>(true)
+                .Where(renderer => renderer.name == "Jump Jet Trail")
+                .ToArray();
+            Assert.That(trails.Any(renderer => renderer.enabled), Is.False, "no thrust while grounded");
+            if (model == "04") CaptureDroidFlight(player.transform.Find("Rig Visual"), "standing");
+
+            ((IBattleCommandTarget)_controller).Jump(1);
+            var deadline = Time.realtimeSinceStartup + 3f;
+            while (!trails.Any(renderer => renderer.enabled) && Time.realtimeSinceStartup < deadline)
+                yield return null;
+
+            var active = trails.Where(renderer => renderer.enabled && renderer.sprite != null).ToArray();
+            Assert.That(active.Length, Is.EqualTo(model == "04" ? 4 : 1), "visible jet trails during a real jump");
+            if (model == "04")
+            {
+                var nozzles = player.transform.Find("Rig Visual/JumpJetNozzles");
+                Assert.That(nozzles, Is.Not.Null);
+                Assert.That(active.Select(trail => trail.transform.parent).Distinct().Count(), Is.EqualTo(4));
+                Assert.That(active[0].transform.parent, Is.Not.SameAs(active[1].transform.parent));
+                Assert.That(Mathf.Abs(active[0].bounds.center.x - active[1].bounds.center.x), Is.GreaterThan(0.1f));
+                foreach (var trail in active)
+                {
+                    var nozzle = trail.transform.parent;
+                    Assert.That(nozzle.parent, Is.SameAs(nozzles));
+                    Assert.That(trail.transform.position, Is.EqualTo(nozzle.position));
+                    Assert.That(trail.bounds.center.y, Is.LessThan(nozzle.position.y));
+                    var legHeight = player.transform.Find("Rig Visual/Platform").GetComponent<SpriteRenderer>().bounds.size.y;
+                    Assert.That(trail.bounds.size.y, Is.LessThan(legHeight * 0.4f), "small exhaust below the legs");
+                }
+                yield return null;
+                var rig = player.transform.Find("Rig Visual");
+                var idle = Resources.Load<GameObject>("Visuals/Characters/DroidRig04")
+                    .transform.Find("Platform").GetComponent<SpriteRenderer>().sprite;
+                Assert.That(rig.Find("Platform").GetComponent<SpriteRenderer>().sprite, Is.SameAs(idle),
+                    "powered flight uses the approved standing pose");
+            }
+
+            deadline = Time.realtimeSinceStartup + 4f;
+            var captureFrame = 0;
+            while (trails.Any(renderer => renderer.enabled) && Time.realtimeSinceStartup < deadline)
+            {
+                if (model == "04")
+                {
+                    var rig = player.transform.Find("Rig Visual");
+                    Assert.That(trails.Count(renderer => renderer.enabled), Is.EqualTo(4), "all four jets stay synchronized");
+                    Assert.That(rig.Find("Platform").GetComponent<SpriteRenderer>().sprite.name, Is.EqualTo("idle"));
+                    if (captureFrame < 60 && captureFrame % 2 == 0) CaptureDroidFlight(rig, "jump_" + captureFrame.ToString("D3"));
+                    captureFrame++;
+                }
+                yield return null;
+            }
+            Assert.That(trails.Any(renderer => renderer.enabled), Is.False, "thrust fades before landing");
+        }
+
+        [UnityTest]
+        public IEnumerator SpiderPoweredHover_UsesFourSmallJetsAndTheStandingPoseWhileSteering()
+        {
+            GameSessionContext.SelectDroid("droid.04");
+            yield return Load(enabled: true);
+            var unit = State.GetTeam(BattleTeamId.Player).Units[0];
+            var player = GameObject.Find(unit.UnitId);
+            var rig = player.transform.Find("Rig Visual");
+            var trails = rig.Find("JumpJetNozzles").GetComponentsInChildren<SpriteRenderer>(true);
+            Assert.That(trails.Length, Is.EqualTo(4));
+            Select("weapon.boost");
+            FireAim(Vector2.up, 5f);
+            var deadline = Time.realtimeSinceStartup + 2f;
+            while (!Simulation.HasPlayerBoost && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(Simulation.HasPlayerBoost, Is.True, "actual powered hover started");
+            var startX = unit.Position.x;
+            ((IBattleCommandTarget)_controller).SetWalkIntent(1);
+            for (var i = 0; i < 6; i++)
+            {
+                yield return new WaitForSecondsRealtime(.07f);
+                Assert.That(trails.All(renderer => renderer.enabled && renderer.sprite != null), Is.True);
+                Assert.That(rig.Find("Platform").GetComponent<SpriteRenderer>().sprite.name, Is.EqualTo("idle"));
+                CaptureDroidFlight(rig, "hover_" + i.ToString("D3"));
+            }
+            Assert.That(unit.Position.x, Is.GreaterThan(startX + .05f), "standing flight art must retain real steering");
+            ((IBattleCommandTarget)_controller).SetWalkIntent(0);
+            deadline = Time.realtimeSinceStartup + 12f;
+            while (Simulation.HasPlayerBoost && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(Simulation.HasPlayerBoost, Is.False);
+            yield return null;
+            Assert.That(trails.Any(renderer => renderer.enabled), Is.False, "no exhaust after fuel ends");
+        }
+
+        private static void CaptureDroidFlight(Transform rig, string name)
+        {
+            var folder = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,
+                "../output/imagegen/droid4/production/flight/frames"));
+            System.IO.Directory.CreateDirectory(folder);
+            var holder = new GameObject("D4 Flight Evidence Camera");
+            var camera = holder.AddComponent<Camera>();
+            var target = RenderTexture.GetTemporary(512, 512, 24);
+            var image = new Texture2D(512, 512, TextureFormat.RGBA32, false);
+            var active = RenderTexture.active;
+            try
+            {
+                if (Camera.main != null) camera.CopyFrom(Camera.main);
+                var bounds = rig.Find("Platform").GetComponent<SpriteRenderer>().bounds;
+                bounds.Encapsulate(rig.Find("Upper Assembly").GetComponent<SpriteRenderer>().bounds);
+                camera.orthographic = true;
+                camera.orthographicSize = bounds.extents.y * 1.5f;
+                camera.transform.position = bounds.center + new Vector3(0, -.1f, -10);
+                camera.targetTexture = target;
+                camera.Render();
+                RenderTexture.active = target;
+                image.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
+                image.Apply();
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + ".png"), image.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = active;
+                RenderTexture.ReleaseTemporary(target);
+                UnityEngine.Object.Destroy(image);
+                UnityEngine.Object.Destroy(holder);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator UnsupportedBattleDroid_UsesStarterRig()
+        {
+            GameSessionContext.SelectDroid("droid.05");
+            yield return Load();
+
+            var unit = State.GetTeam(BattleTeamId.Player).Units[0];
+            var player = GameObject.Find(unit.UnitId);
+            var starter = Resources.Load<GameObject>("Visuals/Characters/DroidRig").GetComponent<Animator>();
+            Assert.That(player.GetComponentInChildren<Animator>().runtimeAnimatorController, Is.EqualTo(starter.runtimeAnimatorController));
         }
 
         [UnityTest]
@@ -263,6 +485,158 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt(
+            [ValueSource(nameof(DragAimWeapons))] string weaponId)
+        {
+            yield return Load();
+            Select(weaponId);
+#if UNITY_EDITOR
+            // A batch-mode editor has no focused Game view. Route the virtual
+            // pointer events to the player just as a standalone build does.
+            var settings = InputSystem.settings;
+            var previousFocus = settings.editorInputBehaviorInPlayMode;
+            var previousBackground = settings.backgroundBehavior;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#endif
+            var touch = InputSystem.AddDevice<Touchscreen>();
+            var mouse = weaponId == "weapon.titanium-disc" ? InputSystem.AddDevice<Mouse>() : null;
+            try
+            {
+                var center = new Vector2(Screen.width, Screen.height) * 0.5f;
+                var position = center - new Vector2(0.18f, 0.08f) * Mathf.Min(Screen.width, Screen.height);
+                IEnumerator Drag(InputTouchPhase phase, Vector2 point)
+                {
+                    if (mouse != null)
+                        InputSystem.QueueStateEvent(mouse, new MouseState { position = point }
+                            .WithButton(MouseButton.Left, phase != InputTouchPhase.Ended));
+                    else
+                        InputSystem.QueueStateEvent(touch, new TouchState
+                            { touchId = 1, position = point, phase = phase });
+                    yield return null;
+                    Invoke("UpdateAim");
+                }
+
+                yield return null;
+                Invoke("UpdateAim");
+                yield return Drag(InputTouchPhase.Began, center);
+                var circle = GameObject.Find("Aim Touch Circle")?.GetComponent<Image>();
+                Assert.That(circle, Is.Not.Null, "a press shows the touch circle before the pull is valid");
+                Assert.That(circle.isActiveAndEnabled, Is.True);
+                Assert.That(circle.raycastTarget, Is.False);
+                Assert.That(Vector2.Distance(circle.rectTransform.position, center), Is.LessThan(1f));
+                var pointer = new object[] { false, false, false, Vector2.zero, false };
+                typeof(BattleSceneController).GetMethod("TryReadPointer", PrivateInstance).Invoke(_controller, pointer);
+                Assert.That(Get<bool>("_aimDragActive"), Is.True,
+                    $"press at {center}, pointer [held, began, ended, position, over UI] = {string.Join(", ", pointer)}");
+                yield return Drag(InputTouchPhase.Moved, center + Vector2.up * (0.015f * Mathf.Min(Screen.width, Screen.height)));
+                Assert.That(Get<AimState>("_aimState").HasInput, Is.False, "a slight wobble is still a tap");
+                yield return Drag(InputTouchPhase.Moved, position);
+                Assert.That(Vector2.Distance(circle.rectTransform.position, position), Is.LessThan(1f));
+                var aim = Get<AimState>("_aimState");
+                Assert.That(aim.HasInput, Is.True, $"pull from {center} to {position}, screen {Screen.width}x{Screen.height}");
+                Assert.That(Vector2.Angle(aim.Direction, center - position), Is.LessThan(0.1f),
+                    "a down-left pull aims up-right");
+                var camera = Get<Camera>("_camera");
+                camera.transform.position += new Vector3(1.5f, 2f, 0f);
+                camera.orthographicSize *= 0.8f;
+                yield return Drag(InputTouchPhase.Stationary, position);
+                var held = Get<AimState>("_aimState");
+                Assert.That(Vector2.Distance(held.Direction, aim.Direction), Is.LessThan(0.001f));
+                Assert.That(held.Power, Is.EqualTo(aim.Power).Within(0.001f));
+                yield return Drag(InputTouchPhase.Ended, position);
+                Assert.That(circle.isActiveAndEnabled, Is.False);
+                Assert.That(Simulation.HasProjectilesInFlight, Is.False);
+                Vector2? launched = null;
+                Simulation.ProjectileSpawned += projectile => launched = projectile.Velocity;
+                Invoke("Fire");
+                Assert.That(launched.HasValue, Is.True);
+                Assert.That(Vector2.Distance(launched.Value, held.Direction * held.Power), Is.LessThan(0.001f));
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(touch);
+                if (mouse != null) InputSystem.RemoveDevice(mouse);
+#if UNITY_EDITOR
+                settings.backgroundBehavior = previousBackground;
+                settings.editorInputBehaviorInPlayMode = previousFocus;
+#endif
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AimedShot_ReleasesAtHeldBodyOrGunOpening(
+            [Values("weapon.bur-rocket", "weapon.missle", "weapon.granata", "weapon.hopping-grenade",
+                "weapon.titanium-disc", "weapon.laser-fence", "weapon.teleport", "weapon.swap-jump",
+                "weapon.impulse")] string weaponId)
+        {
+            yield return Load();
+            Select(weaponId);
+            var presenter = (BattleUnitPresenter)typeof(BattleSceneController)
+                .GetMethod("GetActivePresenter", PrivateInstance).Invoke(_controller, null);
+            var mount = presenter.View.transform.Find("Weapon Mount");
+            var direction = new Vector2(1f, 0.7f).normalized;
+            Set("_aimState", new AimState(presenter.State.Position, direction, 8f, true));
+            Invoke("FaceUnitTowardAim", presenter);
+            var heldCenter = (Vector2)mount.position;
+            var release = weaponId == "weapon.impulse" ? presenter.View.WeaponMuzzlePosition : heldCenter;
+            if (weaponId == "weapon.impulse")
+                Assert.That(Vector2.Distance(release, heldCenter), Is.GreaterThan(0.1f), "separate round leaves the gun barrel");
+
+            Vector2? spawned = null;
+            Simulation.ProjectileSpawned += projectile => spawned ??= projectile.Position;
+            Invoke("Fire");
+            Assert.That(spawned.HasValue, Is.True);
+            Assert.That(Vector2.Distance(spawned.Value, release), Is.LessThan(0.001f), weaponId);
+        }
+
+        [UnityTest]
+        public IEnumerator ReversingAim_KeepsTheWeaponPivotOnTheDroid()
+        {
+            yield return Load();
+            Select("weapon.bur");
+            var presenter = (Game.Gameplay.Battle.Runtime.BattleUnitPresenter)
+                typeof(BattleSceneController).GetMethod("GetActivePresenter", PrivateInstance).Invoke(_controller, null);
+            var mount = presenter.View.transform.Find("Weapon Mount");
+            var renderer = mount.GetComponent<SpriteRenderer>();
+            var pivot = mount.localPosition;
+            var hull = presenter.View.transform.Find("Rig Visual").GetComponentInChildren<SpriteRenderer>();
+            var startingSide = presenter.State.FacingDirectionX;
+            var paintedBarrel = Quaternion.Euler(0f, 0f, -15f) * Vector3.right;
+            foreach (var aim in new[] { new Vector2(1f, 0.3f), Vector2.up, new Vector2(-1f, 0.3f),
+                new Vector2(-1f, -0.3f), Vector2.down, new Vector2(1f, -0.3f) })
+            {
+                var direction = aim.normalized;
+                var previousMirror = renderer.flipY;
+                Set("_aimState", new AimState(presenter.State.Position, direction, 9f, true));
+                Invoke("FaceUnitTowardAim", presenter);
+                Assert.That(Vector3.Distance(mount.localPosition, pivot), Is.LessThan(0.0001f));
+                if (presenter.State.FacingDirectionX == startingSide)
+                    Assert.That(renderer.sortingOrder, Is.GreaterThan(hull.sortingOrder), "near-side grip is visible");
+                else
+                    Assert.That(renderer.sortingOrder, Is.LessThan(hull.sortingOrder), "the hull covers the far-side grip");
+                var ySign = renderer.flipY ? -1f : 1f;
+                var barrel = mount.TransformDirection(new Vector3(paintedBarrel.x, paintedBarrel.y * ySign, 0f));
+                Assert.That(Vector2.Angle(barrel, direction), Is.LessThan(0.1f), "painted barrel follows aim");
+                if (aim.x == 0f)
+                    Assert.That(renderer.flipY, Is.EqualTo(previousMirror), "the last side is retained at vertical");
+                else
+                    Assert.That((mount.up * ySign).y, Is.GreaterThan(0f), "the top of the gun stays upright");
+            }
+
+            // Turning while carrying a device also mirrors its art on the starter rig.
+            presenter.View.SetWeaponMountAimLocked(false);
+            Select("weapon.mine");
+            Assert.That(renderer.sortingOrder, Is.GreaterThan(hull.sortingOrder));
+            foreach (var side in new[] { 1, -1, 1 })
+            {
+                presenter.SetFacing(side);
+                Assert.That(mount.right.x * side, Is.GreaterThan(0.99f));
+                Assert.That((mount.up * (renderer.flipY ? -1f : 1f)).y, Is.GreaterThan(0.99f));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator HoppingGrenade_TheAimIsNoLongerDrawnOnceItIsThrown()
         {
             yield return Load();
@@ -333,6 +707,83 @@ namespace Game.Tests.PlayMode
             Assert.That(rocket.Position.y, Is.GreaterThan(start.y + 0.5f), "up it goes after three seconds");
             LogAssert.NoUnexpectedReceived();
         }
+
+        [UnityTest]
+        public IEnumerator ArsenalAndSettingsLeaveTheBattleDeadlineRunning()
+        {
+            yield return Load(enabled: true);
+
+            var arsenal = GameObject.Find("Arsenal").GetComponent<Button>();
+            Assert.That(arsenal.IsInteractable(), Is.True);
+            arsenal.onClick.Invoke();
+            Assert.That(Get<bool>("_arsenalMenuOpen"), Is.True);
+            var remaining = Simulation.MovementTimeRemaining;
+            yield return new WaitForSecondsRealtime(0.2f);
+            Assert.That(Simulation.MovementTimeRemaining, Is.LessThan(remaining));
+            arsenal.onClick.Invoke();
+
+            GameObject.Find("Settings").GetComponent<Button>().onClick.Invoke();
+            var settings = GameObject.Find("Settings Screen");
+            Assert.That(settings, Is.Not.Null);
+            try
+            {
+                Assert.That(Time.timeScale, Is.EqualTo(1f));
+                Simulation.AdvancePlayerTurnClock(Simulation.MovementTimeRemaining - 0.2f);
+                yield return new WaitForSecondsRealtime(0.3f);
+                Assert.That(State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Opponent));
+                Assert.That(settings.activeInHierarchy, Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.Destroy(settings);
+            }
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        [UnityTest]
+        public IEnumerator WeaponAuditRange_RepeatsLimitedWeaponWithSameShooterAndTurn()
+        {
+            Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Game/Weapon Audit Range"), Is.True);
+            var deadline = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                _controller = UnityEngine.Object.FindAnyObjectByType<BattleSceneController>();
+                if (_controller != null && _controller.IsWeaponAuditRange) break;
+                yield return null;
+            }
+            Assert.That(_controller != null && _controller.IsWeaponAuditRange, Is.True);
+            var shooter = State.GetUnit(State.Turn.ActiveUnitId);
+            var target = State.GetTeam(BattleTeamId.Opponent).Units.Single();
+            var turn = State.Turn.TurnNumber;
+            Assert.That(State.GetTeam(BattleTeamId.Player).Units.Count, Is.EqualTo(2));
+            Assert.That(Inventory.Weapons.Select(weapon => weapon.WeaponId), Is.EquivalentTo(
+                PrototypeWeaponLibrary.CreateAll().Select(weapon => weapon.WeaponId)
+                    .Append(PrototypeWeaponLibrary.CreateHunterEncounterBlaster().WeaponId)));
+            var time = Simulation.MovementTimeRemaining;
+            Simulation.AdvancePlayerTurnClock(300f);
+            Assert.That(Simulation.MovementTimeRemaining, Is.EqualTo(time));
+
+            var shots = 0;
+            Simulation.ShotFired += (team, weapon, _) =>
+            {
+                if (team == BattleTeamId.Player && weapon.WeaponId == "weapon.heal") shots++;
+            };
+            for (var shot = 0; shot < 3; shot++)
+            {
+                shooter.ApplyDamage(25, "audit.test");
+                if (shot == 0) Assert.That(_controller.TrySelectAuditWeapon("weapon.heal"), Is.True);
+                FireAim(Vector2.right, 8f);
+                yield return null;
+                Assert.That(shots, Is.EqualTo(shot + 1));
+                Assert.That(State.Turn.ActiveUnitId, Is.EqualTo(shooter.UnitId));
+                Assert.That(State.Turn.TurnNumber, Is.EqualTo(turn));
+                Assert.That(State.Turn.ActionSpent, Is.False);
+            }
+            target.ApplyDamage(target.MaxHealth * 2, "audit.test");
+            Assert.That(target.Health, Is.EqualTo(1));
+            Assert.That(Simulation.Result.IsFinished, Is.False);
+        }
+#endif
 
         private IEnumerator Load(bool enabled = false, params string[] opponentWeapons)
         {

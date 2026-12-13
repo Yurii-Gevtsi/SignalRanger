@@ -1,5 +1,6 @@
 using System;
 using Game.App;
+using Game.Core.Modes;
 using Unity.Services.Core;
 using Unity.Services.Core.Environments;
 using UnityEngine;
@@ -20,7 +21,10 @@ namespace Game.Infrastructure.Ugs
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
-            BootstrapAsync();
+            if (!EditorDuelScenario.IsActive)
+            {
+                BootstrapAsync();
+            }
         }
 
         private static async void BootstrapAsync()

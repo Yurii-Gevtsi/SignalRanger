@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode.Gameplay
 {
-    public sealed class BotTurnControllerTests
+    public sealed partial class BotTurnControllerTests
     {
         private const float TickSeconds = 1f / 120f;
         private const float FallDeathY = -6f;
@@ -22,11 +22,105 @@ namespace Game.Tests.EditMode.Gameplay
         private sealed class Harness
         {
             public BattleState State;
+            public Dictionary<string, UnitMotor> Motors;
             public BattleSimulation Simulation;
             public BattleTerrain Terrain;
             public CharacterArchetype PlayerArchetype;
             public CharacterArchetype OpponentArchetype;
             public UnitMotionProfile MotionProfile;
+        }
+
+        [Test]
+        public void BotWithOnlyRopePassesEvenWhenAnAnchorIsWithinReach(
+            [Values(AiDifficulty.Easy, AiDifficulty.Normal, AiDifficulty.Hard)] AiDifficulty difficulty)
+        {
+            var rope = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), w => w.WeaponId == "weapon.rope");
+            var harness = CreateHarness(rope);
+            AdvanceToOpponentTurn(harness);
+            harness.Terrain.StampSolidRect(new Vector2(1.8f, -0.55f), new Vector2(0.55f, 1.75f));
+            harness.Terrain.StampSolidRect(new Vector2(1f, 2.25f), new Vector2(4.2f, 0.25f));
+            var bot = CreateController(harness, difficulty, 42);
+            var fired = false;
+            harness.Simulation.ShotFired += (team, _, _) => fired |= team == BattleTeamId.Opponent;
+            for (var i = 0; i < 4800 && harness.State.Turn.ActiveTeam == BattleTeamId.Opponent; i++)
+            {
+                bot.Tick(TickSeconds);
+                harness.Simulation.Tick(TickSeconds);
+                Assert.IsFalse(harness.Simulation.HasPlayerRopeTraversal);
+            }
+            Assert.IsFalse(fired);
+            Assert.AreEqual(BattleTeamId.Player, harness.State.Turn.ActiveTeam);
+        }
+
+        [Test]
+        public void EasyBotDoesNotDrillEmptyAirBeyondReach()
+        {
+            var drill = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), w => w.WeaponId == "weapon.bur");
+            var harness = CreateHarness(drill);
+            AdvanceToOpponentTurn(harness);
+            var controller = CreateController(harness, AiDifficulty.Easy, seed: 3);
+            var drillStarted = false;
+            harness.Simulation.LinearWeaponEffectStarted += _ => drillStarted = true;
+            for (var i = 0; i < 3000 && harness.State.Turn.ActiveTeam == BattleTeamId.Opponent; i++)
+            {
+                controller.Tick(TickSeconds);
+                harness.Simulation.Tick(TickSeconds);
+            }
+
+            Assert.IsFalse(drillStarted, "a distant opponent and an empty firing lane give the drill no target");
+            Assert.AreEqual(BattleTeamId.Player, harness.State.Turn.ActiveTeam);
+        }
+
+        [Test]
+        public void BotWithTwoWeaponsChoosesReachableRangedTarget(
+            [Values(AiDifficulty.Easy, AiDifficulty.Normal, AiDifficulty.Hard)] AiDifficulty difficulty)
+        {
+            var weapons = PrototypeWeaponLibrary.CreateAll();
+            var charge = System.Array.Find(weapons, w => w.WeaponId == "weapon.c4");
+            var rifle = System.Array.Find(weapons, w => w.WeaponId == "weapon.rail-rifle");
+            var harness = CreateHarness(charge);
+            AdvanceToOpponentTurn(harness);
+            harness.Simulation.ActiveInventory.TryAddTemporaryWeapon(rifle, 2);
+            var controller = CreateController(harness, difficulty, seed: 8);
+            string fired = null;
+            harness.Simulation.ShotFired += (team, weapon, _) =>
+            {
+                if (team == BattleTeamId.Opponent) fired = weapon.WeaponId;
+            };
+            for (var i = 0; i < 3000 && harness.State.Turn.ActiveTeam == BattleTeamId.Opponent; i++)
+            {
+                controller.Tick(TickSeconds);
+                harness.Simulation.Tick(TickSeconds);
+            }
+
+            Assert.AreEqual(rifle.WeaponId, fired);
+            Assert.AreEqual(BattleTeamId.Player, harness.State.Turn.ActiveTeam);
+        }
+
+        [Test]
+        public void NearbyChargeDamagesTargetAfterItsOwnerStepsClear()
+        {
+            var charge = System.Array.Find(PrototypeWeaponLibrary.CreateAll(), w => w.WeaponId == "weapon.c4");
+            var harness = CreateHarness(charge, opponentX: -1.55f);
+            AdvanceToOpponentTurn(harness);
+            var shooter = harness.State.GetUnit(harness.State.Turn.ActiveUnitId);
+            var player = harness.State.GetTeam(BattleTeamId.Player).Units[0];
+            var initialShooterHp = shooter.Health;
+            var initialTargetHp = player.Health;
+            Vector2? deployed = null;
+            harness.Simulation.ChargeDeployed += item => deployed = item.Point;
+            var controller = CreateController(harness, AiDifficulty.Normal, seed: 11);
+            for (var i = 0; i < 3600 && harness.State.Turn.ActiveTeam == BattleTeamId.Opponent; i++)
+            {
+                controller.Tick(TickSeconds);
+                harness.Simulation.Tick(TickSeconds);
+            }
+
+            Assert.IsTrue(deployed.HasValue, "the available retreat and nearby target make the charge worthwhile");
+            Assert.Greater(Vector2.Distance(shooter.Position, deployed.Value), charge.ImpactRadius);
+            Assert.AreEqual(initialShooterHp, shooter.Health);
+            Assert.Less(player.Health, initialTargetHp);
+            Assert.AreEqual(BattleTeamId.Player, harness.State.Turn.ActiveTeam);
         }
 
         [Test]
@@ -124,11 +218,7 @@ namespace Game.Tests.EditMode.Gameplay
                 harness.Terrain.Grid, Physics2D.gravity, TickSeconds, BattleSimulation.ProjectileSubStepLength, FallDeathY);
             var profile = BotProfileLibrary.For(difficulty);
             var random = new SystemBotRandom(seed);
-            IBotShotPlanner planner = difficulty == AiDifficulty.Easy
-                ? new HeuristicShotPlanner(
-                    difficulty,
-                    new BallisticShotPlanner(probe, profile, random, Physics2D.gravity))
-                : new BallisticShotPlanner(probe, profile, random, Physics2D.gravity);
+            IBotShotPlanner planner = new BallisticShotPlanner(probe, profile, random, Physics2D.gravity);
             var scanner = new WalkReachabilityScanner(harness.Terrain.Grid, harness.MotionProfile, FallDeathY);
             var positionPlanner = new BotPositionPlanner(scanner, planner, profile, harness.MotionProfile.WalkSpeed);
             return new BotTurnController(
@@ -155,7 +245,7 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.AreEqual(BattleTeamId.Opponent, harness.State.Turn.ActiveTeam);
         }
 
-        private static Harness CreateHarness(WeaponDefinition opponentWeapon = null)
+        private static Harness CreateHarness(WeaponDefinition opponentWeapon = null, float opponentX = 3f, bool withAlly = false)
         {
             var bounds = new Rect(-10f, -8f, 20f, 16f);
             var terrain = BattleTerrain.CreateProcedural(bounds);
@@ -165,9 +255,10 @@ namespace Game.Tests.EditMode.Gameplay
             var opponentArchetype = new CharacterArchetype("archetype.opponent", "opponent", 100, 1f, 3f, 3f, 0.4f, 1.6f, 0.9f, 1.1f, 0.7f);
 
             var playerUnit = new BattleUnitState("player.test.01", BattleTeamId.Player, new Vector2(-3f, 0f), playerArchetype.MaxHealth, 1);
-            var opponentUnit = new BattleUnitState("opponent.test.01", BattleTeamId.Opponent, new Vector2(3f, 0f), opponentArchetype.MaxHealth, -1);
+            var opponentUnit = new BattleUnitState("opponent.test.01", BattleTeamId.Opponent, new Vector2(opponentX, 0f), opponentArchetype.MaxHealth, -1);
             var playerTeam = new BattleTeamState(BattleTeamId.Player, new[] { playerUnit });
-            var opponentTeam = new BattleTeamState(BattleTeamId.Opponent, new[] { opponentUnit });
+            var ally = new BattleUnitState("opponent.test.02", BattleTeamId.Opponent, new Vector2(-6.3f, -0.49f), 100, 1);
+            var opponentTeam = new BattleTeamState(BattleTeamId.Opponent, withAlly ? new[] { opponentUnit, ally } : new[] { opponentUnit });
             var state = new BattleState(new[] { playerTeam, opponentTeam }, new TurnState(BattleTeamId.None, string.Empty, 0, false));
 
             var profile = new UnitMotionProfile(0.34f, 0.5f, 0.3f, 0.42f, 1.6f);
@@ -177,6 +268,7 @@ namespace Game.Tests.EditMode.Gameplay
                 [opponentUnit.UnitId] = new UnitMotor(terrain.Grid, profile, opponentUnit.Position, FallDeathY)
             };
 
+            if (withAlly) motors[ally.UnitId] = new UnitMotor(terrain.Grid, profile, ally.Position, FallDeathY);
             // Low damage so the bot cannot finish the battle across the multi-turn test.
             var weapon = WeaponDefinition.CreateRuntime(
                 "weapon.test.botturn", "weapon.test.botturn.name", WeaponRole.ArcingExplosive,
@@ -205,6 +297,7 @@ namespace Game.Tests.EditMode.Gameplay
             return new Harness
             {
                 State = state,
+                Motors = motors,
                 Simulation = simulation,
                 Terrain = terrain,
                 PlayerArchetype = playerArchetype,

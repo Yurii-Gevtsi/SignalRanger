@@ -7,20 +7,26 @@ namespace Game.Tests.EditMode.Gameplay
 {
     public sealed class RopeTraversalTests
     {
-        [Test]
-        public void Constructor_ClampsHorizontalAimToTheUpwardSector()
+        [TestCase(-1, 0)]
+        [TestCase(1, 0)]
+        [TestCase(-2, -1)]
+        [TestCase(2, -1)]
+        [TestCase(0, -1)]
+        [TestCase(-1, 2)]
+        public void Hook_FliesAlongSelectedBearing(int x, int y)
         {
             var rope = new RopeTraversal(
                 "unit",
                 Vector2.zero,
-                Vector2.right,
+                new Vector2(x, y),
                 maximumLength: 8f,
                 hookSpeed: 18f,
-                sectorDegrees: 45f,
                 swingAcceleration: 8f);
-
-            Assert.That(Vector2.Angle(Vector2.up, rope.Direction), Is.EqualTo(22.5f).Within(0.01f));
-            Assert.That(rope.Direction.x, Is.GreaterThan(0f));
+            var expected = new Vector2(x, y).normalized;
+            Assert.That(Vector2.Distance(rope.Direction, expected), Is.LessThan(0.001f));
+            var terrain = BattleTerrain.CreateProcedural(new Rect(-4f, -2f, 8f, 8f));
+            rope.StepHook(terrain, 1f / 60f);
+            Assert.That(Vector2.Distance(rope.HookPosition.normalized, expected), Is.LessThan(0.001f));
         }
 
         [Test]
@@ -34,7 +40,6 @@ namespace Game.Tests.EditMode.Gameplay
                 Vector2.up,
                 maximumLength: 6f,
                 hookSpeed: 18f,
-                sectorDegrees: 45f,
                 swingAcceleration: 8f);
 
             for (var i = 0; i < 30 && !rope.IsAttached; i++)
@@ -57,7 +62,6 @@ namespace Game.Tests.EditMode.Gameplay
                 Vector2.up,
                 maximumLength: 1f,
                 hookSpeed: 18f,
-                sectorDegrees: 45f,
                 swingAcceleration: 8f);
 
             var remainsActive = true;

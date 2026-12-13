@@ -1,0 +1,14 @@
+{
+    "friendlyName": "Samsung Galaxy A56 5G",
+    "version": 1,
+    "screens": [
+        {
+            "width": 1080,
+            "height": 2340,
+            "dpi": 385.0
+        }
+    ],
+    "systemInfo": {
+        "operatingSystem": "Android"
+    }
+}

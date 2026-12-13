@@ -105,15 +105,16 @@ namespace Game.App
 
             var root = canvasObject.transform;
             _overlay = CreatePanel("Chip Reward Overlay", root, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.55f)).gameObject;
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, GlassUiStyle.Scrim).gameObject;
             var overlayButton = _overlay.AddComponent<Button>();
             overlayButton.targetGraphic = _overlay.GetComponent<Image>();
             overlayButton.transition = Selectable.Transition.None;
             overlayButton.onClick.AddListener(Dismiss);
 
             var card = CreateImage("Chip Reward Card", _overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), CardSize, Vector2.zero, "UI/Common/rect_card", false, Color.white);
+                new Vector2(0.5f, 0.5f), CardSize, Vector2.zero, GlassUiStyle.Dialog, false, Color.white);
             var cardImage = card.GetComponent<Image>();
+            GlassUiStyle.ApplyFrame(cardImage);
             cardImage.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => { });
 
@@ -161,7 +162,7 @@ namespace Game.App
             var closeLabel = CreateText("Chip Reward Close Label", closeRect, Vector2.zero, Vector2.one,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 64, TextAlignmentOptions.Center,
                 "×", GameTextRole.DisplayTitle);
-            closeLabel.color = new Color(1f, 0.18f, 0.16f, 1f);
+            WorkshopDialogStyle.ApplyClose(closeHit, closeLabel);
 
             StartCoroutine(AnimateBalance(request));
         }

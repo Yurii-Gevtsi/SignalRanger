@@ -37,6 +37,23 @@ namespace Game.Gameplay.Battle.Terrain
         public TerrainGrid Grid { get; }
         public bool HasDestructibleVisual => _visuals.Count > 0;
 
+        public bool TryFindVisibleSoleSurface(float worldX, float startY, float maxDrop, out float surfaceY)
+        {
+            if (!Grid.TryFindSurfaceBelow(worldX, startY, maxDrop, out surfaceY)) return false;
+
+            // The collision cell can extend beyond the painted edge of a slope.
+            // Refine only around that contact, never to a lower platform or across a gap.
+            float collisionY = surfaceY;
+            float paintedY = float.NegativeInfinity;
+            foreach (var visual in _visuals)
+            {
+                if (visual.TryFindPaintedEdge(worldX, collisionY, maxDrop * .23f, out float edge))
+                    paintedY = Mathf.Max(paintedY, edge);
+            }
+            if (!float.IsNegativeInfinity(paintedY)) surfaceY = paintedY;
+            return true;
+        }
+
         public static BattleTerrain CreateProcedural(Rect worldBounds)
         {
             var cellSize = Vector2.one / ProceduralCellsPerUnit;
@@ -494,6 +511,27 @@ namespace Game.Gameplay.Battle.Terrain
             public Rect WorldBounds => new Rect(WorldMin, WorldSize);
             public bool IsMoving { get; }
             public SpriteRenderer Renderer { get; }
+
+            public bool TryFindPaintedEdge(float worldX, float top, float depth, out float edge)
+            {
+                edge = 0f;
+                if (worldX < WorldMin.x || worldX >= WorldMin.x + WorldSize.x ||
+                    top < WorldMin.y || top - depth > WorldMin.y + WorldSize.y) return false;
+
+                int x = Mathf.Clamp(Mathf.FloorToInt((worldX - WorldMin.x) / WorldSize.x * PixelWidth),
+                    0, PixelWidth - 1);
+                float pixelHeight = WorldSize.y / PixelHeight;
+                int first = Mathf.Min(PixelHeight - 1, Mathf.FloorToInt((top - WorldMin.y) / pixelHeight));
+                int last = Mathf.Max(0, Mathf.FloorToInt((top - depth - WorldMin.y) / pixelHeight));
+                for (int y = first; y >= last; --y)
+                {
+                    int index = (TextureRectY + y) * Texture.width + TextureRectX + x;
+                    if (Pixels[index].a < SolidAlphaThreshold) continue;
+                    edge = Mathf.Min(top, WorldMin.y + (y + 1) * pixelHeight);
+                    return true;
+                }
+                return false;
+            }
 
             public void RefreshWorldTransform()
             {
