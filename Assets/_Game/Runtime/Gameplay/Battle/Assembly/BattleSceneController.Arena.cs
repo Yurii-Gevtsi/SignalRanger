@@ -461,6 +461,9 @@ namespace Game.Gameplay.Battle.Assembly
             _simulation = null;
             _botTurnController = null;
             _projectileVisuals.Clear();
+            _projectileTrails.Clear();
+            _flightTrailRoot = null;
+            _harpoonTrail = null;
             _mineVisuals.Clear();
             _grounderVisuals.Clear();
             _forceFieldVisuals.Clear();

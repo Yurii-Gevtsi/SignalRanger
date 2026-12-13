@@ -32,25 +32,94 @@ namespace Game.Gameplay.Battle.Assembly
 {
     public sealed partial class BattleSceneController
     {
-        private void SpawnRocketTrail(SpriteRenderer bodyRenderer, Vector2 nozzle, float tailScale, bool emitting)
+        private readonly Dictionary<int, (ProjectileFlightTrail Trail, Transform Body, Vector2 Nozzle)> _projectileTrails = new();
+        private GameObject _flightTrailRoot;
+        private ProjectileFlightTrail _harpoonTrail;
+
+        private Vector2 SpawnRocketFlame(SpriteRenderer bodyRenderer, Vector2 nozzle, float tailScale, bool emitting)
         {
             var sprite = LoadCenteredTextureSprite(RocketTrailResourcePath, "Rocket Exhaust Trail");
-            if (sprite == null || bodyRenderer.sprite == null) return;
+            if (bodyRenderer.sprite == null) return Vector2.zero;
+            var attachment = Vector2.Scale((Vector2)bodyRenderer.sprite.bounds.extents, nozzle);
+            if (sprite == null) return attachment;
 
-            var tail = new GameObject("Rocket Trail");
+            var tail = new GameObject("Rocket Nozzle Flame");
             tail.transform.SetParent(bodyRenderer.transform, false);
             // The nozzle is measured from the canvas centre in half-extents. The bright end of the
             // exhaust sprite is on the right, so its local +X axis points back toward the body.
-            var extent = (Vector2)bodyRenderer.sprite.bounds.extents;
-            var attachment = Vector2.Scale(extent, nozzle);
             var forward = -nozzle.normalized;
-            tail.transform.localScale = Vector3.one * tailScale;
+            tail.transform.localScale = new Vector3(tailScale * .54f, tailScale * .78f, 1f);
             tail.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
-            tail.transform.localPosition = attachment - forward * (sprite.bounds.extents.x * tailScale * 0.98f);
+            tail.transform.localPosition = attachment - forward * (sprite.bounds.extents.x * tail.transform.localScale.x * .98f);
             var renderer = tail.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = bodyRenderer.sortingOrder - 1;
             tail.SetActive(emitting);
+            return attachment;
+        }
+
+        private ProjectileFlightTrail CreateFlightTrail(ProjectileFlightTrail.Style style)
+        {
+            if (!_flightTrailRoot)
+            {
+                _flightTrailRoot = new GameObject("Projectile Flight Trails");
+                _arenaObjects.Add(_flightTrailRoot);
+            }
+            var trail = new GameObject(style + " Flight Trail").AddComponent<ProjectileFlightTrail>();
+            trail.transform.SetParent(_flightTrailRoot.transform, false);
+            trail.Initialize(style);
+            return trail;
+        }
+
+        private void StartProjectileFlightTrail(SimProjectile projectile, SpriteRenderer body, WeaponDefinition weapon)
+        {
+            Vector2 nozzle = Vector2.zero;
+            ProjectileFlightTrail.Style style;
+            if (projectile.Definition.ProjectileId == "projectile.weapon.guardian-drone.shot" || weapon?.WeaponId == "weapon.emp")
+            {
+                style = ProjectileFlightTrail.Style.Electric;
+            }
+            else if (weapon?.WeaponId is "weapon.bur-rocket" or "weapon.missle" or "weapon.orbital-rocket")
+            {
+                style = ProjectileFlightTrail.Style.Exhaust;
+                nozzle = SpawnRocketFlame(body, Vector2.left * .56f, 1.35f, true);
+            }
+            else if (weapon?.WeaponId == "weapon.sky-hook")
+            {
+                style = ProjectileFlightTrail.Style.Exhaust;
+                nozzle = SpawnRocketFlame(body, Vector2.down * .83f, 1f, !projectile.IsSkyHookArming);
+            }
+            else if (weapon?.WeaponId == "weapon.nuclear-charge" && projectile.Velocity.y < 0f)
+            {
+                style = ProjectileFlightTrail.Style.Exhaust;
+                nozzle = SpawnRocketFlame(body, new Vector2(.52f, .52f), .55f, true);
+            }
+            else if (weapon?.Role is WeaponRole.DirectProjectile or WeaponRole.ArcingExplosive)
+            {
+                style = ProjectileFlightTrail.Style.Air;
+            }
+            else return;
+
+            var trail = CreateFlightTrail(style);
+            trail.Follow(body.transform.TransformPoint(nozzle), !projectile.IsSkyHookArming);
+            _projectileTrails.Add(projectile.Id, (trail, body.transform, nozzle));
+        }
+
+        private void FinishProjectileFlightTrail(int projectileId)
+        {
+            if (_projectileTrails.Remove(projectileId, out var trail)) trail.Trail.Finish();
+        }
+
+        private void UpdateHarpoonFlightTrail(bool flying, Vector2 position)
+        {
+            if (!flying)
+            {
+                if (_harpoonTrail) _harpoonTrail.Finish();
+                _harpoonTrail = null;
+                return;
+            }
+            if (!_harpoonTrail) _harpoonTrail = CreateFlightTrail(ProjectileFlightTrail.Style.Electric);
+            _harpoonTrail.Follow(position);
         }
 
         private void ApplyProjectileVisualTransform(Transform projectileTransform, SimProjectile projectile)
@@ -421,6 +490,10 @@ namespace Game.Gameplay.Battle.Assembly
                         projectileObject.transform.GetChild(0).rotation = Quaternion.Euler(0f, 0f,
                             Mathf.Atan2(projectile.Velocity.y, projectile.Velocity.x) * Mathf.Rad2Deg + artOffset);
                     }
+                    if (_projectileTrails.TryGetValue(projectile.Id, out var trail))
+                        trail.Trail.Follow(trail.Body.TransformPoint(trail.Nozzle), !projectile.IsSkyHookArming
+                            && !projectile.IsRestingFuse && !projectile.IsAttachedToUnit
+                            && projectile.Velocity.sqrMagnitude > .04f, confined: projectile.IsTraversingTerrain);
                 }
             }
 
@@ -429,6 +502,7 @@ namespace Game.Gameplay.Battle.Assembly
             {
                 var visual = _projectileVisuals[projectileId];
                 _projectileVisuals.Remove(projectileId);
+                FinishProjectileFlightTrail(projectileId);
                 _arenaObjects.Remove(visual);
                 Destroy(visual);
             }

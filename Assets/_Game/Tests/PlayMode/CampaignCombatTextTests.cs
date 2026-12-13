@@ -155,7 +155,7 @@ namespace Game.Tests.PlayMode
 
         private static bool IsImpactFrame(int frame, int hit) => hit >= 0 && frame <= hit + 30;
 
-        private static void Capture(Camera camera, Canvas canvas, string name)
+        internal static void Capture(Camera camera, Canvas canvas, string name)
         {
             var mode = canvas ? canvas.renderMode : RenderMode.ScreenSpaceOverlay;
             var previousCamera = canvas ? canvas.worldCamera : null;

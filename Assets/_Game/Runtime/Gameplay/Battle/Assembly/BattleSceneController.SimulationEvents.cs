@@ -100,15 +100,14 @@ namespace Game.Gameplay.Battle.Assembly
             AddArsenalProjectileLayers(projectile, renderer);
 
             var guardianDischarge = projectile.Definition.ProjectileId == "projectile.weapon.guardian-drone.shot";
-            if (guardianDischarge || weapon?.WeaponId == "weapon.emp")
+            if (guardianDischarge)
             {
-                renderer.enabled = !guardianDischarge;
-                var discharge = new GameObject(guardianDischarge ? "Guardian Arc Discharge" : "EMP Arc Discharge")
+                renderer.enabled = false;
+                var discharge = new GameObject("Guardian Arc Discharge")
                     .AddComponent<ArcDischargeVisual>();
                 _arenaObjects.Add(discharge.gameObject);
                 _projectileArcs[projectile.Id] = discharge;
-                var origin = guardianDischarge ? projectile.Position : projectile.SourceOrigin ?? projectile.Position;
-                discharge.Initialize(origin, projectileObject.transform, renderer.sharedMaterial);
+                discharge.Initialize(projectile.Position, projectileObject.transform, renderer.sharedMaterial);
             }
             else if (weapon?.WeaponId == "weapon.titanium-disc")
             {
@@ -131,22 +130,12 @@ namespace Game.Gameplay.Battle.Assembly
                 animator.SetFrames(LoadWeaponIconSprite("fpv_0"), LoadWeaponIconSprite("fpv_1"),
                     LoadWeaponIconSprite("fpv_2"), LoadWeaponIconSprite("fpv_3"), LoadWeaponIconSprite("fpv_4"));
             }
-            else if (weapon?.WeaponId is "weapon.bur-rocket" or "weapon.missle")
-            {
-                SpawnRocketTrail(renderer, Vector2.left * 0.83f, 1.35f, emitting: true);
-            }
-            else if (weapon?.WeaponId == "weapon.sky-hook")
-            {
-                SpawnRocketTrail(renderer, Vector2.down * 0.83f, 1f, emitting: !projectile.IsSkyHookArming);
-            }
-            else if (weapon?.WeaponId == "weapon.nuclear-charge" && projectile.Velocity.y < 0f)
-            {
-                SpawnRocketTrail(renderer, new Vector2(0.52f, 0.52f), 0.55f, emitting: true);
-            }
+            StartProjectileFlightTrail(projectile, renderer, weapon);
         }
 
         private void OnSimulationProjectileExploded(int projectileId, ProjectileImpact impact)
         {
+            FinishProjectileFlightTrail(projectileId);
             if (_projectileVisuals.TryGetValue(projectileId, out var projectileObject))
             {
                 _projectileVisuals.Remove(projectileId);
@@ -864,7 +853,7 @@ namespace Game.Gameplay.Battle.Assembly
                 // The next beam starts over the droid again, not where the reset aim left it.
                 _barrierPlacementInitialized = false;
             }
-            EmitFeedback(BattleFeedbackEventType.ShotFired, playerShot: team == BattleTeamId.Player);
+            EmitFeedback(BattleFeedbackEventType.ShotFired);
         }
 
         private void OnSimulationImpactResolved(ImpactResolvedEvent impact)

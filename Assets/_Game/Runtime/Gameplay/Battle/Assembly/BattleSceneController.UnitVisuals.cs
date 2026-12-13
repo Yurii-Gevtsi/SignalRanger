@@ -242,6 +242,7 @@ namespace Game.Gameplay.Battle.Assembly
         {
             if (_electricHarpoonLine == null || _simulation == null || !_simulation.HasPlayerElectricHarpoon)
             {
+                UpdateHarpoonFlightTrail(false, Vector2.zero);
                 if (_electricHarpoonLine != null) _electricHarpoonLine.enabled = false;
                 if (_electricHarpoonExtraLine != null) _electricHarpoonExtraLine.enabled = false;
                 if (_electricHarpoonHookVisual != null) _electricHarpoonHookVisual.SetActive(false);
@@ -255,6 +256,7 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             var hookPosition = _simulation.ElectricHarpoonHookPosition;
+            UpdateHarpoonFlightTrail(!_simulation.IsPlayerElectricHarpoonAttached, hookPosition);
             _electricHarpoonLine.enabled = true;
             _electricHarpoonLine.SetPosition(0, presenter.View.WeaponMuzzlePosition);
             _electricHarpoonLine.SetPosition(1, hookPosition);
