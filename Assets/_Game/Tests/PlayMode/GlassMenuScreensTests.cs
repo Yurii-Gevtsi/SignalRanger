@@ -259,6 +259,8 @@ namespace Game.Tests.PlayMode
             var previousSession = AppServices.Session;
             var previousMusic = AppServices.Audio.MusicVolume;
             var previousSfx = AppServices.Audio.SfxVolume;
+            var previousMaxLevel = CommanderProgressionTable.ForceMaxLevel;
+            var previousDroid = GameSessionContext.SelectedDroidId;
             var path = Path.Combine(Application.temporaryCachePath, "settings-console-" + Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
@@ -273,7 +275,7 @@ namespace Game.Tests.PlayMode
             SetService(nameof(AppServices.Economy), economy);
             SetService(nameof(AppServices.Campaign), campaign);
             SetService(nameof(AppServices.Session), new GameSessionService(fixture.Current, campaign, AppServices.Content));
-            AppServices.Audio.SetVolumes(1f, 1f);
+            AppServices.Audio.SetVolumes(1f, 0f);
             string T(string key) => AppServices.Localization.Translate(key);
 
             try
@@ -290,41 +292,49 @@ namespace Game.Tests.PlayMode
                 Click("Profile Settings");
                 yield return null;
                 var panel = Find("Settings Panel");
-                Assert.That(panel.GetComponent<Image>().sprite.texture.name, Is.EqualTo("settings_frame_balanced"));
+                Assert.That(panel.GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
+                AssertFooterInsideSettingsFrame();
                 Assert.That(panel.transform.Find("Title").GetComponent<TMP_Text>().alignment, Is.EqualTo(TextAlignmentOptions.Center));
-                var musicCard = Find(T("ui.music") + " Card").GetComponent<RectTransform>();
-                var soundsCard = Find(T("ui.sounds") + " Card").GetComponent<RectTransform>();
-                var vibrationCard = Find(T("ui.vibration") + " Card").GetComponent<RectTransform>();
-                var languageCard = Find(T("ui.languageName") + " Card").GetComponent<RectTransform>();
-                Assert.That(musicCard.anchorMin.y, Is.EqualTo(soundsCard.anchorMin.y));
-                Assert.That(vibrationCard.anchorMin.y, Is.EqualTo(languageCard.anchorMin.y));
-                Assert.That(vibrationCard.anchorMin.y, Is.LessThan(musicCard.anchorMin.y));
-                Assert.That(vibrationCard.anchorMin.x, Is.LessThan(languageCard.anchorMin.x));
-                Assert.That(Find(T("ui.adminMode") + " Value").transform.IsChildOf(Find("Settings Footer").transform), Is.True);
-                var vibeName = T("ui.vibration") + " Value";
-                var vibeLabel = Find(vibeName).GetComponentInChildren<TMP_Text>();
-                Assert.That(vibeLabel.text, Is.EqualTo(T("ui.disabled")));
+                var musicRow = panel.transform.Find("music Row").GetComponent<RectTransform>();
+                var soundsRow = panel.transform.Find("sound Row").GetComponent<RectTransform>();
+                var languageRow = panel.transform.Find("language Row").GetComponent<RectTransform>();
+                Assert.That(musicRow.anchorMin.y, Is.GreaterThan(soundsRow.anchorMin.y));
+                Assert.That(soundsRow.anchorMin.y, Is.GreaterThan(languageRow.anchorMin.y));
+                Assert.That(panel.transform.Find("vibration Row"), Is.Null);
+                var adminButton = Find("Admin Mode").GetComponent<Button>();
+                Assert.That(adminButton.GetComponentInChildren<TMP_Text>().text, Is.EqualTo(T("ui.adminMode")));
+                Assert.That(adminButton.GetComponent<RectTransform>().rect.height,
+                    Is.LessThan(Find("Reset Progression").GetComponent<RectTransform>().rect.height));
+                Assert.That(((Image)adminButton.targetGraphic).sprite.texture.name, Is.EqualTo("button"));
+
+                string musicName = T("ui.music") + " Value";
+                string soundsName = T("ui.sounds") + " Value";
+                AssertSwitch(musicName, true);
+                AssertSwitch(soundsName, false);
                 yield return CaptureSettings("01-ship");
-                Click(T("ui.music") + " Value");
-                Click(T("ui.sounds") + " Value");
+
+                Click(musicName);
+                Click(soundsName);
                 Assert.That(AppServices.Audio.MusicVolume, Is.Zero);
-                Assert.That(AppServices.Audio.SfxVolume, Is.Zero);
-                Click(vibeName);
-                Assert.That(vibeLabel.text, Is.EqualTo(T("ui.enabled")));
-                var reloaded = new JsonFileSaveService(path);
-                Assert.That(reloaded.LoadOrCreate().Data.settings.vibrationEnabled, Is.True);
+                Assert.That(AppServices.Audio.SfxVolume, Is.EqualTo(1f));
+                AssertSwitch(musicName, false);
+                AssertSwitch(soundsName, true);
+                Click("Admin Mode");
+                Assert.That(AppServices.IsAdminModeEnabled, Is.True);
+                Assert.That(new JsonFileSaveService(path).LoadOrCreate().Data.settings.adminModeEnabled, Is.True);
+                Assert.That(((Image)adminButton.targetGraphic).sprite.texture.name, Is.EqualTo("primary"));
                 yield return CaptureSettings("02-controls-toggled");
-                Click(vibeName);
-                Assert.That(new JsonFileSaveService(path).LoadOrCreate().Data.settings.vibrationEnabled, Is.False);
+                Click("Admin Mode");
+                Assert.That(AppServices.IsAdminModeEnabled, Is.False);
+                Assert.That(((Image)adminButton.targetGraphic).sprite.texture.name, Is.EqualTo("button"));
+
+                Click(musicName);
+                Click(soundsName);
                 Click(T("ui.languageName") + " Value");
-                Assert.That(Find("Language Picker Panel").GetComponent<Image>().sprite.texture.name, Is.EqualTo("settings_frame_balanced"));
+                Assert.That(Find("Language Picker Panel").GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
                 var language = AppServices.Localization.LanguageCode;
-                var languageBadge = languageCard.Find("Icon").GetComponent<Image>();
-                var largeFlag = languageBadge.transform.Find("Flag " + language).GetComponent<Image>();
                 var pickerFlag = Find("Language Link " + language).transform.Find("Flag " + language).GetComponent<Image>();
-                Assert.That(languageBadge.sprite, Is.SameAs(soundsCard.Find("Icon").GetComponent<Image>().sprite));
-                Assert.That(largeFlag.sprite, Is.SameAs(pickerFlag.sprite));
-                Assert.That(largeFlag.rectTransform.rect.width, Is.GreaterThan(pickerFlag.rectTransform.rect.width));
+                Assert.That(pickerFlag.sprite, Is.Not.Null);
                 yield return CaptureSettings("03-language");
                 Click("Close Language Picker");
                 yield return null;
@@ -348,12 +358,16 @@ namespace Game.Tests.PlayMode
                 }
                 Click("Settings");
                 yield return null;
-                Assert.That(Find("Settings Panel").GetComponent<Image>().sprite.texture.name, Is.EqualTo("settings_frame_balanced"));
+                Assert.That(Find("Settings Panel").GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
+                AssertFooterInsideSettingsFrame();
                 Assert.That(Find("Restart Battle").GetComponent<Button>().interactable, Is.True);
-                Assert.That(Find("Exit To Menu").GetComponent<Button>().interactable, Is.True);
+                var exitButton = Find("Exit To Menu").GetComponent<Button>();
+                Assert.That(exitButton.interactable, Is.True);
+                Assert.That(exitButton.GetComponentInChildren<TMP_Text>().text, Is.EqualTo(T("ui.exitBattle")));
+                Assert.That(Find("Admin Mode").GetComponent<Button>().interactable, Is.True);
                 Assert.That(GameObject.Find("Reset Progression"), Is.Null);
-                Assert.That(Find(T("ui.music") + " Value").GetComponentInChildren<TMP_Text>().text, Is.EqualTo(T("ui.disabled")));
-                Assert.That(Find(vibeName).GetComponentInChildren<TMP_Text>().text, Is.EqualTo(T("ui.disabled")));
+                AssertSwitch(musicName, true);
+                AssertSwitch(soundsName, false);
                 yield return CaptureSettings("05-battle-pause");
                 Click("Close Settings");
                 yield return null;
@@ -362,6 +376,8 @@ namespace Game.Tests.PlayMode
             finally
             {
                 AppServices.Audio.SetVolumes(previousMusic, previousSfx);
+                CommanderProgressionTable.ForceMaxLevel = previousMaxLevel;
+                GameSessionContext.SelectDroid(previousDroid);
                 SetService(nameof(AppServices.SaveService), previousSave);
                 SetService(nameof(AppServices.Economy), previousEconomy);
                 SetService(nameof(AppServices.Campaign), previousCampaign);
@@ -371,10 +387,35 @@ namespace Game.Tests.PlayMode
             yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
         }
 
+        private static void AssertFooterInsideSettingsFrame()
+        {
+            var inset = Find("Settings Rows").GetComponent<Image>();
+            Assert.That(inset.sprite.texture.name, Is.EqualTo("rows"));
+            Assert.That(inset.type, Is.EqualTo(Image.Type.Sliced));
+            var footer = Find("Settings Footer").GetComponent<RectTransform>();
+            foreach (RectTransform button in footer)
+            {
+                var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(inset.rectTransform, button);
+                Assert.That(bounds.min.x, Is.GreaterThan(inset.rectTransform.rect.xMin), button.name);
+                Assert.That(bounds.max.x, Is.LessThan(inset.rectTransform.rect.xMax), button.name);
+                Assert.That(bounds.min.y, Is.GreaterThan(inset.rectTransform.rect.yMin), button.name);
+                Assert.That(bounds.max.y, Is.LessThan(inset.rectTransform.rect.yMax), button.name);
+            }
+        }
+
+        private static void AssertSwitch(string name, bool enabled)
+        {
+            var track = Find(name).GetComponent<Image>();
+            var thumb = (RectTransform)track.transform.Find("toggle_thumb");
+            Assert.That(track.sprite.texture.name, Is.EqualTo(enabled ? "toggle_on" : "toggle_off"));
+            Assert.That(thumb.anchoredPosition.x, Is.EqualTo(enabled ? 34f : -34f));
+            Assert.That(track.GetComponentInChildren<TMP_Text>(), Is.Null);
+        }
+
         private static IEnumerator CaptureSettings(string name)
         {
             yield return new WaitForEndOfFrame();
-            var directory = Path.Combine(Application.dataPath, "..", "output", "settings-grid-verification");
+            var directory = Path.Combine(Application.dataPath, "..", "output", "settings-pearl-inset-verification");
             Directory.CreateDirectory(directory);
             var frame = ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes(Path.Combine(directory, name + ".png"), frame.EncodeToPNG());

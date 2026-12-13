@@ -18,7 +18,6 @@ namespace Game.Core
     {
         public const string Aim = "aim";
         public const string Shot = "shot";
-        public const string PlayerShot = "player-shot";
         public const string Impact = "impact";
         public const string Damage = "damage";
         public const string Defeat = "defeat";

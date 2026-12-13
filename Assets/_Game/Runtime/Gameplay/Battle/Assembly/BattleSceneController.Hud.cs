@@ -136,12 +136,12 @@ namespace Game.Gameplay.Battle.Assembly
             }
         }
 
-        private static void EmitFeedback(BattleFeedbackEventType type, bool playerShot = false)
+        private static void EmitFeedback(BattleFeedbackEventType type)
         {
             var key = type switch
             {
                 BattleFeedbackEventType.AimStarted => BattleFeedbackBridge.Aim,
-                BattleFeedbackEventType.ShotFired => playerShot ? BattleFeedbackBridge.PlayerShot : BattleFeedbackBridge.Shot,
+                BattleFeedbackEventType.ShotFired => BattleFeedbackBridge.Shot,
                 BattleFeedbackEventType.ProjectileImpact => BattleFeedbackBridge.Impact,
                 BattleFeedbackEventType.DamageResolved => BattleFeedbackBridge.Damage,
                 BattleFeedbackEventType.UnitDefeated => BattleFeedbackBridge.Defeat,

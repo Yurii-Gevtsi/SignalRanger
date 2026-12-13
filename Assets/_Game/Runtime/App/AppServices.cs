@@ -188,9 +188,7 @@ namespace Game.App
             Matchmaking = new LocalPvpMatchmakingService();
             InitializeRuntimeContent();
             GameSessionContext.AdminModeEnabled = () => IsAdminModeEnabled;
-            Game.Core.BattleFeedbackBridge.Sink = new AppBattleFeedbackSink(Audio,
-                () => UnityEngine.Application.isMobilePlatform && SaveService.Current.settings.vibrationEnabled,
-                UnityEngine.Handheld.Vibrate);
+            Game.Core.BattleFeedbackBridge.Sink = new AppBattleFeedbackSink(Audio);
             Game.Core.Battle.BattleHudFactoryBridge.Factory = new Game.UI.Battle.BattleHudViewFactory();
             Game.Core.Battle.BattleSettingsBridge.OpenHandler =
                 (onClosed, onRestart, onMenu) => SettingsScreenController.Open(onClosed, onRestart, onMenu);

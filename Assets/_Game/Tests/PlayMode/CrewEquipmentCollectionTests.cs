@@ -58,14 +58,8 @@ namespace Game.Tests.PlayMode
                 foreach (var name in new[] { "Rewards Back", "Arsenal Back" })
                     if (GameObject.Find(name)) { Click(name); yield return null; }
 
-                Click("Profile Settings");
-                yield return null;
-                Click(AppServices.Localization.Translate("ui.adminMode") + " Toggle");
-                yield return null;
+                AppServices.SetAdminMode(true);
                 Assert.That(AppServices.IsAdminModeEnabled, Is.True);
-                Capture("admin", "Settings Canvas");
-                Click("Close Settings");
-                yield return null;
 
                 Click("Shop Button");
                 yield return null;

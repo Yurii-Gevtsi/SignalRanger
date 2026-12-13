@@ -57,25 +57,5 @@ namespace Game.Tests.EditMode.Audio
             Assert.That(audio.PlayCount, Is.EqualTo(0));
         }
 
-        [Test]
-        public void Report_VibratesOnlyForPlayerShotWhenEnabledAndKeepsShotSfx()
-        {
-            var audio = new RecordingAudio();
-            var enabled = false;
-            var vibrations = 0;
-            var sink = new AppBattleFeedbackSink(audio, () => enabled, () => vibrations++);
-
-            sink.Report(BattleFeedbackBridge.PlayerShot);
-            Assert.That(vibrations, Is.Zero);
-            Assert.That(audio.LastSfx, Is.EqualTo("sfx.battle.shot"));
-            enabled = true;
-            sink.Report(BattleFeedbackBridge.Shot);
-            sink.Report(BattleFeedbackBridge.Impact);
-            Assert.That(vibrations, Is.Zero);
-            sink.Report(BattleFeedbackBridge.PlayerShot);
-            Assert.That(vibrations, Is.EqualTo(1));
-            Assert.That(audio.LastSfx, Is.EqualTo("sfx.battle.shot"));
-            Assert.That(audio.PlayCount, Is.EqualTo(4));
-        }
     }
 }

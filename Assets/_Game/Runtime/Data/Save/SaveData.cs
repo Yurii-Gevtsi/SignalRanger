@@ -620,7 +620,6 @@ namespace Game.Data.Save
         public bool hasVolumeSettings;
         public float musicVolume;
         public float sfxVolume;
-        public bool vibrationEnabled;
         /// <summary>
         /// QA/debug toggle: max commander level and unlimited currency/blueprints,
         /// without mutating the player's real saved progress (see
