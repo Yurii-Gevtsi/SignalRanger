@@ -198,7 +198,8 @@ namespace Game.Tests.PlayMode
                 Click("Crew Slot 1");
                 Click("Crew Activate");
                 Click("Crew Profile Close");
-                Click("Inventory Button");
+                Click("Inspect golem");
+                Click("Crew Equipment");
                 yield return null;
                 Assert.That(GameObject.Find("Crew Gear Fighter Preview").GetComponentInChildren<RoundFighterRig>().name,
                     Is.EqualTo("Round Fighter golem"));
@@ -206,6 +207,7 @@ namespace Game.Tests.PlayMode
                     Is.EqualTo("pirate_helmet"));
                 Click("Crew Gear Back");
                 yield return null;
+                Click("Crew Profile Close");
                 foreach (var (fighter, _) in outfits)
                     Assert.That(fixture.Current.inventory.portalGear.Equip("", PortalGearCatalog.HeadSlot, fighter), Is.True);
                 fixture.Save(fixture.Current);

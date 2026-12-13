@@ -1432,11 +1432,6 @@ namespace Game.App
                 ShowCampaignCard(restoreLastPlayedPlanet: false, initialMode: CampaignModeTab.Arena));
         }
 
-        private void OpenLoadout()
-        {
-            WeaponsScreenController.Open(null);
-        }
-
         private void OpenNameChange()
         {
             PlayerNameScreenController.Open(RefreshAfterNameChange);

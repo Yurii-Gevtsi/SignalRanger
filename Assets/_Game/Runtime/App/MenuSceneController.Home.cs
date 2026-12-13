@@ -153,60 +153,75 @@ namespace Game.App
             _lastHomeSafeArea = area;
         }
 
+        private const string DockArt = HomeArt + "Dock/";
+
         private void BuildBottomActions(Transform root)
         {
-            var glass = CreateSlicedImage("Home Navigation", root, new Vector2(.014f, .035f), new Vector2(.986f, .166f),
-                CenterAnchor, Vector2.zero, Vector2.zero, SatinMenuStyle.Art + "navigation-base", new Vector4(54f, 0f, 54f, 0f));
-            foreach (var separator in new[] { .153f, .28f, .731f, .857f })
-                SatinMenuStyle.Detail(glass, "Navigation Divider", new Vector2(separator - .00045f, .19f),
-                    new Vector2(separator + .00045f, .81f), SatinMenuStyle.Divider);
-            foreach (var indicator in new[] { .395f, .605f })
-            {
-                var light = SatinMenuStyle.Detail(glass, "Navigation Indicator", new Vector2(indicator - .011f, .87f),
-                    new Vector2(indicator + .011f, .913f), SatinMenuStyle.Indicator);
-                light.sprite = LoadSprite(SatinMenuStyle.Art + "indicator");
-            }
-            AddHomeTab(glass, "Arsenal Button", "icon_arsenal", "ui.arsenal", .018f, .151f, OpenLoadout);
-            AddHomeTab(glass, "Architect Button", "dock_icon_workshop", "loadout.constructor", .155f, .278f,
-                () => ArchitectScreenController.Open(null));
-            AddHomeTab(glass, "Inventory Button", "dock_icon_inventory", "portalMenu.inventory", .281f, .400f,
-                () => ShowCrewGearPage(null, "portalMenu.inventory"));
-            AddHomeTab(glass, "Crew Button", "icon_crew", "crew.title", .607f, .729f, () => OpenCrewLounge());
-            AddHomeTab(glass, "Rewards Button", "dock_icon_rewards", "ui.rewards", .733f, .855f, OpenRewards);
-            var badge = CreateImage("Home Reward Available", glass.Find("Rewards Button"), new Vector2(.80f, .79f),
-                new Vector2(.80f, .79f), CenterAnchor, new Vector2(38f, 38f), Vector2.zero,
+            var dock = CreateSlicedImage("Home Navigation", root, new Vector2(.025f, .023f), new Vector2(.975f, .13f),
+                CenterAnchor, Vector2.zero, Vector2.zero, DockArt + "panel", new Vector4(118f, 0f, 118f, 0f));
+
+            const float mapLeft = .415f;
+            const float mapRight = .585f;
+            AddDockSide(dock, .014f, mapLeft, false,
+                ("Architect Button", "workshop", () => ArchitectScreenController.Open(null)));
+            AddDockSide(dock, mapRight, .986f, true,
+                ("Rewards Button", "missions", OpenRewards),
+                ("Shop Button", "shop", OpenShop));
+
+            var badge = CreateImage("Home Reward Available", dock.Find("Rewards Button"), new Vector2(.65f, .78f),
+                new Vector2(.65f, .78f), CenterAnchor, new Vector2(28f, 28f), Vector2.zero,
                 "UI/Menu/Rewards/Icons/check", true, new Color32(37, 131, 79, 255));
-            badge.GetComponent<Image>().raycastTarget = false;
             _homeRewardIndicator = badge.gameObject;
             RefreshHomeRewardIndicator();
-            AddHomeTab(glass, "Shop Button", "icon_shop", "portalMenu.shop", .859f, .979f, OpenShop);
 
-            var play = CreateRect("Play Button", glass, new Vector2(.407f, .14f), new Vector2(.591f, .90f),
+            var map = CreateRect("Play Button", dock, new Vector2(mapLeft, .07f), new Vector2(mapRight, .93f),
                 CenterAnchor, Vector2.zero, Vector2.zero);
-            BindHomeAction(play, OpenCampaign);
-            CreateImage("Map Button Base", play, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero,
-                Vector2.zero, SatinMenuStyle.PrimaryButton, false, null);
-            CreateImage("Map Icon", play, new Vector2(.19f, .26f), new Vector2(.32f, .74f), CenterAnchor,
-                Vector2.zero, Vector2.zero, SatinMenuStyle.Art + "map-icon", true, Color.white);
-            var playLabel = CreateLabel("Play Label", play, new Vector2(.35f, .02f), new Vector2(.86f, .98f),
-                47, TextAlignmentOptions.Center, GameText.ModeMap(), GameTextRole.Button);
-            playLabel.GetComponent<Shadow>().enabled = false;
-            playLabel.color = Color.white;
+            BindHomeAction(map, OpenCampaign);
+            CreateImage("Map Button Base", map, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero,
+                Vector2.zero, DockArt + "atlas", false, null);
+            var mapLabel = CreateLabel("Play Label", map, new Vector2(.47f, .15f), new Vector2(.91f, .85f),
+                32, TextAlignmentOptions.Center, GameText.ModeMap(), GameTextRole.Button);
+            mapLabel.enableAutoSizing = true;
+            mapLabel.raycastTarget = false;
+            mapLabel.GetComponent<Shadow>().enabled = false;
+            mapLabel.color = Color.white;
+
+            var crewAnchor = new Vector2(.947f, .202f);
+            var crew = CreateImageButton("Crew Button", root, crewAnchor, crewAnchor, CenterAnchor,
+                new Vector2(112f, 44f), Vector2.zero, SatinMenuStyle.PrimaryButton, () => OpenCrewLounge());
+            crew.GetComponent<Image>().preserveAspect = false;
+            CreateImage("Crew Icon", crew, new Vector2(.20f, .18f), new Vector2(.80f, .82f), CenterAnchor,
+                Vector2.zero, Vector2.zero, HomeArt + "icon_crew", true, Color.white);
         }
 
-        private void AddHomeTab(RectTransform glass, string name, string iconResource, string label, float left, float right,
-            Action onClick)
+        private void AddDockSide(RectTransform dock, float left, float right, bool mirrored,
+            params (string Name, string Icon, Action Open)[] entries)
         {
-            var cell = CreateRect(name, glass, new Vector2(left, .13f), new Vector2(right, .94f),
-                CenterAnchor, Vector2.zero, Vector2.zero);
-            BindHomeAction(cell, onClick);
-            CreateImage("Icon", cell, new Vector2(.26f, .45f), new Vector2(.74f, .90f),
-                CenterAnchor, Vector2.zero, Vector2.zero, HomeArt + iconResource, true, SatinMenuStyle.Ink);
-            var caption = CreateLabel("Label", cell, new Vector2(.035f, .02f), new Vector2(.965f, .41f),
-                30, TextAlignmentOptions.Center, T(label));
-            caption.enableAutoSizing = true;
-            caption.GetComponent<Shadow>().enabled = false;
-            caption.color = SatinMenuStyle.Ink;
+            var step = (right - left) / entries.Length;
+            for (var i = 0; i < entries.Length; i++)
+            {
+                var (name, icon, open) = entries[i];
+                var start = left + i * step;
+                var cell = CreateRect(name, dock, new Vector2(start, .07f), new Vector2(start + step, .93f),
+                    CenterAnchor, Vector2.zero, Vector2.zero);
+                BindHomeAction(cell, open);
+                CreateImage("Icon", cell, new Vector2(.22f, .19f), new Vector2(.78f, .81f), CenterAnchor,
+                    Vector2.zero, Vector2.zero, DockArt + icon, true, null);
+
+                if (i > 0)
+                    AddDockDivider(dock, start, mirrored);
+            }
+
+            AddDockDivider(dock, mirrored ? left + .008f : right - .008f, mirrored);
+        }
+
+        private void AddDockDivider(RectTransform dock, float position, bool mirrored)
+        {
+            var divider = CreateImage("Navigation Divider", dock, new Vector2(position - .014f, .06f),
+                new Vector2(position + .014f, .94f), CenterAnchor, Vector2.zero, Vector2.zero,
+                DockArt + "divider", true, null);
+            if (mirrored)
+                divider.localScale = new Vector3(-1f, 1f, 1f);
         }
 
         private static void BindHomeAction(RectTransform bounds, Action action)

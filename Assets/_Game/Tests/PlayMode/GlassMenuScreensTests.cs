@@ -76,6 +76,7 @@ namespace Game.Tests.PlayMode
                 }
 
                 var headerSizes = MeasureHeader("Profile Header");
+                Assert.That(Find("Home Navigation").GetComponentsInChildren<Button>().Length, Is.EqualTo(4));
                 Capture("01-home");
                 Click("Profile Title Panel");
                 yield return null;
@@ -95,9 +96,7 @@ namespace Game.Tests.PlayMode
 
                 foreach (var (entry, header, back, canvas, file) in new[]
                 {
-                    ("Arsenal Button", "Arsenal Header", "Arsenal Back", "Weapons Canvas", "04-arsenal"),
                     ("Architect Button", "Architect Header", "Architect Back", "Architect Canvas", "05-workshop"),
-                    ("Inventory Button", "Crew Gear Header", "Crew Gear Back", "Menu Canvas", "06-inventory"),
                     ("Crew Button", "Crew Header", "Crew Back", "Menu Canvas", "07-crew"),
                     ("Rewards Button", "Rewards Header", "Rewards Back", "Rewards Canvas", "08-tasks"),
                     ("Shop Button", "Shop Deck Header", "Shop Deck Back", "Shop Canvas", "09-shop")
@@ -112,12 +111,6 @@ namespace Game.Tests.PlayMode
                     Assert.That(measured.Wallet.x, Is.EqualTo(headerSizes.Wallet.x).Within(1f), header);
                     Assert.That(measured.Wallet.y, Is.EqualTo(headerSizes.Wallet.y).Within(1f), header);
                     Capture(file, canvas);
-                    if (entry == "Arsenal Button")
-                    {
-                        Click("Shelf Weapon 0");
-                        yield return null;
-                        Capture("04b-arsenal-details", canvas);
-                    }
                     if (entry == "Crew Button")
                     {
                         Click("Crew Seat golem");

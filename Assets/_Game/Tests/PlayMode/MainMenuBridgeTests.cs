@@ -488,9 +488,12 @@ namespace Game.Tests.PlayMode
                 yield return OpenMenu();
                 foreach (var id in Stations)
                     AssertStation(id, false);
-                Assert.That(Find("Main Background").GetComponent<Image>().sprite.texture.name, Is.EqualTo("bridge"));
+                Assert.That(Find("Main Background").GetComponent<Image>().sprite.texture.name, Is.EqualTo("bridge_satin"));
                 var dockButtons = Find("Home Navigation").GetComponentsInChildren<Button>();
-                Assert.That(dockButtons.Length, Is.EqualTo(7));
+                Assert.That(dockButtons.Length, Is.EqualTo(4));
+                Assert.That(Find("Home Navigation").GetComponent<Image>().sprite.texture.name, Is.EqualTo("panel"));
+                Assert.That(Find("Play Button").transform.Find("Map Button Base").GetComponent<Image>().sprite.texture.name,
+                    Is.EqualTo("atlas"));
                 Capture("01-starter");
 
                 var captain = Find("Menu Character");
@@ -520,16 +523,10 @@ namespace Game.Tests.PlayMode
                     Assert.That(icon.rect.width / wallet.rect.width, Is.GreaterThan(.27f));
                 }
 
-                Click("Arsenal Button");
-                yield return null;
-                Click("Arsenal Back");
                 Click("Architect Button");
                 yield return null;
                 Capture("07-workshop-wallets", "Architect Canvas");
                 Click("Architect Back");
-                Click("Inventory Button");
-                yield return null;
-                Click("Crew Gear Back");
                 Click("Rewards Button");
                 yield return null;
                 Click("Rewards Back");

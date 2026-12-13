@@ -64,11 +64,13 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 foreach (var back in new[] { "Rewards Back", "Arsenal Back" })
                     if (GameObject.Find(back)) { Click(back); yield return null; }
-                Click("Inventory Button");
+                Click("Menu Character");
+                Click("Crew Equipment");
                 yield return null;
                 yield return CheckFittingWrists("Crew Gear Fighter Preview", "idle_near Preview", "wardrobe");
                 Click("Crew Gear Back");
                 yield return null;
+                Click("Crew Profile Close");
                 foreach (string button in new[] { "Play Button", "Campaign Mode Tab Portal", "Enter Portal" })
                 {
                     Click(button);
