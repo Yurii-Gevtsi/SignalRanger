@@ -166,6 +166,7 @@ namespace Game.App
                 ("Architect Button", "workshop", () => ArchitectScreenController.Open(null)),
                 ("Inventory Button", "inventory", () => ShowCrewGearPage(null, "portalMenu.inventory")));
             AddDockSide(dock, mapRight, .986f, true,
+                ("Crew Button", "crew", () => OpenCrewLounge()),
                 ("Rewards Button", "missions", OpenRewards),
                 ("Shop Button", "shop", OpenShop));
 
@@ -186,13 +187,6 @@ namespace Game.App
             mapLabel.raycastTarget = false;
             mapLabel.GetComponent<Shadow>().enabled = false;
             mapLabel.color = Color.white;
-
-            var crewAnchor = new Vector2(.947f, .202f);
-            var crew = CreateImageButton("Crew Button", root, crewAnchor, crewAnchor, CenterAnchor,
-                new Vector2(112f, 44f), Vector2.zero, SatinMenuStyle.PrimaryButton, () => OpenCrewLounge());
-            crew.GetComponent<Image>().preserveAspect = false;
-            CreateImage("Crew Icon", crew, new Vector2(.20f, .18f), new Vector2(.80f, .82f), CenterAnchor,
-                Vector2.zero, Vector2.zero, HomeArt + "icon_crew", true, Color.white);
         }
 
         private void AddDockSide(RectTransform dock, float left, float right, bool mirrored,

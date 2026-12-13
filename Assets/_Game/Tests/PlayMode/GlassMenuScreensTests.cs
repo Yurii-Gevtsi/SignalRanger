@@ -76,7 +76,9 @@ namespace Game.Tests.PlayMode
                 }
 
                 var headerSizes = MeasureHeader("Profile Header");
-                Assert.That(Find("Home Navigation").GetComponentsInChildren<Button>().Length, Is.EqualTo(5));
+                var dock = Find("Home Navigation");
+                Assert.That(dock.GetComponentsInChildren<Button>().Length, Is.EqualTo(6));
+                Assert.That(Find("Crew Button").transform.parent, Is.EqualTo(dock.transform));
                 Capture("01-home");
                 Click("Profile Title Panel");
                 yield return null;

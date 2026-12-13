@@ -490,7 +490,7 @@ namespace Game.Tests.PlayMode
                     AssertStation(id, false);
                 Assert.That(Find("Main Background").GetComponent<Image>().sprite.texture.name, Is.EqualTo("bridge_satin"));
                 var dockButtons = Find("Home Navigation").GetComponentsInChildren<Button>();
-                Assert.That(dockButtons.Length, Is.EqualTo(5));
+                Assert.That(dockButtons.Length, Is.EqualTo(6));
                 Assert.That(Find("Home Navigation").GetComponent<Image>().sprite.texture.name, Is.EqualTo("panel"));
                 Assert.That(Find("Play Button").transform.Find("Map Button Base").GetComponent<Image>().sprite.texture.name,
                     Is.EqualTo("atlas"));
