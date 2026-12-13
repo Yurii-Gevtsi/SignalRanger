@@ -163,7 +163,8 @@ namespace Game.App
             const float mapLeft = .415f;
             const float mapRight = .585f;
             AddDockSide(dock, .014f, mapLeft, false,
-                ("Architect Button", "workshop", () => ArchitectScreenController.Open(null)));
+                ("Architect Button", "workshop", () => ArchitectScreenController.Open(null)),
+                ("Inventory Button", "inventory", () => ShowCrewGearPage(null, "portalMenu.inventory")));
             AddDockSide(dock, mapRight, .986f, true,
                 ("Rewards Button", "missions", OpenRewards),
                 ("Shop Button", "shop", OpenShop));

@@ -76,7 +76,7 @@ namespace Game.Tests.PlayMode
                 }
 
                 var headerSizes = MeasureHeader("Profile Header");
-                Assert.That(Find("Home Navigation").GetComponentsInChildren<Button>().Length, Is.EqualTo(4));
+                Assert.That(Find("Home Navigation").GetComponentsInChildren<Button>().Length, Is.EqualTo(5));
                 Capture("01-home");
                 Click("Profile Title Panel");
                 yield return null;
@@ -97,6 +97,7 @@ namespace Game.Tests.PlayMode
                 foreach (var (entry, header, back, canvas, file) in new[]
                 {
                     ("Architect Button", "Architect Header", "Architect Back", "Architect Canvas", "05-workshop"),
+                    ("Inventory Button", "Crew Gear Header", "Crew Gear Back", "Menu Canvas", "06-inventory"),
                     ("Crew Button", "Crew Header", "Crew Back", "Menu Canvas", "07-crew"),
                     ("Rewards Button", "Rewards Header", "Rewards Back", "Rewards Canvas", "08-tasks"),
                     ("Shop Button", "Shop Deck Header", "Shop Deck Back", "Shop Canvas", "09-shop")

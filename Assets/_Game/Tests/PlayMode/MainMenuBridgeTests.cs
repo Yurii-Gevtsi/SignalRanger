@@ -490,7 +490,7 @@ namespace Game.Tests.PlayMode
                     AssertStation(id, false);
                 Assert.That(Find("Main Background").GetComponent<Image>().sprite.texture.name, Is.EqualTo("bridge_satin"));
                 var dockButtons = Find("Home Navigation").GetComponentsInChildren<Button>();
-                Assert.That(dockButtons.Length, Is.EqualTo(4));
+                Assert.That(dockButtons.Length, Is.EqualTo(5));
                 Assert.That(Find("Home Navigation").GetComponent<Image>().sprite.texture.name, Is.EqualTo("panel"));
                 Assert.That(Find("Play Button").transform.Find("Map Button Base").GetComponent<Image>().sprite.texture.name,
                     Is.EqualTo("atlas"));
@@ -527,6 +527,9 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 Capture("07-workshop-wallets", "Architect Canvas");
                 Click("Architect Back");
+                Click("Inventory Button");
+                yield return null;
+                Click("Crew Gear Back");
                 Click("Rewards Button");
                 yield return null;
                 Click("Rewards Back");
