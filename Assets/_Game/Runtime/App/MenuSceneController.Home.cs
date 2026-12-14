@@ -181,7 +181,7 @@ namespace Game.App
             BindHomeAction(map, OpenCampaign);
             CreateImage("Map Button Base", map, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero,
                 Vector2.zero, DockArt + "atlas", false, null);
-            var mapLabel = CreateLabel("Play Label", map, new Vector2(.47f, .15f), new Vector2(.91f, .85f),
+            var mapLabel = CreateLabel("Play Label", map, new Vector2(.29f, .30f), new Vector2(.71f, .82f),
                 32, TextAlignmentOptions.Center, GameText.ModeMap(), GameTextRole.Button);
             mapLabel.enableAutoSizing = true;
             mapLabel.raycastTarget = false;
