@@ -131,17 +131,14 @@ namespace Game.Tests.PlayMode
                 Assert.That(Find("Daily Login Card").GetComponent<RectTransform>().rect.width, Is.GreaterThanOrEqualTo(1700f),
                     "The terminal should fill the landscape viewport like the approved concept.");
                 Assert.That(Find("Login Hologram Glow").GetComponent<Image>().sprite, Is.Not.Null);
-                var activeGlow = Find("Login Day 4").transform.Find("Card State Glow").GetComponent<Image>();
-                Assert.That(activeGlow.gameObject.activeSelf, Is.True);
-                Assert.That(activeGlow.sprite.texture.name, Is.EqualTo("current"));
-                Assert.That(activeGlow.rectTransform.rect.size, Is.EqualTo(Find("Login Day 4").GetComponent<RectTransform>().rect.size));
+                Assert.That(Find("Login Day 4").GetComponent<Image>().sprite.texture.name, Is.EqualTo("reward_card_active"));
                 var finaleCard = Find("Login Day 7").GetComponent<RectTransform>();
                 var chest = (RectTransform)finaleCard.Find("Day Reward Icon");
                 Assert.That(chest.anchoredPosition.x, Is.Zero);
                 Assert.That(chest.rect.height + Mathf.Abs(chest.anchoredPosition.y) * 2f, Is.LessThan(finaleCard.rect.height));
                 Assert.That(Find("Login Day 4").transform.Find("Day Label").GetComponent<TMP_Text>().text,
                     Is.EqualTo(GameText.RewardDay(4)));
-                Assert.That(Find("Login Day 5").transform.Find("Card State Glow").gameObject.activeSelf, Is.False);
+                Assert.That(Find("Login Day 5").GetComponent<Image>().sprite.texture.name, Is.EqualTo("reward_card"));
                 CaptureTerminal("04-day-four");
                 Click(Find("Daily Login Close"));
                 yield return null;
@@ -340,6 +337,7 @@ namespace Game.Tests.PlayMode
         private static RectTransform FestiveTile(string kind, string sprite, string amount)
         {
             var tile = (RectTransform)Find("Festive Reward " + kind).transform;
+            Assert.That(tile.GetComponent<Image>().sprite.texture.name, Is.EqualTo("reward_festive"));
             Assert.That(tile.Find("Reward Icon").GetComponent<Image>().sprite.texture.name, Is.EqualTo(sprite));
             Assert.That(tile.Find("Reward Amount").GetComponent<TMP_Text>().text, Is.EqualTo(amount));
             return tile;

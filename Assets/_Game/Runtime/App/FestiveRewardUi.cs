@@ -9,6 +9,8 @@ namespace Game.App
     internal static class FestiveRewardUi
     {
         internal const string TerminalArt = "UI/Generated/daily_login_terminal/";
+        internal const string PearlControls = "UI/Generated/SettingsPearl/";
+        internal const string ClaimButton = PearlControls + "primary";
         internal static readonly Vector2 FinaleChestSize = new(346f, 183f);
 
         internal static RectTransform CreateWindow(Transform root, string name, Vector2 size, string canvasName = null)

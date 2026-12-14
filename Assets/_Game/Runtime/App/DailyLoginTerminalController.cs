@@ -15,7 +15,7 @@ namespace Game.App
         private const string RewardIcons = "UI/Menu/Rewards/Icons/";
         private const float PreviewCenterX = -505f;
         private const float PreviewAmountOffset = 273f;
-        private static readonly Color MutedText = new(.65f, .78f, .88f);
+        private static readonly Color ClaimedInk = new Color32(25, 92, 67, 255);
         private readonly DayCard[] _cards = new DayCard[DailyLoginRewards.DayCount];
         private Action _onClosed;
         private int _today;
@@ -29,7 +29,6 @@ namespace Game.App
             public Image Icon;
             public TMP_Text Label;
             public TMP_Text Amount;
-            public Image StateGlow;
             public GameObject Check;
         }
 
@@ -55,10 +54,10 @@ namespace Game.App
         {
             var panel = CreateWindow(transform, "Daily Login", new Vector2(1740f, 948f), "Daily Login Terminal Canvas");
             CreateTitle(panel, "Daily Login Title", 392f, 1160f, GameText.DailyLoginTitle(), 58);
-            var close = Picture("Daily Login Close", panel, Vector2.zero, new Vector2(70f, 70f), GlassUiStyle.RoundButton);
-            var closeGlyph = Label("Close Glyph", close.transform, Vector2.zero, new Vector2(70f, 70f),
-                GameText.CloseGlyph(), 38, GameTextRole.DisplayTitle);
-            GlassUiStyle.ApplyClose(close, closeGlyph);
+            var close = Picture("Daily Login Close", panel, Vector2.zero, Vector2.one * 70f, PearlControls + "button");
+            close.rectTransform.anchorMin = close.rectTransform.anchorMax = Vector2.one;
+            close.rectTransform.anchoredPosition = new Vector2(-58f, -57f);
+            Picture("Close Glyph", close.transform, Vector2.zero, Vector2.one * 43f, PearlControls + "close", true);
             MakeButton(close, Close);
 
             BuildPreview(panel, DailyLoginRewards.ForDay(_today));
@@ -66,7 +65,7 @@ namespace Game.App
                 BuildDay(panel, day, DailyLoginRewards.ForDay(day));
 
             var claimArt = Picture("Login Reward Claim", panel, new Vector2(PreviewCenterX, -348f),
-                new Vector2(535f, 113f), GlassUiStyle.Button);
+                new Vector2(535f, 113f), ClaimButton);
             _claim = MakeButton(claimArt, Claim);
             var claimColors = _claim.colors;
             claimColors.disabledColor = new Color(.80f, .88f, .95f);
@@ -106,23 +105,21 @@ namespace Game.App
                 : new Vector2(69f + ((day - 1) % 3) * 281f, 188f - ((day - 1) / 3) * 254f);
             var size = featured ? new Vector2(804f, 200f) : new Vector2(244f, 244f);
             var card = Picture($"Login Day {day}", panel, xy, size,
-                featured ? TerminalArt + "finale" : GlassUiStyle.Slot);
+                CardArt(featured, false));
             var root = card.transform;
-            var stateGlow = Picture("Card State Glow", root, Vector2.zero, size,
-                TerminalArt + (featured ? "finale_current" : "current"));
             var iconPosition = featured ? new Vector2(0f, 3f) : Vector2.zero;
             var label = Label("Day Label", root, featured ? new Vector2(-283f, 47f) : new Vector2(0f, 82f),
                 featured ? new Vector2(186f, 56f) : new Vector2(190f, 40f),
                 GameText.RewardDay(day), featured ? 39 : 29, GameTextRole.Body);
             var icon = Picture("Day Reward Icon", root, iconPosition,
-                featured ? FinaleChestSize : new Vector2(148f, 100f), SpritePath(reward.Kind), !featured);
+                featured ? FinaleChestSize : new Vector2(148f, 112f), SpritePath(reward.Kind), !featured);
             var amount = ShowsAmount(reward.Kind) ? Label("Day Reward Amount", root, new Vector2(0f, -76f),
                 new Vector2(185f, 43f), Amount(reward), 36, GameTextRole.Numeric) : null;
             var check = Picture("Day Reward Claimed", root, iconPosition, new Vector2(157f, 157f),
                 TerminalArt + "check", true);
             _cards[day - 1] = new DayCard
             {
-                Frame = card, Icon = icon, Label = label, Amount = amount, StateGlow = stateGlow, Check = check.gameObject
+                Frame = card, Icon = icon, Label = label, Amount = amount, Check = check.gameObject
             };
         }
 
@@ -135,23 +132,24 @@ namespace Game.App
                 var current = day == _today && !claimedToday;
                 var featured = day == _cards.Length;
                 card.Check.SetActive(claimed);
-                if (!featured)
-                {
-                    card.Frame.sprite = GlassUiStyle.Sprite(current ? GlassUiStyle.ActiveSlot : GlassUiStyle.Slot);
-                    card.StateGlow.sprite = GlassUiStyle.Sprite(TerminalArt + (claimed ? "claimed" : "current"));
-                }
-                card.StateGlow.gameObject.SetActive(current || claimed && !featured);
-                card.Frame.color = claimed && !featured ? new Color(.50f, .80f, .63f) : Color.white;
-                card.Icon.color = claimed ? new Color(1f, 1f, 1f, .28f) : Color.white;
-                card.Label.color = claimed ? SciFiTextStyle.SuccessText : current || featured
-                    ? SciFiTextStyle.GoldText : MutedText;
+                card.Frame.sprite = GlassUiStyle.Sprite(CardArt(featured, current));
+                card.Frame.color = claimed && !featured ? new Color32(194, 240, 219, 255) : Color.white;
+                card.Icon.color = claimed ? new Color(1f, 1f, 1f, .45f) : Color.white;
+                card.Label.color = claimed ? ClaimedInk : SatinMenuStyle.Ink;
                 if (card.Amount != null)
-                    card.Amount.color = claimed ? MutedText : current ? SciFiTextStyle.GoldText : SciFiTextStyle.MainText;
+                    card.Amount.color = card.Label.color;
             }
 
             _claim.interactable = !claimedToday;
             _claimLabel.text = claimedToday ? GameText.RewardClaimed() : GameText.ClaimReward();
-            _claimLabel.color = claimedToday ? SciFiTextStyle.SuccessText : SciFiTextStyle.GoldText;
+            _claim.image.sprite = GlassUiStyle.Sprite(claimedToday ? PearlControls + "button" : ClaimButton);
+            _claimLabel.color = claimedToday ? ClaimedInk : SatinMenuStyle.Ink;
+        }
+
+        private static string CardArt(bool featured, bool current)
+        {
+            var artwork = featured ? "reward_finale" : "reward_card";
+            return TerminalArt + artwork + (current ? "_active" : string.Empty);
         }
 
         private void Claim()

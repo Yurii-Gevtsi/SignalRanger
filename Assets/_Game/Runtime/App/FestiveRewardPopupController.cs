@@ -30,7 +30,7 @@ namespace Game.App
             {
                 var reward = offer.Rewards[i];
                 var tile = Picture("Festive Reward " + reward.Kind, panel, new Vector2(start + i * step, -6f),
-                    new Vector2(146f, 162f), GlassUiStyle.Slot).rectTransform;
+                    new Vector2(146f, 162f), TerminalArt + "reward_festive").rectTransform;
                 var iconSize = reward.Kind switch
                 {
                     FestiveRewardOffer.Kind.SuperChest => FinaleChestSize * .38f,
@@ -39,11 +39,11 @@ namespace Game.App
                 };
                 Picture("Reward Icon", tile, new Vector2(0f, 22f), iconSize, Icon(reward.Kind),
                     preserveAspect: reward.Kind != FestiveRewardOffer.Kind.SuperChest);
-                Label("Reward Amount", tile, new Vector2(0f, -50f), new Vector2(120f, 36f),
-                    reward.Amount.ToString(CultureInfo.CurrentCulture), 32, GameTextRole.Numeric);
+                Label("Reward Amount", tile, new Vector2(0f, -55f), new Vector2(120f, 36f),
+                    reward.Amount.ToString(CultureInfo.CurrentCulture), 32, GameTextRole.Numeric).color = SatinMenuStyle.Ink;
             }
 
-            var claim = Picture("Festive Reward Claim", panel, new Vector2(0f, -159f), new Vector2(376f, 86f), GlassUiStyle.Button);
+            var claim = Picture("Festive Reward Claim", panel, new Vector2(0f, -159f), new Vector2(376f, 86f), ClaimButton);
             var button = MakeButton(claim, () =>
             {
                 if (!isActiveAndEnabled) return;
@@ -53,7 +53,7 @@ namespace Game.App
                 onClosed?.Invoke();
             });
             Label("Festive Reward Claim Label", button.transform, Vector2.zero, new Vector2(310f, 56f),
-                GameText.ClaimReward(), 40, GameTextRole.Button).color = SciFiTextStyle.GoldText;
+                GameText.ClaimReward(), 40, GameTextRole.Button).color = SatinMenuStyle.Ink;
         }
 
         private static string Icon(FestiveRewardOffer.Kind kind) => kind switch
