@@ -23,11 +23,20 @@ namespace Game.UI
         public const string Slot = Art + "slot";
         public const string ActiveSlot = Art + "upgrade_open";
 
+        public const string PearlCatalogArt = "UI/Battle/Pearl/";
+        public const string PearlCard = PearlCatalogArt + "card";
+        public const string PearlSelectedCard = PearlCatalogArt + "card-selected";
+        public const string PearlDetails = PearlCatalogArt + "detail";
+        public const string PearlDescription = PearlCatalogArt + "description";
+
         public static readonly Color Scrim = new(.015f, .036f, .09f, .72f);
         public static readonly Color Secondary = new(.60f, .78f, .94f, .92f);
         public static readonly Color Destructive = new(1f, .57f, .76f);
         public static readonly Color CoolBackground = new(.55f, .68f, .88f);
-        private static readonly Dictionary<string, Sprite> Sprites = new();
+        public static readonly Vector4 PearlCardBorder = new(26f, 37f, 26f, 25f);
+        public static readonly Vector4 PearlTabBorder = new(32f, 0f, 66f, 0f);
+        public static readonly Vector4 PearlDetailsBorder = new(25f, 22f, 25f, 22f);
+        private static readonly Dictionary<(string Path, Vector4 Border), Sprite> Sprites = new();
         private static Sprite _frame;
         private static Sprite _walletFrame;
         private static Sprite _attachedTab;
@@ -84,9 +93,36 @@ namespace Game.UI
             AddSection("Weapon Stats Section", card, new Vector2(.13f, .12f), new Vector2(.87f, .55f));
         }
 
-        public static Sprite Sprite(string path)
+        public static void ApplyPearlInk(TMP_Text label)
         {
-            if (Sprites.TryGetValue(path, out var sprite) && sprite != null)
+            label.color = SciFiTextStyle.PearlCatalogInk;
+            if (label.TryGetComponent<Shadow>(out var shadow))
+                shadow.enabled = false;
+        }
+
+        public static bool ApplyPearlSurface(Image image, string resource)
+        {
+            var border = resource switch
+            {
+                PearlDetails => PearlDetailsBorder,
+                PearlCard or PearlSelectedCard => PearlCardBorder,
+                _ => Vector4.zero
+            };
+            if (border == Vector4.zero)
+                return false;
+
+            image.sprite = Sprite(resource, border);
+            image.type = Image.Type.Sliced;
+            image.preserveAspect = false;
+            return true;
+        }
+
+        public static Sprite Sprite(string path) => Sprite(path, Vector4.zero);
+
+        public static Sprite Sprite(string path, Vector4 border)
+        {
+            var key = (path, border);
+            if (Sprites.TryGetValue(key, out var sprite) && sprite != null)
                 return sprite;
 
             var texture = Resources.Load<Texture2D>(path);
@@ -94,8 +130,8 @@ namespace Game.UI
                 return null;
 
             sprite = UnityEngine.Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
-                Vector2.one * .5f, 100f, 0, SpriteMeshType.FullRect);
-            Sprites[path] = sprite;
+                Vector2.one * .5f, 100f, 0, SpriteMeshType.FullRect, border);
+            Sprites[key] = sprite;
             return sprite;
         }
 

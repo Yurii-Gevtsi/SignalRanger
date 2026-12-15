@@ -17,6 +17,7 @@ namespace Game.App
         private float _height;
         private float _topAboveFeet;
         private float _idleTime;
+        private CanvasGroup _fade;
         // Relative size; inventory screens use a smaller raccoon so it fits between the worn-gear columns.
         public string Species { get; set; } = Game.Data.Save.SaveCrewRoster.Starter;
         public float SizeScale { get; set; } = 1f;
@@ -59,12 +60,21 @@ namespace Game.App
             }
         }
 
+        public void FadeIn()
+        {
+            if (!_fade) _fade = gameObject.AddComponent<CanvasGroup>();
+            _fade.alpha = 0f;
+        }
+
         private void LateUpdate()
         {
             if (_parts == null || _height <= Mathf.Epsilon)
             {
                 return;
             }
+
+            if (_fade && _fade.alpha < 1f)
+                _fade.alpha = Mathf.MoveTowards(_fade.alpha, 1f, Time.unscaledDeltaTime / .18f);
 
             var scale = Mathf.Min(_page.rect.height * 0.43f, _page.rect.width * 0.23f) * SizeScale / _height;
             if (HeadwearSlot && HeadwearSlot.gameObject.activeInHierarchy && _topAboveFeet > Mathf.Epsilon)

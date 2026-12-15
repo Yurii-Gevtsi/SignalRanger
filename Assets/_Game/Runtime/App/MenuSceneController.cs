@@ -1465,11 +1465,12 @@ namespace Game.App
         {
             var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition);
             var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = LoadSprite(resourceName);
+            if (!GlassUiStyle.ApplyPearlSurface(image, resourceName))
+                image.sprite = LoadSprite(resourceName);
             if (resourceName == GlassUiStyle.Dialog)
                 GlassUiStyle.ApplyFrame(image);
             image.color = tint ?? Color.white;
-            image.preserveAspect = resourceName != GlassUiStyle.Dialog && preserveAspect;
+            image.preserveAspect = image.type != Image.Type.Sliced && preserveAspect;
             image.raycastTarget = false;
             return rect;
         }

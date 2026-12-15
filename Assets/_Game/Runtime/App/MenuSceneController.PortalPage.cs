@@ -320,18 +320,20 @@ namespace Game.App
             label.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
         }
 
-        private RectTransform CreatePortalGrid(RectTransform parent, string name, float width, int count, int columns = 4)
+        private RectTransform CreatePortalGrid(RectTransform parent, string name, float width, int count, int columns = 4,
+            float visibleHeight = 0f)
         {
             var grid = CreateRect(name, parent, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero);
             var layout = grid.gameObject.AddComponent<GridLayoutGroup>();
             const float gap = 6f;
             var size = Mathf.Max(1f, (width - (columns - 1) * gap) / columns);
             layout.spacing = new Vector2(gap, gap);
-            layout.cellSize = new Vector2(size, size);
+            float height = visibleHeight > 0f ? Mathf.Min(size, Mathf.Max(1f, (visibleHeight - 2 * gap) / 3f)) : size;
+            layout.cellSize = new Vector2(size, height);
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = columns;
             var rows = Mathf.CeilToInt((float)count / columns);
-            grid.gameObject.AddComponent<LayoutElement>().preferredHeight = rows > 0 ? rows * (size + gap) - gap : 0f;
+            grid.gameObject.AddComponent<LayoutElement>().preferredHeight = rows > 0 ? rows * (height + gap) - gap : 0f;
             return grid;
         }
 

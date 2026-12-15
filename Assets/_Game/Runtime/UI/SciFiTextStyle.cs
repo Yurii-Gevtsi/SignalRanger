@@ -30,6 +30,8 @@ namespace Game.UI
         public static readonly Color DisabledText = new Color32(0x66, 0x78, 0x8A, 0xFF);
         public static readonly Color ShadowText = new Color(0.02f, 0.03f, 0.05f, 0.88f);
 
+        public static readonly Color PearlCatalogInk = new Color32(14, 21, 60, 255);
+
         private static TMP_FontAsset _bodyFont;
         private static TMP_FontAsset _headingFont;
 
