@@ -70,7 +70,6 @@ namespace Game.App
             root.SetActive(false);
             var controller = root.AddComponent<SettingsScreenController>();
             controller._isLanguagePickerOnly = true;
-            controller._workshopStyle = true;
             controller._onLanguageSelected = onLanguageSelected;
             root.SetActive(true);
         }
@@ -358,7 +357,7 @@ namespace Game.App
             }
 
             var overlay = CreatePanel("Language Picker Overlay", _canvasObject.transform, Vector2.zero, Vector2.one,
-                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, _isLanguagePickerOnly ? Color.clear : ConfirmationOverlayColor);
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, ConfirmationOverlayColor);
             _languageOptionsRoot = overlay.gameObject;
             if (!_isLanguagePickerOnly)
             {
@@ -369,10 +368,8 @@ namespace Game.App
             }
 
             var panel = CreatePanel("Language Picker Panel", overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(1190f, _isLanguagePickerOnly ? 820f : 665f), Vector2.zero, Color.white,
-                _isLanguagePickerOnly ? WorkshopDialogStyle.Frame : PearlSprite("frame"));
-            panel.type = _isLanguagePickerOnly ? Image.Type.Sliced : Image.Type.Simple;
-            panel.preserveAspect = false;
+                new Vector2(0.5f, 0.5f), new Vector2(1190f, 665f), Vector2.zero, Color.white);
+            CompactDialogStyle.ApplyFrame(panel);
             var panelBlocker = panel.gameObject.AddComponent<Button>();
             panelBlocker.targetGraphic = panel;
             panelBlocker.transition = Selectable.Transition.None;
@@ -380,15 +377,10 @@ namespace Game.App
                 new Vector2(0.10f, 0.79f), new Vector2(0.90f, 0.94f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 48, TextAlignmentOptions.Center,
                 T("ui.selectLanguage"), GameTextRole.DisplayTitle);
-            languagePickerTitle.textWrappingMode = TextWrappingModes.Normal;
-            languagePickerTitle.maxVisibleLines = 2;
-            var listParent = panel.transform;
+            StyleLabel(languagePickerTitle, 27f, 46f);
+            var listParent = CompactDialogStyle.AddBody(panel.transform, "Language Picker Body");
             if (!_isLanguagePickerOnly)
-            {
-                StyleLabel(languagePickerTitle, 27f, 46f);
-                listParent = CompactDialogStyle.AddBody(panel.transform, "Language Picker Body");
                 CompactDialogStyle.AddClose(panel.transform, "Close Language Picker", HideLanguageOptions);
-            }
 
             var languages = AppServices.Localization.AvailableLanguageCodes;
             CreateLanguageScrollList(listParent, languages);
@@ -396,9 +388,7 @@ namespace Game.App
 
         private void CreateLanguageScrollList(Transform parent, IReadOnlyList<string> languages)
         {
-            var min = _isLanguagePickerOnly ? new Vector2(.072f, .105f) : new Vector2(.035f, .04f);
-            var max = _isLanguagePickerOnly ? new Vector2(.928f, .775f) : new Vector2(.965f, .96f);
-            var viewport = CreatePanel("Language Scroll Viewport", parent, min, max,
+            var viewport = CreatePanel("Language Scroll Viewport", parent, new Vector2(.035f, .04f), new Vector2(.965f, .96f),
                 Vector2.one * .5f, Vector2.zero, Vector2.zero, Color.clear);
             viewport.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -434,8 +424,7 @@ namespace Game.App
                 new Vector2(0.5f, 0.5f), new Vector2(0f, 68f), new Vector2(0f, y));
             var hitArea = link.gameObject.AddComponent<Image>();
             bool selected = string.Equals(languageCode, AppServices.Localization.LanguageCode, StringComparison.OrdinalIgnoreCase);
-            hitArea.sprite = _isLanguagePickerOnly ? _whiteSprite : PearlSprite(selected ? "primary" : "button");
-            hitArea.color = _isLanguagePickerOnly ? Color.clear : Color.white;
+            hitArea.sprite = PearlSprite(selected ? "primary" : "button");
             var button = link.gameObject.AddComponent<Button>();
             button.targetGraphic = hitArea;
             button.transition = Selectable.Transition.None;
@@ -455,15 +444,9 @@ namespace Game.App
             var displayName = AppServices.Localization.GetLanguageDisplayName(languageCode);
             var label = CreateText($"Language Link Label {languageCode}", link, new Vector2(0.25f, 0.5f), new Vector2(0.96f, 0.5f),
                 new Vector2(0f, 0.5f), new Vector2(0f, 54f), Vector2.zero, 24, TextAlignmentOptions.MidlineLeft,
-                _isLanguagePickerOnly ? $"<u>{displayName}</u>" : displayName, GameTextRole.Button);
+                displayName, GameTextRole.Button);
             label.raycastTarget = false;
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            if (_isLanguagePickerOnly)
-                label.color = selected ? new Color(1f, 0.78f, 0.24f, 1f) : new Color(0.40f, 0.85f, 1f, 1f);
-            else
-            {
-                StyleLabel(label, 19f, 24f);
-            }
+            StyleLabel(label, 19f, 24f);
         }
 
         private void CreateFlag(Transform parent, string languageCode)

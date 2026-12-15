@@ -127,9 +127,17 @@ namespace Game.Tests.PlayMode
                 Assert.That(GameObject.Find("Startup Splash Canvas"), Is.Null);
                 Assert.That(GameObject.Find("Initial Language Picker Canvas"), Is.Not.Null);
                 Assert.That(GameObject.Find("Menu Canvas"), Is.Null);
+                var panel = GameObject.Find("Language Picker Panel").GetComponent<Image>();
+                Assert.That(panel.sprite, Is.SameAs(Game.UI.GlassUiStyle.Sprite("UI/Generated/SettingsPearl/frame")));
+                Assert.That(GameObject.Find("Language Picker Body").GetComponent<Image>().sprite,
+                    Is.SameAs(Game.UI.GlassUiStyle.SettingsInset));
+                Assert.That(GameObject.Find("Close Language Picker"), Is.Null);
 
                 var language = AppServices.Localization.LanguageCode;
-                GameObject.Find("Language Link " + language).GetComponent<Button>().onClick.Invoke();
+                var option = GameObject.Find("Language Link " + language).GetComponent<Button>();
+                Assert.That(((Image)option.targetGraphic).sprite,
+                    Is.SameAs(Game.UI.GlassUiStyle.Sprite("UI/Generated/SettingsPearl/primary")));
+                option.onClick.Invoke();
                 yield return null;
 
                 Assert.That(GameObject.Find("Home Navigation"), Is.Not.Null);
