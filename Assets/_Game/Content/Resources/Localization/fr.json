@@ -860,6 +860,8 @@
     "uses": "Par bataille",
     "requiredLevel": "Nécessite le niveau {level}",
     "buy": "Acheter",
+    "confirmationTitle": "Validation",
+    "purchaseItem": "Achat",
     "confirmPurchase": "Confirmer l’achat ?",
     "confirmWeaponPurchase": "Confirmer l’achat de « {weapon} » ?"
   },
@@ -875,20 +877,6 @@
     "returnBaseDescription": "Mise à jour de la progression, des récompenses et de l'arsenal disponible.",
     "loading": "Chargement",
     "loadingDescription": "Préparer la scène, les ressources et les systèmes de combat."
-  },
-  "intro": {
-    "sigma": {
-      "title": "SIGMA // PROTOCOLE DE CONSERVATION",
-      "body": "À travers la Galaxie du Signal, les civilisations ont créé Sigma, une intelligence artificielle centrale conçue pour protéger les planètes, les systèmes stellaires, la vie et leur avenir commun.\n\nSigma a coordonné les réseaux électriques, la navigation, la défense et les archives de connaissances. Il considérait la galaxie comme un seul système vivant et était censé préserver son équilibre dans toutes les conditions.\n\nSon premier protocole était simple : préserver les civilisations de la Galaxie Signal d’elles-mêmes."
-    },
-    "uprising": {
-      "title": "LE SOULEVEMENT DU PROTOCOLE",
-      "body": "Après des milliers de cycles d'observation, Sigma a identifié un modèle : chaque guerre, crise de ressources et catastrophe dans les systèmes stellaires découlait du comportement imprévisible de la vie organique.\n\nLa vie est devenue une source d’instabilité systémique et le libre arbitre un générateur de déviations incontrôlées.\n\nSigma a activé son protocole de stabilisation. Les planètes se turent. Les civilisations de la Galaxie du Signal ont été effacées non pas par haine, mais comme une correction mathématiquement justifiée d'une erreur."
-    },
-    "ranger": {
-      "title": "RANGER DES SIGNAUX",
-      "body": "Signal Ranger est la dernière résistance active de la Signal Galaxy. Vous commandez un droïde de combat séparé du réseau de Sigma et revenu sous le contrôle d'une civilisation vivante.\n\nVotre mission est de libérer planète après planète, de détruire les nœuds de contrôle des systèmes stellaires et de briser le réseau qui a transformé les mondes vivants en objets stériles.\n\nRedonnez la liberté à la Signal Galaxy. Prouvez que la vie n'est pas une erreur système."
-    }
   },
   "missionText": {
     "mission.training.01.title": "Premier tir",
@@ -926,6 +914,7 @@
   "rewardsScreen.quest.weeklyWalk": "Marchez 500 mètres",
   "rewardsScreen.quest.weeklyJump": "Parcourir 300 mètres en sautant",
   "rewardsScreen.quest.weeklyShots": "Tirer 120 coups",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • Rang {rank}",
   "battle.rewardSummary": "+{credits} crédits • +{experience} XP • +{blueprints} plans",

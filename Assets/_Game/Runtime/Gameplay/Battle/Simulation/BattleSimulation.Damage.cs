@@ -230,33 +230,33 @@ namespace Game.Gameplay.Battle.Simulation
             return Mathf.RoundToInt(unit.MaxHealth * WeaponUpgradeChoiceResolver.ResolveRepairHealPercent(purchases) / 100f);
         }
 
-        private bool ResolveImpact(ProjectileImpact impact, WeaponDefinition impactWeapon)
+        private float ResolveImpact(ProjectileImpact impact, WeaponDefinition impactWeapon)
         {
             if (impactWeapon == null)
             {
-                return false;
+                return 0f;
             }
 
             switch (impactWeapon.Role)
             {
                 case WeaponRole.CoverTool:
                     DeployCover(impact.Point, impactWeapon);
-                    return false;
+                    return 0f;
                 case WeaponRole.DefensiveTool:
                     RestoreFriendlyHealth(impact.Point, impact.OwnerUnitId, impactWeapon);
-                    return false;
+                    return 0f;
                 case WeaponRole.MovementTool when impactWeapon.WeaponId == CarrierWeaponId:
                     // The carrier's end-of-flight blast is an ordinary blast; it must never move its owner there.
                     return ResolveDamageImpact(impact, impactWeapon);
                 case WeaponRole.MovementTool:
                     RepositionOwner(impact.Point, impact.OwnerUnitId, impactWeapon, impact.SourceOrigin);
-                    return false;
+                    return 0f;
                 default:
                     return ResolveDamageImpact(impact, impactWeapon);
             }
         }
 
-        private bool ResolveDamageImpact(
+        private float ResolveDamageImpact(
             ProjectileImpact impact,
             WeaponDefinition impactWeapon,
             BattleTeamId ignoredTeam = BattleTeamId.None)
@@ -300,7 +300,7 @@ namespace Game.Gameplay.Battle.Simulation
                 || impactWeapon.WeaponId == FreezeWeaponId;
             var appliesFire = impactWeapon.WeaponId == IncendiaryGrenadeWeaponId || spiderElement == SpiderElement.Fire;
             var appliesElectric = impactWeapon.WeaponId == EmpWeaponId;
-            var terrainChanged = !appliesChill && !appliesPoison && !appliesElectric && ApplyTerrainDestruction(
+            var craterRadius = appliesChill || appliesPoison || appliesElectric ? 0f : ApplyTerrainDestruction(
                 impact.Point, impactWeapon, sourceTeam, impact.ImpactRadius);
             var appliesFreeze = impactWeapon.WeaponId == FreezeWeaponId;
             var freezeEvolution = appliesFreeze ? ResolveEvolutionFor(sourceTeam, impactWeapon) : default;
@@ -417,9 +417,9 @@ namespace Game.Gameplay.Battle.Simulation
             if (effectiveDamage > 0)
                 TriggerArenaMinesInBlast(impact.Point, impact.ImpactRadius);
             if (!appliesElectric)
-                ApplyExplosionKnockback(impact.Point, impact.Velocity, impactWeapon, terrainChanged,
+                ApplyExplosionKnockback(impact.Point, impact.Velocity, impactWeapon, craterRadius > 0f,
                     impact.KnockbackMultiplier, ignoredTeam);
-            return terrainChanged;
+            return craterRadius;
         }
 
         /// <summary>Shots that go off when they touch something, as opposed to thrown bodies that bounce, roll or rest.</summary>
@@ -543,19 +543,19 @@ namespace Game.Gameplay.Battle.Simulation
             return damage;
         }
 
-        private bool ApplyTerrainDestruction(Vector2 impactPoint, WeaponDefinition impactWeapon,
+        private float ApplyTerrainDestruction(Vector2 impactPoint, WeaponDefinition impactWeapon,
             BattleTeamId sourceTeam, float radiusOverride = -1f)
         {
             if (_terrain == null || impactWeapon == null)
             {
-                return false;
+                return 0f;
             }
 
             var blastRadius = radiusOverride > 0f ? radiusOverride : impactWeapon.ImpactRadius;
             var craterRadius = impactWeapon.WeaponId == C4WeaponId
                 ? blastRadius * 0.62f
                 : Mathf.Clamp(blastRadius * 0.62f, 0.38f, 1.55f);
-            return ApplyTerrainCrater(impactPoint, craterRadius, sourceTeam);
+            return ApplyTerrainCrater(impactPoint, craterRadius, sourceTeam) ? craterRadius : 0f;
         }
 
         private bool ApplyTerrainCrater(

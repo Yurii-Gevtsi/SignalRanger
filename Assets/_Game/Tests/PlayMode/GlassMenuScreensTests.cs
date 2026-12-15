@@ -27,6 +27,236 @@ namespace Game.Tests.PlayMode
     public sealed class GlassMenuScreensTests
     {
         [UnityTest]
+        public IEnumerator ShopConfirmationUsesSharedArtAndOnlyPricedOffersCanBeBought()
+        {
+            AppServices.Initialize();
+            var previousSave = AppServices.SaveService;
+            var previousEconomy = AppServices.Economy;
+            var previousInventory = AppServices.Inventory;
+            var previousHistoricalPower = AppServices.HistoricalPower;
+            var previousLevelOverride = CommanderProgressionTable.ForceMaxLevel;
+            var path = Path.Combine(Application.temporaryCachePath, "shop-ui-" + Guid.NewGuid() + ".json");
+            var fixture = new JsonFileSaveService(path);
+            fixture.LoadOrCreate();
+            fixture.Current.settings.hasSelectedLanguage = true;
+            fixture.Current.settings.adminModeEnabled = true;
+            fixture.Current.profile.commanderExperience = CommanderProgressionTable.GetExperienceRequiredForLevel(50);
+            fixture.Current.economy.softCurrency = 100_000;
+            fixture.Current.economy.premiumCurrency = 500;
+            fixture.Save(fixture.Current);
+            SetService(nameof(AppServices.SaveService), fixture);
+            SetService(nameof(AppServices.Economy), new EconomyService(fixture.Current));
+            SetService(nameof(AppServices.Inventory), new InventoryService(fixture.Current));
+            SetService(nameof(AppServices.HistoricalPower), new HistoricalPowerService(fixture.Current));
+            CommanderProgressionTable.ForceMaxLevel = true;
+
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
+                yield return null;
+                foreach (var back in new[] { "Rewards Back", "Arsenal Back" })
+                {
+                    if (GameObject.Find(back) != null)
+                        Click(back);
+                    yield return null;
+                }
+
+                Click("Shop Button");
+                yield return null;
+                var modeCaptureDir = System.Environment.GetEnvironmentVariable("GAME_SHOP_CONFIRMATION_CAPTURE_DIR");
+                fixture.Current.economy.arenaGlory = 2400;
+                fixture.Current.inventory.portalGear.tokens = 5600;
+                fixture.Current.settings.adminModeEnabled = false;
+
+                foreach (var (mode, item, expectedPrice) in new[]
+                         { ("Arena", "weapon.guardian-drone", 300), ("Dungeon", "weapon.spider-mine", 1500) })
+                {
+                    Click("Shop Door " + mode);
+                    yield return null;
+                    Click("Shop Item " + item);
+                    var catalogPrice = Find("Purchase Primary").transform;
+                    Assert.That(catalogPrice.Find("Price").GetComponent<TMP_Text>().text, Is.EqualTo(expectedPrice.ToString()));
+                    var catalogCurrency = catalogPrice.Find("Currency").GetComponent<Image>().sprite;
+                    var expectedName = Find("Item Details Name").GetComponent<TMP_Text>().text;
+                    var gloryBefore = fixture.Current.economy.arenaGlory;
+                    var tokensBefore = fixture.Current.inventory.portalGear.tokens;
+                    Click("Purchase Primary");
+                    yield return null;
+                    var modeConfirm = Find("Shop Confirm Purchase");
+                    Assert.That(Find("Shop Purchase Confirmation Card").GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
+                    Assert.That(Find("Purchase Confirmation Heading").GetComponent<TMP_Text>().text,
+                        Is.EqualTo(AppServices.Localization.Translate("shop.confirmationTitle")));
+                    Assert.That(Find("Confirm Item").GetComponent<TMP_Text>().text, Is.EqualTo(expectedName));
+                    Assert.That(modeConfirm.transform.Find("Price").GetComponent<TMP_Text>().text, Is.EqualTo(expectedPrice.ToString()));
+                    var dialogCurrency = modeConfirm.transform.Find("Currency").GetComponent<Image>().sprite;
+                    Assert.That(dialogCurrency, Is.SameAs(catalogCurrency));
+                    Assert.That(dialogCurrency.texture, Is.SameAs(Resources.Load<Texture2D>("UI/Generated/Arena/arena_token")));
+                    CrewLoungeTests.Capture("mode-confirmation-" + mode.ToLowerInvariant(), modeCaptureDir, "Shop Canvas");
+                    Click("Shop Confirm Purchase");
+                    Assert.That(AppServices.Inventory.IsWeaponUnlocked(item), Is.True);
+                    Assert.That(fixture.Current.economy.arenaGlory, Is.EqualTo(gloryBefore - (mode == "Arena" ? expectedPrice : 0)));
+                    Assert.That(fixture.Current.inventory.portalGear.tokens, Is.EqualTo(tokensBefore - (mode == "Dungeon" ? expectedPrice : 0)));
+                    Click("Back Button");
+                }
+
+                foreach (var (wallet, expectedTitle, hasIcon) in new[]
+                         { ("Shop Deck Coins", GameText.ResourceCoinsTitle(), true),
+                             ("Shop Arena Tokens", AppServices.Localization.Translate("shop.arenaTokens"), false) })
+                {
+                    Find(wallet).transform.Find("Currency Icon").GetComponent<Button>().onClick.Invoke();
+                    yield return null;
+                    var infoCard = Find("Resource Info Card");
+                    Assert.That(infoCard.GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"), "Resource info should use the same frame as confirmations");
+                    Assert.That(Find("Resource Info Title").GetComponent<TMP_Text>().text, Is.EqualTo(expectedTitle));
+                    Assert.That(Find("Resource Info Description").GetComponent<TMP_Text>().text, Is.Not.Empty);
+                    Assert.That(Find("Resource Info Icon").GetComponent<Image>().enabled, Is.EqualTo(hasIcon));
+                    Assert.That(Find("Resource Info Body").GetComponent<Image>().sprite, Is.SameAs(Game.UI.GlassUiStyle.SettingsInset));
+                    if (hasIcon)
+                        CrewLoungeTests.Capture("mode-currency-information", modeCaptureDir, "Shop Canvas");
+                    Click("Resource Info Close");
+                    Assert.That(infoCard.activeInHierarchy, Is.False);
+                }
+
+                Click("Shop Deck Settings");
+                yield return null;
+                Click("Reset Progression");
+                yield return null;
+                Assert.That(Find("Reset Confirmation Body").GetComponent<Image>().sprite, Is.SameAs(Game.UI.GlassUiStyle.SettingsInset));
+                CrewLoungeTests.Capture("mode-reset-confirmation", modeCaptureDir, "Settings Canvas");
+                Click("Close Reset Confirmation");
+                yield return null;
+                Assert.That(GameObject.Find("Confirmation Dialog"), Is.Null);
+                Assert.That(fixture.Current.economy.arenaGlory, Is.EqualTo(2100));
+                Assert.That(fixture.Current.inventory.portalGear.tokens, Is.EqualTo(4100));
+                Click("Close Settings");
+                yield return null;
+
+                fixture.Current.settings.adminModeEnabled = true;
+                Click("Shop Deck Back");
+                yield return null;
+                Click("Shop Button");
+                yield return null;
+                foreach (var (door, source) in new[] { ("Arena", WeaponAcquisitionSource.ArenaShop),
+                             ("Dungeon", WeaponAcquisitionSource.DungeonShop), ("Core", WeaponAcquisitionSource.CoreShop) })
+                {
+                    Click("Shop Door " + door);
+                    yield return null;
+                    foreach (var offer in WeaponProgressionCatalog.All)
+                    {
+                        var acquisition = WeaponCatalogAvailability.GetSource(offer.WeaponId);
+                        bool corePreview = source == WeaponAcquisitionSource.CoreShop &&
+                            (acquisition == WeaponAcquisitionSource.Starter || acquisition == WeaponAcquisitionSource.BossReward);
+                        if (acquisition != source && !corePreview)
+                            continue;
+
+                        Click("Shop Item " + offer.WeaponId);
+                        bool owned = AppServices.Inventory.IsWeaponUnlocked(offer.WeaponId);
+                        int primary = source == WeaponAcquisitionSource.CoreShop ? offer.CreditPrice : offer.ModeShopPrice;
+                        int secondary = source == WeaponAcquisitionSource.CoreShop ? offer.PremiumPrice : offer.ModeShopAlternatePrice;
+                        Assert.That(GameObject.Find("Purchase Primary") != null, Is.EqualTo(!owned && primary > 0), offer.WeaponId);
+                        Assert.That(GameObject.Find("Purchase Secondary") != null, Is.EqualTo(!owned && secondary > 0), offer.WeaponId);
+                        if (GameObject.Find("Shop Details Close") != null)
+                            Click("Shop Details Close");
+                    }
+
+                    if (source != WeaponAcquisitionSource.CoreShop)
+                        Click("Back Button");
+                }
+
+                fixture.Current.settings.adminModeEnabled = false;
+                CommanderProgressionTable.ForceMaxLevel = false;
+                const string weaponId = "weapon.titanium-barrier";
+                Click("Shop Item " + weaponId);
+                Canvas.ForceUpdateCanvases();
+                var coinPlate = Find("Purchase Primary").GetComponent<Image>();
+                var crystalPlate = Find("Purchase Secondary").GetComponent<Image>();
+                Assert.That(crystalPlate.sprite, Is.SameAs(coinPlate.sprite));
+                Assert.That(crystalPlate.type, Is.EqualTo(Image.Type.Sliced));
+                Assert.That(crystalPlate.rectTransform.rect.width, Is.EqualTo(coinPlate.rectTransform.rect.width).Within(.01f));
+                Assert.That(crystalPlate.rectTransform.rect.height, Is.EqualTo(coinPlate.rectTransform.rect.height).Within(.01f));
+                Assert.That(coinPlate.material.shader.name, Is.EqualTo("Game/UI/Shop Payment Plate"));
+                Assert.That(crystalPlate.material.shader, Is.SameAs(coinPlate.material.shader));
+                Assert.That(coinPlate.material.GetFloat("_Cool"), Is.Zero);
+                Assert.That(crystalPlate.material.GetFloat("_Cool"), Is.EqualTo(1f));
+                var paymentIcon = (RectTransform)crystalPlate.transform.Find("Currency");
+                Assert.That(paymentIcon.rect.height, Is.GreaterThan(crystalPlate.rectTransform.rect.height * .9f));
+                var captureDir = System.Environment.GetEnvironmentVariable("GAME_SHOP_CONFIRMATION_CAPTURE_DIR");
+                CrewLoungeTests.Capture("shop-catalog", captureDir, "Shop Canvas");
+                var coinsBefore = fixture.Current.economy.softCurrency;
+                var crystalsBefore = fixture.Current.economy.premiumCurrency;
+                var itemName = Find("Item Details Name").GetComponent<TMP_Text>().text;
+                var titaniumOffer = WeaponProgressionCatalog.All.Single(entry => entry.WeaponId == weaponId);
+                Click("Purchase Primary");
+                yield return null;
+                var dialog = Find("Shop Purchase Confirmation Card");
+                var confirm = Find("Shop Confirm Purchase");
+                Assert.That(dialog.GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
+                Assert.That(confirm.GetComponent<Image>().sprite.texture.name, Is.EqualTo("primary"));
+                var heading = Find("Purchase Confirmation Heading").GetComponent<TMP_Text>();
+                var summary = Find("Purchase Item Label").GetComponent<TMP_Text>();
+                var name = Find("Confirm Item").GetComponent<TMP_Text>();
+                Assert.That(heading.text, Is.EqualTo(AppServices.Localization.Translate("shop.confirmationTitle")));
+                Assert.That(summary.text, Is.EqualTo(AppServices.Localization.Translate("shop.purchaseItem")));
+                Assert.That(name.text, Is.EqualTo(itemName));
+                Assert.That(heading.transform.position.y, Is.GreaterThan(summary.transform.position.y));
+                Assert.That(summary.transform.position.y, Is.GreaterThan(name.transform.position.y));
+                Assert.That(name.transform.position.y, Is.GreaterThan(confirm.transform.position.y));
+                var currency = confirm.transform.Find("Currency").GetComponent<Image>();
+                var amount = confirm.transform.Find("Price").GetComponent<TMP_Text>();
+                Assert.That(currency.sprite.texture.name, Is.EqualTo("coin"));
+                Assert.That(amount.text, Is.EqualTo(titaniumOffer.CreditPrice.ToString()));
+                foreach (var close in new[] { "Back Button", "Shop Confirmation Close" })
+                {
+                    Assert.That(Find(close).GetComponent<Image>().sprite.texture.name, Is.EqualTo("settings-base"));
+                    Assert.That(Find(close).transform.Find("Close Glyph").GetComponent<Image>().sprite.texture.name, Is.EqualTo("close"));
+                }
+                CrewLoungeTests.Capture("shop-confirmation", captureDir, "Shop Canvas");
+                Click("Shop Confirmation Close");
+                Assert.That(dialog.activeInHierarchy, Is.False);
+                Assert.That(fixture.Current.economy.softCurrency, Is.EqualTo(coinsBefore));
+                Assert.That(AppServices.Inventory.IsWeaponUnlocked(weaponId), Is.False);
+                CrewLoungeTests.Capture("shop-canceled", captureDir, "Shop Canvas");
+                Click("Purchase Secondary");
+                Assert.That(currency.sprite.texture.name, Is.EqualTo("vip_coin"));
+                Assert.That(amount.text, Is.EqualTo(titaniumOffer.PremiumPrice.ToString()));
+                CrewLoungeTests.Capture("shop-crystal-confirmation", captureDir, "Shop Canvas");
+                Click("Shop Confirmation Close");
+                Assert.That(fixture.Current.economy.premiumCurrency, Is.EqualTo(crystalsBefore));
+                Click("Purchase Primary");
+                Click("Shop Confirm Purchase");
+                Assert.That(fixture.Current.economy.softCurrency, Is.EqualTo(coinsBefore - titaniumOffer.CreditPrice));
+                Assert.That(AppServices.Inventory.IsWeaponUnlocked(weaponId), Is.True);
+                Assert.That(GameObject.Find("Purchase Primary"), Is.Null);
+                CrewLoungeTests.Capture("shop-purchased", captureDir, "Shop Canvas");
+
+                Click("Back Button");
+                Click("Shop Deck Back");
+                yield return null;
+                Click("Architect Button");
+                yield return null;
+                var workshopBalance = fixture.Current.economy.softCurrency;
+                Click("Architect Upgrade Coins");
+                yield return null;
+                Assert.That(Find("Architect Weapon Details Card").GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
+                Assert.That(Find("Architect Purchase Body").GetComponent<Image>().sprite, Is.SameAs(Game.UI.GlassUiStyle.SettingsInset));
+                CrewLoungeTests.Capture("mode-workshop-confirmation", modeCaptureDir, "Architect Canvas");
+                Click("Architect Weapon Details Close");
+                Assert.That(GameObject.Find("Architect Confirm Purchase"), Is.Null);
+                Assert.That(fixture.Current.economy.softCurrency, Is.EqualTo(workshopBalance));
+            }
+            finally
+            {
+                SetService(nameof(AppServices.SaveService), previousSave);
+                SetService(nameof(AppServices.Economy), previousEconomy);
+                SetService(nameof(AppServices.Inventory), previousInventory);
+                SetService(nameof(AppServices.HistoricalPower), previousHistoricalPower);
+                CommanderProgressionTable.ForceMaxLevel = previousLevelOverride;
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator NavigationUsesOneHeaderAcrossTheShip()
         {
             AppServices.Initialize();
@@ -34,14 +264,13 @@ namespace Game.Tests.PlayMode
             var previousEconomy = AppServices.Economy;
             var previousInventory = AppServices.Inventory;
             var previousHistoricalPower = AppServices.HistoricalPower;
-            var introFlag = typeof(IntroSceneController).GetField("_shownThisSession", BindingFlags.Static | BindingFlags.NonPublic);
-            var previousIntro = introFlag.GetValue(null);
+            var dailyLoginPending = typeof(AppServices).GetProperty("IsDailyLoginTerminalPending", BindingFlags.Static | BindingFlags.NonPublic);
+            var previousDailyLoginPending = dailyLoginPending.GetValue(null);
             var saveSlot = typeof(AppServices).GetProperty(nameof(AppServices.SaveService));
             var economySlot = typeof(AppServices).GetProperty(nameof(AppServices.Economy));
             var path = Path.Combine(Application.temporaryCachePath, "glass-ui-" + Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = false;
             fixture.Current.settings.hasSelectedLanguage = false;
             fixture.Current.economy.softCurrency = 100_000;
             fixture.Current.economy.premiumCurrency = 500;
@@ -52,41 +281,64 @@ namespace Game.Tests.PlayMode
             economySlot.SetValue(null, new EconomyService(fixture.Current));
             SetService(nameof(AppServices.Inventory), new InventoryService(fixture.Current));
             SetService(nameof(AppServices.HistoricalPower), new HistoricalPowerService(fixture.Current));
-            introFlag.SetValue(null, false);
+            dailyLoginPending.SetValue(null, true);
 
             try
             {
                 yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
                 yield return null;
+                Assert.That(GameObject.Find("Menu Canvas"), Is.Null);
+                Assert.That(GameObject.Find("Intro Canvas"), Is.Null);
                 Capture("00-language", "Initial Language Picker Canvas");
-                Click("Language Link " + AppServices.Localization.LanguageCode);
+                var languageCode = AppServices.Localization.LanguageCode;
+                Click("Language Link " + languageCode);
+                Assert.That(GameObject.Find("Home Navigation"), Is.Not.Null, "Choosing a language opens the main menu immediately.");
                 yield return null;
-                Capture("00-intro", "Intro Canvas");
-                for (var page = 0; page < 3; page++)
-                {
-                    Click("Intro Next Button");
-                    yield return null;
-                }
-                Assert.That(fixture.Current.profile.introCompleted, Is.True);
-                foreach (var back in new[] { "Rewards Back", "Arsenal Back" })
-                {
-                    if (GameObject.Find(back) != null)
-                        Click(back);
-                    yield return null;
-                }
+                Assert.That(GameObject.Find("Initial Language Picker Canvas"), Is.Null);
+                Assert.That(GameObject.Find("Intro Canvas"), Is.Null);
+                Assert.That(GameObject.Find("Daily Login Terminal"), Is.Null);
+                Assert.That(GameObject.Find("Festive Reward Popup"), Is.Null);
+                Assert.That(dailyLoginPending.GetValue(null), Is.EqualTo(true));
+                var savedSettings = new JsonFileSaveService(path).LoadOrCreate().Data.settings;
+                Assert.That(savedSettings.hasSelectedLanguage, Is.True);
+                Assert.That(savedSettings.languageCode, Is.EqualTo(languageCode));
 
                 var headerSizes = MeasureHeader("Profile Header");
                 var dock = Find("Home Navigation");
                 Assert.That(dock.GetComponentsInChildren<Button>().Length, Is.EqualTo(6));
                 Assert.That(Find("Crew Button").transform.parent, Is.EqualTo(dock.transform));
+                CaptureBridgeMoonCrossing();
                 Capture("01-home");
                 Click("Profile Title Panel");
                 yield return null;
-                Capture("02-name", "Player Name Canvas");
+                var profileSkin = Find("Change Name Panel").GetComponent<Image>().sprite;
+                Assert.That(Find("Profile Body").GetComponent<Image>().sprite, Is.SameAs(Game.UI.GlassUiStyle.SettingsInset));
+                Assert.That(Find("Close Name Dialog").transform.Find("Close Glyph"), Is.Not.Null);
+                var profileCaptureDir = System.Environment.GetEnvironmentVariable("GAME_MENU_HEADER_CAPTURE_DIR");
+                if (!string.IsNullOrEmpty(profileCaptureDir)) yield return CaptureGameView(profileCaptureDir, "02-name");
+                Click("Edit Player Name");
+                var nameInput = Find("Name Input").GetComponent<TMP_InputField>();
+                var saveName = Find("Save Name").GetComponent<Button>();
+                // The real input field accepts focus in LateUpdate after an end-of-frame capture.
+                for (int frame = 0; frame < 8 && !nameInput.isFocused; frame++) yield return null;
+                Assert.That(nameInput.isFocused, Is.True, "Opening the name editor should focus the field.");
+                Assert.That(nameInput.GetComponent<Image>().sprite.texture.name, Is.EqualTo("detail"));
+                Assert.That(nameInput.GetComponent<Image>().type, Is.EqualTo(Image.Type.Sliced));
+                Assert.That(saveName.colors.disabledColor.a, Is.EqualTo(1f));
+                nameInput.text = "A";
+                Assert.That(saveName.interactable, Is.False);
+                if (!string.IsNullOrEmpty(profileCaptureDir)) yield return CaptureGameView(profileCaptureDir, "02b-name-editor");
+                nameInput.text = "Kite42";
+                Assert.That(saveName.interactable, Is.True);
+                if (!string.IsNullOrEmpty(profileCaptureDir)) yield return CaptureGameView(profileCaptureDir, "02c-name-valid");
+                Click("Cancel");
+                yield return null;
+                Assert.That(GameObject.Find("Profile Overview"), Is.Not.Null);
                 Click("Close Name Dialog");
                 yield return null;
                 Click("Profile Settings");
                 yield return null;
+                Assert.That(Find("Settings Panel").GetComponent<Image>().sprite, Is.SameAs(profileSkin));
                 Capture("03-settings", "Settings Canvas");
                 Click("Close Settings");
                 yield return null;
@@ -108,8 +360,7 @@ namespace Game.Tests.PlayMode
                     Click(entry);
                     yield return null;
                     var measured = MeasureHeader(header);
-                    float titleWidth = header == "Shop Deck Header" ? headerSizes.Title.x * 1337f / 633f : headerSizes.Title.x;
-                    Assert.That(measured.Title.x, Is.EqualTo(titleWidth).Within(1f), header);
+                    Assert.That(measured.Title.x, Is.EqualTo(headerSizes.Title.x).Within(1f), header);
                     Assert.That(measured.Title.y, Is.EqualTo(headerSizes.Title.y).Within(1f), header);
                     Assert.That(measured.Wallet.x, Is.EqualTo(headerSizes.Wallet.x).Within(1f), header);
                     Assert.That(measured.Wallet.y, Is.EqualTo(headerSizes.Wallet.y).Within(1f), header);
@@ -128,6 +379,15 @@ namespace Game.Tests.PlayMode
                         yield return null;
                         var section = Find("Shop Deck Section").GetComponent<TMP_Text>();
                         Assert.That(section.text, Is.EqualTo(coreDoor.transform.Find("Door Title").GetComponent<TMP_Text>().text));
+                        var catalogHeader = MeasureHeader("Shop Deck Header");
+                        Assert.That(catalogHeader.Title.x, Is.EqualTo(measured.Title.x * 472f / 360f).Within(1f));
+                        Assert.That(catalogHeader.Wallet, Is.EqualTo(measured.Wallet));
+                        Assert.That(Find("Shop Breadcrumb Divider").GetComponent<Image>().sprite.texture.name, Is.EqualTo("panel-divider"));
+                        var filters = Find("Weapon Types").GetComponent<RectTransform>();
+                        var sidebar = Find("Shop Mode Panel").GetComponent<RectTransform>();
+                        Assert.That(sidebar.TransformPoint(sidebar.rect.max).y,
+                            Is.EqualTo(filters.TransformPoint(filters.rect.min).y).Within(1f));
+                        Assert.That(Find("Back Button").transform.parent.name, Is.EqualTo("Shop Catalog Modal"));
                         Capture("09-shop-catalog", canvas);
                         Click("Shop Item weapon.plasma-sword");
                         yield return null;
@@ -156,7 +416,18 @@ namespace Game.Tests.PlayMode
                         Click("Shop Details Close");
                         Click("Shop Deck Back");
                         Assert.That(section.text, Is.Empty);
+                        Assert.That(section.gameObject.activeSelf, Is.False);
                         Capture("09-shop-return", canvas);
+                        foreach (string store in new[] { "Arena", "Dungeon" })
+                        {
+                            Click("Shop Door " + store);
+                            yield return null;
+                            Assert.That(MeasureHeader("Shop Deck Header"), Is.EqualTo(catalogHeader));
+                            Assert.That(Find("Back Button").GetComponent<RectTransform>().rect.width, Is.EqualTo(78f));
+                            Capture("09-shop-" + store.ToLowerInvariant(), canvas);
+                            Click("Back Button");
+                            yield return null;
+                        }
                     }
                     Click(back);
                     yield return null;
@@ -171,6 +442,10 @@ namespace Game.Tests.PlayMode
                 Click("Atlas Sector 1");
                 MeasureHeader("Campaign Header");
                 Capture("10-campaign");
+                Click("Close Campaign Card");
+                yield return null;
+                Click("Atlas Sector 2");
+                Capture("10b-storm-sector");
                 foreach (var tab in new[] { "Raid", "Arena", "Bosses", "Portal" })
                 {
                     Click("Close Campaign Card");
@@ -182,6 +457,13 @@ namespace Game.Tests.PlayMode
                     Capture("11-lobby-" + tab.ToLowerInvariant());
                     if (tab == "Arena")
                     {
+                        Click("Arena Standings Open");
+                        yield return null;
+                        Capture("11a-arena-standings");
+                        Click("Arena My Place");
+                        yield return null;
+                        Capture("11a-arena-my-place");
+                        Click("Close Standings");
                         Click("Find Arena Match");
                         yield return null;
                         MeasureHeader("Duel Header");
@@ -240,7 +522,7 @@ namespace Game.Tests.PlayMode
                 economySlot.SetValue(null, previousEconomy);
                 SetService(nameof(AppServices.Inventory), previousInventory);
                 SetService(nameof(AppServices.HistoricalPower), previousHistoricalPower);
-                introFlag.SetValue(null, previousIntro);
+                dailyLoginPending.SetValue(null, previousDailyLoginPending);
                 fixture.Delete();
             }
         }
@@ -260,7 +542,6 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "settings-console-" + Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             fixture.Current.settings.hasSelectedLanguage = true;
             fixture.Current.campaign.lastPlayedPlanetChapterId = "chapter.basics";
             fixture.Current.economy.softCurrency = 137;
@@ -328,6 +609,8 @@ namespace Game.Tests.PlayMode
                 Click(soundsName);
                 Click(T("ui.languageName") + " Value");
                 Assert.That(Find("Language Picker Panel").GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
+                Assert.That(Find("Language Picker Body").GetComponent<Image>().sprite, Is.SameAs(Game.UI.GlassUiStyle.SettingsInset));
+                Assert.That(Find("Close Language Picker").transform.Find("Close Glyph"), Is.Not.Null);
                 var language = AppServices.Localization.LanguageCode;
                 var pickerFlag = Find("Language Link " + language).transform.Find("Flag " + language).GetComponent<Image>();
                 Assert.That(pickerFlag.sprite, Is.Not.Null);
@@ -408,10 +691,13 @@ namespace Game.Tests.PlayMode
             Assert.That(track.GetComponentInChildren<TMP_Text>(), Is.Null);
         }
 
-        private static IEnumerator CaptureSettings(string name)
+        private static IEnumerator CaptureSettings(string name) => CaptureGameView(
+            System.Environment.GetEnvironmentVariable("GAME_SETTINGS_CAPTURE_DIR")
+                ?? Path.Combine(Application.dataPath, "..", "output", "settings-pearl-inset-verification"), name);
+
+        private static IEnumerator CaptureGameView(string directory, string name)
         {
             yield return new WaitForEndOfFrame();
-            var directory = Path.Combine(Application.dataPath, "..", "output", "settings-pearl-inset-verification");
             Directory.CreateDirectory(directory);
             var frame = ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes(Path.Combine(directory, name + ".png"), frame.EncodeToPNG());
@@ -429,7 +715,6 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "glass-battle-" + Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             fixture.Current.campaign.lastPlayedPlanetChapterId = "chapter.basics";
             fixture.Save(fixture.Current);
             var economy = new EconomyService(fixture.Current);
@@ -465,14 +750,18 @@ namespace Game.Tests.PlayMode
                 }
                 Click("Arsenal");
                 yield return null;
-                Assert.That(Find("Arsenal Window").GetComponent<Image>().sprite.texture.name, Is.EqualTo("dialog_glass"));
+                Assert.That(Find("Arsenal Window").GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
                 Capture("17-battle-arsenal", "Battle HUD Canvas");
                 var slot = Find("Weapon 1");
                 var pointer = new PointerEventData(EventSystem.current);
                 ExecuteEvents.Execute(slot, pointer, ExecuteEvents.pointerDownHandler);
                 yield return new WaitForSecondsRealtime(.6f);
                 ExecuteEvents.Execute(slot, pointer, ExecuteEvents.pointerUpHandler);
-                Assert.That(Find("Battle Weapon Details").transform.Find("Weapon Stats Section"), Is.Not.Null);
+                var details = (RectTransform)Find("Battle Weapon Details").transform;
+                Assert.That(details.anchorMin, Is.EqualTo(Vector2.one * .5f));
+                Assert.That(details.anchoredPosition, Is.EqualTo(Vector2.zero));
+                Assert.That(details.Find("Weapon Stats Section"), Is.Not.Null);
+                Assert.That(details.Find("Advertisement"), Is.Null);
                 Capture("17b-battle-weapon-details", "Battle HUD Canvas");
                 ExecuteEvents.Execute(Find("Battle Weapon Details Overlay"), pointer, ExecuteEvents.pointerClickHandler);
                 Click("Close Arsenal");
@@ -547,15 +836,19 @@ namespace Game.Tests.PlayMode
             var header = Find(name).GetComponent<GlassMenuHeader>();
             Assert.That(header, Is.Not.Null, name);
             var title = header.Title.transform.parent.GetComponent<Image>();
-            Assert.That(title.sprite.texture.name,
-                Is.EqualTo(name == "Shop Deck Header" ? "navigation_shop" : "navigation_compact"));
+            Assert.That(title.sprite.texture.name, Is.EqualTo("navigation_compact"));
             float titleInset = header.Title.rectTransform.anchorMin.x * title.rectTransform.rect.width;
-            Assert.That(titleInset, Is.EqualTo((name == "Profile Header" ? 24f : 68f)
-                * title.rectTransform.rect.height / 82f).Within(1f));
+            Assert.That(titleInset, Is.EqualTo((name == "Profile Header" ? 25f : 88f)
+                * title.rectTransform.rect.height / 98f).Within(1f));
             if (name == "Profile Header")
                 Assert.That(title.GetComponentsInChildren<Image>().Any(image => image.sprite?.texture.name == "back_arrow"), Is.False);
             else
+            {
                 Assert.That(title.GetComponentsInChildren<Image>().Any(image => image.sprite?.texture.name == "back_arrow"), Is.True);
+                var back = title.GetComponentInChildren<Button>().transform as RectTransform;
+                Assert.That(back.rect.size, Is.EqualTo(title.rectTransform.rect.size), name);
+                Assert.That(header.Title.raycastTarget, Is.False, name);
+            }
             Assert.That(header.GetComponentsInChildren<Image>().Count(image => image.sprite?.texture.name == "level"), Is.EqualTo(1));
             var canvas = header.GetComponentInParent<Canvas>();
             var wallets = header.GetComponentsInChildren<Image>().Where(image => image.sprite?.texture.name == "currency_panel").ToArray();
@@ -569,7 +862,40 @@ namespace Game.Tests.PlayMode
         private static void Capture(string name, string canvas = "Menu Canvas")
         {
             if (Application.isEditor)
-                CrewLoungeTests.Capture(name, Path.Combine(Application.dataPath, "..", "output", "modular-menu-header-verification", "frames"), canvas);
+            {
+                var output = System.Environment.GetEnvironmentVariable("GAME_MENU_HEADER_CAPTURE_DIR")
+                    ?? Path.Combine(Application.dataPath, "..", "output", "modular-menu-header-verification", "frames");
+                CrewLoungeTests.Capture(name, output, canvas);
+            }
+        }
+
+        private static void CaptureBridgeMoonCrossing()
+        {
+            var moon = Find("Small Blue Moon").GetComponent<Image>();
+            var orbit = moon.GetComponentsInParent<MonoBehaviour>().Single(component => component.GetType().Name == "HomeBridgeOrbit");
+            var type = orbit.GetType();
+            const BindingFlags privateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+            var start = type.GetField("_startedAt", privateInstance);
+            var update = type.GetMethod("Update", privateInstance);
+            var previous = start.GetValue(orbit);
+            try
+            {
+                for (int x = 866; x <= 994; x += 8)
+                {
+                    var phase = (x - 738d) / 639d - .12d;
+                    start.SetValue(orbit, Time.unscaledTimeAsDouble - 24d * phase);
+                    update.Invoke(orbit, null);
+                    if (x == 938) Assert.That(moon.color.a, Is.Zero);
+                    if (x == 954) Assert.That(moon.color.a, Is.InRange(.2f, .8f));
+                    if (x == 970) Assert.That(moon.color.a, Is.EqualTo(1f));
+                    Capture($"orbit-{x:D4}");
+                }
+            }
+            finally
+            {
+                start.SetValue(orbit, previous);
+                update.Invoke(orbit, null);
+            }
         }
 
         private static GameObject Find(string name)

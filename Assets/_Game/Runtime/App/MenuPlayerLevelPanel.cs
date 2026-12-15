@@ -40,13 +40,14 @@ namespace Game.App
             {
                 var centeredText = CreateText("Centered Level", panel, new Vector2(0.07f, 0f),
                     new Vector2(0.93f, 1f), TextAlignmentOptions.Center, GameTextRole.Caption);
-                centeredText.verticalAlignment = VerticalAlignmentOptions.Geometry;
+                centeredText.verticalAlignment = VerticalAlignmentOptions.Middle;
+                centeredText.rectTransform.anchoredPosition = new Vector2(0f, 3f);
                 centeredText.richText = true;
                 if (centeredInk.HasValue)
                 {
                     centeredText.color = centeredInk.Value;
                     centeredText.fontStyle = FontStyles.Bold;
-                    centeredText.fontSizeMax = 36f;
+                    centeredText.fontSizeMax = GlassMenuHeader.NavigationTextSize;
                     binding._centeredAccent = centeredInk.Value;
                 }
                 binding.Initialize(centeredText, null);

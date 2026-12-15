@@ -165,7 +165,6 @@ namespace Game.Data.Save
         public string profileId;
         public string playerName;
         public long createdUtcTicks;
-        public bool introCompleted;
         public int commanderExperience;
         /// <summary>Highest account-strength score ever observed for PvP matching.</summary>
         public long historicalPower;

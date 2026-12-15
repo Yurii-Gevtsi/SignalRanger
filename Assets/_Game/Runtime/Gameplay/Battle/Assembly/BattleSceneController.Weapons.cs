@@ -187,23 +187,6 @@ namespace Game.Gameplay.Battle.Assembly
             }
         }
 
-        private void ResetSelectedWeapon()
-        {
-            if (!CanUseLocalTurnControls()
-                || !_playerWeaponSelected
-                || HasProjectilesInFlight
-                || HasActiveMotion
-                || HasActiveWeaponEffect
-                || (_firstBattleGuide != null && _firstBattleGuide.IsActive))
-            {
-                return;
-            }
-
-            _playerWeaponSelected = false;
-            ResetAimState();
-            _status = GameText.WeaponReset();
-        }
-
         private void Fire()
         {
             if (!CanUseLocalTurnControls() || _arsenalMenuOpen)

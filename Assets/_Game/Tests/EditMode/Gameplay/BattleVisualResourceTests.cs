@@ -9,6 +9,7 @@ using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Runtime;
 using Game.Gameplay.Battle.Simulation;
 using Game.Gameplay.Battle.Visuals;
+using Game.UI;
 using Game.UI.Battle;
 using UnityEditor;
 using UnityEngine;
@@ -194,7 +195,8 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.IsNotNull(Resources.Load<Texture2D>("UI/Battle/arsenal"));
             Assert.IsNull(Resources.Load<Texture2D>("UI/Battle/fire_btn"));
             Assert.IsNotNull(Resources.Load<Texture2D>("UI/Weapons/bazooka_simple"));
-            Assert.IsNotNull(Resources.Load<Texture2D>("UI/Battle/card"));
+            Assert.IsNotNull(Resources.Load<Texture2D>(GlassUiStyle.PearlDetails));
+            Assert.IsNotNull(Resources.Load<Texture2D>(GlassUiStyle.PearlCard));
             Assert.IsNotNull(Resources.Load<Texture2D>("UI/Menu/settings_btn"));
         }
 
@@ -1114,13 +1116,13 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void BattleHud_UsesCompactAlignedTopBarAndBottomWeaponControls()
+        public void BattleHud_UsesPearlControlsAndCompactTimer()
         {
             var root = new GameObject("Battle HUD Layout Test");
             GameObject createdEventSystem = null;
             try
             {
-                root.AddComponent<BattleHudView>();
+                BuildBattleHud(root);
                 createdEventSystem = GameObject.Find("Battle EventSystem");
 
                 var canvas = root.transform.Find("Battle HUD Canvas");
@@ -1135,12 +1137,14 @@ namespace Game.Tests.EditMode.Gameplay
                 var jumpLeft = RequireRect(canvas, "Jump Left");
                 var jumpRight = RequireRect(canvas, "Jump Right");
 
-                Assert.AreEqual(new Vector2(500f, 500f), tutorialCard.sizeDelta);
-                Assert.AreEqual(new Vector2(246f, 180f), timer.sizeDelta);
-                Assert.IsFalse(timer.GetComponent<Image>().preserveAspect);
-                Assert.That(tutorialCard.anchoredPosition.y, Is.EqualTo(24f).Within(0.01f));
-                Assert.That(timer.anchoredPosition.y, Is.EqualTo(0f).Within(0.01f));
-                Assert.That(settings.anchoredPosition.y, Is.EqualTo(-20f).Within(0.01f));
+                Assert.AreEqual(new Vector2(478f, 236f), tutorialCard.sizeDelta);
+                Assert.AreEqual(new Vector2(132f, 70f), timer.sizeDelta);
+                Assert.AreEqual("level", timer.GetComponent<Image>().sprite.texture.name);
+                Assert.AreEqual("hourglass", RequireRect(timer, "Turn Hourglass Icon").GetComponent<Image>().sprite.texture.name);
+                Assert.AreEqual("settings-base", settings.GetComponent<Image>().sprite.texture.name);
+                Assert.That(tutorialCard.anchoredPosition.y, Is.EqualTo(-24f).Within(0.01f));
+                Assert.That(timer.anchoredPosition.y, Is.EqualTo(-24f).Within(0.01f));
+                Assert.That(settings.anchoredPosition.y, Is.EqualTo(-14f).Within(0.01f));
                 Assert.That(arsenal.anchoredPosition.y, Is.EqualTo(-30f).Within(0.01f));
                 Assert.AreEqual(new Vector2(264f, 264f), arsenal.sizeDelta);
                 Assert.AreEqual(new Vector2(202f, 202f), moveLeft.sizeDelta);
@@ -1149,21 +1153,12 @@ namespace Game.Tests.EditMode.Gameplay
                 Assert.AreEqual(new Vector2(134f, 134f), jumpRight.sizeDelta);
 
                 var fire = RequireRect(canvas, "Fire Weapon");
-                var reset = RequireRect(canvas, "Reset Weapon");
-                Assert.That(fire.anchorMin.x, Is.EqualTo(0.75f).Within(0.001f));
-                Assert.That(reset.anchorMin.x, Is.EqualTo(0.25f).Within(0.001f));
-                Assert.That(fire.anchoredPosition.y, Is.EqualTo(135f).Within(0.01f));
-                Assert.That(reset.anchoredPosition.y, Is.EqualTo(135f).Within(0.01f));
-                Assert.AreEqual(new Vector2(180f, 180f), fire.sizeDelta);
-                Assert.AreEqual(new Vector2(180f, 180f), reset.sizeDelta);
-                var fireFrameSprite = fire.GetComponent<Image>().sprite;
-                Assert.AreEqual("Battle Fire Ring", fireFrameSprite.name);
-                Assert.That(fireFrameSprite.texture.GetPixel(128, 128).a, Is.EqualTo(0f).Within(0.001f));
-                Assert.AreEqual("reset_btn", reset.GetComponent<Image>().sprite.texture.name);
+                Assert.IsNull(canvas.Find("Reset Weapon"));
+                Assert.That(fire.anchorMin.x, Is.EqualTo(1f).Within(0.001f));
+                Assert.AreEqual(new Vector2(270f, 270f), fire.sizeDelta);
+                Assert.AreEqual("fire-button", fire.GetComponent<Image>().sprite.texture.name);
                 var fireIcon = RequireRect(fire, "Selected Weapon Icon");
-                Assert.AreEqual(new Vector2(120f, 120f), fireIcon.sizeDelta);
-                Assert.That(fireIcon.anchoredPosition.y, Is.EqualTo(-10f).Within(0.01f));
-                Assert.AreEqual(new Vector3(0.8f, 0.8f, 1f), fireIcon.localScale);
+                Assert.That(fireIcon.anchoredPosition, Is.EqualTo(Vector2.zero));
                 Assert.IsFalse(fireIcon.GetComponent<Image>().raycastTarget);
 
                 Assert.IsNull(canvas.Find("Power Track"));
@@ -1181,13 +1176,13 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void BattleHud_RopeControlsSeparateHorizontalInputAndHideWeaponReset()
+        public void BattleHud_RopeControlsSeparateInputsAndRotateOnlyGlyphs()
         {
             var root = new GameObject("Battle HUD Rope Layout Test");
             GameObject createdEventSystem = null;
             try
             {
-                var view = root.AddComponent<BattleHudView>();
+                var view = BuildBattleHud(root);
                 createdEventSystem = GameObject.Find("Battle EventSystem");
                 var activeField = typeof(BattleHudView).GetField(
                     "_ropeControlsActive",
@@ -1195,12 +1190,8 @@ namespace Game.Tests.EditMode.Gameplay
                 var layoutMethod = typeof(BattleHudView).GetMethod(
                     "ApplyMovementControlLayout",
                     System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                var resetMethod = typeof(BattleHudView).GetMethod(
-                    "ShouldShowWeaponReset",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
                 Assert.IsNotNull(activeField);
                 Assert.IsNotNull(layoutMethod);
-                Assert.IsNotNull(resetMethod);
 
                 activeField.SetValue(view, true);
                 layoutMethod.Invoke(view, null);
@@ -1216,10 +1207,13 @@ namespace Game.Tests.EditMode.Gameplay
                 Assert.That(moveRight.anchoredPosition.x - moveLeft.anchoredPosition.x, Is.GreaterThan(moveLeft.sizeDelta.x));
                 Assert.That(ropeUp.anchoredPosition.x, Is.EqualTo(ropeDown.anchoredPosition.x).Within(0.01f));
                 Assert.That(ropeUp.anchoredPosition.y, Is.GreaterThan(ropeDown.anchoredPosition.y));
-                Assert.That(ropeUp.localEulerAngles.z, Is.EqualTo(270f).Within(0.01f));
-                Assert.That(ropeDown.localEulerAngles.z, Is.EqualTo(270f).Within(0.01f));
-                Assert.IsFalse((bool)resetMethod.Invoke(null, new object[] { true, true }));
-                Assert.IsTrue((bool)resetMethod.Invoke(null, new object[] { true, false }));
+                Assert.That(ropeUp.localEulerAngles.z, Is.Zero.Within(0.01f));
+                var upGlyph = RequireRect(ropeUp, "Arrow");
+                var downGlyph = RequireRect(ropeDown, "Arrow");
+                Assert.That(upGlyph.localEulerAngles.z, Is.EqualTo(90f).Within(0.01f));
+                Assert.That(downGlyph.localEulerAngles.z, Is.EqualTo(270f).Within(0.01f));
+                Assert.That(upGlyph.GetComponent<Image>().sprite, Is.SameAs(downGlyph.GetComponent<Image>().sprite));
+                Assert.IsNull(canvas.Find("Reset Weapon"));
             }
             finally
             {
@@ -1229,6 +1223,17 @@ namespace Game.Tests.EditMode.Gameplay
                     Object.DestroyImmediate(createdEventSystem);
                 }
             }
+        }
+
+        private static BattleHudView BuildBattleHud(GameObject root)
+        {
+            var view = root.AddComponent<BattleHudView>();
+            if (root.transform.Find("Battle HUD Canvas") == null)
+            {
+                typeof(BattleHudView).GetMethod("Awake",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(view, null);
+            }
+            return view;
         }
 
         private static RectTransform RequireRect(Transform parent, string name)

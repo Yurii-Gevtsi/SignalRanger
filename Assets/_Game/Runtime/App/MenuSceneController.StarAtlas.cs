@@ -37,7 +37,7 @@ namespace Game.App
                 CenterAnchor, Vector2.zero, Vector2.zero);
             _atlasInput = _atlasRoot.gameObject.AddComponent<CanvasGroup>();
             var backdrop = _atlasRoot.gameObject.AddComponent<Image>();
-            backdrop.sprite = LoadSprite(AtlasArt + "campaign_sector_04_background");
+            backdrop.sprite = LoadSprite(AtlasArt + "atlas-background");
             _atlasFrame = CreateRect("Atlas Panorama", _atlasRoot, CenterAnchor, CenterAnchor, CenterAnchor,
                 AtlasSize, Vector2.zero);
             _atlasLeft = CreateRect("Atlas Left Wing", _atlasFrame, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero);
@@ -190,11 +190,14 @@ namespace Game.App
                     _atlasPage += direction;
                     BuildAtlasPage();
                 }, _atlasPageContents);
+            var baseImage = CreateImage("Arrow Base", button, new Vector2(.16f,.07f), new Vector2(.84f,.93f),
+                CenterAnchor, Vector2.zero, Vector2.zero, GlassUiStyle.PearlCatalogArt + "pearl-button", true, null);
             var arrow = CreateImage("Arrow", button, new Vector2(.29f,.23f), new Vector2(.71f,.77f),
-                CenterAnchor, Vector2.zero, Vector2.zero, GlassUiStyle.BackIcon, true, null);
-            if (next) arrow.localRotation = Quaternion.Euler(0, 0, 180);
+                CenterAnchor, Vector2.zero, Vector2.zero, GlassUiStyle.PearlCatalogArt + "straight", true,
+                new Color(1f, 1f, 1f, available ? 1f : .4f));
+            if (!next) arrow.localRotation = Quaternion.Euler(0, 180, 0);
             var control = button.GetComponent<Button>();
-            control.targetGraphic = arrow.GetComponent<Image>();
+            control.targetGraphic = baseImage.GetComponent<Image>();
             control.interactable = available;
         }
 

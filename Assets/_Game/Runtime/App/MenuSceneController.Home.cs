@@ -157,11 +157,11 @@ namespace Game.App
 
         private void BuildBottomActions(Transform root)
         {
-            var dock = CreateSlicedImage("Home Navigation", root, new Vector2(.025f, .023f), new Vector2(.975f, .13f),
+            var dock = CreateSlicedImage("Home Navigation", root, new Vector2(.015f, .023f), new Vector2(.965f, .13f),
                 CenterAnchor, Vector2.zero, Vector2.zero, DockArt + "panel", new Vector4(118f, 0f, 118f, 0f));
 
-            const float mapLeft = .415f;
-            const float mapRight = .585f;
+            const float mapLeft = .395f;
+            const float mapRight = .565f;
             AddDockSide(dock, .014f, mapLeft, false,
                 ("Architect Button", "workshop", () => ArchitectScreenController.Open(null)),
                 ("Inventory Button", "inventory", () => ShowCrewGearPage(null, "portalMenu.inventory")));
@@ -200,7 +200,7 @@ namespace Game.App
                 var cell = CreateRect(name, dock, new Vector2(start, .07f), new Vector2(start + step, .93f),
                     CenterAnchor, Vector2.zero, Vector2.zero);
                 BindHomeAction(cell, open);
-                CreateImage("Icon", cell, new Vector2(.22f, .19f), new Vector2(.78f, .81f), CenterAnchor,
+                CreateImage("Icon", cell, new Vector2(.08f, .03f), new Vector2(.92f, .97f), CenterAnchor,
                     Vector2.zero, Vector2.zero, DockArt + icon, true, null);
 
                 if (i > 0)

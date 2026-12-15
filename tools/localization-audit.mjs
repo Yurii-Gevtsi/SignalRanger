@@ -26,7 +26,9 @@ const dictionaries = Object.fromEntries(languages.map(language => [
     flatten(JSON.parse(readFileSync(join(localizationDirectory, `${language}.json`), "utf8")))
 ]));
 const base = dictionaries.en ?? dictionaries.uk;
-const report = { languages, keyParity: [], empty: [], encoding: [], sameAsBase: {}, invariant: {}, hardcodedPlayerText: [], nonEmptyFallbacks: [] };
+const memorialInscription = { key: "battle.memorial.inscription", value: "R.I.P." };
+const report = { languages, keyParity: [], empty: [], encoding: [], sameAsBase: {}, invariant: {},
+    invalidInvariantValues: [], hardcodedPlayerText: [], nonEmptyFallbacks: [] };
 
 function isMeaningfulSourceText(value) {
     const withoutArguments = String(value).replace(/\{[^}]*\}/g, "");
@@ -35,7 +37,8 @@ function isMeaningfulSourceText(value) {
 }
 
 function isIntentionalInvariant(key, language) {
-    return (key === "mode.portal" && ["de", "es", "pl", "pt-BR"].includes(language))
+    return key === memorialInscription.key
+        || (key === "mode.portal" && ["de", "es", "pl", "pt-BR"].includes(language))
         || (key === "portalLobby.charges" && language === "fr")
         || key.startsWith("campaign.planet.")
         || key.startsWith("content.arena.")
@@ -43,7 +46,6 @@ function isIntentionalInvariant(key, language) {
         || key === "content.opponent.sigma"
         || key === "content.content.opponent.sigma"
         || key === "campaign.experienceAbbreviation"
-        || key === "intro.ranger.title"
         || key === "ui.arsenal"
         || key === "ui.playerLevel"
         || key === "ui.menu"
@@ -70,6 +72,9 @@ for (const language of languages) {
     const missing = Object.keys(base).filter(key => !(key in entries));
     const unexpected = Object.keys(entries).filter(key => !(key in base));
     if (missing.length || unexpected.length) report.keyParity.push({ language, missing, unexpected });
+    if (entries[memorialInscription.key] !== memorialInscription.value) {
+        report.invalidInvariantValues.push(`${language}:${memorialInscription.key}`);
+    }
     report.empty.push(...Object.entries(entries).filter(([, value]) => !value.trim()).map(([key]) => `${language}:${key}`));
     report.encoding.push(...Object.entries(entries)
         .filter(([, value]) => /[\uFFFD\u0000]/u.test(value))
@@ -112,5 +117,5 @@ for (const path of walk(runtimeDirectory)) {
 console.log(JSON.stringify(report, null, 2));
 const untranslated = Object.values(report.sameAsBase).reduce((count, keys) => count + keys.length, 0);
 const failures = report.keyParity.length + report.empty.length + report.encoding.length + report.nonEmptyFallbacks.length
-    + report.hardcodedPlayerText.length + (strict ? untranslated : 0);
+    + report.invalidInvariantValues.length + report.hardcodedPlayerText.length + (strict ? untranslated : 0);
 process.exitCode = failures ? 1 : 0;

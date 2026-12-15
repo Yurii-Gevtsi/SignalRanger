@@ -24,16 +24,14 @@ namespace Game.App
             public readonly Action PrepareBattle;
             public readonly string LaunchName;
             public readonly string DescriptionKey;
-            public readonly string PlanetKey;
             public readonly string PreviewRig;
             public readonly string HealthArchetype;
 
             public LobbyBoss(string sphere, string nameKey, Action prepareBattle = null,
-                string descriptionKey = null, string sphereArt = null, string planetKey = null,
+                string descriptionKey = null, string sphereArt = null,
                 string previewRig = null, string healthArchetype = null)
             {
                 Id = sphere;
-                PlanetKey = planetKey;
                 PreviewRig = previewRig;
                 HealthArchetype = healthArchetype;
                 Sphere = BossTableArt + "spheres/" + (sphereArt ?? sphere);
@@ -56,9 +54,9 @@ namespace Game.App
 
         private static readonly LobbyBoss[] BossRoster =
         {
-            new("hunter", "bossLobby.hunter", () => AppServices.Session.SelectHunterBoss(), "bossLobby.hunterDescription", planetKey: "dozor", previewRig: "hunter", healthArchetype: "archetype.hunter"),
-            new("salvager", "bossLobby.salvage", () => AppServices.Session.SelectSalvageBoss(), "bossLobby.salvageDescription", planetKey: "ostovia", healthArchetype: "archetype.salvage"),
-            new("miner", "bossLobby.miner", () => AppServices.Session.SelectQuarryMinerBoss(), "bossLobby.minerDescription", sphereArt: "quarry_miner", planetKey: "malachite-vein", previewRig: "quarry_miner", healthArchetype: "archetype.bulwark"),
+            new("hunter", "bossLobby.hunter", () => AppServices.Session.SelectHunterBoss(), "bossLobby.hunterDescription", previewRig: "hunter", healthArchetype: "archetype.hunter"),
+            new("salvager", "bossLobby.salvage", () => AppServices.Session.SelectSalvageBoss(), "bossLobby.salvageDescription", healthArchetype: "archetype.salvage"),
+            new("miner", "bossLobby.miner", () => AppServices.Session.SelectQuarryMinerBoss(), "bossLobby.minerDescription", sphereArt: "quarry_miner", previewRig: "quarry_miner", healthArchetype: "archetype.bulwark"),
             DroidBoss("echo", 2), DroidBoss("relay", 3),
             new("tugs", "bossLobby.tugs"), new("twins", "bossLobby.twins"), DroidBoss("guard", 4),
             DroidBoss("barrage", 5), new("core", "bossLobby.core")
@@ -80,9 +78,6 @@ namespace Game.App
         private readonly Outline[] _bossSelection = new Outline[BossSlotsPerPage];
         private TMP_Text _bossTitle;
         private TMP_Text _bossDescription;
-        private TMP_Text _bossPlanetName;
-        private RectTransform _bossHealthRow;
-        private TMP_Text _bossHealth;
         private Image _bossTerritory;
         private RectTransform _bossStage;
         private RectTransform _bossActor;
@@ -93,9 +88,15 @@ namespace Game.App
         {
             var sector = CreateRect("Boss Sector", parent, CenterAnchor, CenterAnchor, CenterAnchor,
                 ArenaPageSize, Vector2.zero);
-            var scenery = ArenaPicture(sector, "Bosses Map", "UI/Generated/Campaign/campaign_sector_02_background",
-                0, -78, ArenaPageSize.x, ArenaPageSize.y + 78);
-            _bossTerritory = scenery.GetComponent<Image>();
+            if (_bossTerritory == null || _bossTerritory.transform.parent != _campaignCardOverlay.transform)
+            {
+                var scenery = CreateImage("Bosses Map", _campaignCardOverlay.transform,
+                    Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero,
+                    "UI/Generated/Campaign/campaign_sector_02_background", false, null);
+                scenery.SetAsFirstSibling();
+                scenery.gameObject.AddComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                _bossTerritory = scenery.GetComponent<Image>();
+            }
             _bossStage = ArenaBox(sector, "Boss Stage", 0, 0, 1210, 752);
 
             int page = _selectedBoss / BossSlotsPerPage;
@@ -113,22 +114,22 @@ namespace Game.App
                 _bossSelection[slot] = outline;
             }
 
-            var details = ArenaPicture(sector, "Boss Details Panel", SectorViewArt + "sector-details-panel", 1210, 8, 602, 708);
-            _bossTitle = ArenaText(details, "Boss Name", string.Empty, 33, 34, 536, 70, 50, true, TextAlignmentOptions.Center);
-            _bossPlanetName = ArenaText(details, "Boss Planet Name", string.Empty, 33, 112, 536, 45, 32, false, TextAlignmentOptions.Center);
-            _bossDescription = CreateLobbyLabel(details, "Boss Description", string.Empty, new Vector2(0, 98),
-                new Vector2(500, 148), 31, GameTextRole.Body, TextAlignmentOptions.Center);
+            var details = ArenaPicture(sector, "Boss Details Panel", BossTableArt + "pearl-details", 1210, 8, 602, 708);
+            BossMapGlass.Bind(details.GetComponent<Image>(), _bossTerritory);
+            _bossTitle = ArenaText(details, "Boss Name", string.Empty, 43, 43, 516, 77, 50, pearl: true);
+            _bossDescription = CreateLobbyLabel(details, "Boss Description", string.Empty, new Vector2(0, 17),
+                new Vector2(514, 382), 32, GameTextRole.Body, TextAlignmentOptions.TopLeft);
+            GlassUiStyle.ApplyPearlInk(_bossDescription);
             _bossDescription.enableAutoSizing = true;
             _bossDescription.fontSizeMin = 22;
             _bossDescription.fontSizeMax = 31;
-            ArenaRule(details, 42, 333, 518);
-            _bossHealthRow = ArenaBox(details, "Boss Characteristics", 53, 357, 495, 49);
-            ArenaText(_bossHealthRow, "Health Label", T("portalInventory.health"), 0, 0, 360, 49, 31);
-            _bossHealth = ArenaText(_bossHealthRow, "Boss Health", string.Empty, 365, 0, 130, 49, 31,
-                true, TextAlignmentOptions.MidlineRight);
-            _startBossBattle = ArenaButton(details, "Start Boss Battle", T("bossLobby.startBattle"), 40, 566, 522, 104,
-                StartSelectedBossBattle).GetComponent<Button>();
-            _startBossBattle.transform.Find("Title").name = "Boss Launch Label";
+            _bossDescription.richText = true;
+            var start = ArenaButton(details, "Start Boss Battle", T("bossLobby.startBattle"), 68, 570, 466, 102,
+                StartSelectedBossBattle, art: "UI/Generated/SettingsPearl/primary", pearl: true);
+            _startBossBattle = start.GetComponent<Button>();
+            var launchLabel = _startBossBattle.transform.Find("Title").GetComponent<TMP_Text>();
+            launchLabel.name = "Boss Launch Label";
+            launchLabel.fontSizeMax = 39f;
 
             AddBossPageArrow(sector, -1, 467);
             AddBossPageArrow(sector, 1, 655);
@@ -140,9 +141,10 @@ namespace Game.App
         private void AddBossPageArrow(RectTransform sector, int step, float x)
         {
             var button = ArenaButton(sector, step < 0 ? "Boss Page Left" : "Boss Page Right", string.Empty,
-                x, 667, 62, 62, () => TurnBossPage(step), art: GlassUiStyle.RoundButton);
-            var arrow = CreateLobbyImage(button, "Arrow", GlassUiStyle.BackIcon, Vector2.zero, new Vector2(32, 32), true);
-            if (step > 0) arrow.localEulerAngles = new Vector3(0, 180, 0);
+                x, 667, 62, 62, () => TurnBossPage(step), art: GlassUiStyle.PearlCatalogArt + "pearl-button");
+            var arrow = CreateLobbyImage(button, "Arrow", GlassUiStyle.PearlCatalogArt + "straight",
+                Vector2.zero, new Vector2(39, 39), true);
+            if (step < 0) arrow.localEulerAngles = new Vector3(0, 180, 0);
         }
 
         private void TurnBossPage(int step)
@@ -160,13 +162,13 @@ namespace Game.App
                 if (_bossSelection[i] != null) _bossSelection[i].enabled = i == index % BossSlotsPerPage;
 
             _bossTitle.text = T(boss.NameKey);
-            _bossPlanetName.text = boss.PlanetKey == null ? string.Empty : T("campaign.planet." + boss.PlanetKey);
-            _bossDescription.text = boss.DescriptionKey == null ? string.Empty : T(boss.DescriptionKey);
-            var archetype = default(CharacterArchetype);
-            bool showHealth = boss.HealthArchetype != null &&
-                PrototypeArchetypeLibrary.TryGetById(boss.HealthArchetype, out archetype);
-            _bossHealthRow.gameObject.SetActive(showHealth);
-            _bossHealth.text = showHealth ? archetype.MaxHealth.ToString() : string.Empty;
+            var description = boss.DescriptionKey == null ? string.Empty : T(boss.DescriptionKey);
+            if (boss.HealthArchetype != null && PrototypeArchetypeLibrary.TryGetById(boss.HealthArchetype, out var archetype))
+            {
+                var health = $"{T("portalInventory.health")}: <b>{archetype.MaxHealth}</b>";
+                description = string.IsNullOrEmpty(description) ? health : description + "\n\n" + health;
+            }
+            _bossDescription.text = description;
 
             if (_bossActor != null)
             {
@@ -176,6 +178,8 @@ namespace Game.App
 
             var territory = boss.HealthArchetype == null ? null : LoadSprite(BossTerritoryArt + boss.Id);
             _bossTerritory.sprite = territory != null ? territory : LoadSprite("UI/Generated/Campaign/campaign_sector_02_background");
+            var terrainSize = _bossTerritory.sprite.rect.size;
+            _bossTerritory.GetComponent<AspectRatioFitter>().aspectRatio = terrainSize.x / terrainSize.y;
             if (boss.PreviewRig != null)
             {
                 _bossActor = ArenaBox(_bossStage, "Boss Fighter", 646, 469, 0, 0);

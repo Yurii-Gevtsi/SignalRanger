@@ -48,7 +48,7 @@ function isIntentionalInvariant(key) {
     return key.startsWith("campaign.planet.") || key.startsWith("content.arena.")
         || key.startsWith("content.weaponEvolutionName.")
         || key === "content.opponent.sigma" || key === "content.content.opponent.sigma"
-        || key === "campaign.experienceAbbreviation" || key === "intro.ranger.title"
+        || key === "campaign.experienceAbbreviation"
         || key === "ui.arsenal" || key === "ui.playerLevel" || key === "ui.menu"
         || key === "raid.title" || key === "duel.title" || key === "mode.missions"
         || key === "mode.cluster" || key === "mode.arena" || key === "content.arenaFallback"

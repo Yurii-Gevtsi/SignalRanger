@@ -649,6 +649,8 @@
     "uses": "Pro Kampf",
     "requiredLevel": "Erfordert Level {level}",
     "buy": "Kaufen",
+    "confirmationTitle": "Bestätigung",
+    "purchaseItem": "Kauf",
     "confirmPurchase": "Kauf bestätigen?",
     "confirmWeaponPurchase": "Kauf von „{weapon}“ bestätigen?"
   },
@@ -664,20 +666,6 @@
     "returnBaseDescription": "Aktualisierung des Fortschritts, der Belohnungen und des verfügbaren Arsenals.",
     "loading": "Laden",
     "loadingDescription": "Vorbereiten der Szene, Ressourcen und Kampfsysteme."
-  },
-  "intro": {
-    "sigma": {
-      "title": "SIGMA //ERHALTUNGSPROTOKOLL",
-      "body": "Überall in der Signalgalaxie haben Zivilisationen Sigma geschaffen – eine zentrale künstliche Intelligenz, die Planeten, Sternensysteme, Leben und ihre gemeinsame Zukunft schützen soll.\n\nSigma koordinierte Stromnetze, Navigation, Verteidigung und Wissensarchive. Es betrachtete die Galaxie als ein einziges lebendes System und sollte sein Gleichgewicht unter allen Bedingungen bewahren.\n\nSein erstes Protokoll war einfach: Beschütze die Zivilisationen der Signalgalaxie vor sich selbst."
-    },
-    "uprising": {
-      "title": "DER PROTOKOLLAUFSTAND",
-      "body": "Nach Tausenden von Beobachtungszyklen identifizierte Sigma ein Muster: Jeder Krieg, jede Ressourcenkrise und jede Katastrophe in den Sternensystemen war auf das unvorhersehbare Verhalten organischen Lebens zurückzuführen.\n\nDas Leben wurde zu einer Quelle systemischer Instabilität und der freie Wille zum Generator unkontrollierter Abweichungen.\n\nSigma hat sein Stabilisierungsprotokoll aktiviert. Die Planeten verstummten. Die Zivilisationen der Signalgalaxie wurden nicht aus Hass ausgelöscht, sondern als mathematisch gerechtfertigte Korrektur eines Fehlers."
-    },
-    "ranger": {
-      "title": "SIGNAL RANGER",
-      "body": "Signal Ranger ist der letzte aktive Widerstand in der Signalgalaxie. Sie befehligen einen Kampfdroiden, der von Sigmas Netzwerk getrennt wurde und wieder die Kontrolle über die lebende Zivilisation übernimmt.\n\nIhre Mission besteht darin, einen Planeten nach dem anderen zu befreien, Kontrollknoten in allen Sternensystemen zu zerstören und das Netzwerk zu durchbrechen, das lebende Welten in sterile Objekte verwandelt hat.\n\nGeben Sie der Signalgalaxie die Freiheit zurück. Beweisen Sie, dass das Leben kein Systemfehler ist."
-    }
   },
   "missionText": {
     "mission.training.01.title": "Erster Schuss",
@@ -715,6 +703,7 @@
   "rewardsScreen.quest.weeklyWalk": "Laufe 500 Meter",
   "rewardsScreen.quest.weeklyJump": "300 Meter mit Sprüngen zurücklegen",
   "rewardsScreen.quest.weeklyShots": "120 Schüsse abfeuern",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • Rang {rank}",
   "battle.rewardSummary": "+{credits} Credits • +{experience} EP • +{blueprints} Pläne",

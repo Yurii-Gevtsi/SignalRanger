@@ -35,12 +35,12 @@ namespace Game.App
             CreateLobbyLabel(footer, "Raid Arena Caption", RaidText("autoArena"), new Vector2(321f, 0f),
                 new Vector2(344f, 78f), 27, GameTextRole.Body);
 
-            var right = CreateLobbyImage(parent, "Raid Difficulty Panel", GlassUiStyle.TallPanel,
+            var right = CreateLobbyImage(parent, "Raid Difficulty Panel", GlassUiStyle.PearlDetails,
                 new Vector2(538f, -1f), new Vector2(596f, 684f));
             CreateLobbyIllustration(right, "Raid Header Art", RaidArt + "raid_banner",
                 new Vector2(0f, 291f), new Vector2(580f, 92f));
-            CreateLobbyLabel(right, "Raid Difficulty Label", GameText.RaidDifficultyLabel(), new Vector2(0f, 214f),
-                new Vector2(540f, 34f), 29, GameTextRole.Button, TextAlignmentOptions.Center, gold: true);
+            GlassUiStyle.ApplyPearlInk(CreateLobbyLabel(right, "Raid Difficulty Label", GameText.RaidDifficultyLabel(), new Vector2(0f, 214f),
+                new Vector2(540f, 34f), 29, GameTextRole.Button, TextAlignmentOptions.Center));
 
             _raidDifficultyCards.Clear();
             bool admin = AppServices.IsAdminModeEnabled;
@@ -50,12 +50,12 @@ namespace Game.App
             CreateRaidDifficultyCard(right, RaidDifficulty.Hard, admin ? -9f : -98f, "heavy", new Vector2(174f, 89f), cardHeight);
             if (admin)
                 CreateRaidDifficultyCard(right, RaidDifficulty.Test, -91f, "scout", new Vector2(128f, 66f), cardHeight);
-            CreateLobbyLabel(right, "Raid Rewards Title", RaidText("rewards"), new Vector2(0f, -166f),
-                new Vector2(540f, 35f), 28, GameTextRole.Button, TextAlignmentOptions.Center, gold: true);
+            GlassUiStyle.ApplyPearlInk(CreateLobbyLabel(right, "Raid Rewards Title", RaidText("rewards"), new Vector2(0f, -166f),
+                new Vector2(540f, 35f), 28, GameTextRole.Button, TextAlignmentOptions.Center));
             _raidCoinAmount = CreateRaidReward(right, "Coin", "UI/Shop/coin", -170f);
             _raidExperienceAmount = CreateRaidReward(right, "Experience", RaidArt + "raid_xp", 0f);
-            CreateLobbyLabel(right, "Experience Emblem", GameText.CampaignExperienceAbbreviation(), new Vector2(-27f, RaidRewardRowY),
-                new Vector2(41f, 26f), 20, GameTextRole.Button, TextAlignmentOptions.Center);
+            GlassUiStyle.ApplyPearlInk(CreateLobbyLabel(right, "Experience Emblem", GameText.CampaignExperienceAbbreviation(), new Vector2(-27f, RaidRewardRowY),
+                new Vector2(41f, 26f), 20, GameTextRole.Button, TextAlignmentOptions.Center));
             _raidChipAmount = CreateRaidReward(right, "Chip", "UI/Common/chip_2", 170f);
             SelectRaidDifficulty(_selectedRaidDifficulty);
 
@@ -67,7 +67,7 @@ namespace Game.App
             Vector2 iconSize, float height)
         {
             var rect = CreateImageButton($"Raid {difficulty}", parent, CenterAnchor, CenterAnchor, CenterAnchor,
-                new Vector2(556f, height), new Vector2(0f, y), GlassUiStyle.Section,
+                new Vector2(556f, height), new Vector2(0f, y), GlassUiStyle.PearlCard,
                 () => SelectRaidDifficulty(difficulty));
             var image = rect.GetComponent<Image>();
             image.preserveAspect = false;
@@ -75,12 +75,12 @@ namespace Game.App
             bool test = difficulty == RaidDifficulty.Test;
             CreateLobbyImage(rect, "Droid", RaidArt + "raid_" + icon, new Vector2(-172f, 0f),
                 iconSize * Mathf.Min(1f, height * .83f / iconSize.y), keepAspect: true);
-            CreateLobbyLabel(rect, "Title", test ? GameText.RaidDifficultyTest() : GameText.MissionDifficulty((int)difficulty),
+            GlassUiStyle.ApplyPearlInk(CreateLobbyLabel(rect, "Title", test ? GameText.RaidDifficultyTest() : GameText.MissionDifficulty((int)difficulty),
                 new Vector2(51f, test ? 0f : height < 100f ? 12f : 18f),
-                new Vector2(276f, 39f), 33, GameTextRole.Button);
+                new Vector2(276f, 39f), 33, GameTextRole.Button));
             if (!test)
-                CreateLobbyLabel(rect, "Droid Class", RaidText(icon), new Vector2(51f, height < 100f ? -18f : -23f),
-                    new Vector2(276f, 35f), 24, GameTextRole.Body);
+                GlassUiStyle.ApplyPearlInk(CreateLobbyLabel(rect, "Droid Class", RaidText(icon), new Vector2(51f, height < 100f ? -18f : -23f),
+                    new Vector2(276f, 35f), 24, GameTextRole.Body));
             CreateLobbyImage(rect, "Chevron", ArenaArt + "arena_chevron",
                 new Vector2(237f, 0f), new Vector2(18f, 28f));
         }
@@ -92,8 +92,7 @@ namespace Game.App
             _selectedRaidDifficulty = difficulty;
             foreach (var (tier, image) in _raidDifficultyCards)
             {
-                image.sprite = LoadSprite(GlassUiStyle.Button);
-                image.color = tier == difficulty ? Color.white : GlassUiStyle.Secondary;
+                GlassUiStyle.ApplyPearlSurface(image, tier == difficulty ? GlassUiStyle.PearlSelectedCard : GlassUiStyle.PearlCard);
             }
 
             var battles = AppServices.ActivityProgress?.GetProgress(ActivityMetric.ArenaBattlesPlayed, ActivityPeriod.Daily) ?? 0;
@@ -109,8 +108,10 @@ namespace Game.App
         {
             CreateLobbyImage(parent, name + " Icon", resource, new Vector2(x - 27f, RaidRewardRowY), new Vector2(67f, 60f),
                 keepAspect: true);
-            return CreateLobbyLabel(parent, name + " Amount", string.Empty, new Vector2(x + 49f, RaidRewardRowY),
+            var amount = CreateLobbyLabel(parent, name + " Amount", string.Empty, new Vector2(x + 49f, RaidRewardRowY),
                 new Vector2(78f, 46f), 28, GameTextRole.Numeric);
+            GlassUiStyle.ApplyPearlInk(amount);
+            return amount;
         }
 
         private static string RaidText(string suffix) => GameText.Localized("raidLobby." + suffix, string.Empty);

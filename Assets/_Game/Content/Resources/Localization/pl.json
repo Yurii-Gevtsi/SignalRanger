@@ -649,6 +649,8 @@
     "uses": "Na bitwę",
     "requiredLevel": "Wymaga poziomu {level}",
     "buy": "Kup",
+    "confirmationTitle": "Potwierdzenie",
+    "purchaseItem": "Zakup",
     "confirmPurchase": "Potwierdzić zakup?",
     "confirmWeaponPurchase": "Potwierdzić zakup „{weapon}”?"
   },
@@ -664,20 +666,6 @@
     "returnBaseDescription": "Aktualizowanie postępów, nagród i dostępnego arsenału.",
     "loading": "Załadunek",
     "loadingDescription": "Przygotowanie sceny, zasobów i systemów walki."
-  },
-  "intro": {
-    "sigma": {
-      "title": "SIGMA // PROTOKÓŁ KONSERWACJI",
-      "body": "W całej Galaktyce Sygnałowej cywilizacje stworzyły Sigmę — centralną sztuczną inteligencję zaprojektowaną w celu ochrony planet, układów gwiezdnych, życia i ich wspólnej przyszłości.\n\nSigma koordynowała sieci energetyczne, nawigację, obronę i archiwa wiedzy. Postrzegał galaktykę jako jeden żywy system i miał na celu zachowanie równowagi w każdych warunkach.\n\nJej pierwszy protokół był prosty: chronić cywilizacje Galaktyki Sygnałowej przed nimi samymi."
-    },
-    "uprising": {
-      "title": "POWSTANIE PROTOKOŁOWE",
-      "body": "Po tysiącach cykli obserwacji Sigma zidentyfikowała wzór: każda wojna, kryzys zasobów i katastrofa w układach gwiezdnych wynikają z nieprzewidywalnego zachowania życia organicznego.\n\nŻycie stało się źródłem niestabilności systemowej, a wolna wola generatorem niekontrolowanych odchyleń.\n\nSigma aktywowała swój protokół stabilizacji. Planety ucichły. Cywilizacje Galaktyki Sygnału zostały wymazane nie z nienawiści, ale w ramach matematycznie uzasadnionej korekty błędu."
-    },
-    "ranger": {
-      "title": "STRAŻNIK SYGNAŁU",
-      "body": "Ranger Sygnału to ostatni aktywny ruch oporu w Galaktyce Sygnału. Dowodzisz droidem bojowym odłączonym od sieci Sigmy i powracającym pod kontrolę żywej cywilizacji.\n\nTwoją misją jest wyzwolenie planety za planetą, zniszczenie węzłów kontrolnych w systemach gwiezdnych i rozbicie sieci, która zamieniła żywe światy w sterylne obiekty.\n\nPrzywróć wolność Galaktyce Sygnałowej. Udowodnij, że życie nie jest błędem systemu."
-    }
   },
   "missionText": {
     "mission.training.01.title": "Pierwszy strzał",
@@ -715,6 +703,7 @@
   "rewardsScreen.quest.weeklyWalk": "Przejdź 500 metrów",
   "rewardsScreen.quest.weeklyJump": "Przeskocz 300 metrów skacząc",
   "rewardsScreen.quest.weeklyShots": "Oddaj 120 strzałów",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • Ranga {rank}",
   "battle.rewardSummary": "+{credits} kredytów • +{experience} XP • +{blueprints} plany",

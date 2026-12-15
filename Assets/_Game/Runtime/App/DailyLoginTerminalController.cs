@@ -54,11 +54,7 @@ namespace Game.App
         {
             var panel = CreateWindow(transform, "Daily Login", new Vector2(1740f, 948f), "Daily Login Terminal Canvas");
             CreateTitle(panel, "Daily Login Title", 392f, 1160f, GameText.DailyLoginTitle(), 58);
-            var close = Picture("Daily Login Close", panel, Vector2.zero, Vector2.one * 70f, PearlControls + "button");
-            close.rectTransform.anchorMin = close.rectTransform.anchorMax = Vector2.one;
-            close.rectTransform.anchoredPosition = new Vector2(-58f, -57f);
-            Picture("Close Glyph", close.transform, Vector2.zero, Vector2.one * 43f, PearlControls + "close", true);
-            MakeButton(close, Close);
+            CompactDialogStyle.AddClose(panel, "Daily Login Close", Close);
 
             BuildPreview(panel, DailyLoginRewards.ForDay(_today));
             for (var day = 1; day <= _cards.Length; day++)

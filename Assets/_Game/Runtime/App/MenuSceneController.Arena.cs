@@ -24,6 +24,7 @@ namespace Game.App
 
         private static readonly Vector2 ArenaPageSize = new(1846f, 752f);
         private static readonly Vector2 ArenaTopLeft = new(0, 1);
+        private RectTransform _arenaScenery;
         private RectTransform _arenaPage;
         private RectTransform _arenaStandings;
         private ScrollRect _arenaScroll;
@@ -38,38 +39,50 @@ namespace Game.App
         private void BuildArenaModeContent(Transform parent)
         {
             _arenaSeason = JsonUtility.FromJson<ArenaSeasonSnapshot>(Resources.Load<TextAsset>(ArenaArt + "sector-season").text);
+            if (_arenaScenery == null || _arenaScenery.parent != _campaignCardOverlay.transform)
+            {
+                _arenaScenery = CreateImage("Arena Preview Art", _campaignCardOverlay.transform,
+                    Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero, ArenaArt + "sector_table", false, null);
+                _arenaScenery.SetAsFirstSibling();
+                var fit = _arenaScenery.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fit.aspectRatio = 1846f / 852f;
+                ArenaBenefit(158, "sector_duel", "arenaSector.duel", 218);
+                ArenaBenefit(435, "arena_rating_graph", "arenaLobby.ratingTitle", 183);
+                ArenaBenefit(708, "arena_token", "portalLobby.tokens", 160);
+            }
             _arenaPage = CreateRect("Arena Sector", parent, CenterAnchor, CenterAnchor, CenterAnchor, ArenaPageSize, Vector2.zero);
-            ArenaPicture(_arenaPage, "Arena Preview Art", ArenaArt + "sector_table", 0, -79, 1846, 852);
-            ArenaBenefit(85, "sector_duel", "arenaSector.duel", 243);
-            ArenaBenefit(435, "arena_rating_graph", "arenaLobby.ratingTitle", 183);
-            ArenaBenefit(741, "arena_token", "portalLobby.tokens", 168);
-
-            var panel = ArenaPicture(_arenaPage, "Arena Action Panel", SectorViewArt + "sector-details-panel", 1207, 6, 603, 708);
-            ArenaPicture(panel, "Calendar", ArenaArt + "arena_calendar", 38, 24, 84, 72, true);
+            var panel = ArenaPicture(_arenaPage, "Arena Action Panel", ArenaArt + "silver-sector-panel", 1207, 23, 603, 691);
+            ArenaPicture(panel, "Arena Crest", ArenaArt + "arena_cup", 252, -37, 99, 81, true);
+            ArenaPicture(panel, "Calendar", ArenaArt + "arena_calendar", 46, 51, 82, 71, true);
             var culture = System.Globalization.CultureInfo.GetCultureInfo(AppServices.Localization.LanguageCode);
             ArenaText(panel, "Arena Season", string.Format(T("arenaSector.season"), _arenaSeason.season.ToString("00")),
-                147, 16, 405, 43, 36, true);
+                150, 35, 400, 53, 43, pearl: true);
             var starts = _arenaSeason.StartDate;
             var ends = _arenaSeason.EndDate;
             ArenaText(panel, "Season Dates", starts.ToString("d", culture) + " – " + ends.ToString("d", culture),
-                147, 62, 410, 34, 26);
+                150, 87, 400, 34, 26, pearl: true);
             var days = Math.Max(0, (ends - DateTime.UtcNow.Date).Days);
-            ArenaText(panel, "Season Remaining", string.Format(T("arenaSector.remaining"), days), 147, 99, 400, 31, 25);
-            var leaders = ArenaPicture(panel, "Arena Leaders", ArenaArt + "sector_leaders", 20, 139, 564, 402);
-            ArenaText(leaders, "Title", T("arenaSector.leaders"), 32, 12, 480, 46, 34, true);
+            ArenaText(panel, "Season Remaining", string.Format(T("arenaSector.remaining"), days), 150, 119, 400, 31, 25, pearl: true);
+            var leaders = ArenaPicture(panel, "Arena Leaders", GlassUiStyle.PearlDetails, 28, 160, 547, 363);
+            GlassUiStyle.ApplyPearlSurface(leaders.GetComponent<Image>(), GlassUiStyle.PearlDetails);
+            ArenaText(leaders, "Title", T("arenaSector.leaders"), 32, 8, 480, 48, 36, pearl: true);
             for (int i = 0; i < Mathf.Min(3, _arenaSeason.players.Length); i++)
             {
-                float y = 66 + 76 * i;
-                ArenaRule(leaders, 35, y - 3, 494);
-                ArenaMedal(leaders, i + 1, 35, y + 5, 75, 60);
+                float y = 58 + 70 * i;
+                ArenaRule(leaders, 27, y, 493);
+                ArenaMedal(leaders, i + 1, 44, y + 5, 68, 58);
                 var player = _arenaSeason.players[i];
-                ArenaText(leaders, "Player", ArenaName(i), 138, y, 235, 70, 33);
-                ArenaText(leaders, "Points", player.points.ToString(), 380, y, 145, 70, 32, true, TextAlignmentOptions.MidlineRight);
+                ArenaText(leaders, "Player", ArenaName(i), 138, y, 235, 68, 33, pearl: true);
+                ArenaText(leaders, "Points", player.points.ToString(), 368, y, 130, 68, 34,
+                    alignment: TextAlignmentOptions.MidlineRight, pearl: true);
             }
-            var open = ArenaButton(leaders, "Arena Standings Open", T("arenaSector.rankingRewards"), 16, 306, 530, 84,
-                () => { ArenaDetailsRequested?.Invoke(ArenaLobbySection.Rating); ShowArenaStandings(); }, icon: ArenaArt + "arena_rewards");
-            ArenaPicture(open, "Chevron", ArenaArt + "arena_chevron", 477, 26, 22, 33, true);
-            ArenaButton(panel, "Find Arena Match", T("bossLobby.startBattle"), 30, 555, 540, 125, OpenDuel,
+            var open = ArenaButton(leaders, "Arena Standings Open", T("arenaSector.rankingRewards"), 17, 274, 513, 71,
+                () => { ArenaDetailsRequested?.Invoke(ArenaLobbySection.Rating); ShowArenaStandings(); },
+                icon: ArenaArt + "arena_rewards", art: "UI/Generated/SettingsPearl/button", pearl: true);
+            var chevron = ArenaPicture(open, "Chevron", ArenaArt + "arena_chevron", 466, 20, 22, 33, true);
+            chevron.GetComponent<Image>().color = SatinMenuStyle.Ink;
+            ArenaButton(panel, "Find Arena Match", T("bossLobby.startBattle"), 36, 545, 531, 115, OpenDuel,
                 art: SectorViewArt + "start-plate");
         }
 
@@ -78,8 +91,17 @@ namespace Game.App
 
         private void ArenaBenefit(float x, string icon, string key, float textWidth)
         {
-            ArenaPicture(_arenaPage, key + " Icon", ArenaArt + icon, x, 640, 69, 66, true);
-            ArenaText(_arenaPage, key, T(key), x + 78, 641, textWidth, 64, 33, true);
+            var slot = CreateRect(key + " Plate", _arenaScenery, new Vector2(x / 1846f, 1f - 782f / 852f),
+                new Vector2((x + 260f) / 1846f, 1f - 717f / 852f), ArenaTopLeft, Vector2.zero, Vector2.zero);
+            CreateImage(key + " Icon", slot, new Vector2(0f, .09f), new Vector2(.25f, .91f),
+                CenterAnchor, Vector2.zero, Vector2.zero, ArenaArt + icon, true, null);
+            var label = CreateLabel(key, slot, new Vector2(.28f, 0f), new Vector2(Mathf.Min(1f, .28f + textWidth / 260f), 1f),
+                29, TextAlignmentOptions.MidlineLeft, T(key), GameTextRole.Button);
+            label.color = new Color32(255, 230, 143, 255);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 16f;
+            label.fontSizeMax = 29f;
+            label.raycastTarget = false;
         }
 
         private RectTransform ArenaBox(Transform parent, string name, float x, float y, float w, float h)
@@ -89,12 +111,12 @@ namespace Game.App
             => CreateImage(name, parent, ArenaTopLeft, ArenaTopLeft, ArenaTopLeft, new Vector2(w,h), new Vector2(x,-y), art, aspect, null);
 
         private TMP_Text ArenaText(Transform parent, string name, string value, float x, float y, float w, float h,
-            int size, bool gold = false, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft)
+            int size, bool gold = false, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft, bool pearl = false)
         {
             var rect = ArenaBox(parent, name, x, y, w, h);
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
             SciFiTextStyle.Apply(label, GameTextRole.Button, size, alignment);
-            label.color = gold ? SciFiTextStyle.GoldText : Color.white;
+            label.color = pearl ? SatinMenuStyle.Ink : gold ? SciFiTextStyle.GoldText : Color.white;
             label.enableAutoSizing = true;
             label.fontSizeMin = Mathf.Max(14, size * .68f);
             label.fontSizeMax = size;
@@ -107,7 +129,7 @@ namespace Game.App
         }
 
         private RectTransform ArenaButton(Transform parent, string name, string caption, float x, float y, float w, float h,
-            Action action, string icon = null, string art = GlassUiStyle.Button)
+            Action action, string icon = null, string art = GlassUiStyle.Button, bool pearl = false)
         {
             var rect = ArenaPicture(parent, name, art, x, y, w, h);
             var image = rect.GetComponent<Image>();
@@ -118,7 +140,7 @@ namespace Game.App
             if (icon != null) ArenaPicture(rect, "Icon", icon, 23, 8, 80, h - 16, true);
             float inset = icon == null ? 18 : 92;
             ArenaText(rect, "Title", caption, inset, 0, w - inset - (icon == null ? 18 : 44), h,
-                icon == null ? 37 : 30, true, TextAlignmentOptions.Center);
+                icon == null ? 37 : 30, true, TextAlignmentOptions.Center, pearl);
             return rect;
         }
 

@@ -141,11 +141,7 @@ namespace Game.App
 
             _title = Label("Quest Screen Title", panel, new(1225f, 72f), new(-118f, 355f), 56,
                 GameText.RewardsTitle(), TextAlignmentOptions.MidlineLeft, GameTextRole.ScreenTitle);
-            var close = Picture("Rewards Close", panel, new(70f, 70f), new(710f, 378f), GlassUiStyle.Sprite(GlassUiStyle.RoundButton));
-            var closeGlyph = Label("Close Glyph", close.rectTransform, new(70f, 70f), Vector2.zero, 38,
-                GameText.CloseGlyph(), TextAlignmentOptions.Center, GameTextRole.ScreenTitle);
-            GlassUiStyle.ApplyClose(close, closeGlyph);
-            BindButton(close, Close);
+            CompactDialogStyle.AddClose(panel, "Rewards Close", Close);
 
             BuildSummary(panel);
             BuildRows(panel);
@@ -176,7 +172,9 @@ namespace Game.App
 
         private void BuildSummary(RectTransform panel)
         {
-            _summary = Picture("Quest Summary", panel, new(1468f, 60f), new(0f, 289f), _art.Summary).rectTransform;
+            var summary = Picture("Quest Summary", panel, new(1468f, 60f), new(0f, 289f), _art.Summary);
+            summary.type = Image.Type.Sliced;
+            _summary = summary.rectTransform;
             _summaryLabel = Label("Completed Quest Count", _summary, new(218f, 44f), new(-600f, 0f), 24, string.Empty);
             const float firstDot = -480f;
             const float spacing = 39f;
@@ -216,6 +214,7 @@ namespace Game.App
             for (var i = 0; i < _rows.Length; i++)
             {
                 var frame = Picture($"Reward Row {i + 1}", content, RowSize, Vector2.zero, _art.ActiveRow);
+                frame.type = Image.Type.Sliced;
                 var row = frame.rectTransform;
                 row.anchorMin = row.anchorMax = new Vector2(.5f, 1f);
                 row.anchoredPosition = new Vector2(0f, -RowSize.y * .5f - i * RowStep);
@@ -240,12 +239,13 @@ namespace Game.App
                 TextAlignmentOptions.MidlineRight);
 
             Picture("Reward Divider", row, new(2f, 46f), new(314f, 0f), color: TrackColor);
-            view.RewardIcon = Picture("Reward Icon", row, new(52f, 47f), new(378f, 0f), preserveAspect: true);
+            view.RewardIcon = Picture("Reward Icon", row, new(66f, 58f), new(371f, 0f), preserveAspect: true);
             _resourceInfoPopup.BindRewardIcon(view.RewardIcon, ResourceInfoKind.TaskReward);
             view.Amount = Label("Reward Amount", row, new(92f, 56f), new(445f, 0f), 26,
                 string.Empty, TextAlignmentOptions.Center);
 
-            view.ActionBackground = Picture("Quest Action", row, new(208f, 58f), new(611f, 0f), GlassUiStyle.Sprite(GlassUiStyle.Button));
+            view.ActionBackground = Picture("Quest Action", row, new(208f, 58f), new(611f, 0f),
+                GlassUiStyle.Sprite("UI/Generated/SettingsPearl/button"));
             view.Action = view.ActionBackground.rectTransform;
             BindButton(view.ActionBackground, () => HandleQuestAction(view));
             view.ActionLabel = Label("Claim Label", view.Action, new(170f, 46f), Vector2.zero, 26,
@@ -278,14 +278,14 @@ namespace Game.App
             {
                 var category = (Category)i;
                 var definition = Categories[i];
-                var button = Picture(definition.Name + " Rewards Tab", panel, new(316f, 88f),
+                var button = Picture(definition.Name + " Rewards Tab", panel, new(338f, 96f),
                     new(-954f, 270f - 101f * i), color: Color.clear);
                 BindButton(button, () => Select(category));
                 var tab = new TabView();
                 _tabs[i] = tab;
-                tab.Plate = Picture("Tab Plate", button.rectTransform, new(272f, 58f), new(20f, 0f), _art.Tabs[i].Idle);
-                tab.Medallion = Picture("Tab Medallion", button.rectTransform, new(81f, 81f), new(-109f, 0f), _art.Tabs[i].Medallion);
-                var iconSize = category is Category.Bosses or Category.Dungeons ? 65f : 54f;
+                tab.Plate = Picture("Tab Plate", button.rectTransform, new(292f, 70f), new(20f, 0f), _art.Tabs[i].Idle);
+                tab.Medallion = Picture("Tab Medallion", button.rectTransform, new(90f, 90f), new(-115f, 0f), _art.Tabs[i].Medallion);
+                var iconSize = category is Category.Bosses or Category.Dungeons ? 72f : 62f;
                 Picture("Tab Icon", tab.Medallion.rectTransform, Vector2.one * iconSize, Vector2.zero,
                     GlassUiStyle.Sprite(definition.Icon), preserveAspect: true);
                 Label("Tab Label", button.rectTransform, new(205f, 70f), new(41f, 0f), 25, definition.Label())
@@ -388,15 +388,15 @@ namespace Game.App
             view.RewardIcon.sprite = GlassUiStyle.Sprite(RewardSpritePath(quest.RewardKind));
             view.RewardIcon.color = claimed ? new Color(1f, 1f, 1f, .80f) : Color.white;
             var singleChest = quest.RewardKind == ActivityRewardKind.Chest && quest.RewardAmount == 1;
-            view.RewardIcon.rectTransform.anchoredPosition = new Vector2(singleChest ? 411f : 378f, 0f);
+            view.RewardIcon.rectTransform.anchoredPosition = new Vector2(singleChest ? 411f : 371f, 0f);
             view.Amount.gameObject.SetActive(!singleChest);
             view.Amount.text = quest.RewardAmount.ToString("N0", CultureInfo.CurrentCulture);
             view.Amount.color = claimed ? ClaimedInk : Ink;
 
             view.Action.gameObject.SetActive(!claimed);
-            view.ActionBackground.sprite = ready ? _art.GoldButton : GlassUiStyle.Sprite(GlassUiStyle.Button);
+            view.ActionBackground.sprite = GlassUiStyle.Sprite("UI/Generated/SettingsPearl/" + (ready ? "primary" : "button"));
             view.ActionLabel.text = ready ? GameText.ClaimReward() : GameText.GoToQuest();
-            view.ActionLabel.color = ready ? new Color32(0xff, 0xec, 0xb2, 255) : Color.white;
+            view.ActionLabel.color = SatinMenuStyle.Ink;
             view.Check.gameObject.SetActive(claimed);
             view.ClaimedStatus.gameObject.SetActive(claimed);
         }

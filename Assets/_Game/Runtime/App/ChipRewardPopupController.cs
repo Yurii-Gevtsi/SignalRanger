@@ -112,15 +112,15 @@ namespace Game.App
             overlayButton.onClick.AddListener(Dismiss);
 
             var card = CreateImage("Chip Reward Card", _overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), CardSize, Vector2.zero, GlassUiStyle.Dialog, false, Color.white);
+                new Vector2(0.5f, 0.5f), CardSize, Vector2.zero, string.Empty, false, Color.white);
             var cardImage = card.GetComponent<Image>();
-            GlassUiStyle.ApplyFrame(cardImage);
+            GlassUiStyle.ApplyPearlSurface(cardImage, GlassUiStyle.PearlDetails);
             cardImage.raycastTarget = true;
             card.gameObject.AddComponent<Button>().onClick.AddListener(() => { });
 
-            CreateText("Chip Reward Title", card, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            GlassUiStyle.ApplyPearlInk(CreateText("Chip Reward Title", card, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(560f, 70f), new Vector2(0f, -60f), 40,
-                TextAlignmentOptions.Center, GameText.ChipRewardTitle(), GameTextRole.DisplayTitle);
+                TextAlignmentOptions.Center, GameText.ChipRewardTitle(), GameTextRole.DisplayTitle));
 
             var weapon = ResolveWeapon(request.WeaponId);
             var weaponIconId = weapon != null
@@ -131,23 +131,23 @@ namespace Game.App
                 string.IsNullOrWhiteSpace(weaponIconId) ? string.Empty : "UI/Weapons/" + weaponIconId, true, Color.white);
 
             var weaponName = weapon != null ? WeaponDisplayNames.Get(weapon.WeaponId) : string.Empty;
-            CreateText("Chip Reward Weapon Name", card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            GlassUiStyle.ApplyPearlInk(CreateText("Chip Reward Weapon Name", card, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(560f, 60f), new Vector2(0f, 215f), 32,
-                TextAlignmentOptions.Center, weaponName, GameTextRole.Body);
+                TextAlignmentOptions.Center, weaponName, GameTextRole.Body));
 
             var row = CreateRect("Chip Reward Row", card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(300f, 100f), new Vector2(0f, 190f));
 
             CreateText("Chip Reward Gain Value", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(1f, 0.5f), new Vector2(150f, 70f), new Vector2(-8f, 0f), 40,
-                TextAlignmentOptions.MidlineRight, $"+{request.Amount}", GameTextRole.CurrencyGold);
+                TextAlignmentOptions.MidlineRight, $"+{request.Amount}", GameTextRole.CurrencyGold).color = SciFiTextStyle.PearlGoldText;
             CreateImage("Chip Reward Gain Icon", row, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0f, 0.5f), RowIconSize, new Vector2(8f, 0f), "UI/Common/chip_2", true, Color.white);
 
             _balanceText = CreateText("Chip Reward Balance Value", card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0.5f), new Vector2(260f, 70f), new Vector2(0f, 120f), 40,
                 TextAlignmentOptions.Center, $"{request.BalanceBefore}/{request.RequiredForNextRank}", GameTextRole.Numeric);
-            _balanceText.color = SciFiTextStyle.GoldText;
+            _balanceText.color = SciFiTextStyle.PearlGoldText;
 
             var closeRect = CreateRect("Chip Reward Close", card, new Vector2(1f, 1f), new Vector2(1f, 1f),
                 new Vector2(0.5f, 0.5f), new Vector2(110f, 110f), new Vector2(-70f, -70f));
@@ -192,7 +192,7 @@ namespace Game.App
             }
 
             _balanceText.text = $"{current}/{required}";
-            _balanceText.color = current >= required ? SciFiTextStyle.SuccessText : SciFiTextStyle.GoldText;
+            _balanceText.color = current >= required ? SciFiTextStyle.PearlSuccessText : SciFiTextStyle.PearlGoldText;
         }
 
         private void Dismiss()

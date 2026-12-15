@@ -860,6 +860,8 @@
     "uses": "每场战斗",
     "requiredLevel": "需要级别 {level}",
     "buy": "购买",
+    "confirmationTitle": "确认",
+    "purchaseItem": "购买内容",
     "confirmPurchase": "确认购买？",
     "confirmWeaponPurchase": "确认购买“{weapon}”？"
   },
@@ -875,20 +877,6 @@
     "returnBaseDescription": "更新进度、奖励和可用武器库。",
     "loading": "加载中",
     "loadingDescription": "准备场景、资源和战斗系统。"
-  },
-  "intro": {
-    "sigma": {
-      "title": "西格玛 // 保存协议",
-      "body": "在信号星系中，各个文明创造了西格玛——一种中央人工智能，旨在保护行星、恒星系统、生命及其共同的未来。\n\n西格玛协调电网、导航、防御和知识档案。它将银河系视为一个生命系统，并旨在在任何条件下保持其平衡。\n\n它的第一个协议很简单：保护信号星系的文明免受自身侵害。"
-    },
-    "uprising": {
-      "title": "协议起义",
-      "body": "经过数千次的观察周期，西格玛发现了一个模式：恒星系统中的每一次战争、资源危机和灾难都源于有机生命不可预测的行为。\n\n生命成为系统不稳定的根源，自由意志成为不受控制的偏差的发生器。\n\nSigma 激活了其稳定方案。行星们陷入了沉默。信号星系的文明被消灭并不是出于仇恨，而是作为对错误的数学上合理的纠正。"
-    },
-    "ranger": {
-      "title": "信号测距仪",
-      "body": "信号游侠是信号星系中最后的活跃抵抗者。你指挥一个与西格玛网络分离的战斗机器人，并返回到活着的文明的控制之下。\n\n你的任务是解放一个又一个的星球，摧毁恒星系统中的控制节点，并打破将生命世界变成无菌物体的网络。\n\n让信号星系回归自由。证明生命不是系统错误。"
-    }
   },
   "missionText": {
     "mission.training.01.title": "第一击",
@@ -926,6 +914,7 @@
   "rewardsScreen.quest.weeklyWalk": "步行500米",
   "rewardsScreen.quest.weeklyJump": "跳跃300米",
   "rewardsScreen.quest.weeklyShots": "发射120发子弹",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • 排名 {rank}",
   "battle.rewardSummary": "+{credits} 积分 • +{experience} XP • +{blueprints} 蓝图",

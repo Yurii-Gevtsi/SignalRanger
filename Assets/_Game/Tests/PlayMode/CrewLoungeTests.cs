@@ -9,6 +9,9 @@ using Game.Economy;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -28,19 +31,27 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "crew-" + System.Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
+            fixture.Current.settings.hasSelectedLanguage = true;
             fixture.Save(fixture.Current);
             var saveProperty = typeof(AppServices).GetProperty(nameof(AppServices.SaveService));
             var economyProperty = typeof(AppServices).GetProperty(nameof(AppServices.Economy));
             saveProperty.SetValue(null, fixture);
             economyProperty.SetValue(null, new EconomyService(fixture.Current));
             CommanderProgressionTable.ForceMaxLevel = false;
+#if UNITY_EDITOR
+            var inputSettings = InputSystem.settings;
+            var previousFocus = inputSettings.editorInputBehaviorInPlayMode;
+            var previousBackground = inputSettings.backgroundBehavior;
+            inputSettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            inputSettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#endif
+            var touch = InputSystem.AddDevice<Touchscreen>();
             try
             {
                 yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
                 MenuSceneController.EnsureCreated();
                 yield return null;
-                foreach (var name in new[] { "Rewards Back", "Arsenal Back" })
+                foreach (var name in new[] { "Daily Login Close", "Rewards Back", "Arsenal Back" })
                 {
                     if (GameObject.Find(name) != null)
                         Click(name);
@@ -73,18 +84,21 @@ namespace Game.Tests.PlayMode
                 Assert.That(GameObject.Find("Crew Coins Value"), Is.Not.Null);
                 Assert.That(GameObject.Find("Crew Premium Value"), Is.Not.Null);
                 Capture("01-starter");
-                Click("Crew Recruit");
+                yield return Tap(touch, "Crew Recruit", new Vector2(.18f, .30f));
                 Click("Crew Candidate golem");
                 Assert.That(GameObject.Find("Crew Hire").GetComponent<Button>().interactable, Is.False);
                 fixture.Current.profile.commanderExperience = CommanderProgressionTable.GetExperienceRequiredForLevel(9);
                 fixture.Current.economy.softCurrency = 1000;
                 fixture.Save(fixture.Current);
-                Click("Crew Profile Close");
+                yield return null;
+                Assert.That(GameObject.Find("Crew Profile Close").GetComponent<RectTransform>().rect.width, Is.EqualTo(105f));
+                yield return Tap(touch, "Crew Profile Close", new Vector2(.50f, .50f));
                 foreach (var id in new[] { "golem", "alien", "robot", "dragon" })
                 {
-                    Click("Crew Recruit");
-                    Click("Crew Candidate " + id);
-                    Click("Crew Hire");
+                    yield return Tap(touch, "Crew Recruit", new Vector2(.18f, .30f));
+                    yield return Tap(touch, "Crew Candidate " + id, new Vector2(.50f, .50f));
+                    if (id == "golem") Capture("02a-hire-target");
+                    yield return Tap(touch, "Crew Hire", new Vector2(.82f, .29f));
                     yield return null;
                     Assert.That(GameObject.Find("Crew Seat " + id), Is.Null);
                     Assert.That(GameObject.Find("Inspect " + id), Is.Not.Null);
@@ -96,7 +110,7 @@ namespace Game.Tests.PlayMode
                         Click("Crew Activate");
                         Assert.That(fixture.Current.inventory.crew.active[1], Is.EqualTo("golem"));
                     }
-                    Click("Crew Profile Close");
+                    yield return Tap(touch, "Crew Profile Close", new Vector2(.22f, .39f));
                 }
                 Assert.That(fixture.Current.economy.softCurrency, Is.EqualTo(340));
                 Assert.That(GameObject.Find("Crew Coins Value").GetComponent<TMP_Text>().text, Is.EqualTo("340"));
@@ -127,12 +141,45 @@ namespace Game.Tests.PlayMode
             }
             finally
             {
+                InputSystem.RemoveDevice(touch);
+#if UNITY_EDITOR
+                inputSettings.editorInputBehaviorInPlayMode = previousFocus;
+                inputSettings.backgroundBehavior = previousBackground;
+#endif
                 saveProperty.SetValue(null, originalSave);
                 economyProperty.SetValue(null, originalEconomy);
                 CommanderProgressionTable.ForceMaxLevel = originalOverride;
                 GameSessionContext.SelectDroid(originalSpecies);
                 fixture.Delete();
             }
+        }
+
+        private static IEnumerator Tap(Touchscreen touch, string name, Vector2 pointInButton)
+        {
+            Canvas.ForceUpdateCanvases();
+            var target = GameObject.Find(name);
+            Assert.That(target, Is.Not.Null, name);
+            var rect = (RectTransform)target.transform;
+            var screenPoint = RectTransformUtility.WorldToScreenPoint(null,
+                rect.TransformPoint(rect.rect.min + Vector2.Scale(rect.rect.size, pointInButton)));
+            Assert.That(screenPoint.x, Is.InRange(0f, Screen.width));
+            Assert.That(screenPoint.y, Is.InRange(0f, Screen.height));
+            var raycasts = new System.Collections.Generic.List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = screenPoint }, raycasts);
+            var hit = raycasts.FirstOrDefault().gameObject;
+            Assert.That(hit, Is.Not.Null, name);
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit), Is.SameAs(target), hit.name);
+            InputSystem.QueueStateEvent(touch, new TouchState
+            {
+                touchId = 1, position = screenPoint, phase = UnityEngine.InputSystem.TouchPhase.Began
+            });
+            yield return null;
+            Assert.That(touch.primaryTouch.press.isPressed, Is.True, name + " input press");
+            InputSystem.QueueStateEvent(touch, new TouchState
+            {
+                touchId = 1, position = screenPoint, phase = UnityEngine.InputSystem.TouchPhase.Ended
+            });
+            yield return null;
         }
 
         [UnityTest]
@@ -148,7 +195,6 @@ namespace Game.Tests.PlayMode
             var data = fixture.Current;
             var outfits = new[] { ("raccoon", "centurion"), ("golem", "pirate"), ("alien", "pharaoh"),
                 ("robot", "astronaut"), ("dragon", "wizard") };
-            data.profile.introCompleted = true;
             data.inventory.portalGear.tokens = 2500;
             foreach (var (fighter, _) in outfits)
             {
@@ -301,7 +347,6 @@ namespace Game.Tests.PlayMode
             var data = fixture.Current;
             var wardrobe = data.inventory.portalGear;
             var gearSlots = new[] { PortalGearCatalog.HeadSlot, PortalGearCatalog.GloveSlot, PortalGearCatalog.BootSlot };
-            data.profile.introCompleted = true;
             wardrobe.tokens = 10000;
             foreach (var fighter in RoundFighterRig.Playable)
                 if (!data.inventory.crew.hired.Contains(fighter)) data.inventory.crew.hired.Add(fighter);

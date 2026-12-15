@@ -146,8 +146,10 @@ namespace Game.Gameplay.Battle.Simulation
                 motor.AddImpulse(new Vector2(direction * 1.15f, 2.1f));
                 _laserRecoilUnits.Add(unit.UnitId);
             }
+            int healthBefore = unit.Health;
             ApplyDamage(unit, weapon.Damage, weapon.WeaponId, node.TeamId);
-            ImpactResolved?.Invoke(new ImpactResolvedEvent(point, weapon, false));
+            ImpactResolved?.Invoke(new ImpactResolvedEvent(point, weapon, false, impact,
+                damagedDirectTargetId: unit.Health < healthBefore ? unit.UnitId : null));
 
             Result = BattleResultEvaluator.Evaluate(_state);
             if (Result.IsFinished)
@@ -970,8 +972,9 @@ namespace Game.Gameplay.Battle.Simulation
                     charge.Weapon.ImpactRadius,
                     charge.KnockbackMultiplier);
                 ProjectileExploded?.Invoke(charge.Id, impact);
-                var terrainChanged = ResolveDamageImpact(impact, charge.Weapon);
-                ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, charge.Weapon, terrainChanged));
+                var craterRadius = ResolveDamageImpact(impact, charge.Weapon);
+                ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, charge.Weapon, craterRadius > 0f, impact,
+                    terrainCraterRadius: craterRadius));
                 UnitsMoved?.Invoke();
 
                 Result = BattleResultEvaluator.Evaluate(_state);
@@ -1002,11 +1005,13 @@ namespace Game.Gameplay.Battle.Simulation
                 mine.Weapon.ImpactRadius * modifiers.ImpactRadiusMultiplier);
 
             ProjectileExploded?.Invoke(mine.Id, impact);
-            var terrainChanged = ResolveDamageImpact(
+            var craterRadius = ResolveDamageImpact(
                 impact,
                 mine.Weapon,
                 mine.AlliesImmuneToExplosion ? mine.TeamId : BattleTeamId.None);
-            ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, mine.Weapon, terrainChanged));
+            var spiderElement = mine.IsSpider ? ResolveEvolutionFor(mine.TeamId, mine.Weapon).SpiderElement : SpiderElement.None;
+            ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, mine.Weapon, craterRadius > 0f, impact,
+                spiderElement: spiderElement, terrainCraterRadius: craterRadius));
             UnitsMoved?.Invoke();
             Result = BattleResultEvaluator.Evaluate(_state);
             if (Result.IsFinished)
@@ -1165,8 +1170,10 @@ namespace Game.Gameplay.Battle.Simulation
                 projectile.Definition.Damage,
                 0f);
             ProjectileExploded?.Invoke(projectile.Id, impact);
+            int healthBefore = target.Health;
             ApplyDamage(target, projectile.Definition.Damage, GuardianDroneWeaponId, ResolveTeamForOwner(projectile.OwnerUnitId));
-            ImpactResolved?.Invoke(new ImpactResolvedEvent(point, ResolveWeaponFromProjectileId(projectile.Definition.ProjectileId), false));
+            ImpactResolved?.Invoke(new ImpactResolvedEvent(point, ResolveWeaponFromProjectileId(projectile.Definition.ProjectileId), false,
+                impact, damagedDirectTargetId: target.Health < healthBefore ? target.UnitId : null));
             UnitsMoved?.Invoke();
 
             // A trap interrupts the turn it has actually damaged, rather than

@@ -20,10 +20,6 @@ namespace Game.App
     public sealed partial class MenuSceneController : MonoBehaviour
     {
         internal const string SectorViewArt = "UI/Generated/Campaign/SectorView/";
-        private static readonly Color PioneerHeading = new Color32(255, 225, 178, 255);
-        private static readonly Color PioneerLine = new Color32(255, 223, 163, 255);
-        private static readonly Color PioneerIndicator = new Color32(232, 171, 111, 255);
-        private static readonly Color PioneerBody = new Color32(223, 224, 246, 255);
         private bool UsesPioneerPanel => _selectedCampaignClusterIndex == 0;
         private GlassMenuHeader _campaignHeader;
         private Image _campaignSectorSky;
@@ -68,25 +64,30 @@ namespace Game.App
         private readonly List<RectTransform> _campaignPlanetButtons = new();
         private Image _campaignPlanetHalo;
         private float _planetPulseStart;
+        private bool _showLaunchPrompts;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateForMenuScene()
         {
-            if (SceneManager.GetActiveScene().name != GameSceneNames.Menu)
-            {
-                return;
-            }
+            if (SceneManager.GetActiveScene().name == GameSceneNames.Menu)
+                OpenFromScene();
+        }
 
-            if (IntroSceneController.ShouldShow())
+        internal static void OpenFromScene()
+        {
+            AppServices.Initialize();
+            if (!AppServices.SaveService.Current.settings.hasSelectedLanguage)
             {
-                IntroSceneController.EnsureCreated();
+                SettingsScreenController.OpenLanguagePicker(() => EnsureCreated(showLaunchPrompts: false));
                 return;
             }
 
             EnsureCreated();
         }
 
-        public static void EnsureCreated()
+        public static void EnsureCreated() => EnsureCreated(showLaunchPrompts: true);
+
+        private static void EnsureCreated(bool showLaunchPrompts)
         {
             ClearStaleShopScreen();
             if (FindAnyObjectByType<MenuSceneController>() != null)
@@ -95,7 +96,7 @@ namespace Game.App
             }
 
             var root = new GameObject("Menu Scene Controller");
-            root.AddComponent<MenuSceneController>();
+            root.AddComponent<MenuSceneController>()._showLaunchPrompts = showLaunchPrompts;
         }
 
         private static void ClearStaleShopScreen()
@@ -159,6 +160,9 @@ namespace Game.App
                     initialMode: ResolveCampaignModeTab(battleMode));
                 return;
             }
+
+            if (!_showLaunchPrompts)
+                return;
 
             if (AppServices.TryConsumeDailyLoginTerminal())
             {
@@ -405,7 +409,7 @@ namespace Game.App
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, GlassUiStyle.Dialog, false, null);
             frame.GetComponent<Image>().raycastTarget = true;
             bool arena = initialMode == CampaignModeTab.Arena;
-            if (arena) blocker.color = new Color(.022f, .041f, .062f);
+            if (arena) blocker.color = new Color(.078f, .137f, .211f);
             bool bossSector = initialMode == CampaignModeTab.Bosses;
             if (bossSector) blocker.color = BackgroundColor;
             frame.gameObject.SetActive(initialMode != CampaignModeTab.Map && !arena && !bossSector && !portal);
@@ -462,6 +466,10 @@ namespace Game.App
             }
 
             _selectedCampaignMode = mode;
+            if (_bossTerritory != null)
+                _bossTerritory.gameObject.SetActive(mode == CampaignModeTab.Bosses);
+            if (_arenaScenery != null)
+                _arenaScenery.gameObject.SetActive(mode == CampaignModeTab.Arena);
             if (_campaignModeContent == null)
             {
                 return;
@@ -505,9 +513,8 @@ namespace Game.App
             _campaignSectorSky.GetComponent<AspectRatioFitter>().aspectRatio = art.rect.width / art.rect.height;
             _campaignPlanetPanel = CreateRect("Campaign Planet Panel", parent, CenterAnchor, CenterAnchor, CenterAnchor,
                 Vector2.zero, Vector2.zero);
-            var detailsArt = UsesPioneerPanel ? SatinMenuStyle.Art + "pioneer-panel-base" : SatinMenuStyle.LargePanel;
             _campaignMapDetails = CreateSlicedImage("Campaign Map Details", parent, CenterAnchor, CenterAnchor,
-                CenterAnchor, new Vector2(555f, 798f), Vector2.zero, detailsArt, SatinMenuStyle.LargePanelBorder);
+                CenterAnchor, new Vector2(555f, 798f), Vector2.zero, SatinMenuStyle.LargePanel, SatinMenuStyle.LargePanelBorder);
             BuildCampaignMapDetails(_campaignMapDetails, sector.Planets);
             FitAtlasToSafeArea();
         }
@@ -771,10 +778,14 @@ namespace Game.App
             }
 
             var selected = planets[Mathf.Clamp(_selectedPlanetIndex, 0, planets.Length - 1)];
-            SatinMenuStyle.AddIndicator(parent, UsesPioneerPanel ? PioneerIndicator : null);
+            var band = CreateSlicedImage("Campaign Planet Heading Surface", parent,
+                new Vector2(.04f, .80f), new Vector2(.96f, .95f), CenterAnchor, Vector2.zero, Vector2.zero,
+                GlassUiStyle.PearlDetails, GlassUiStyle.PearlDetailsBorder);
+            band.GetComponent<Image>().color = new Color(.88f, .95f, 1f);
+            SatinMenuStyle.AddIndicator(parent);
             var emblem = CreateLobbyImage(parent, "Campaign Planet Title Emblem", SectorViewArt + "planet-emblem",
                 new Vector2(-199f, 293f), new Vector2(68f, 57f), keepAspect: true);
-            var titleColor = UsesPioneerPanel ? PioneerHeading : SatinMenuStyle.Ink;
+            var titleColor = SatinMenuStyle.Ink;
             emblem.GetComponent<Image>().color = titleColor;
             var title = CreateLobbyLabel(parent, "Campaign Planet Title", T(selected.LocalizationKey),
                 new Vector2(36f, 293f), new Vector2(372f, 70f), 45, GameTextRole.DisplayTitle);
@@ -863,15 +874,13 @@ namespace Game.App
         {
             var message = CreateModeText(parent, "Campaign Planet Lock Message", GameText.CampaignPreviousPlanetLockedFromSigma(),
                 Vector2.zero, 26, TextAlignmentOptions.Center, SatinMenuStyle.Ink, CampaignRightTextWidth);
-            SatinMenuStyle.ApplyInk(message, UsesPioneerPanel ? PioneerBody : null);
+            SatinMenuStyle.ApplyInk(message);
         }
 
         private void DrawSectorDetailsDivider(Transform parent, float y)
         {
-            var divider = CreateLobbyImage(parent, "Campaign Planet Details Divider", SatinMenuStyle.PanelDivider,
+            CreateLobbyImage(parent, "Campaign Planet Details Divider", SatinMenuStyle.PanelDivider,
                 new Vector2(0f, y), new Vector2(454f, 28f));
-            if (UsesPioneerPanel)
-                divider.GetComponent<Image>().color = PioneerLine;
         }
 
         private void BuildCampaignMissionCard(Transform parent, MissionDefinition mission, int number, float y, float height,

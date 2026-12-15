@@ -23,7 +23,6 @@ namespace Game.App
         private static readonly Color ConfirmationOverlayColor = new(.046f, .105f, .185f, .57f);
         private static readonly Color Separator = new Color32(140, 165, 213, 186);
         private static readonly Color ResetTint = new Color32(255, 205, 212, 255);
-        private static Sprite _insetFrame;
 
         private Sprite _whiteSprite;
         private Action _onClosed;
@@ -161,7 +160,7 @@ namespace Game.App
             CreateClose("Close Settings", panel.transform, Close);
 
             var inset = CreatePanel("Settings Rows", panel.transform, new Vector2(.027f, .055f),
-                new Vector2(.973f, .804f), center, Vector2.zero, Vector2.zero, Color.white, PearlInsetFrame());
+                new Vector2(.973f, .804f), center, Vector2.zero, Vector2.zero, Color.white, GlassUiStyle.SettingsInset);
             inset.type = Image.Type.Sliced;
             inset.raycastTarget = false;
             _musicToggle = CreateAudioRow(panel.transform, "ui.music", "music", .710f, ToggleMusic);
@@ -291,23 +290,27 @@ namespace Game.App
             }
 
             var overlay = CreatePanel("Reset Confirmation", _canvasObject.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                Vector2.zero, Vector2.zero, ConfirmationOverlayColor);
+                Vector2.zero, Vector2.zero, GlassUiStyle.Scrim);
             _resetConfirmationRoot = overlay.gameObject;
 
             var dialog = CreatePanel("Confirmation Dialog", overlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(780f, 440f), Vector2.zero, Color.white, PearlSprite("frame"));
-            var title = CreateText("Confirmation Title", dialog.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(-80f, 64f), new Vector2(0f, -52f), 34, TextAlignmentOptions.Center, T("ui.resetProgressionTitle"), GameTextRole.ScreenTitle);
+                new Vector2(0.5f, 0.5f), new Vector2(780f, 440f), Vector2.zero, Color.white);
+            CompactDialogStyle.ApplyFrame(dialog);
+            var body = CompactDialogStyle.AddBody(dialog.transform, "Reset Confirmation Body");
+            CompactDialogStyle.AddClose(dialog.transform, "Close Reset Confirmation", HideResetConfirmation);
+            var title = CreateText("Confirmation Title", dialog.transform, CompactDialogStyle.HeadingMin,
+                CompactDialogStyle.HeadingMax, Vector2.one * .5f, Vector2.zero, Vector2.zero, 34,
+                TextAlignmentOptions.Center, T("ui.resetProgressionTitle"), GameTextRole.ScreenTitle);
             StyleLabel(title, 22f, 34f);
-            var warning = CreateText("Confirmation Warning", dialog.transform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(-100f, 150f), new Vector2(0f, 16f), 24, TextAlignmentOptions.Center, T("ui.resetProgressionWarning"));
+            var warning = CreateText("Confirmation Warning", body, new Vector2(.075f, .38f), new Vector2(.925f, .92f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, 24, TextAlignmentOptions.Center, T("ui.resetProgressionWarning"));
             SatinMenuStyle.ApplyInk(warning);
 
-            CreateButton("Confirm Reset", dialog.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(322f, 78f), new Vector2(-172f, 69f), ResetTint, T("ui.confirmReset"), 26,
+            CreateButton("Confirm Reset", body, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(306f, 78f), new Vector2(-163f, 65f), ResetTint, T("ui.confirmReset"), 26,
                 ConfirmResetProgression);
-            CreateButton("Cancel Reset", dialog.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(322f, 78f), new Vector2(172f, 69f), Color.white, T("ui.cancel"), 26,
+            CreateButton("Cancel Reset", body, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(306f, 78f), new Vector2(163f, 65f), Color.white, T("ui.cancel"), 26,
                 HideResetConfirmation);
         }
 
@@ -379,19 +382,23 @@ namespace Game.App
                 T("ui.selectLanguage"), GameTextRole.DisplayTitle);
             languagePickerTitle.textWrappingMode = TextWrappingModes.Normal;
             languagePickerTitle.maxVisibleLines = 2;
+            var listParent = panel.transform;
             if (!_isLanguagePickerOnly)
             {
                 StyleLabel(languagePickerTitle, 27f, 46f);
-                CreateClose("Close Language Picker", panel.transform, HideLanguageOptions);
+                listParent = CompactDialogStyle.AddBody(panel.transform, "Language Picker Body");
+                CompactDialogStyle.AddClose(panel.transform, "Close Language Picker", HideLanguageOptions);
             }
 
             var languages = AppServices.Localization.AvailableLanguageCodes;
-            CreateLanguageScrollList(panel.transform, languages);
+            CreateLanguageScrollList(listParent, languages);
         }
 
         private void CreateLanguageScrollList(Transform parent, IReadOnlyList<string> languages)
         {
-            var viewport = CreatePanel("Language Scroll Viewport", parent, new Vector2(.072f, .105f), new Vector2(.928f, .775f),
+            var min = _isLanguagePickerOnly ? new Vector2(.072f, .105f) : new Vector2(.035f, .04f);
+            var max = _isLanguagePickerOnly ? new Vector2(.928f, .775f) : new Vector2(.965f, .96f);
+            var viewport = CreatePanel("Language Scroll Viewport", parent, min, max,
                 Vector2.one * .5f, Vector2.zero, Vector2.zero, Color.clear);
             viewport.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -663,18 +670,6 @@ namespace Game.App
         }
 
         private static Sprite PearlSprite(string name) => GlassUiStyle.Sprite(PearlArt + name);
-
-        private static Sprite PearlInsetFrame()
-        {
-            if (_insetFrame != null)
-                return _insetFrame;
-
-            var source = PearlSprite("rows");
-            if (source != null)
-                _insetFrame = Sprite.Create(source.texture, source.rect, Vector2.one * .5f, source.pixelsPerUnit,
-                    0, SpriteMeshType.FullRect, Vector4.one * 54f);
-            return _insetFrame;
-        }
 
         private Button CreateButton(string name, Component parent, Vector2 anchorMin, Vector2 anchorMax,
             Vector2 size, Vector2 anchoredPosition, Color tint, string label, int fontSize, Action onClick,

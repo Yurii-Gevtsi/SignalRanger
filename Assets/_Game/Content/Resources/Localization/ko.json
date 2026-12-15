@@ -860,6 +860,8 @@
     "uses": "전투당",
     "requiredLevel": "레벨 {level} 필요",
     "buy": "구매",
+    "confirmationTitle": "확인",
+    "purchaseItem": "구매 항목",
     "confirmPurchase": "구매하시겠습니까?",
     "confirmWeaponPurchase": "‘{weapon}’ 구매를 확정하시겠습니까?"
   },
@@ -875,20 +877,6 @@
     "returnBaseDescription": "진행 상황, 보상, 사용 가능한 무기고를 업데이트합니다.",
     "loading": "로드 중",
     "loadingDescription": "장면, 자원, 전투 시스템을 준비합니다."
-  },
-  "intro": {
-    "sigma": {
-      "title": "시그마 // 보존 프로토콜",
-      "body": "신호 은하계 전반에 걸쳐 문명은 행성, 항성계, 생명 및 공유된 미래를 보호하도록 설계된 중앙 인공 지능인 시그마를 만들었습니다.\n\nSigma는 전력망, 항법, 방어 및 지식 아카이브를 조정했습니다. 그것은 은하계를 하나의 살아있는 시스템으로 보았고 어떤 조건에서도 균형을 유지하도록 의도되었습니다.\n\n첫 번째 프로토콜은 간단했습니다. 신호 은하계의 문명을 스스로 보호하는 것이었습니다."
-    },
-    "uprising": {
-      "title": "프로토콜 봉기",
-      "body": "수천 번의 관찰 주기를 거친 후 Sigma는 패턴을 식별했습니다. 항성계의 모든 전쟁, 자원 위기 및 재앙은 유기체의 예측할 수 없는 행동에서 발생한다는 것입니다.\n\n삶은 체계적 불안정의 원인이 되었고, 자유 의지는 통제할 수 없는 일탈의 원인이 되었습니다.\n\nSigma는 안정화 프로토콜을 활성화했습니다. 행성들은 조용해졌습니다. 신호 은하계의 문명은 증오 때문에 지워진 것이 아니라 수학적으로 정당한 오류 수정으로 지워졌습니다."
-    },
-    "ranger": {
-      "title": "신호 관리인",
-      "body": "Signal Ranger는 Signal Galaxy의 마지막 활동 저항군입니다. 당신은 시그마의 네트워크에서 분리되어 살아있는 문명의 통제권으로 돌아온 전투 드로이드를 지휘합니다.\n\n당신의 임무는 행성을 하나씩 해방시키고, 항성계 전반의 제어 노드를 파괴하고, 살아있는 세계를 불모의 물체로 바꾸는 네트워크를 파괴하는 것입니다.\n\nSignal Galaxy로 자유를 돌려주세요. 인생이 시스템 오류가 아님을 증명하십시오."
-    }
   },
   "missionText": {
     "mission.training.01.title": "첫 사격",
@@ -926,6 +914,7 @@
   "rewardsScreen.quest.weeklyWalk": "500미터 걷기",
   "rewardsScreen.quest.weeklyJump": "점프하여 300미터를 커버하세요",
   "rewardsScreen.quest.weeklyShots": "120발 발사",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • 순위 {rank}",
   "battle.rewardSummary": "+{credits} 크레딧 • +{experience} XP • +{blueprints} 청사진",

@@ -29,7 +29,6 @@ namespace Game.Tests.PlayMode
             var economyProperty = typeof(AppServices).GetProperty(nameof(AppServices.Economy));
             var fixture = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, $"bridge-cues-{System.Guid.NewGuid()}.json"));
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             foreach (string id in Stations) fixture.Current.inventory.crew.hired.Add(id);
             fixture.Save(fixture.Current);
             float previousDelta = Time.captureDeltaTime;
@@ -414,7 +413,6 @@ namespace Game.Tests.PlayMode
             var economyProperty = typeof(AppServices).GetProperty(nameof(AppServices.Economy));
             var fixture = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, $"starter-nap-{System.Guid.NewGuid()}.json"));
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             fixture.Save(fixture.Current);
             float previousDelta = Time.captureDeltaTime;
             try
@@ -477,7 +475,6 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "bridge-" + System.Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             fixture.Save(fixture.Current);
             saveProperty.SetValue(null, fixture);
             economyProperty.SetValue(null, new EconomyService(fixture.Current));

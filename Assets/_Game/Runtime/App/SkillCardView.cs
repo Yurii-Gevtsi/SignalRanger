@@ -99,8 +99,7 @@ namespace Game.App
             _border = Child("Frame", _card, Vector2.zero, _size).gameObject.AddComponent<Image>();
             if (_glassFrame)
             {
-                _border.sprite = GlassUiStyle.Sprite(expanded ? GlassUiStyle.TallPanel : GlassUiStyle.Slot);
-                _border.type = Image.Type.Sliced;
+                GlassUiStyle.ApplyPearlSurface(_border, expanded ? GlassUiStyle.PearlDetails : GlassUiStyle.PearlCard);
                 _border.transform.SetSiblingIndex(window.transform.GetSiblingIndex());
                 // Clip the illustration inside the glass rim, independent of the old metal stencil.
                 var bounds = window.rectTransform;
@@ -122,8 +121,8 @@ namespace Game.App
                 if (_glassFrame) center -= openingCenter;
                 var captionSize = new Vector2(width - padding * 1.1f, textHeight + padding);
                 var caption = Child("Description Section", window.transform, center, captionSize).gameObject.AddComponent<Image>();
-                caption.sprite = GlassUiStyle.Sprite(GlassUiStyle.Section);
-                caption.color = Color.Lerp(Color.white, RarityColors[tier], .32f);
+                caption.sprite = GlassUiStyle.Sprite(_glassFrame ? GlassUiStyle.PearlDescription : GlassUiStyle.Section);
+                caption.color = Color.Lerp(Color.white, RarityColors[tier], _glassFrame ? .12f : .32f);
                 caption.raycastTarget = false;
                 var text = Child("Description", _card, center, new Vector2(width - padding * 2.4f, textHeight - padding * .45f))
                     .gameObject.AddComponent<TextMeshProUGUI>();
@@ -149,8 +148,10 @@ namespace Game.App
             _dimmed = on;
             var shade = on ? new Color(.42f, .45f, .5f, 1f) : Color.white;
             if (Art) Art.color = shade;
-            if (_border) _border.color = _glassFrame ? shade * Color.Lerp(Color.white, RarityColors[Skill.Rarity()], .4f) : shade;
-            if (Description) Description.color = on ? SciFiTextStyle.DisabledText : SciFiTextStyle.MainText;
+            if (_border) _border.color = _glassFrame ? shade * Color.Lerp(Color.white, RarityColors[Skill.Rarity()], .16f) : shade;
+            if (Description)
+                Description.color = on ? SciFiTextStyle.DisabledText
+                    : _glassFrame ? SciFiTextStyle.PearlCatalogInk : SciFiTextStyle.MainText;
         }
 
         private void OnRectTransformDimensionsChange() => Fit();

@@ -28,7 +28,8 @@ namespace Game.Gameplay.Battle.Visuals
         private const string OpponentRig = "Visuals/Characters/SigmaRig";
         // Frames are deliberately only about 30% larger than their terrain.
         // ResolveCameraFrame expands the short side for the actual device aspect.
-        private static readonly Rect DesertCameraFrame = Rect.MinMaxRect(-23.955f, -11.25f, 23.955f, 15.7f);
+        // Leave room for the enemy's health digits beside the fire button on 16:9 screens.
+        private static readonly Rect DesertCameraFrame = Rect.MinMaxRect(-23.955f, -11.25f, 26.15f, 15.7f);
         // The authored canyon arena and animated sky share this offset. It places the
         // animated background root at Y = 2.0 on the current desert camera frame.
         private static readonly Vector2 DesertWorldOffset = new(0f, -1.225f);

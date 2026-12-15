@@ -1,4 +1,5 @@
 using TMPro;
+using Game.Gameplay.Battle.Terrain;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -22,8 +23,6 @@ namespace Game.Gameplay.Battle.Runtime
         private const string RepairJammerStatusIconResourcePath = "UI/Weapons/repair_jammer";
         private const string VirusStatusIconResourcePath = "UI/Weapons/virus";
         private const string SelfDestructIconResourcePath = "UI/Weapons/self_destruct";
-        private const string DeadWreckageResourcePath = "Visuals/Characters/dead";
-        private static readonly Vector3 DeadWreckageScale = new(0.15f, 0.15f, 1f);
         private static readonly Vector3 WeaponMountPosition = new(-0.68f, 0.42f, 0f);
         internal static readonly Vector2 DefaultWeaponCradlePosition = new(-0.48f, 0.27f);
         private static readonly Vector3 HealthLabelPosition = new(0f, 1.3f, 0f);
@@ -53,13 +52,11 @@ namespace Game.Gameplay.Battle.Runtime
         private int _combatLabelSide = 1;
         private int _combatLabelRow;
         private static readonly Color DamageNumberColor = new(1f, .78f, .37f, 1f);
-        [SerializeField] private Vector3 defeatedScale = new(0.9f, 0.35f, 1f);
         [SerializeField] private bool preserveSpriteColor;
 
         private Color _baseColor = Color.white;
         private Color _healthColor = Color.green;
         private SortingGroup _sortingGroup;
-        private Vector3 _baseScale;
         private int _artFacingDirectionX = 1;
         private Transform _visualRoot;
         private Vector2 _weaponScaleMultiplier = Vector2.one;
@@ -76,8 +73,8 @@ namespace Game.Gameplay.Battle.Runtime
         private SpriteRenderer _repairJammerStatusIconRenderer;
         private SpriteRenderer _virusStatusIconRenderer;
         private SpriteRenderer _selfDestructIconRenderer;
-        private SpriteRenderer _deadWreckageRenderer;
-        private bool _deadWreckageLoadAttempted;
+        private BattleDefeatVisual _defeatVisual;
+        private bool _defeated;
         private FighterFrostVisual _frost;
         private FighterExposureVisual _exposure;
         private int _facingDirectionX = 1;
@@ -230,7 +227,6 @@ namespace Game.Gameplay.Battle.Runtime
         private void Awake()
         {
             EnsureReferences();
-            _baseScale = transform.localScale;
             if (bodyRenderer != null)
             {
                 _baseColor = bodyRenderer.color;
@@ -488,6 +484,7 @@ namespace Game.Gameplay.Battle.Runtime
         private void LateUpdate()
         {
             AdvanceMovementAnimation(Time.unscaledDeltaTime);
+            UpdateImpactFlinch();
             if (_swordElapsed >= 0)
             {
                 _swordElapsed += Time.deltaTime;
@@ -796,6 +793,32 @@ namespace Game.Gameplay.Battle.Runtime
             if (_fighter) _fighter.PlayDamageExpression();
         }
 
+        private Transform _flinchingVisual;
+        private Quaternion _flinchRestRotation;
+        private float _flinchStarted;
+        private float _flinchAngle;
+
+        internal void PlayImpactFlinch(Vector2 incoming)
+        {
+            var visual = _visualRoot ? _visualRoot : bodyRenderer ? bodyRenderer.transform : null;
+            if (!visual || visual == transform) return;
+            if (_flinchingVisual != visual) _flinchRestRotation = visual.localRotation;
+            _flinchingVisual = visual;
+            _flinchStarted = Time.time;
+            float side = Mathf.Abs(incoming.x) > .08f ? Mathf.Sign(incoming.x) : -_facingDirectionX;
+            _flinchAngle = -side * 9f;
+            UpdateImpactFlinch();
+        }
+
+        private void UpdateImpactFlinch()
+        {
+            if (!_flinchingVisual) return;
+            float progress = Mathf.Clamp01((Time.time - _flinchStarted) / .19f);
+            _flinchingVisual.localRotation = _flinchRestRotation * Quaternion.Euler(0f, 0f,
+                _flinchAngle * (1f - Mathf.SmoothStep(0f, 1f, progress)));
+            if (progress >= 1f) _flinchingVisual = null;
+        }
+
         internal void ShowDamageNumber(string source, int amount, Camera camera)
         {
             float now = Time.time;
@@ -829,7 +852,7 @@ namespace Game.Gameplay.Battle.Runtime
             bool marker = _hasTurn && Time.time < _turnMarkUntil;
             Vector3 focus = camera.WorldToViewportPoint(transform.position);
             bool visible = focus.z > 0f && focus.x >= 0f && focus.x <= 1f && focus.y >= 0f && focus.y <= 1f;
-            healthLabel.enabled = visible;
+            healthLabel.enabled = visible && !_defeated;
             healthLabel.transform.localScale = new Vector3(scale, scale, 1f);
             healthLabel.transform.position = anchor;
 
@@ -895,40 +918,38 @@ namespace Game.Gameplay.Battle.Runtime
 
         public void SetDefeated(bool defeated)
         {
-            if (_fighter) _fighter.SetDefeatedPose(defeated);
-            EnsureReferences();
-            EnsureDeadWreckage();
-
+            if (_defeated == defeated) return;
+            _defeated = defeated;
             if (defeated)
             {
                 ForceMoving(false);
             }
-
-            if (_deadWreckageRenderer != null)
+            else if (_defeatVisual)
             {
-                // A wreckage sprite exists for this rig: replace the animated rig
-                // entirely instead of shrinking/tinting it, for both allied and
-                // enemy units, so a kill reads clearly to everyone watching the battle.
-                transform.localScale = _baseScale;
-                _deadWreckageRenderer.enabled = defeated;
-                if (_visualRoot != null)
-                {
-                    _visualRoot.gameObject.SetActive(!defeated);
-                }
-                else if (bodyRenderer != null)
-                {
-                    bodyRenderer.enabled = !defeated;
-                }
-
-                return;
+                Destroy(_defeatVisual.gameObject);
+                _defeatVisual = null;
             }
 
-            transform.localScale = defeated ? defeatedScale : _baseScale;
+            if (_visualRoot) _visualRoot.gameObject.SetActive(!defeated);
+            else if (bodyRenderer) bodyRenderer.enabled = !defeated;
+            if (_trackRenderer) _trackRenderer.enabled = !defeated;
+            if (_weaponRenderer && defeated) _weaponRenderer.enabled = false;
+        }
 
-            if (bodyRenderer != null && defeated)
-            {
-                bodyRenderer.color = Color.gray;
-            }
+        internal bool DefeatPresentationBlocksResult => _defeatVisual && _defeatVisual.ShowingFirstCycle;
+
+        internal void ShowDefeat(BattleTerrain terrain, Vector2 feet, int facing, bool ringOut, Material ink)
+        {
+            if (_defeatVisual) return;
+            var art = _fighter ? _fighter.Body : bodyRenderer;
+            _defeatVisual = new GameObject("Battle Defeat").AddComponent<BattleDefeatVisual>();
+            _defeatVisual.Initialize(terrain, feet, art, _fighter ? null : _visualRoot, facing, ringOut, ink);
+            SetDefeated(true);
+        }
+
+        private void OnDestroy()
+        {
+            if (_defeatVisual) Destroy(_defeatVisual.gameObject);
         }
 
         private void ForceMoving(bool isMoving)
@@ -1053,36 +1074,6 @@ namespace Game.Gameplay.Battle.Runtime
                 new Rect(0f, 0f, texture.width, texture.height),
                 new Vector2(0.5f, 0.5f),
                 100f);
-        }
-
-        /// <summary>
-        /// Lazily builds the destroyed-unit wreckage sprite. Only droid rigs ship a
-        /// "dead" sprite today; other rig types silently keep the shrink+tint fallback
-        /// in <see cref="SetDefeated"/> since Resources.Load returns null for them.
-        /// </summary>
-        private void EnsureDeadWreckage()
-        {
-            if (_fighter || _deadWreckageRenderer != null || _deadWreckageLoadAttempted)
-            {
-                return;
-            }
-
-            _deadWreckageLoadAttempted = true;
-            var sprite = Resources.Load<Sprite>(DeadWreckageResourcePath);
-            if (sprite == null)
-            {
-                return;
-            }
-
-            var wreckageObject = new GameObject("Dead Wreckage");
-            var wreckageTransform = wreckageObject.transform;
-            wreckageTransform.SetParent(transform, false);
-            wreckageTransform.localScale = DeadWreckageScale;
-            _deadWreckageRenderer = wreckageObject.AddComponent<SpriteRenderer>();
-            _deadWreckageRenderer.sprite = sprite;
-            _deadWreckageRenderer.sortingOrder = IdleSortingOrder;
-            _deadWreckageRenderer.color = Color.white;
-            _deadWreckageRenderer.enabled = false;
         }
 
         private void UpdateWeaponMount()

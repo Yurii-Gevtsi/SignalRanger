@@ -66,10 +66,12 @@ namespace Game.Gameplay.Battle.Simulation
         }
 
         private void ResolveProjectileImpact(ProjectileImpact impact, bool suppressTurnAdvance = false,
-            BattleUnitState directHit = null, float pelletTerrainCraterRadius = 0f)
+            BattleUnitState directHit = null, float pelletTerrainCraterRadius = 0f, bool hitTerrain = false)
         {
             var impactWeapon = ResolveImpactWeapon(impact);
             var impactForResolution = impact;
+            var surfaceMaterial = ReadImpactSurface(impact, hitTerrain, out var surfaceNormal);
+            int directHealthBefore = directHit?.Health ?? 0;
             var isPrimaryMortar = impactWeapon?.WeaponId == "weapon.mortira"
                 && impact.ProjectileId == "projectile.weapon.mortira";
             if ((IsMortarFragment(impact.ProjectileId) || IsMortarCascade(impact.ProjectileId))
@@ -90,7 +92,7 @@ namespace Game.Gameplay.Battle.Simulation
                     impactWeapon.ImpactRadius);
             }
 
-            var terrainChanged = false;
+            var craterRadius = 0f;
             if (impactWeapon?.WeaponId is IonShotgunWeaponId or TitaniumDiscWeaponId)
             {
                 if (directHit != null)
@@ -101,19 +103,21 @@ namespace Game.Gameplay.Battle.Simulation
                 }
                 else if (impactWeapon.WeaponId == IonShotgunWeaponId && pelletTerrainCraterRadius > 0f)
                 {
-                    terrainChanged = ApplyTerrainCrater(impact.Point, pelletTerrainCraterRadius,
-                        ResolveTeamForOwner(impact.OwnerUnitId));
+                    if (ApplyTerrainCrater(impact.Point, pelletTerrainCraterRadius, ResolveTeamForOwner(impact.OwnerUnitId)))
+                        craterRadius = pelletTerrainCraterRadius;
                 }
             }
             else
             {
-                terrainChanged = ResolveImpact(impactForResolution, impactWeapon);
+                craterRadius = ResolveImpact(impactForResolution, impactWeapon);
             }
             if (impactWeapon?.WeaponId == IncendiaryGrenadeWeaponId)
             {
                 SpawnIncendiaryPuddles(impactForResolution, impactWeapon);
             }
-            ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, impactWeapon, terrainChanged));
+            string damagedDirectTargetId = directHit != null && directHit.Health < directHealthBefore ? directHit.UnitId : null;
+            ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, impactWeapon, craterRadius > 0f,
+                impactForResolution, surfaceNormal, surfaceMaterial, damagedDirectTargetId, terrainCraterRadius: craterRadius));
             if (isPrimaryMortar)
             {
                 var evolution = ResolveEvolutionFor(ResolveTeamForOwner(impact.OwnerUnitId), impactWeapon);
@@ -156,6 +160,28 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             AdvanceTurnOrStartRetreat(TurnAdvanceReason.ProjectileImpactResolved);
+        }
+
+        private TerrainMaterial? ReadImpactSurface(ProjectileImpact impact, bool hitTerrain, out Vector2 normal)
+        {
+            normal = Vector2.up;
+            var grid = _terrain?.Grid;
+            if (grid == null || !hitTerrain && impact.Velocity.sqrMagnitude > .16f)
+                return null;
+
+            var intoSurface = hitTerrain && impact.Velocity.sqrMagnitude > .0001f
+                ? impact.Velocity.normalized : Vector2.down;
+            float spacing = Mathf.Max(grid.CellSize.magnitude, .045f);
+            for (int step = 0; step <= 6; step++)
+            {
+                var sample = impact.Point + intoSurface * spacing * step;
+                if (!grid.IsSolidWorld(sample)) continue;
+                if (!ProjectileBounceRules.TryEstimateSurfaceNormal(grid, impact.Point, spacing * 3f, out normal))
+                    normal = -intoSurface;
+                return grid.GetMaterialWorld(sample);
+            }
+            normal = -intoSurface;
+            return hitTerrain ? TerrainMaterial.Soil : null;
         }
 
         private sealed class MortarSequence
@@ -735,9 +761,9 @@ namespace Game.Gameplay.Battle.Simulation
                     }
 
                     if (isDrillRocket
-                        && TryHitUnit(position, projectile.Definition.Radius, ignoredUnitId, out var drillHitPoint))
+                        && TryFindHitUnit(position, projectile.Definition.Radius, ignoredUnitId, out var drillTarget, out var drillHitPoint))
                     {
-                        ResolveProjectileAt(i, drillHitPoint);
+                        ResolveProjectileAt(i, drillHitPoint, directHit: drillTarget);
                         break;
                     }
 
@@ -1158,7 +1184,7 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             ResolveProjectileImpact(impact, projectile.SuppressesTurnAdvanceOnImpact, directHit,
-                hitTerrain ? projectile.Definition.Radius * 2f : 0f);
+                hitTerrain ? projectile.Definition.Radius * 2f : 0f, hitTerrain);
         }
 
         private void DiscardProjectile(int projectileIndex, SimProjectile projectile)

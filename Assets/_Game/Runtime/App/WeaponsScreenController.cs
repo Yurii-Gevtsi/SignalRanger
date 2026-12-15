@@ -17,7 +17,6 @@ namespace Game.App
         private const string ShopResourceRoot = "UI/Shop/";
         private const string WeaponResourceRoot = "UI/Weapons/";
         private const string WorkshopStatIconsResource = "UI/Menu/Architect/icons";
-        private const string WorkshopLeftPanelResource = GlassUiStyle.TallPanel;
         private const int Columns = 7;
         private const int Rows = 6;
 
@@ -157,7 +156,7 @@ namespace Game.App
                 var position = new Vector2(SlotColumns[column], SlotRows[row]);
                 var item = _items[i];
                 var slot = CreateImageButton($"Shelf Weapon {i}", root, Vector2.one * .5f, Vector2.one * .5f,
-                    Vector2.one * .5f, new Vector2(172f, 130f), position, GlassUiStyle.Slot, () => ShowDetails(item));
+                    Vector2.one * .5f, new Vector2(172f, 130f), position, GlassUiStyle.PearlCard, () => ShowDetails(item));
                 slot.GetComponent<Image>().preserveAspect = false;
                 var icon = CreateImage("Weapon", slot, Vector2.one * .5f, Vector2.one * .5f, Vector2.one * .5f,
                     WeaponIconSize, Vector2.zero, ResolveShelfIconId(item.Definition), true, null, true);
@@ -204,10 +203,11 @@ namespace Game.App
             _detailsCard = CreateRect("Weapon Details", _detailsOverlay.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), DetailsCardSize, Vector2.zero);
             CreateImage("Weapon Details Frame", _detailsCard, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), DetailsFrameSize, Vector2.zero, WorkshopLeftPanelResource, false, Color.white, false);
+                new Vector2(0.5f, 0.5f), DetailsFrameSize, Vector2.zero, GlassUiStyle.PearlDetails, false, Color.white, false);
 
             CreateDetailsHitArea(_detailsCard);
-            GlassUiStyle.AddWeaponDetailSections(_detailsCard);
+            CreateImage("Weapon Description Section", _detailsCard, new Vector2(.08f, .58f), new Vector2(.92f, .77f),
+                Vector2.one * .5f, Vector2.zero, Vector2.zero, GlassUiStyle.PearlDescription, false, null, false);
 
             _detailsNameText = CreateText("Weapon Details Name", _detailsCard, new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.89f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, 30, TextAlignmentOptions.Center, string.Empty, GameTextRole.DisplayTitle);
@@ -225,6 +225,9 @@ namespace Game.App
             _detailsDescriptionText.fontSizeMax = 20f;
             _detailsDescriptionText.textWrappingMode = TextWrappingModes.Normal;
             _detailsDescriptionText.overflowMode = TextOverflowModes.Truncate;
+            GlassUiStyle.ApplyPearlInk(_detailsNameText);
+            GlassUiStyle.ApplyPearlInk(_detailsLevelText);
+            GlassUiStyle.ApplyPearlInk(_detailsDescriptionText);
             _detailsStats = new[]
             {
                 CreateDetailsStatRow(_detailsCard, "Weapon Details Damage", "architect.detail.statDamage", 0.45f, 0),
@@ -258,6 +261,8 @@ namespace Game.App
             };
             var row = CreateRect(name, parent, new Vector2(0.08f, y), new Vector2(0.92f, y + 0.065f),
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            CreateImage($"{name} Surface", row, Vector2.zero, Vector2.one, Vector2.one * .5f, Vector2.zero,
+                Vector2.zero, GlassUiStyle.PearlCatalogArt + "stat-chip", false, null, false);
             var icon = CreateImage($"{name} Icon", row, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
                 new Vector2(0.5f, 0.5f), DetailsStatIconSize, new Vector2(iconPositionX, 0f), string.Empty, true,
                 Color.white, false).GetComponent<Image>();
@@ -289,6 +294,8 @@ namespace Game.App
             var value = CreateText($"{name} Value", row, new Vector2(0.72f, 0f), new Vector2(0.90f, 1f),
                 new Vector2(1f, 0.5f), Vector2.zero, new Vector2(-40f, 0f), 25,
                 TextAlignmentOptions.MidlineRight, string.Empty, GameTextRole.Numeric);
+            GlassUiStyle.ApplyPearlInk(label);
+            GlassUiStyle.ApplyPearlInk(value);
             return new WorkshopStatRow
             {
                 Row = row,
@@ -412,9 +419,10 @@ namespace Game.App
         {
             var rect = CreateRect(name, parent, anchorMin, anchorMax, pivot, sizeDelta, anchoredPosition);
             var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = LoadSprite(resourceName, weaponResource, border ?? Vector4.zero);
+            if (!GlassUiStyle.ApplyPearlSurface(image, resourceName))
+                image.sprite = LoadSprite(resourceName, weaponResource, border ?? Vector4.zero);
             image.color = tint ?? Color.white;
-            image.preserveAspect = preserveAspect;
+            image.preserveAspect = image.type != Image.Type.Sliced && preserveAspect;
             image.raycastTarget = false;
             return rect;
         }

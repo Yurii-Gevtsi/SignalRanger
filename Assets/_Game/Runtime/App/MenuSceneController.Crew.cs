@@ -113,8 +113,12 @@ namespace Game.App
                     new Vector2(860f, 72f), 32, GameTextRole.Button);
 
             if (roster.hired.Count < CrewFighters.Length)
-                CrewButton(_crewSeats, "Crew Recruit", T("crew.candidates"), new Vector2(0f, -432f),
-                    new Vector2(267f, 92f), GlassUiStyle.Button, ShowCrewRecruitment);
+            {
+                var recruit = (RectTransform)CrewButton(_crewSeats, "Crew Recruit", T("crew.candidates"), Vector2.zero,
+                    new Vector2(316f, 110f), GlassUiStyle.Button, ShowCrewRecruitment).transform;
+                recruit.anchorMin = recruit.anchorMax = new Vector2(.5f, 0f);
+                recruit.anchoredPosition = new Vector2(0f, 78f);
+            }
         }
 
         private void ShowBridgeCrewProfile(string id)
@@ -137,11 +141,10 @@ namespace Game.App
             panel.GetComponent<Image>().raycastTarget = true;
             var corner = Vector2.one;
             var close = CreateImageButton("Crew Profile Close", panel, corner, corner, CenterAnchor,
-                new Vector2(70f, 70f), new Vector2(-58f, -57f), GlassUiStyle.RoundButton, CloseCrewProfile);
-            var closeLabel = CreateLabel("Close Glyph", close, Vector2.zero, Vector2.one, 38,
+                Vector2.zero, Vector2.zero, GlassUiStyle.RoundButton, CloseCrewProfile);
+            var closeLabel = CreateLabel("Close Glyph", close, Vector2.zero, Vector2.one, 57,
                 TextAlignmentOptions.Center, GameText.CloseGlyph(), GameTextRole.Button);
-            GlassUiStyle.ApplyClose(close.GetComponent<Image>(), closeLabel);
-            close.SetAsLastSibling();
+            GlassUiStyle.ApplyClose(close.GetComponent<Image>(), closeLabel, 105f);
             return panel;
         }
 
@@ -170,15 +173,15 @@ namespace Game.App
                 var fighter = candidates[index];
                 var position = new Vector2((index - (candidates.Length - 1) * .5f) * 280f, -36f);
                 var card = CreateImageButton("Crew Candidate " + fighter.Id, panel, CenterAnchor, CenterAnchor, CenterAnchor,
-                    new Vector2(262f, 330f), position, GlassUiStyle.TallPanel, () => ShowCrewProfile(fighter.Id));
+                    new Vector2(262f, 330f), position, GlassUiStyle.PearlCard, () => ShowCrewProfile(fighter.Id));
                 card.GetComponent<Image>().preserveAspect = false;
                 CreateLobbyImage(card, "Candidate Portrait", RoundFighterRig.Art + fighter.Id + "/portrait",
                     new Vector2(0f, 34f), new Vector2(184f, 172f), true);
-                CrewLabel(card, "Candidate Name", T("species." + fighter.Id), new Vector2(0f, -88f),
-                    new Vector2(214f, 56f), 25, GameTextRole.Button);
-                CrewLabel(card, "Candidate Requirement", CrewText("crew.requirements",
+                GlassUiStyle.ApplyPearlInk(CrewLabel(card, "Candidate Name", T("species." + fighter.Id), new Vector2(0f, -88f),
+                    new Vector2(214f, 56f), 25, GameTextRole.Button));
+                GlassUiStyle.ApplyPearlInk(CrewLabel(card, "Candidate Requirement", CrewText("crew.requirements",
                         new LocalizationArgument("level", fighter.Level), new LocalizationArgument("price", fighter.Cost)),
-                    new Vector2(0f, -134f), new Vector2(214f, 32f), 19, GameTextRole.Caption);
+                    new Vector2(0f, -134f), new Vector2(214f, 32f), 19, GameTextRole.Caption));
             }
         }
 
@@ -196,28 +199,28 @@ namespace Game.App
                 selectedSlot = currentSlot >= 0 ? currentSlot : Mathf.Max(0, openSlot);
             }
 
-            var identity = GlassUiStyle.AddSection("Crew Identity Section", panel,
-                new Vector2(.044f, .145f), new Vector2(.30f, .865f));
-            identity.sprite = GlassUiStyle.Sprite(GlassUiStyle.TallPanel);
-            GlassUiStyle.AddSection("Crew Biography Section", panel, new Vector2(.302f, .613f), new Vector2(.72f, .887f));
-            GlassUiStyle.AddSection("Crew Abilities Section", panel, new Vector2(.302f, .10f), new Vector2(.72f, .61f));
-            var actions = GlassUiStyle.AddSection("Crew Actions Section", panel,
-                new Vector2(.724f, .08f), new Vector2(.973f, .89f));
-            actions.sprite = GlassUiStyle.Sprite(GlassUiStyle.TallPanel);
+            GlassUiStyle.AddSection("Crew Identity Section", panel,
+                new Vector2(.044f, .145f), new Vector2(.30f, .865f), GlassUiStyle.PearlDetails);
+            GlassUiStyle.AddSection("Crew Biography Section", panel,
+                new Vector2(.302f, .613f), new Vector2(.72f, .887f), GlassUiStyle.PearlDescription);
+            GlassUiStyle.AddSection("Crew Abilities Section", panel,
+                new Vector2(.302f, .10f), new Vector2(.72f, .61f), GlassUiStyle.PearlDescription);
+            GlassUiStyle.AddSection("Crew Actions Section", panel,
+                new Vector2(.724f, .08f), new Vector2(.973f, .89f), GlassUiStyle.PearlDetails);
             CreateLobbyImage(panel, "Crew Profile Portrait", RoundFighterRig.Art + id + "/portrait",
                 new Vector2(-418f, 81f), new Vector2(229f, 209f), true);
-            CrewLabel(panel, "Crew Profile Name", T("species." + id), new Vector2(-418f, -58f),
-                new Vector2(286f, 48f), 32, GameTextRole.DisplayTitle);
+            GlassUiStyle.ApplyPearlInk(CrewLabel(panel, "Crew Profile Name", T("species." + id), new Vector2(-418f, -58f),
+                new Vector2(286f, 48f), 32, GameTextRole.DisplayTitle));
             var health = new BattleUnitState(id, BattleTeamId.Player, Vector2.zero,
                 PrototypeArchetypeLibrary.PlayerArchetype.MaxHealth, species: id).MaxHealth;
-            CrewLabel(panel, "Crew Health", T("crew.health") + "  " + health, new Vector2(-418f, -118f),
-                new Vector2(360f, 42f), 29, GameTextRole.Numeric);
+            GlassUiStyle.ApplyPearlInk(CrewLabel(panel, "Crew Health", T("crew.health") + "  " + health, new Vector2(-418f, -118f),
+                new Vector2(360f, 42f), 29, GameTextRole.Numeric));
 
             // Middle column: what the fighter does in battle.
-            CrewLabel(panel, "Crew Biography", T("crew.bio." + id), new Vector2(12f, 139f),
-                new Vector2(440f, 70f), 26, GameTextRole.Body, TextAlignmentOptions.TopLeft);
-            CrewLabel(panel, "Crew Abilities", T("crew.abilities." + id), new Vector2(12f, -83f),
-                new Vector2(440f, 182f), 25, GameTextRole.Body, TextAlignmentOptions.TopLeft);
+            GlassUiStyle.ApplyPearlInk(CrewLabel(panel, "Crew Biography", T("crew.bio." + id), new Vector2(12f, 139f),
+                new Vector2(440f, 70f), 26, GameTextRole.Body, TextAlignmentOptions.TopLeft));
+            GlassUiStyle.ApplyPearlInk(CrewLabel(panel, "Crew Abilities", T("crew.abilities." + id), new Vector2(12f, -83f),
+                new Vector2(440f, 182f), 25, GameTextRole.Body, TextAlignmentOptions.TopLeft));
 
             // Right column: actions.
             const float actionX = 448f;
@@ -226,18 +229,21 @@ namespace Game.App
                 var level = CommanderProgressionTable.GetLevel(AppServices.Economy.CommanderExperience);
                 var requirement = CrewText("crew.requirements", new LocalizationArgument("level", fighter.Level),
                     new LocalizationArgument("price", fighter.Cost));
-                CrewLabel(panel, "Crew Requirements", requirement, new Vector2(actionX, 120f),
+                var requirements = CrewLabel(panel, "Crew Requirements", requirement, new Vector2(actionX, 120f),
                     new Vector2(300f, 80f), 27, GameTextRole.Body);
+                GlassUiStyle.ApplyPearlInk(requirements);
+                if (level < fighter.Level)
+                    requirements.color = SciFiTextStyle.PearlGoldText;
                 var hire = CrewButton(panel, "Crew Hire", T("crew.recruit"), new Vector2(actionX, -40f),
-                    new Vector2(300f, 104f), GlassUiStyle.Button, () => HireCrewFighter(id));
+                    new Vector2(300f, 122f), GlassUiStyle.Button, () => HireCrewFighter(id));
                 hire.interactable = level >= fighter.Level && AppServices.Economy.CanSpend(fighter.Cost);
                 if (errorKey == null && level >= fighter.Level && !hire.interactable)
                     errorKey = "crew.funds";
             }
             else
             {
-                CrewLabel(panel, "Crew Battle Slots", T("crew.slots"), new Vector2(actionX, 170f),
-                    new Vector2(300f, 40f), 28, GameTextRole.Button);
+                GlassUiStyle.ApplyPearlInk(CrewLabel(panel, "Crew Battle Slots", T("crew.slots"), new Vector2(actionX, 170f),
+                    new Vector2(300f, 40f), 28, GameTextRole.Button));
                 var first = -(_crewSlotCount - 1) * .5f * 96f;
                 for (var index = 0; index < _crewSlotCount; index++)
                 {
@@ -249,8 +255,8 @@ namespace Game.App
                 }
                 var state = currentSlot < 0 ? T("crew.reserve") :
                     CrewText("crew.activeSlot", new LocalizationArgument("slot", currentSlot + 1));
-                CrewLabel(panel, "Crew Assignment", state, new Vector2(actionX, 62f),
-                    new Vector2(300f, 40f), 24, GameTextRole.Body);
+                GlassUiStyle.ApplyPearlInk(CrewLabel(panel, "Crew Assignment", state, new Vector2(actionX, 62f),
+                    new Vector2(300f, 40f), 24, GameTextRole.Body));
                 var activate = CrewButton(panel, "Crew Activate", T("crew.activate"), new Vector2(actionX, -10f),
                     new Vector2(300f, 92f), GlassUiStyle.Button, () => ActivateCrewFighter(id, selectedSlot));
                 activate.interactable = selectedSlot != currentSlot;
@@ -258,8 +264,8 @@ namespace Game.App
                     new Vector2(300f, 92f), GlassUiStyle.Button, () => OpenCrewEquipment(id));
             }
             if (errorKey != null)
-                CrewLabel(panel, "Crew Profile Status", T(errorKey), new Vector2(actionX, -176f),
-                    new Vector2(320f, 34f), 21, GameTextRole.Caption);
+                GlassUiStyle.ApplyPearlInk(CrewLabel(panel, "Crew Profile Status", T(errorKey), new Vector2(actionX, -176f),
+                    new Vector2(320f, 34f), 21, GameTextRole.Caption));
         }
 
         private void ActivateCrewFighter(string id, int slot)
@@ -370,6 +376,7 @@ namespace Game.App
             var text = CreateLobbyLabel(parent, name, value, position, size, fontSize, role, alignment);
             text.enableAutoSizing = true;
             text.fontSizeMax = fontSize;
+            text.raycastTarget = false;
             return text;
         }
 

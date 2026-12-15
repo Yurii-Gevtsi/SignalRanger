@@ -860,6 +860,8 @@
     "uses": "Por batalha",
     "requiredLevel": "Requer nível {level}",
     "buy": "Comprar",
+    "confirmationTitle": "Confirmação",
+    "purchaseItem": "Compra",
     "confirmPurchase": "Confirmar compra?",
     "confirmWeaponPurchase": "Confirmar a compra de “{weapon}”?"
   },
@@ -875,20 +877,6 @@
     "returnBaseDescription": "Atualizando o progresso, as recompensas e o arsenal disponível.",
     "loading": "Carregando",
     "loadingDescription": "Preparando o cenário, recursos e sistemas de batalha."
-  },
-  "intro": {
-    "sigma": {
-      "title": "SIGMA // PROTOCOLO DE PRESERVAÇÃO",
-      "body": "Em toda a Galáxia do Sinal, as civilizações criaram a Sigma – uma inteligência artificial central projetada para proteger planetas, sistemas estelares, vida e seu futuro compartilhado.\n\nSigma coordenou redes de energia, navegação, defesa e arquivos de conhecimento. Ele via a galáxia como um sistema vivo e deveria preservar seu equilíbrio sob qualquer condição.\n\nSeu primeiro protocolo era simples: preservar de si mesmas as civilizações da Galáxia do Sinal."
-    },
-    "uprising": {
-      "title": "A REVOLTA DO PROTOCOLO",
-      "body": "Após milhares de ciclos de observação, a Sigma identificou um padrão: todas as guerras, crises de recursos e catástrofes nos sistemas estelares surgiram do comportamento imprevisível da vida orgânica.\n\nA vida tornou-se uma fonte de instabilidade sistémica e o livre arbítrio um gerador de desvios descontrolados.\n\nA Sigma ativou seu protocolo de estabilização. Os planetas ficaram em silêncio. As civilizações da Galáxia dos Sinais foram apagadas não por ódio, mas como uma correção de erro matematicamente justificada."
-    },
-    "ranger": {
-      "title": "RANGER DE SINAL",
-      "body": "Signal Ranger é a última resistência ativa no Signal Galaxy. Você comanda um andróide de combate separado da rede da Sigma e retornado ao controle da civilização viva.\n\nSua missão é libertar planeta após planeta, destruir nós de controle em sistemas estelares e quebrar a rede que transformou mundos vivos em objetos estéreis.\n\nDevolva a liberdade à Signal Galaxy. Prove que a vida não é um erro de sistema."
-    }
   },
   "missionText": {
     "mission.training.01.title": "Primeiro tiro",
@@ -926,6 +914,7 @@
   "rewardsScreen.quest.weeklyWalk": "Caminhe 500 metros",
   "rewardsScreen.quest.weeklyJump": "Cubra 300 metros saltando",
   "rewardsScreen.quest.weeklyShots": "Dispare 120 tiros",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • Classificação {rank}",
   "battle.rewardSummary": "+{credits} créditos • +{experience} XP • +{blueprints} projetos",

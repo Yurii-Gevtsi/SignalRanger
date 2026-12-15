@@ -16,16 +16,27 @@ namespace Game.App
         private static readonly Vector2 Right = Vector2.one;
         private readonly List<(RectTransform Rect, Vector2 Size, Vector2 Offset)> _parts = new();
         private const string Art = "UI/Generated/TopBar/";
-        private const float NavigationHeight = 82f;
+        private const float LeftMargin = 24f;
+        private const float RightMargin = 48f;
+        private const float PartGap = 12f;
+        private const float NavigationHeight = 98f;
+        private const float NavigationWidth = 360f;
+        internal const float ShopNavigationWidth = 472f;
         private const float WalletHeight = 94f;
-        private const float RowCenter = 64f;
-        private static readonly Vector2 LevelPosition = new(650f, -RowCenter + NavigationHeight * .5f);
+        private const float SettingsSize = 88f;
+        private const float RowCenter = 72f;
+        internal const int NavigationTextSize = 44;
         private RectTransform _parent;
         private RectTransform _bounds;
         private Canvas _canvas;
         private Vector2 _lastSize;
         private Rect _lastSafeArea;
         private TMP_Text _shopSection;
+        private Image _shopNavigation;
+        private RectTransform _shopBackIcon;
+        private RectTransform _shopDivider;
+        private RectTransform _levelPanel;
+        private Vector2 _levelSize;
 
         public TMP_Text Title { get; private set; }
         internal RectTransform SettingsControl { get; private set; }
@@ -33,7 +44,7 @@ namespace Game.App
         private static float LayoutScale(Vector2 size) => Mathf.Min(size.x / 1920f, size.y / 1080f);
 
         // Lowest edge of the currency controls, measured from the top of the safe area.
-        internal static float TopInset(Vector2 parentSize) => 121f * LayoutScale(parentSize);
+        internal static float TopInset(Vector2 parentSize) => 136f * LayoutScale(parentSize);
 
         public static GlassMenuHeader Create(Transform parent, string name, string title, Action back,
             Action onTitle = null, string backName = null, bool wideNavigation = false)
@@ -43,17 +54,17 @@ namespace Game.App
             header._bounds = rect;
             header._parent = (RectTransform)parent;
             header._canvas = parent.GetComponentInParent<Canvas>();
-
             if (title != null)
                 header.AddNavigation(name, name + " Title", title, backName ?? name + " Back", back,
                     onTitle, wideNavigation);
 
             var levelSprite = GlassUiStyle.Sprite(Art + "level");
-            var size = AtHeight(levelSprite, NavigationHeight);
-            var level = MenuPlayerLevelPanel.Create(rect, name + " Player Level Panel", LevelPosition, size,
+            var size = header._levelSize = AtHeight(levelSprite, NavigationHeight);
+            var levelPosition = LevelPosition(NavigationWidth, size);
+            var level = header._levelPanel = MenuPlayerLevelPanel.Create(rect, name + " Player Level Panel", levelPosition, size,
                 levelSprite, SatinMenuStyle.Ink);
             level.anchorMin = level.anchorMax = Left;
-            header._parts.Add((level, size, LevelPosition));
+            header._parts.Add((level, size, levelPosition));
             header.SettingsControl = header.AddSettings(name + " Settings");
             header.Layout();
             return header;
@@ -67,33 +78,73 @@ namespace Game.App
 
         internal void SetBreadcrumbSection(string title) => Title.text = title;
 
-        internal void SetShopSection(string title) => _shopSection.text = title ?? string.Empty;
+        internal void SetShopSection(string title)
+        {
+            bool wide = !string.IsNullOrEmpty(title);
+            float width = wide ? ShopNavigationWidth : NavigationWidth;
+            _shopSection.text = title ?? string.Empty;
+            _shopSection.gameObject.SetActive(wide);
+            _shopDivider.gameObject.SetActive(wide);
+            Title.rectTransform.anchorMin = new Vector2(88f / width, .08f);
+            Title.rectTransform.anchorMax = new Vector2(wide ? .488f : .88f, .92f);
+            _shopBackIcon.anchorMin = new Vector2(12f / width, .10f);
+            _shopBackIcon.anchorMax = new Vector2(83f / width, .90f);
+            var levelSize = _levelSize;
+            if (wide) levelSize.x = 216f;
+            for (int i = 0; i < _parts.Count; i++)
+            {
+                var part = _parts[i];
+                if (part.Rect == _shopNavigation.rectTransform)
+                    _parts[i] = (part.Rect, new Vector2(width, NavigationHeight), part.Offset);
+                else if (part.Rect == _levelPanel)
+                    _parts[i] = (part.Rect, levelSize, LevelPosition(width, levelSize));
+            }
+            Layout();
+        }
+
+        private static Vector2 LevelPosition(float navigationWidth, Vector2 size) => new(
+            LeftMargin + navigationWidth + PartGap + size.x * .5f, -RowCenter + size.y * .5f);
 
         private void AddNavigation(string name, string titleName, string title, string backName, Action back,
             Action onTitle = null, bool wide = false)
         {
-            var sprite = GlassUiStyle.Sprite(Art + (wide ? "navigation_shop" : "navigation_compact"));
-            var size = AtHeight(sprite, NavigationHeight);
-            var plate = Part(name + " Title Panel", Left, size, new Vector2(24f, -RowCenter + size.y * .5f));
+            var sprite = GlassUiStyle.Sprite(Art + "navigation_compact");
+            var size = new Vector2(NavigationWidth, NavigationHeight);
+            var plate = Part(name + " Title Panel", Left, size, new Vector2(LeftMargin, -RowCenter + size.y * .5f));
             var plateImage = Picture(plate, sprite, false);
-            if (onTitle != null)
-                BindButton(plateImage, onTitle);
             if (back != null)
             {
-                var target = HitArea(Rect(backName, plate, Vector2.zero, new Vector2(66f / size.x, 1f)), back);
-                Picture(Rect("Back Icon", target.transform, new Vector2(.23f, .22f), new Vector2(.92f, .78f)),
-                    Art + "back_arrow");
+                HitArea(Rect(backName, plate, Vector2.zero, Vector2.one), back);
+                var backIcon = Rect("Back Icon", plate, new Vector2(12f / size.x, .10f), new Vector2(83f / size.x, .90f));
+                Picture(backIcon, Art + "back_arrow");
+                if (wide) _shopBackIcon = backIcon;
             }
+            else if (onTitle != null)
+                BindButton(plateImage, onTitle);
 
-            var titleStart = (back == null ? 24f : 68f) / size.x;
-            Title = Text(titleName, plate, new Vector2(titleStart, .08f), new Vector2(wide ? .482f : .81f, .92f),
-                title, 36, GameTextRole.Button, TextAlignmentOptions.MidlineLeft);
+            var titleStart = (back == null ? 25f : 88f) / size.x;
+            Title = Text(titleName, plate, new Vector2(titleStart, .08f), new Vector2(.88f, .92f),
+                title, NavigationTextSize, GameTextRole.Button, TextAlignmentOptions.MidlineLeft);
             Title.color = SatinMenuStyle.Ink;
             if (wide)
             {
-                _shopSection = Text(name + " Section", plate, new Vector2(.53f, .08f), new Vector2(.86f, .92f),
-                    string.Empty, 36, GameTextRole.Button, TextAlignmentOptions.MidlineLeft);
+                _shopNavigation = plateImage;
+                _shopDivider = Rect("Shop Breadcrumb Divider", plate, new Vector2(.51f, .5f), new Vector2(.51f, .5f));
+                _shopDivider.sizeDelta = new Vector2(63f, 17f);
+                _shopDivider.localEulerAngles = new Vector3(0f, 0f, 90f);
+                Picture(_shopDivider, SatinMenuStyle.PanelDivider, false);
+                var node = SatinMenuStyle.Detail(_shopDivider, "Divider Light", new Vector2(.76f, .62f),
+                    new Vector2(.76f, .62f), new Color32(175, 253, 255, 255));
+                node.rectTransform.sizeDelta = new Vector2(5f, 5f);
+                node.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+                var outline = node.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color32(39, 160, 206, 215);
+                outline.effectDistance = new Vector2(1f, 1f);
+                _shopDivider.gameObject.SetActive(false);
+                _shopSection = Text(name + " Section", plate, new Vector2(.53f, .08f), new Vector2(.90f, .92f),
+                    string.Empty, NavigationTextSize, GameTextRole.Button, TextAlignmentOptions.MidlineLeft);
                 _shopSection.color = SatinMenuStyle.Ink;
+                _shopSection.gameObject.SetActive(false);
             }
         }
 
@@ -114,7 +165,7 @@ namespace Game.App
             Func<SaveData, int> balance, ResourceInfoPopupController popup, Action openShop)
         {
             string CurrentBalance() => AppServices.SaveService?.Current is { } save
-                ? balance(save).ToString() : string.Empty;
+                ? AppServices.DisplayCurrency(balance(save)).ToString() : string.Empty;
             var label = AddBalance(name, slot, icon, CurrentBalance(), role, openShop,
                 image => popup.BindMessage(image, () => GameText.Localized(key, string.Empty), CurrentBalance));
             CurrencyBalanceText.BindSaved(label, balance);
@@ -126,9 +177,12 @@ namespace Game.App
             var sprite = GlassUiStyle.Sprite(Art + "currency_panel");
             var size = AtHeight(sprite, WalletHeight);
             var wallet = Part(name, Right, size,
-                new Vector2(-108f - indexFromRight * (size.x + 12f), -RowCenter + size.y * .5f));
+                new Vector2(-RightMargin - SettingsSize - PartGap - indexFromRight * (size.x + PartGap),
+                    -RowCenter + size.y * .5f));
             Picture(wallet, sprite, false);
-            var iconImage = Picture(Rect("Currency Icon", wallet, new Vector2(.084f, .22f), new Vector2(.293f, .79f)), icon);
+            var expansion = premium.HasValue ? new Vector2(.021f, .075f) : Vector2.zero;
+            var iconImage = Picture(Rect("Currency Icon", wallet,
+                new Vector2(.084f, .22f) - expansion, new Vector2(.293f, .79f) + expansion), icon);
             bindIcon?.Invoke(iconImage);
             if (plus != null)
                 HitArea(Rect("Plus", wallet, new Vector2(.782f, .26f), new Vector2(.947f, .73f)), plus);
@@ -147,8 +201,10 @@ namespace Game.App
 
         private RectTransform AddSettings(string name)
         {
-            var control = Part(name, Right, new Vector2(70f, 70f), new Vector2(-24f, -RowCenter + 35f));
-            BindButton(Picture(control, SatinMenuStyle.Art + "settings-base"), () => SettingsScreenController.Open(null));
+            var control = Part(name, Right, Vector2.one * SettingsSize,
+                new Vector2(-RightMargin, -RowCenter + SettingsSize * .5f));
+            var image = Picture(control, SatinMenuStyle.Art + "settings-base");
+            BindButton(image, () => SettingsScreenController.Open(null));
             var glyph = Picture(Rect("Icon", control, Vector2.one * .22f, Vector2.one * .78f), GlassUiStyle.SettingsIcon);
             glyph.color = SatinMenuStyle.Ink;
             return control;
@@ -192,12 +248,14 @@ namespace Game.App
             var screen = new Vector2(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
             _bounds.anchorMin = _lastSafeArea.min / screen;
             _bounds.anchorMax = _lastSafeArea.max / screen;
-            var scale = LayoutScale(Vector2.Scale(_lastSize, _lastSafeArea.size / screen));
+            var safeSize = Vector2.Scale(_lastSize, _lastSafeArea.size / screen);
+            var scale = LayoutScale(safeSize);
             foreach (var (rect, size, offset) in _parts)
             {
                 rect.sizeDelta = size * scale;
                 rect.anchoredPosition = offset * scale;
             }
+
         }
 
         private static RectTransform Rect(string name, Transform parent, Vector2 min, Vector2 max)
@@ -234,6 +292,7 @@ namespace Game.App
             label.verticalAlignment = VerticalAlignmentOptions.Geometry;
             label.overflowMode = TextOverflowModes.Truncate;
             label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
             label.text = value;
             return label;
         }

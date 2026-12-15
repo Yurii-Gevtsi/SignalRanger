@@ -29,11 +29,14 @@ namespace Game.UI
         public static readonly Color WarningText = new Color32(0xFF, 0x4D, 0x5A, 0xFF);
         public static readonly Color DisabledText = new Color32(0x66, 0x78, 0x8A, 0xFF);
         public static readonly Color ShadowText = new Color(0.02f, 0.03f, 0.05f, 0.88f);
-
         public static readonly Color PearlCatalogInk = new Color32(14, 21, 60, 255);
+        public static readonly Color PearlGoldText = new Color32(127, 75, 18, 255);
+        public static readonly Color PearlSuccessText = new Color32(38, 106, 36, 255);
+        public static readonly Color PearlWarningText = new Color32(155, 42, 36, 255);
 
         private static TMP_FontAsset _bodyFont;
         private static TMP_FontAsset _headingFont;
+        private static Material _pearlCatalogLabel;
 
         public static TMP_FontAsset BodyFont
         {
@@ -57,6 +60,24 @@ namespace Game.UI
 
         private static readonly List<TMP_FontAsset> _fallbackFonts = new();
         private static bool _fallbackFontsLoaded;
+
+        public static void ApplyPearlCatalog(TMP_Text text, GameTextRole role, int size, TextAlignmentOptions alignment)
+        {
+            Apply(text, role, size, alignment);
+            text.color = PearlCatalogInk;
+            if (role == GameTextRole.Body || text.fontSharedMaterial == null)
+                return;
+
+            // Share the heavier catalogue face so all catalogue labels use the same material.
+            if (_pearlCatalogLabel == null)
+            {
+                _pearlCatalogLabel = new Material(text.fontSharedMaterial) { name = "Pearl Catalog Label" };
+                _pearlCatalogLabel.SetFloat(ShaderUtilities.ID_FaceDilate, .16f);
+            }
+
+            text.fontSharedMaterial = _pearlCatalogLabel;
+            text.characterSpacing = -2f;
+        }
 
         public static void Apply(
             TMP_Text text,

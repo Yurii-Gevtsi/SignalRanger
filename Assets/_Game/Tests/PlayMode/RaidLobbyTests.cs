@@ -26,6 +26,8 @@ namespace Game.Tests.PlayMode
 
                 Assert.That(GameObject.Find("Raid Preview Art").GetComponent<Image>().sprite.texture.name,
                     Is.EqualTo("raid_scene"));
+                Assert.That(GameObject.Find("Raid Difficulty Panel").GetComponent<Image>().sprite,
+                    Is.SameAs(GlassUiStyle.Sprite(GlassUiStyle.PearlDetails, GlassUiStyle.PearlDetailsBorder)));
                 AssertSelected("Normal");
                 var normalCoins = ReadCoinAmount();
                 Click("Raid Easy");
@@ -74,7 +76,8 @@ namespace Game.Tests.PlayMode
             foreach (var tier in new[] { "Easy", "Normal", "Hard" })
             {
                 var image = GameObject.Find("Raid " + tier).GetComponent<Image>();
-                Assert.That(image.color, Is.EqualTo(tier == expected ? Color.white : GlassUiStyle.Secondary), tier);
+                var art = tier == expected ? GlassUiStyle.PearlSelectedCard : GlassUiStyle.PearlCard;
+                Assert.That(image.sprite, Is.SameAs(GlassUiStyle.Sprite(art, GlassUiStyle.PearlCardBorder)), tier);
             }
         }
 

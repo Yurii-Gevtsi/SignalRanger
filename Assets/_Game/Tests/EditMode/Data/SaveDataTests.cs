@@ -95,7 +95,8 @@ namespace Game.Tests.EditMode.Data
                 ""profile"": {
                     ""profileId"": ""legacy-profile"",
                     ""playerName"": ""Старий профіль"",
-                    ""createdUtcTicks"": 42
+                    ""createdUtcTicks"": 42,
+                    ""introCompleted"": true
                 },
                 ""campaign"": {
                     ""highestUnlockedMissionIndex"": 3
@@ -110,6 +111,7 @@ namespace Game.Tests.EditMode.Data
 
             var restored = SaveDataSerializer.FromJson(json);
 
+            Assert.That(SaveDataSerializer.ToJson(restored), Does.Not.Contain("introCompleted"));
             Assert.That(restored.schemaVersion, Is.EqualTo(SaveData.CurrentSchemaVersion));
             Assert.That(restored.profile.profileId, Is.EqualTo("legacy-profile"));
             Assert.That(restored.profile.playerName, Is.EqualTo("Старий профіль"));

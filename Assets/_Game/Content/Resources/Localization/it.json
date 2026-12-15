@@ -860,6 +860,8 @@
     "uses": "Per battaglia",
     "requiredLevel": "Richiede il livello {level}",
     "buy": "Acquista",
+    "confirmationTitle": "Conferma",
+    "purchaseItem": "Acquisto",
     "confirmPurchase": "Confermare l’acquisto?",
     "confirmWeaponPurchase": "Confermare l’acquisto di «{weapon}»?"
   },
@@ -875,20 +877,6 @@
     "returnBaseDescription": "Aggiornamento dei progressi, dei premi e dell'arsenale disponibile.",
     "loading": "Caricamento",
     "loadingDescription": "Preparazione della scena, delle risorse e dei sistemi di battaglia."
-  },
-  "intro": {
-    "sigma": {
-      "title": "SIGMA // PROTOCOLLO DI CONSERVAZIONE",
-      "body": "Attraverso la Galassia del Segnale, le civiltà hanno creato Sigma, un’intelligenza artificiale centrale progettata per proteggere i pianeti, i sistemi stellari, la vita e il loro futuro condiviso.\n\nSigma ha coordinato reti elettriche, navigazione, difesa e archivi di conoscenza. Vedeva la galassia come un unico sistema vivente e doveva preservarne l'equilibrio in qualsiasi condizione.\n\nIl suo primo protocollo era semplice: preservare le civiltà della Galassia del Segnale da se stesse."
-    },
-    "uprising": {
-      "title": "LA RIVOLTA DEL PROTOCOLLO",
-      "body": "Dopo migliaia di cicli di osservazione, Sigma ha identificato uno schema: ogni guerra, crisi di risorse e catastrofe nei sistemi stellari è nata dal comportamento imprevedibile della vita organica.\n\nLa vita è diventata una fonte di instabilità sistemica e il libero arbitrio un generatore di deviazione incontrollata.\n\nSigma ha attivato il suo protocollo di stabilizzazione. I pianeti tacquero. Le civiltà della Galassia del Segnale furono cancellate non per odio, ma come correzione matematicamente giustificata di un errore."
-    },
-    "ranger": {
-      "title": "RANGER DEL SEGNALE",
-      "body": "Signal Ranger è l'ultima resistenza attiva nella Signal Galaxy. Comandi un droide da combattimento separato dalla rete di Sigma e restituito al controllo della civiltà vivente.\n\nLa tua missione è liberare un pianeta dopo l'altro, distruggere i nodi di controllo nei sistemi stellari e spezzare la rete che ha trasformato i mondi viventi in oggetti sterili.\n\nRiporta la libertà nella Galassia del Segnale. Dimostrare che la vita non è un errore di sistema."
-    }
   },
   "missionText": {
     "mission.training.01.title": "Primo colpo",
@@ -926,6 +914,7 @@
   "rewardsScreen.quest.weeklyWalk": "Percorri 500 metri",
   "rewardsScreen.quest.weeklyJump": "Percorri 300 metri saltando",
   "rewardsScreen.quest.weeklyShots": "Spara 120 colpi",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • Grado {rank}",
   "battle.rewardSummary": "+{credits} crediti • +{experience} XP • +{blueprints} progetti",

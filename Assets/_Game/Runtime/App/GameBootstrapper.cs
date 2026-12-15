@@ -114,13 +114,7 @@ namespace Game.App
             if (scene.name == GameSceneNames.Menu)
             {
                 ApplyPendingMissionCompletion();
-                if (IntroSceneController.ShouldShow())
-                {
-                    IntroSceneController.EnsureCreated();
-                    return;
-                }
-
-                MenuSceneController.EnsureCreated();
+                MenuSceneController.OpenFromScene();
                 return;
             }
 
@@ -133,6 +127,12 @@ namespace Game.App
         private IEnumerator ShowStartupThenLoadMenu()
         {
             AppServices.Session.SelectNextMission();
+            if (!AppServices.SaveService.Current.settings.hasSelectedLanguage)
+            {
+                yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
+                yield break;
+            }
+
             yield return StartupSplashController.ShowWhileLoadingScene(GameSceneNames.Menu);
         }
 

@@ -64,20 +64,21 @@ namespace Game.App
 
             var scrim = ArenaBox(_arenaStandings, "Dismiss Standings", -5000, -5000, 10000, 10000);
             var shade = scrim.gameObject.AddComponent<Image>();
-            shade.color = new Color(.01f,.025f,.06f,.06f);
+            shade.color = new Color(.01f,.025f,.06f,.22f);
             BindStandingsAction(shade, CloseArenaStandings);
 
-            var panel = ArenaPicture(_arenaStandings, "Arena Ranking Panel", ArenaArt + "standing_panel", 60, 20, 1109, 717);
+            var panel = ArenaPicture(_arenaStandings, "Arena Ranking Panel", ArenaArt + "silver-standings-panel", 60, 20, 1109, 717);
             panel.GetComponent<Image>().raycastTarget = true;
-            ArenaText(panel, "Standings Title", T("arenaSector.rankingRewards"), 208, 6, 785, 61, 40, true);
-            // The close glyph is part of the original frame. Its touch target includes the entire circle.
-            var close = ArenaBox(panel, "Close Standings", 1006, 2, 93, 73).gameObject.AddComponent<Image>();
-            close.color = Color.clear;
-            BindStandingsAction(close, CloseArenaStandings);
-            ArenaText(panel, "Place Heading", T("arenaSector.place"), 26, 74, 177, 47, 26, false, TextAlignmentOptions.Center);
-            ArenaText(panel, "Player Heading", T("profile.player"), 268, 74, 252, 47, 26);
-            ArenaText(panel, "Points Heading", T("arenaSector.points"), 555, 74, 155, 47, 26, false, TextAlignmentOptions.Center);
-            ArenaText(panel, "Reward Heading", T("chipReward.title"), 758, 74, 252, 47, 26, false, TextAlignmentOptions.Center);
+            ArenaPicture(panel, "Standings Crest", ArenaArt + "arena_cup", 87, 12, 85, 62, true);
+            ArenaText(panel, "Standings Title", T("arenaSector.rankingRewards"), 194, 8, 744, 65, 41, pearl: true);
+            CompactDialogStyle.AddClose(panel, "Close Standings", CloseArenaStandings, size: 64f, topInset: 11f);
+            ArenaText(panel, "Place Heading", T("arenaSector.place"), 26, 74, 177, 47, 26,
+                alignment: TextAlignmentOptions.Center, pearl: true);
+            ArenaText(panel, "Player Heading", T("profile.player"), 268, 74, 252, 47, 26, pearl: true);
+            ArenaText(panel, "Points Heading", T("arenaSector.points"), 555, 74, 155, 47, 26,
+                alignment: TextAlignmentOptions.Center, pearl: true);
+            ArenaText(panel, "Reward Heading", T("chipReward.title"), 758, 74, 252, 47, 26,
+                alignment: TextAlignmentOptions.Center, pearl: true);
             ArenaRule(panel, 30, 120, 1034);
 
             var viewport = ArenaBox(panel, "Standings Viewport", 26, 129, StandingsWidth, StandingsViewport);
@@ -114,7 +115,7 @@ namespace Game.App
             scroll.content = content;
             var track = ArenaBox(panel, "Arena Scrollbar", 1080, 117, 13, 496);
             var rail = track.gameObject.AddComponent<Image>();
-            rail.sprite = LoadSprite(ArenaArt + "standing_row");
+            rail.sprite = SatinMenuStyle.Pill;
             rail.color = new Color(.54f,.59f,.74f);
             var handle = CreateRect("Handle", track, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero);
             var thumb = handle.gameObject.AddComponent<Image>();
@@ -166,7 +167,10 @@ namespace Game.App
             scroll.onValueChanged.AddListener(_ => Render());
             if (mine < 0) return;
 
-            var footer = ArenaPicture(panel, "Arena My Place", ArenaArt + "standing_footer", 17, 626, 1070, 76);
+            var footer = ArenaPicture(panel, "Arena My Place", GlassUiStyle.PearlCatalogArt + "tab-selected", 21, 626, 1062, 76);
+            var footerImage = footer.GetComponent<Image>();
+            footerImage.sprite = GlassUiStyle.Sprite(GlassUiStyle.PearlCatalogArt + "tab-selected", GlassUiStyle.PearlTabBorder);
+            footerImage.type = Image.Type.Sliced;
             BindStandingsAction(footer.GetComponent<Image>(), () =>
             {
                 scroll.StopMovement();
@@ -174,11 +178,11 @@ namespace Game.App
                 scroll.verticalNormalizedPosition = 1 - Mathf.Clamp01(target / Mathf.Max(1, extent - StandingsViewport));
                 Render();
             });
-            ArenaText(footer, "Title", T("arenaSector.myPlace"), 24, 0, 238, 75, 31, true, TextAlignmentOptions.Center);
-            ArenaText(footer, "My Place", _arenaSeason.localPlace.ToString(), 281, 0, 158, 75, 33, true, TextAlignmentOptions.Center);
-            ArenaText(footer, "My Name", T("arenaSector.you"), 452, 0, 235, 75, 30, false, TextAlignmentOptions.Center);
+            ArenaText(footer, "Title", T("arenaSector.myPlace"), 24, 0, 238, 75, 31, alignment: TextAlignmentOptions.Center, pearl: true);
+            ArenaText(footer, "My Place", _arenaSeason.localPlace.ToString(), 281, 0, 158, 75, 33, alignment: TextAlignmentOptions.Center, pearl: true);
+            ArenaText(footer, "My Name", T("arenaSector.you"), 452, 0, 235, 75, 30, alignment: TextAlignmentOptions.Center, pearl: true);
             ArenaText(footer, "My Points", T("arenaSector.points") + "  " + _arenaSeason.players[_arenaSeason.localPlace-1].points,
-                701, 0, 271, 75, 31, true, TextAlignmentOptions.Center);
+                701, 0, 271, 75, 31, alignment: TextAlignmentOptions.Center, pearl: true);
         }
 
         private static void BindStandingsAction(Image target, UnityEngine.Events.UnityAction action)
@@ -206,6 +210,8 @@ namespace Game.App
             var root = ArenaBox(parent, "Standing Row", 0, 0, StandingsWidth, PlayerHeight);
             var surface = root.gameObject.AddComponent<Image>();
             surface.raycastTarget = false;
+            surface.sprite = SatinMenuStyle.Pill;
+            surface.type = Image.Type.Sliced;
             Image Icon(string name, float x, float w)
             {
                 var image = ArenaBox(root, name, x, 0, w, 54).gameObject.AddComponent<Image>();
@@ -217,11 +223,11 @@ namespace Game.App
             {
                 Root = root, Surface = surface, Medal = Icon("Place Medal", 37, 102), Prize = Icon("Tier Prize", 739, 246),
                 Coins = Icon("Coins", 661, 64), Crystals = Icon("Crystals", 854, 64),
-                Place = ArenaText(root, "Place", "", 23, 0, 135, 60, 33, false, TextAlignmentOptions.Center),
-                Name = ArenaText(root, "Player", "", 242, 0, 309, 60, 32),
-                Points = ArenaText(root, "Points", "", 529, 0, 168, 60, 33, true, TextAlignmentOptions.Center),
-                CoinCount = ArenaText(root, "Coins Amount", "", 741, 0, 109, 60, 32, true),
-                CrystalCount = ArenaText(root, "Crystals Amount", "", 927, 0, 100, 60, 32, true)
+                Place = ArenaText(root, "Place", "", 23, 0, 135, 60, 33, alignment: TextAlignmentOptions.Center, pearl: true),
+                Name = ArenaText(root, "Player", "", 242, 0, 309, 60, 32, pearl: true),
+                Points = ArenaText(root, "Points", "", 529, 0, 168, 60, 33, alignment: TextAlignmentOptions.Center, pearl: true),
+                CoinCount = ArenaText(root, "Coins Amount", "", 741, 0, 109, 60, 32, pearl: true),
+                CrystalCount = ArenaText(root, "Crystals Amount", "", 927, 0, 100, 60, 32, pearl: true)
             };
             card.Coins.sprite = LoadSprite("UI/Shop/coin");
             card.Crystals.sprite = LoadSprite("UI/Shop/vip_coin");
@@ -235,7 +241,8 @@ namespace Game.App
             var tier = _arenaSeason.tiers[line.Tier];
             float height = line.Height - RowGap;
             card.Root.sizeDelta = new Vector2(StandingsWidth, height);
-            card.Surface.sprite = LoadSprite(ArenaArt + (heading ? "standing_tier" : own ? "standing_own" : "standing_row"));
+            card.Surface.color = heading ? new Color32(165, 233, 212, 255)
+                : own || line.Place == 1 ? new Color32(255, 226, 163, 255) : Color.white;
             foreach (RectTransform child in card.Root)
                 child.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
             card.Medal.enabled = podium;
@@ -245,7 +252,6 @@ namespace Game.App
             card.Name.rectTransform.anchoredPosition = new Vector2(heading ? (bundle ? 250 : 89) : 242, 0);
             card.Name.rectTransform.sizeDelta = new Vector2(heading ? 468 : 300, height);
             card.Name.alignment = bundle ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
-            card.Name.color = heading ? SciFiTextStyle.GoldText : Color.white;
             card.Name.text = heading ? string.Format(T("arenaSector.range"), tier.first, tier.last) :
                 own ? T("arenaSector.you") : ArenaName(line.Place - 1);
             card.Points.text = heading ? "" : _arenaSeason.players[line.Place - 1].points.ToString();

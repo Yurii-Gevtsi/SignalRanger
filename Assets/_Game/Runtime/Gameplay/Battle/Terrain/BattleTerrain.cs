@@ -15,10 +15,14 @@ namespace Game.Gameplay.Battle.Terrain
         private const float ProceduralCellsPerUnit = 32f;
         private const float SpriteCollisionCellsPerUnit = 56f;
         private const float VisualCraterEdgePaddingPixels = 2f;
+        private const float CraterRevealDelay = .020f;
+        private const float MaximumCraterRevealDelay = CraterRevealDelay * 2f;
 
         private readonly List<DestructibleVisual> _visuals;
         private readonly List<DestructibleVisual> _movingVisuals;
         private readonly List<PlacedTerrainSpriteSurface> _placedSurfaces = new();
+        private float _craterUploadDue;
+        private float _craterUploadLimit;
 
         private BattleTerrain(TerrainGrid grid, List<DestructibleVisual> visuals = null)
         {
@@ -123,9 +127,20 @@ namespace Game.Gameplay.Battle.Terrain
             return ApplyCraterAndGetDestroyedCellCount(worldCenter, worldRadius) > 0;
         }
 
-        /// <summary>Uploads every texture changed by craters since the last call; the scene calls it once a frame.</summary>
+        /// <summary>Leaves the previous GPU texture visible briefly under the initial flash.</summary>
+        internal void DelayCraterRevealForFlash()
+        {
+            // Consecutive impacts share a texture upload, but cannot postpone it indefinitely.
+            if (_craterUploadLimit == 0f) _craterUploadLimit = Time.time + MaximumCraterRevealDelay;
+            _craterUploadDue = Mathf.Min(Time.time + CraterRevealDelay, _craterUploadLimit);
+        }
+
+        /// <summary>Uploads the terrain texture changes that are ready to appear this frame.</summary>
         public void FlushTextureUploads()
         {
+            if (Time.time < _craterUploadDue) return;
+            _craterUploadDue = 0f;
+            _craterUploadLimit = 0f;
             for (var i = 0; i < _visuals.Count; i++)
             {
                 _visuals[i].FlushUpload();

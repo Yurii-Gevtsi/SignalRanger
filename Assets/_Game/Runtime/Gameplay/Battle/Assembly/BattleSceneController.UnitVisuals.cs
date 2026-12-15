@@ -82,8 +82,7 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             if (state.TeamId == BattleTeamId.Opponent && GameSessionContext.SelectedBattleMode == BattleMode.Bosses &&
-                !string.IsNullOrEmpty(GameSessionContext.BossDroidRig) &&
-                Resources.Load<Sprite>(GameSessionContext.BossDroidRig) is Sprite illustratedBoss)
+                LoadSpriteResource(GameSessionContext.BossDroidRig) is Sprite illustratedBoss)
                 return CreateBossView(unitObject, bodyHeight, new[] { illustratedBoss }, false);
 
             var rigPrefab = GetUnitRigPrefab(state.TeamId);
@@ -363,6 +362,7 @@ namespace Game.Gameplay.Battle.Assembly
             }
             foreach (var presenter in _unitPresenters)
             {
+                if (presenter.State.IsDefeated) PresentDefeat(presenter);
                 var isJumping = _unitMotors.TryGetValue(presenter.State.UnitId, out var motor)
                     && (motor.IsJumping || motor.IsHovering);
                 var jumpTrailScale = isJumping ? motor.JumpTrailScale : 0f;
@@ -413,6 +413,15 @@ namespace Game.Gameplay.Battle.Assembly
                     boost && !flame ? LoadWeaponIconSprite("boost_control") : null);
                 presenter.SetSelfDestructActive(armed);
             }
+        }
+
+        private void PresentDefeat(BattleUnitPresenter presenter, bool ringOut = false)
+        {
+            var position = presenter.State.Position;
+            float halfHeight = _unitMotors.TryGetValue(presenter.State.UnitId, out var motor)
+                ? motor.Profile.HalfHeight : .48f;
+            presenter.View.ShowDefeat(_battleTerrain, position - Vector2.up * halfHeight,
+                presenter.State.FacingDirectionX, ringOut, _aimLine.sharedMaterial);
         }
 
         private BattleUnitPresenter GetActivePresenter()

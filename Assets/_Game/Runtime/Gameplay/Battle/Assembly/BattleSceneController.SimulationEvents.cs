@@ -32,6 +32,7 @@ namespace Game.Gameplay.Battle.Assembly
 {
     public sealed partial class BattleSceneController
     {
+        private GameObject _impactVisualRoot;
         private void SubscribeToSimulation(BattleSimulation simulation)
         {
             simulation.ShotFired += OnSimulationShotFired;
@@ -140,6 +141,7 @@ namespace Game.Gameplay.Battle.Assembly
             {
                 _projectileVisuals.Remove(projectileId);
                 _arenaObjects.Remove(projectileObject);
+                projectileObject.SetActive(false);
                 Destroy(projectileObject);
             }
 
@@ -166,27 +168,6 @@ namespace Game.Gameplay.Battle.Assembly
                 SpawnTeleportMarkerVisual(impact.Point);
             }
 
-            if (impactWeapon?.WeaponId != "weapon.teleport"
-                && impactWeapon?.WeaponId != "weapon.ion-shotgun"
-                && impactWeapon?.WeaponId != "weapon.guardian-drone"
-                && impactWeapon?.WeaponId is not ("weapon.freeze" or "weapon.cryo-grenade" or "weapon.toxic" or "weapon.emp")
-                && impact.ProjectileId != "projectile.weapon.guardian-drone.shot"
-                && impact.ProjectileId != GuardianDeployProjectileId
-                && impactWeapon?.WeaponId != "weapon.titanium-disc"
-                // Attaching the virus or the repair jammer is not an explosion.
-                && impactWeapon?.WeaponId != "weapon.virus"
-                && impactWeapon?.WeaponId != "weapon.repair-jammer"
-                && impact.ProjectileId != "projectile.weapon.mine.deploy"
-                && impact.ProjectileId != "projectile.weapon.laser-fence.deploy")
-            {
-                var isSmallMortarCharge = impact.ProjectileId != null
-                    && (impact.ProjectileId.StartsWith("projectile.weapon.mortira.fragment", System.StringComparison.Ordinal)
-                        || impact.ProjectileId.StartsWith("projectile.weapon.mortira.cascade.", System.StringComparison.Ordinal));
-                var isMissileClusterCharge = impact.ProjectileId != null
-                    && impact.ProjectileId.StartsWith("projectile.weapon.missle.cluster.", System.StringComparison.Ordinal);
-                var flashScale = isSmallMortarCharge || isMissileClusterCharge ? 0.6f : 1.2f;
-                SpawnImpactFlash(impact.Point, new Color(1f, 0.74f, 0.18f, 0.85f), flashScale);
-            }
             if (!string.IsNullOrWhiteSpace(impact.OwnerUnitId)
                 && impact.OwnerUnitId.StartsWith("player.", System.StringComparison.Ordinal))
             {
@@ -860,6 +841,37 @@ namespace Game.Gameplay.Battle.Assembly
         {
             ReportTutorial(BattleTutorialBridge.ProjectileImpact);
             EmitFeedback(BattleFeedbackEventType.ProjectileImpact);
+
+            if (impact.Projectile is not { Damage: > 0 } shot || impact.Weapon == null
+                || impact.Weapon.Role == WeaponRole.CoverTool || impact.Weapon.WeaponId is "weapon.teleport" or "weapon.swap-jump" or "weapon.heal")
+                return;
+            var style = BattleImpactVisual.ResolveStyle(impact.Weapon.WeaponId, impact.SpiderElement);
+            if (!style.HasValue) return;
+            if (style == BattleImpactVisual.Style.Explosion && impact.TerrainCraterRadius > 0f)
+                _battleTerrain?.DelayCraterRevealForFlash();
+
+            var target = impact.DamagedDirectTargetId == null ? null
+                : _unitPresenters.FirstOrDefault(unit => unit.State.UnitId == impact.DamagedDirectTargetId);
+            var surface = impact.SurfaceMaterial;
+            if (!surface.HasValue && impact.TerrainChanged && target == null) surface = TerrainMaterial.Soil;
+            var normal = impact.SurfaceNormal;
+            if (target != null)
+            {
+                normal = impact.Point - target.State.Position;
+                if (normal.sqrMagnitude < .02f) normal = -shot.Velocity;
+                target.View.PlayImpactFlinch(shot.Velocity);
+            }
+
+            if (!_impactVisualRoot)
+            {
+                _impactVisualRoot = new GameObject("Battle Impacts");
+                _arenaObjects.Add(_impactVisualRoot);
+            }
+            string effectName = target != null ? "Fighter Impact" : surface.HasValue ? "Ground Impact" : "Air Impact";
+            var effect = new GameObject(effectName).AddComponent<BattleImpactVisual>();
+            effect.transform.SetParent(_impactVisualRoot.transform, false);
+            effect.Initialize(impact.Point, normal, shot.ImpactRadius, impact.TerrainCraterRadius,
+                style.Value, surface, target != null, _aimLine.sharedMaterial);
         }
 
         private void OnSimulationDamageApplied(BattleTeamId sourceTeam, DamageEvent damage)
@@ -869,6 +881,8 @@ namespace Game.Gameplay.Battle.Assembly
             {
                 var target = _unitPresenters.FirstOrDefault(presenter => presenter.State.UnitId == damage.TargetUnitId);
                 target?.View.ShowDamageNumber(damage.SourceId, lostHealth, _camera);
+                if (target != null && damage.DefeatedTarget)
+                    PresentDefeat(target, damage.SourceId == "fall.out-of-bounds");
             }
 
             if (sourceTeam == BattleTeamId.Player

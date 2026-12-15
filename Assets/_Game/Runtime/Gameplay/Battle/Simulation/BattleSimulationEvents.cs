@@ -1,5 +1,7 @@
 using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Weapons;
+using Game.Gameplay.Battle.Projectiles;
+using Game.Gameplay.Battle.Terrain;
 using UnityEngine;
 
 namespace Game.Gameplay.Battle.Simulation
@@ -81,16 +83,31 @@ namespace Game.Gameplay.Battle.Simulation
 
     public readonly struct ImpactResolvedEvent
     {
-        public ImpactResolvedEvent(Vector2 point, WeaponDefinition weapon, bool terrainChanged)
+        public ImpactResolvedEvent(Vector2 point, WeaponDefinition weapon, bool terrainChanged,
+            ProjectileImpact? projectile = null, Vector2 surfaceNormal = default,
+            TerrainMaterial? surfaceMaterial = null, string damagedDirectTargetId = null,
+            SpiderElement spiderElement = SpiderElement.None, float terrainCraterRadius = 0f)
         {
             Point = point;
             Weapon = weapon;
             TerrainChanged = terrainChanged;
+            Projectile = projectile;
+            SurfaceNormal = surfaceNormal;
+            SurfaceMaterial = surfaceMaterial;
+            DamagedDirectTargetId = damagedDirectTargetId;
+            SpiderElement = spiderElement;
+            TerrainCraterRadius = terrainCraterRadius;
         }
 
         public Vector2 Point { get; }
         public WeaponDefinition Weapon { get; }
         public bool TerrainChanged { get; }
+        public ProjectileImpact? Projectile { get; }
+        public Vector2 SurfaceNormal { get; }
+        public TerrainMaterial? SurfaceMaterial { get; }
+        public string DamagedDirectTargetId { get; }
+        public SpiderElement SpiderElement { get; }
+        public float TerrainCraterRadius { get; }
     }
 
     public readonly struct UnitDefeatedEvent

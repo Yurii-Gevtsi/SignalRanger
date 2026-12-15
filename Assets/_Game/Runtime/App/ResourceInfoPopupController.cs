@@ -22,8 +22,8 @@ namespace Game.App
     /// </summary>
     public sealed class ResourceInfoPopupController : MonoBehaviour
     {
-        private static readonly Vector2 CardSize = new(820f, 620f);
-        private static readonly Vector2 IconSize = new(150f, 150f);
+        private static readonly Vector2 CardSize = new(800f, 520f);
+        private static readonly Vector2 IconSize = new(128f, 128f);
 
         private readonly Dictionary<string, Sprite> _sprites = new(StringComparer.Ordinal);
         private Sprite _whiteSprite;
@@ -32,9 +32,7 @@ namespace Game.App
         private Image _icon;
         private TMP_Text _title;
         private TMP_Text _description;
-        private RectTransform _titleRect;
         private RectTransform _descriptionRect;
-        private RectTransform _closeRect;
         private bool _workshopStyle;
 
         public static ResourceInfoPopupController Create(Transform owner, bool workshopStyle = true)
@@ -117,14 +115,8 @@ namespace Game.App
             _description.text = description ?? string.Empty;
             _icon.sprite = icon ?? _whiteSprite;
             _icon.enabled = icon != null;
-            var hasTitle = !string.IsNullOrWhiteSpace(_title.text);
-            if (_workshopStyle)
-                ApplyWorkshopLayout(icon != null, hasTitle);
-            else
-            {
-                _card.sizeDelta = new Vector2(CardSize.x, icon != null ? CardSize.y : CardSize.y * 0.5f);
-                ApplyTextOnlyLayout(icon == null, hasTitle);
-            }
+            _card.sizeDelta = new Vector2(CardSize.x, icon != null ? CardSize.y : 350f);
+            _descriptionRect.anchorMax = new Vector2(.91f, icon != null ? .52f : .92f);
             if (_workshopStyle)
                 transform.SetAsLastSibling();
             else
@@ -149,132 +141,38 @@ namespace Game.App
 
         private void Build()
         {
-            _overlay = CreateImage("Resource Info Overlay", transform, Vector2.zero, Vector2.one,
-                Vector2.zero, Vector2.zero, string.Empty).gameObject;
-            var overlayImage = _overlay.GetComponent<Image>();
-            overlayImage.color = _workshopStyle ? WorkshopDialogStyle.Scrim : new Color(0f, 0f, 0f, 0.58f);
+            var overlayImage = CreateImage("Resource Info Overlay", transform, Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, string.Empty);
+            _overlay = overlayImage.gameObject;
+            overlayImage.color = GlassUiStyle.Scrim;
             overlayImage.raycastTarget = true;
             var overlayButton = _overlay.AddComponent<Button>();
             overlayButton.targetGraphic = overlayImage;
             overlayButton.transition = Selectable.Transition.None;
             overlayButton.onClick.AddListener(Hide);
 
-            var card = CreateImage("Resource Info Card", _overlay.transform,
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), CardSize,
-                Vector2.zero, _workshopStyle ? string.Empty : "UI/Battle/card");
+            var center = Vector2.one * .5f;
+            var card = CreateImage("Resource Info Card", _overlay.transform, center, center, CardSize,
+                Vector2.zero, string.Empty);
             _card = card.rectTransform;
-            var cardImage = card.GetComponent<Image>();
-            if (_workshopStyle)
-                cardImage.sprite = WorkshopDialogStyle.Frame;
-            cardImage.type = Image.Type.Sliced;
-            cardImage.preserveAspect = false;
-            cardImage.raycastTarget = true;
-            var cardButton = card.gameObject.AddComponent<Button>();
-            cardButton.targetGraphic = cardImage;
-            cardButton.transition = Selectable.Transition.None;
-            cardButton.onClick.AddListener(() => { });
+            CompactDialogStyle.ApplyFrame(card);
+            card.raycastTarget = true;
+            card.gameObject.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+            var body = CompactDialogStyle.AddBody(_card, "Resource Info Body");
+            CompactDialogStyle.AddClose(_card, "Resource Info Close", Hide);
 
-            _title = CreateText("Resource Info Title", card, new Vector2(0.12f, 0.78f),
-                new Vector2(0.88f, 0.90f), 42, TextAlignmentOptions.Center,
-                GameTextRole.DisplayTitle);
-            _titleRect = _title.rectTransform;
-            _icon = CreateImage("Resource Info Icon", card, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), IconSize, new Vector2(0f, 45f), string.Empty).GetComponent<Image>();
+            _title = CreateText("Resource Info Title", card, CompactDialogStyle.HeadingMin,
+                CompactDialogStyle.HeadingMax, 39, TextAlignmentOptions.Center, GameTextRole.Button);
+            var iconAnchor = new Vector2(.5f, .75f);
+            _icon = CreateImage("Resource Info Icon", body, iconAnchor, iconAnchor, IconSize, Vector2.zero, string.Empty);
             _icon.preserveAspect = true;
-            _description = CreateText("Resource Info Description", card, new Vector2(0.18f, 0.18f),
-                new Vector2(0.82f, 0.45f), 28, TextAlignmentOptions.Top,
-                GameTextRole.Body);
-            _description.textWrappingMode = TextWrappingModes.Normal;
-            _description.overflowMode = TextOverflowModes.Truncate;
+            _description = CreateText("Resource Info Description", body, new Vector2(.09f, .08f),
+                new Vector2(.91f, .92f), 30, TextAlignmentOptions.Center, GameTextRole.Body);
             _descriptionRect = _description.rectTransform;
-
-            var close = CreateRect("Resource Info Close", card, new Vector2(1f, 1f),
-                new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(120f, 120f), new Vector2(-170f, -130f));
-            _closeRect = close;
-            var closeImage = close.gameObject.AddComponent<Image>();
-            closeImage.sprite = _whiteSprite;
-            closeImage.color = new Color(1f, 1f, 1f, 0f);
-            closeImage.raycastTarget = true;
-            var closeButton = close.gameObject.AddComponent<Button>();
-            closeButton.targetGraphic = closeImage;
-            closeButton.transition = Selectable.Transition.None;
-            closeButton.onClick.AddListener(Hide);
-            var closeText = CreateText("Resource Info Close Label", close, Vector2.zero, Vector2.one,
-                76, TextAlignmentOptions.Center, GameTextRole.DisplayTitle);
-            closeText.text = GameText.CloseGlyph();
-            closeText.color = new Color(1f, 0.18f, 0.16f, 1f);
-            if (_workshopStyle)
-            {
-                WorkshopDialogStyle.ApplyClose(closeImage, closeText);
-                _title.enableAutoSizing = true;
-                _title.fontSizeMin = 25f;
-                _title.fontSizeMax = 40f;
-                _description.enableAutoSizing = true;
-                _description.fontSizeMin = 22f;
-                _description.fontSizeMax = 30f;
-            }
+            GlassUiStyle.ApplyPearlInk(_title);
+            GlassUiStyle.ApplyPearlInk(_description);
 
             _overlay.SetActive(false);
-        }
-
-        private void ApplyWorkshopLayout(bool hasIcon, bool hasTitle)
-        {
-            _card.sizeDelta = new Vector2(800f, hasIcon ? 520f : 350f);
-            _titleRect.anchorMin = new Vector2(0.15f, 1f);
-            _titleRect.anchorMax = new Vector2(0.85f, 1f);
-            _titleRect.pivot = new Vector2(0.5f, 1f);
-            _titleRect.sizeDelta = new Vector2(0f, 66f);
-            _titleRect.anchoredPosition = new Vector2(0f, -64f);
-
-            _icon.rectTransform.anchoredPosition = new Vector2(0f, 29f);
-            _icon.rectTransform.sizeDelta = new Vector2(128f, 128f);
-            _descriptionRect.anchorMin = new Vector2(0.105f, 0f);
-            _descriptionRect.anchorMax = new Vector2(0.895f, 1f);
-            _descriptionRect.offsetMin = new Vector2(0f, 64f);
-            _descriptionRect.offsetMax = new Vector2(0f, hasIcon ? -314f : hasTitle ? -141f : -64f);
-            _description.alignment = TextAlignmentOptions.Center;
-        }
-
-        private void ApplyTextOnlyLayout(bool isTextOnly, bool hasTitle)
-        {
-            if (_titleRect == null || _descriptionRect == null || _closeRect == null)
-            {
-                return;
-            }
-
-            if (isTextOnly)
-            {
-                _titleRect.anchorMin = new Vector2(0.12f, 1f);
-                _titleRect.anchorMax = new Vector2(0.88f, 1f);
-                _titleRect.pivot = new Vector2(0.5f, 1f);
-                _titleRect.sizeDelta = new Vector2(0f, 56f);
-                _titleRect.anchoredPosition = new Vector2(0f, -36f);
-
-                // The description fills the card below the title and sits in its
-                // middle, so a short message is centred instead of hugging the top.
-                _descriptionRect.anchorMin = new Vector2(0.14f, 0f);
-                _descriptionRect.anchorMax = new Vector2(0.86f, 1f);
-                _descriptionRect.pivot = new Vector2(0.5f, 0.5f);
-                _descriptionRect.offsetMin = new Vector2(0f, 40f);
-                _descriptionRect.offsetMax = new Vector2(0f, hasTitle ? -96f : -40f);
-                _description.alignment = TextAlignmentOptions.Center;
-                _closeRect.anchoredPosition = new Vector2(-170f, -70f);
-                return;
-            }
-
-            _description.alignment = TextAlignmentOptions.Top;
-
-            _titleRect.anchorMin = new Vector2(0.12f, 0.78f);
-            _titleRect.anchorMax = new Vector2(0.88f, 0.90f);
-            _titleRect.pivot = new Vector2(0.5f, 0.5f);
-            _titleRect.sizeDelta = Vector2.zero;
-            _titleRect.anchoredPosition = new Vector2(0f, -40f);
-            _descriptionRect.anchorMin = new Vector2(0.18f, 0.18f);
-            _descriptionRect.anchorMax = new Vector2(0.82f, 0.45f);
-            _descriptionRect.pivot = new Vector2(0.5f, 0.5f);
-            _descriptionRect.sizeDelta = Vector2.zero;
-            _descriptionRect.anchoredPosition = Vector2.zero;
-            _closeRect.anchoredPosition = new Vector2(-170f, -130f);
         }
 
         private void Hide()

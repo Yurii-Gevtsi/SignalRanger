@@ -13,7 +13,7 @@ namespace Game.App
         private static readonly Color Amber = new Color32(255, 208, 121, 255);
         private static readonly Color Ice = new Color32(169, 234, 255, 255);
 
-        private RectTransform _moon;
+        private Image _moon;
         private RectTransform _station;
         private Image _amberStar;
         private Image _iceStar;
@@ -28,7 +28,7 @@ namespace Game.App
             _amberStar.color = Amber;
             _iceStar = Layer(mask.transform, "Blue Star", _amberStar.sprite);
             _iceStar.color = Ice;
-            _moon = Layer(mask.transform, "Small Blue Moon", loadSprite(SatinMenuStyle.Art + "orbit-moon")).rectTransform;
+            _moon = Layer(mask.transform, "Small Blue Moon", loadSprite(SatinMenuStyle.Art + "orbit-moon"));
             var station = Layer(mask.transform, "Orbital Station", loadSprite(SatinMenuStyle.Art + "orbit-station"));
             _station = station.rectTransform;
             var lampSprite = loadSprite(SatinMenuStyle.Art + "indicator");
@@ -47,8 +47,13 @@ namespace Game.App
             var angle = Turn * phase;
             var moonPhase = Mathf.Repeat(phase + .12f, 1f);
             // This arc crosses both main panes; its endpoints sit beyond the glass.
-            Move(_moon, 738f + 639f * moonPhase,
+            float moonX = 738f + 639f * moonPhase;
+            Move(_moon.rectTransform, moonX,
                 475f - 550f * moonPhase + 199f * moonPhase * moonPhase, 31f, 31f);
+            // The moon clears the right edge of the metal strut slightly after the shared window mask.
+            var tint = Color.white;
+            tint.a = moonX < 917f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(946f, 963f, moonX));
+            _moon.color = tint;
             MoveStar(_amberStar.rectTransform, 1110f, angle - 1f, 36f, 14f);
             MoveStar(_iceStar.rectTransform, 1255f, angle - 2.3f, 43f, 13f);
 

@@ -65,6 +65,7 @@ namespace Game.App
 #endif
         public static ISceneLoadingService SceneLoader { get; private set; }
         public static bool IsAdminModeEnabled => SaveService?.Current?.settings?.adminModeEnabled == true;
+        internal static int DisplayCurrency(int balance) => IsAdminModeEnabled ? Math.Max(balance, 100_000) : balance;
         public static ILocalizationService Localization { get; private set; }
         public static GameSessionService Session { get; private set; }
         public static ISaveService SaveService { get; private set; }

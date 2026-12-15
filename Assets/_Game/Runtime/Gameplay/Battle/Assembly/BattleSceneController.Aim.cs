@@ -33,7 +33,8 @@ namespace Game.Gameplay.Battle.Assembly
     public sealed partial class BattleSceneController
     {
         private const int BallisticMarkerCount = 10;
-        private const float BallisticMarkerSize = 0.135f;
+        private const float BallisticMarkerSize = 0.18f;
+        private const float MinimumMarkerViewportWidth = .016f;
         private const float MaxBallisticPreviewLength = 9f;
         private Sprite _aimBulletSprite;
         private Sprite _aimRocketSprite;
@@ -460,7 +461,7 @@ namespace Game.Gameplay.Battle.Assembly
                 var timeSpacing = (nextTime - previousTime) / (i == 0 || t01 == 1f ? 1f : 2f);
                 var localSpacing = timeSpacing * _aimState.Power;
                 var scale = Mathf.Lerp(0.115f, 0.23f, power01) * Mathf.Lerp(1f, 0.76f, t01);
-                scale = Mathf.Min(scale, 0.8f * localSpacing);
+                scale = Mathf.Min(VisibleTrajectoryMarkerSize(scale), 0.85f * localSpacing);
 
                 var alpha = trajectoryEndPoint.HasValue ? 1f : Mathf.Clamp01(intervals + 1f - i);
                 SetTrajectoryMarker(dot, _aimBulletSprite, point, velocity, scale, alpha);
@@ -488,9 +489,14 @@ namespace Game.Gameplay.Battle.Assembly
 
                 var time = endTime * (i + 1) / BallisticMarkerCount;
                 var point = GetTrajectoryPreviewPointAtTime(firePoint, weapon, time);
-                SetTrajectoryMarker(marker, _aimRocketSprite, point, velocity + gravity * time, BallisticMarkerSize, 1f);
+                var previous = GetTrajectoryPreviewPointAtTime(firePoint, weapon, endTime * i / BallisticMarkerCount);
+                var size = Mathf.Min(VisibleTrajectoryMarkerSize(BallisticMarkerSize), Vector2.Distance(previous, point) * .85f);
+                SetTrajectoryMarker(marker, _aimRocketSprite, point, velocity + gravity * time, size, 1f);
             }
         }
+
+        private float VisibleTrajectoryMarkerSize(float worldSize)
+            => _camera ? Mathf.Max(worldSize, _camera.orthographicSize * (2f * MinimumMarkerViewportWidth)) : worldSize;
 
         private static void SetTrajectoryMarker(SpriteRenderer marker, Sprite sprite, Vector2 point,
             Vector2 direction, float size, float alpha)

@@ -34,8 +34,8 @@ namespace Game.App
         private const string PortalTabInactive = GlassUiStyle.Section;
         private const string PortalChargeIcon = PortalArt + "portal_charge";
         private const string PortalSwordIcon = "UI/Weapons/plasma_sword";
-        private const string PortalItemFrame = GlassUiStyle.Slot;
-        private const string PortalSelectedItemFrame = GlassUiStyle.ActiveSlot;
+        private const string PortalItemFrame = GlassUiStyle.PearlCard;
+        private const string PortalSelectedItemFrame = GlassUiStyle.PearlSelectedCard;
         private const float PortalBodyBottom = 0.177f;
         private const float PortalBodyTop = 0.825f;
         private const float PortalStatsRight = 0.181f;
@@ -349,8 +349,9 @@ namespace Game.App
             label.fontSizeMin = 11f;
             label.overflowMode = TextOverflowModes.Ellipsis;
             label.textWrappingMode = TextWrappingModes.Normal;
+            GlassUiStyle.ApplyPearlInk(label);
             if (!string.IsNullOrEmpty(item.Note))
-                PortalLabel("Item Value", tile, 0.10f, 0.055f, 0.90f, 0.17f, 20, item.Note, GameTextRole.Numeric);
+                GlassUiStyle.ApplyPearlInk(PortalLabel("Item Value", tile, 0.10f, 0.055f, 0.90f, 0.17f, 20, item.Note, GameTextRole.Numeric));
             return tile;
         }
 

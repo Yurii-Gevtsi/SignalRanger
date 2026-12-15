@@ -464,6 +464,7 @@ namespace Game.Gameplay.Battle.Assembly
             _projectileTrails.Clear();
             _flightTrailRoot = null;
             _harpoonTrail = null;
+            _impactVisualRoot = null;
             _mineVisuals.Clear();
             _grounderVisuals.Clear();
             _forceFieldVisuals.Clear();

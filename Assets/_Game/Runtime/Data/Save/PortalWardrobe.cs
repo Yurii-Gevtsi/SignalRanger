@@ -102,11 +102,11 @@ namespace Game.Data.Save
         public bool Owns(string set, int slot) => PortalGearCatalog.IsSlot(slot)
             && PortalGearCatalog.GetSet(set) != null && owned.Contains(PortalGearCatalog.Key(set, slot));
 
-        public bool Buy(string set, int slot)
+        public bool Buy(string set, int slot, bool waiveCost = false)
         {
             var item = PortalGearCatalog.GetSet(set);
             if (item == null || !PortalGearCatalog.IsSlot(slot) || Owns(set, slot)) return false;
-            int price = item.Price(slot);
+            int price = waiveCost ? 0 : item.Price(slot);
             if (tokens < price) return false;
             tokens -= price;
             owned.Add(PortalGearCatalog.Key(set, slot));

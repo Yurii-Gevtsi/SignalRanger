@@ -44,7 +44,6 @@ namespace Game.Gameplay.Battle.Assembly
             _hud.FireRequested += Fire;
             _hud.WeaponSelected += OnHudWeaponSelected;
             _hud.ArsenalVisibilityChanged += OnHudArsenalVisibilityChanged;
-            _hud.WeaponResetRequested += ResetSelectedWeapon;
             _hud.SettingsRequested += OpenBattleSettings;
             _hud.MoveLeftStarted += () => SetUiHorizontalInput(-1);
             _hud.MoveLeftStopped += () => StopUiHorizontalInput(-1);
@@ -306,7 +305,7 @@ namespace Game.Gameplay.Battle.Assembly
                 _aimSettings.MaxPower,
                 localTurnReady && canFire && (!guideActive || _firstBattleGuide.AllowsFire),
                 canUseMovement,
-                _simulation.Result.IsFinished,
+                _simulation.Result.IsFinished && !_unitPresenters.Exists(presenter => presenter.View.DefeatPresentationBlocksResult),
                 _resultScreenState.Title,
                 _resultScreenState.Subtitle,
                 _simulation.Result.IsFinished ? DescribeOutcome(_resultScreenState.Result.Outcome) : string.Empty,
@@ -328,7 +327,8 @@ namespace Game.Gameplay.Battle.Assembly
                 localTurnReady ? ResolveControlledSecondsForHud() : -1f,
                 showTurnControls: localTurnReady,
                 canRetryResult: GameSessionContext.SelectedBattleMode == BattleMode.Story
-                    && _duel == null && _simulation.Result.Outcome == BattleOutcome.OpponentWon);
+                    && _duel == null && _simulation.Result.Outcome == BattleOutcome.OpponentWon,
+                moveFacingDirection: GetActivePresenter()?.State.FacingDirectionX ?? 1);
 
             _hud.Render(state);
         }
@@ -409,7 +409,9 @@ namespace Game.Gameplay.Battle.Assembly
                     radiusValue,
                     weapon.WeaponId == "weapon.grounder"
                         ? "architect.detail.statDuration"
-                        : "architect.detail.statDamage");
+                        : "architect.detail.statDamage",
+                    ammoCapacity: _inventory.GetAmmoCapacity(weapon),
+                    isCombat: weapon.IsCombatCatalogWeapon);
             }
 
             _arsenalHudItems = items;

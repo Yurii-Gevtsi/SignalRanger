@@ -32,7 +32,6 @@ namespace Game.Tests.PlayMode
             var save = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, Guid.NewGuid() + ".json"));
             var data = save.LoadOrCreate().Data;
             data.settings.hasSelectedLanguage = true;
-            data.profile.introCompleted = true;
             data.settings.adminModeEnabled = false;
             save.Save(data);
             float oldDelta = Time.captureDeltaTime;
@@ -182,7 +181,7 @@ namespace Game.Tests.PlayMode
             }
         }
 
-        private static AimState AimAt(Vector2 origin, Vector2 target)
+        internal static AimState AimAt(Vector2 origin, Vector2 target)
         {
             Vector2 delta = target - origin;
             float gravity = Mathf.Abs(Physics2D.gravity.y);
@@ -214,7 +213,7 @@ namespace Game.Tests.PlayMode
                 "The new number is positioned next to its target immediately.");
         }
 
-        private static void Click(string name)
+        internal static void Click(string name)
         {
             var button = GameObject.Find(name)?.GetComponent<Button>();
             Assert.That(button, Is.Not.Null, name);

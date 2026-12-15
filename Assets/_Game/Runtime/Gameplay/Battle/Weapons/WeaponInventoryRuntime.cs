@@ -10,7 +10,7 @@ namespace Game.Gameplay.Battle.Weapons
     public sealed class WeaponInventoryRuntime
     {
         private readonly List<WeaponDefinition> _weapons = new();
-        private readonly Dictionary<string, int> _remainingAmmo = new();
+        private readonly Dictionary<string, (int Capacity, int Remaining)> _ammo = new();
         private int _selectedIndex;
         private readonly int _artifactBonus;
         private readonly List<WeaponDefinition> _modifiedWeapons = new();
@@ -39,13 +39,14 @@ namespace Game.Gameplay.Battle.Weapons
             {
                 foreach (var weapon in weapons)
                 {
-                    if (weapon == null || _remainingAmmo.ContainsKey(weapon.WeaponId))
+                    if (weapon == null || _ammo.ContainsKey(weapon.WeaponId))
                     {
                         continue;
                     }
 
                     _weapons.Add(ForCombatant(weapon));
-                    _remainingAmmo[weapon.WeaponId] = weapon.HasLimitedAmmo ? weapon.AmmoCount : -1;
+                    var count = weapon.HasLimitedAmmo ? weapon.AmmoCount : -1;
+                    _ammo[weapon.WeaponId] = (count, count);
                 }
             }
 
@@ -82,13 +83,14 @@ namespace Game.Gameplay.Battle.Weapons
         /// </summary>
         public bool TryAddTemporaryWeapon(WeaponDefinition weapon, int ammoCount)
         {
-            if (weapon == null || _remainingAmmo.ContainsKey(weapon.WeaponId))
+            if (weapon == null || _ammo.ContainsKey(weapon.WeaponId))
             {
                 return false;
             }
 
             _weapons.Add(ForCombatant(weapon));
-            _remainingAmmo[weapon.WeaponId] = Mathf.Max(1, ammoCount);
+            var count = Mathf.Max(1, ammoCount);
+            _ammo[weapon.WeaponId] = (count, count);
             return true;
         }
 
@@ -124,13 +126,16 @@ namespace Game.Gameplay.Battle.Weapons
 
         public int GetRemainingAmmo(WeaponDefinition weapon)
         {
-            if (weapon == null || !_remainingAmmo.TryGetValue(weapon.WeaponId, out var ammo))
+            if (weapon == null || !_ammo.TryGetValue(weapon.WeaponId, out var ammo))
             {
                 return 0;
             }
 
-            return ammo;
+            return ammo.Remaining;
         }
+
+        public int GetAmmoCapacity(WeaponDefinition weapon) =>
+            weapon != null && _ammo.TryGetValue(weapon.WeaponId, out var ammo) ? ammo.Capacity : 0;
 
         public int GetSelectedRemainingAmmo() => GetRemainingAmmo(Selected);
 
@@ -140,12 +145,13 @@ namespace Game.Gameplay.Battle.Weapons
         /// </summary>
         public void SetRemainingAmmo(WeaponDefinition weapon, int amount)
         {
-            if (weapon == null || !weapon.HasLimitedAmmo || !_remainingAmmo.ContainsKey(weapon.WeaponId))
+            if (weapon == null || !weapon.HasLimitedAmmo || !_ammo.ContainsKey(weapon.WeaponId))
             {
                 return;
             }
 
-            _remainingAmmo[weapon.WeaponId] = Mathf.Max(0, amount);
+            var count = Mathf.Max(0, amount);
+            _ammo[weapon.WeaponId] = (count, count);
         }
 
         /// <summary>
@@ -165,13 +171,13 @@ namespace Game.Gameplay.Battle.Weapons
                 return true;
             }
 
-            var remaining = _remainingAmmo[weapon.WeaponId];
-            if (remaining <= 0)
+            var ammo = _ammo[weapon.WeaponId];
+            if (ammo.Remaining <= 0)
             {
                 return false;
             }
 
-            _remainingAmmo[weapon.WeaponId] = remaining - 1;
+            _ammo[weapon.WeaponId] = (ammo.Capacity, ammo.Remaining - 1);
             return true;
         }
 

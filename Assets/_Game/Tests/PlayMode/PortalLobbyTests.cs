@@ -10,6 +10,7 @@ using Game.Core;
 using Game.Core.Localization;
 using Game.Data.Progression;
 using Game.Infrastructure;
+using Game.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -30,13 +31,10 @@ namespace Game.Tests.PlayMode
             MenuSceneController.EnsureCreated();
             var previousConfig = AppServices.RemoteConfig;
             var previousClock = AppServices.ServerTime;
-            var intro = typeof(IntroSceneController).GetField("_shownThisSession", BindingFlags.Static | BindingFlags.NonPublic);
-            var previousIntro = intro.GetValue(null);
             var config = new PortalConfig();
             var clock = new PortalClock { UtcNow = new DateTime(2025, 2, 3, 0, 0, 0, DateTimeKind.Utc) };
             try
             {
-                intro.SetValue(null, true);
                 SetService(nameof(AppServices.RemoteConfig), config);
                 SetService(nameof(AppServices.ServerTime), clock);
                 yield return null;
@@ -72,7 +70,6 @@ namespace Game.Tests.PlayMode
             {
                 SetService(nameof(AppServices.RemoteConfig), previousConfig);
                 SetService(nameof(AppServices.ServerTime), previousClock);
-                intro.SetValue(null, previousIntro);
             }
         }
 
@@ -83,13 +80,10 @@ namespace Game.Tests.PlayMode
             MenuSceneController.EnsureCreated();
             var previousConfig = AppServices.RemoteConfig;
             var previousClock = AppServices.ServerTime;
-            var intro = typeof(IntroSceneController).GetField("_shownThisSession", BindingFlags.Static | BindingFlags.NonPublic);
-            var previousIntro = intro.GetValue(null);
             var config = new PortalConfig { Start = "2025-02-04T13:00:00Z", End = "2025-02-06T00:00:00Z" };
             var clock = new PortalClock { UtcNow = new DateTime(2025, 2, 4, 15, 0, 0, DateTimeKind.Utc) };
             try
             {
-                intro.SetValue(null, true);
                 SetService(nameof(AppServices.RemoteConfig), config);
                 SetService(nameof(AppServices.ServerTime), clock);
                 yield return null;
@@ -145,7 +139,6 @@ namespace Game.Tests.PlayMode
             {
                 SetService(nameof(AppServices.RemoteConfig), previousConfig);
                 SetService(nameof(AppServices.ServerTime), previousClock);
-                intro.SetValue(null, previousIntro);
             }
         }
 
@@ -164,9 +157,6 @@ namespace Game.Tests.PlayMode
             SetService(nameof(AppServices.SaveService),fixture);
             var previousConfig = AppServices.RemoteConfig;
             var previousClock = AppServices.ServerTime;
-            // This fixture starts directly at the menu, as a player who already saw the intro.
-            var introShown = typeof(IntroSceneController).GetField("_shownThisSession", BindingFlags.Static | BindingFlags.NonPublic);
-            var previousIntroState = introShown.GetValue(null);
             var config = new PortalConfig();
             var clock = new PortalClock();
 
@@ -178,7 +168,6 @@ namespace Game.Tests.PlayMode
 
             try
             {
-                introShown.SetValue(null, true);
                 SetPortalServices();
                 localization.SetLanguage("en");
                 yield return null;
@@ -417,7 +406,6 @@ namespace Game.Tests.PlayMode
             }
             finally
             {
-                introShown.SetValue(null, previousIntroState);
                 SetService(nameof(AppServices.SaveService),previousSave);
                 fixture.Delete();
                 SetService(nameof(AppServices.RemoteConfig), previousConfig);
@@ -550,6 +538,8 @@ namespace Game.Tests.PlayMode
         private static void AssertInventoryLayout()
         {
             var stats = FindRect("Portal Inventory Stats");
+            Assert.That(stats.GetComponent<Image>().sprite,
+                Is.SameAs(GlassUiStyle.Sprite(GlassUiStyle.PearlDetails, GlassUiStyle.PearlDetailsBorder)));
             var items = FindRect("Portal Inventory Items");
             var hero = FindRect("Portal Raccoon Preview");
             var level = FindRect("Portal XP Track");
@@ -577,6 +567,9 @@ namespace Game.Tests.PlayMode
             foreach (var key in new[] { "portalMenu.helmets", "portalGear.artifacts", "portalMenu.shields", "portalMenu.gloves", "portalMenu.boots" })
             {
                 var slot = FindRect("Portal Worn Slot " + key);
+                Assert.That(slot.GetComponent<Image>().sprite,
+                    Is.SameAs(GlassUiStyle.Sprite(slot.Find("Item Icon") != null ? GlassUiStyle.PearlSelectedCard : GlassUiStyle.PearlCard,
+                        GlassUiStyle.PearlCardBorder)), key);
                 var card = Corners(slot);
                 Assert.That(slot.rect.height, Is.GreaterThan(60f), key);
                 Assert.That(card[0].x, Is.GreaterThanOrEqualTo(Corners(items)[2].x), key);

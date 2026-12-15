@@ -191,8 +191,10 @@ namespace Game.EditorTools.Art
             bool satinPanel = IsUnder(path, home)
                 && (path.EndsWith("-base.png", StringComparison.OrdinalIgnoreCase)
                     || path.EndsWith("/shared-pill.png", StringComparison.OrdinalIgnoreCase)
-                    || path.EndsWith("/panel-divider.png", StringComparison.OrdinalIgnoreCase));
-            return satinPanel || path.StartsWith(GeneratedUiRoot + "Campaign/selection_glow_", StringComparison.OrdinalIgnoreCase)
+                    || path.EndsWith("/panel-divider.png", StringComparison.OrdinalIgnoreCase)
+                    || path.EndsWith("/orbit-mask.png", StringComparison.OrdinalIgnoreCase));
+            return satinPanel || IsUnder(path, GeneratedUiRoot + "TopBar/")
+                || path.StartsWith(GeneratedUiRoot + "Campaign/selection_glow_", StringComparison.OrdinalIgnoreCase)
                 ? TextureImporterFormat.RGBA32 : TextureImporterFormat.ASTC_4x4;
         }
 

@@ -42,7 +42,6 @@ namespace Game.Tests.PlayMode
             var wardrobe = data.inventory.portalGear;
             const int startingTokens = 4000;
             wardrobe.tokens = startingTokens;
-            data.profile.introCompleted = true;
             foreach (var (species, _) in Outfits)
                 if (!data.inventory.crew.hired.Contains(species)) data.inventory.crew.hired.Add(species);
             fixture.Save(data);

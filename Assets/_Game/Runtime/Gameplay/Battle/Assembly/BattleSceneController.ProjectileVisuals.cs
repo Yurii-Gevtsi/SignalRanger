@@ -73,36 +73,42 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void StartProjectileFlightTrail(SimProjectile projectile, SpriteRenderer body, WeaponDefinition weapon)
         {
-            Vector2 nozzle = Vector2.zero;
-            ProjectileFlightTrail.Style style;
-            if (projectile.Definition.ProjectileId == "projectile.weapon.guardian-drone.shot" || weapon?.WeaponId == "weapon.emp")
-            {
-                style = ProjectileFlightTrail.Style.Electric;
-            }
-            else if (weapon?.WeaponId is "weapon.bur-rocket" or "weapon.missle" or "weapon.orbital-rocket")
-            {
-                style = ProjectileFlightTrail.Style.Exhaust;
-                nozzle = SpawnRocketFlame(body, Vector2.left * .56f, 1.35f, true);
-            }
-            else if (weapon?.WeaponId == "weapon.sky-hook")
-            {
-                style = ProjectileFlightTrail.Style.Exhaust;
-                nozzle = SpawnRocketFlame(body, Vector2.down * .83f, 1f, !projectile.IsSkyHookArming);
-            }
-            else if (weapon?.WeaponId == "weapon.nuclear-charge" && projectile.Velocity.y < 0f)
-            {
-                style = ProjectileFlightTrail.Style.Exhaust;
-                nozzle = SpawnRocketFlame(body, new Vector2(.52f, .52f), .55f, true);
-            }
-            else if (weapon?.Role is WeaponRole.DirectProjectile or WeaponRole.ArcingExplosive)
-            {
-                style = ProjectileFlightTrail.Style.Air;
-            }
-            else return;
+            var weaponId = weapon?.WeaponId;
+            var style = ResolveFlightTrail(projectile.Definition.ProjectileId, weaponId);
+            if (!style.HasValue) return;
 
-            var trail = CreateFlightTrail(style);
+            Vector2 nozzle = style == ProjectileFlightTrail.Style.Exhaust ? weaponId switch
+            {
+                "weapon.sky-hook" => SpawnRocketFlame(body, Vector2.down * .83f, 1f, !projectile.IsSkyHookArming),
+                "weapon.nuclear-charge" => SpawnRocketFlame(body, new Vector2(.52f, .52f), .55f, true),
+                _ => SpawnRocketFlame(body, Vector2.left * .56f, 1.35f, true)
+            } : Vector2.zero;
+            var trail = CreateFlightTrail(style.Value);
             trail.Follow(body.transform.TransformPoint(nozzle), !projectile.IsSkyHookArming);
             _projectileTrails.Add(projectile.Id, (trail, body.transform, nozzle));
+        }
+
+        private static ProjectileFlightTrail.Style? ResolveFlightTrail(string projectileId, string weaponId)
+        {
+            // The dropped bomb and discharged bolt have their own trails. Their carrier bodies do not.
+            if (projectileId is "projectile.weapon.bomber.bomb" or "projectile.weapon.ufo-carrier.fall")
+                return ProjectileFlightTrail.Style.Air;
+            if (projectileId == "projectile.weapon.guardian-drone.shot") return ProjectileFlightTrail.Style.Electric;
+            if (projectileId.StartsWith("projectile.weapon.missle.cluster.", System.StringComparison.Ordinal))
+                return ProjectileFlightTrail.Style.Air;
+
+            return weaponId switch
+            {
+                "weapon.bur-rocket" or "weapon.missle" or "weapon.orbital-rocket"
+                    or "weapon.sky-hook" or "weapon.nuclear-charge" => ProjectileFlightTrail.Style.Exhaust,
+                "weapon.emp" => ProjectileFlightTrail.Style.Electric,
+                "weapon.blaster-caset" or "weapon.impulse" or "weapon.granata" or "weapon.ion-shotgun"
+                    or "weapon.titanium-disc" or "weapon.mortira" or "weapon.sticky-grenade" or "weapon.rail-rifle"
+                    or "weapon.cryo-grenade" or "weapon.hopping-grenade" or "weapon.incendiary-grenade"
+                    or "weapon.mine" or "weapon.spider-mine" or "weapon.freeze" or "weapon.toxic"
+                    or "weapon.virus" or "weapon.repair-jammer" => ProjectileFlightTrail.Style.Air,
+                _ => null
+            };
         }
 
         private void FinishProjectileFlightTrail(int projectileId)

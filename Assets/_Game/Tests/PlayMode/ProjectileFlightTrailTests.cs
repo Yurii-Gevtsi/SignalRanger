@@ -23,6 +23,23 @@ namespace Game.Tests.PlayMode
     {
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        [TestCase("projectile.weapon.bur-rocket", "weapon.bur-rocket", "Exhaust")]
+        [TestCase("projectile.weapon.orbital-rocket", "weapon.orbital-rocket", "Exhaust")]
+        [TestCase("projectile.weapon.missle.cluster.2", "weapon.missle", "Air")]
+        [TestCase("projectile.weapon.mortira.fragment", "weapon.mortira", "Air")]
+        [TestCase("projectile.weapon.emp", "weapon.emp", "Electric")]
+        [TestCase("projectile.weapon.guardian-drone.shot", "weapon.guardian-drone", "Electric")]
+        [TestCase("projectile.weapon.bomber.bomb", "weapon.bomber", "Air")]
+        [TestCase("projectile.weapon.bomber", "weapon.bomber", null)]
+        [TestCase("projectile.weapon.ufo-carrier", "weapon.ufo-carrier", null)]
+        [TestCase("projectile.weapon.teleport", "weapon.teleport", null)]
+        public void FlightTrailMatchesPhysicalPropulsion(string projectileId, string weaponId, string expected)
+        {
+            var resolve = typeof(BattleSceneController).GetMethod("ResolveFlightTrail", BindingFlags.NonPublic | BindingFlags.Static);
+            var result = resolve.Invoke(null, new object[] { projectileId, weaponId });
+            Assert.That(result?.ToString(), Is.EqualTo(expected));
+        }
+
         [UnityTest]
         public IEnumerator BattleProjectilesLeaveDistinctWorldSpaceTrailsThatFadeAfterImpact()
         {
@@ -33,7 +50,6 @@ namespace Game.Tests.PlayMode
             var oldCaptureDelta = Time.captureDeltaTime;
             var save = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, Guid.NewGuid() + ".json"));
             var data = save.LoadOrCreate().Data;
-            data.profile.introCompleted = true;
             data.settings.hasSelectedLanguage = true;
             data.settings.adminModeEnabled = true;
             save.Save(data);
@@ -41,23 +57,7 @@ namespace Game.Tests.PlayMode
             {
                 saveSlot.SetValue(null, save);
                 GameSessionContext.SelectDroid("raccoon");
-                yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
-                MenuSceneController.EnsureCreated();
-                yield return null;
-                foreach (var name in new[] { "Rewards Back", "Daily Login Close", "Arsenal Back" })
-                    if (GameObject.Find(name)) Click(name);
-                foreach (var name in new[] { "Play Button", "Campaign Mode Tab Raid", "Raid Test", "Start Raid" })
-                {
-                    Click(name);
-                    yield return null;
-                }
-
-                var timeout = Time.realtimeSinceStartup + 45f;
-                while (SceneManager.GetActiveScene().name != GameSceneNames.Battle && Time.realtimeSinceStartup < timeout)
-                    yield return null;
-                Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(GameSceneNames.Battle));
-                yield return null;
-                Assert.That(GameSessionContext.IsAdminTestRaid, Is.True);
+                yield return OpenTestRaid();
 
                 var controller = UnityEngine.Object.FindAnyObjectByType<BattleSceneController>();
                 var simulation = (BattleSimulation)typeof(BattleSceneController).GetField("_simulation", Private).GetValue(controller);
@@ -188,6 +188,27 @@ namespace Game.Tests.PlayMode
                 AppServices.Session.SelectNextMission();
                 save.Delete();
             }
+        }
+
+        internal static IEnumerator OpenTestRaid()
+        {
+            yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
+            MenuSceneController.EnsureCreated();
+            yield return null;
+            foreach (var name in new[] { "Rewards Back", "Daily Login Close", "Arsenal Back" })
+                if (GameObject.Find(name)) Click(name);
+            foreach (var name in new[] { "Play Button", "Campaign Mode Tab Raid", "Raid Test", "Start Raid" })
+            {
+                Click(name);
+                yield return null;
+            }
+
+            var timeout = Time.realtimeSinceStartup + 45f;
+            while (SceneManager.GetActiveScene().name != GameSceneNames.Battle && Time.realtimeSinceStartup < timeout)
+                yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(GameSceneNames.Battle));
+            yield return null;
+            Assert.That(GameSessionContext.IsAdminTestRaid, Is.True);
         }
 
         private static void Click(string name)

@@ -100,7 +100,7 @@ namespace Game.Gameplay.Battle.Arenas
             return ArenaDefinition.CreateRuntime(
                 "arena.grib",
                 "Mushroom Arena",
-                new Vector3(0f, -1.9f, -10f),
+                new Vector3(0f, 2.85f, -10f),
                 6.2f,
                 new Vector2(-8.75f, -2.55f),
                 new Vector2(8.75f, -2.55f),

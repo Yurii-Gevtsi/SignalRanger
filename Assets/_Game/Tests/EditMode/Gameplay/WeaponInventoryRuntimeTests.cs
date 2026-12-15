@@ -66,6 +66,10 @@ namespace Game.Tests.EditMode.Gameplay
             inventory.SetRemainingAmmo(weapon, 5);
 
             Assert.That(inventory.GetSelectedRemainingAmmo(), Is.EqualTo(5));
+            Assert.That(inventory.GetAmmoCapacity(weapon), Is.EqualTo(5));
+            Assert.That(inventory.TryConsumeSelectedAmmo(), Is.True);
+            Assert.That(inventory.GetRemainingAmmo(weapon), Is.EqualTo(4));
+            Assert.That(inventory.GetAmmoCapacity(weapon), Is.EqualTo(5));
         }
 
         [Test]

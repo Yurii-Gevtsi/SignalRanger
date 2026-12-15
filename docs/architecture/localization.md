@@ -21,9 +21,9 @@ ar.json
 zh-Hans.json
 ```
 
-JSON групує рядки за контекстом (`ui`, `intro`, `battle`, `content`), а
+JSON групує рядки за контекстом (`ui`, `campaign`, `battle`, `content`), а
 код звертається до стабільних ключів з крапкою: `ui.play`,
-`intro.sigma.body`, `battle.ammo`.
+`campaign.planet.hailis`, `battle.ammo`.
 
 Додати мову означає скопіювати `uk.json`, назвати файл кодом локалі
 (`pl.json`, `de.json`) і перекласти тільки значення. Ключі не можна

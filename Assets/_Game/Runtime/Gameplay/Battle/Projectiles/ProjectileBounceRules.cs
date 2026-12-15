@@ -81,7 +81,7 @@ namespace Game.Gameplay.Battle.Projectiles
         /// Reads the outward surface direction at a contact point from which neighbouring samples are solid: the
         /// normal points away from the solid side. False inside solid ground or in open air.
         /// </summary>
-        private static bool TryEstimateSurfaceNormal(TerrainGrid terrain, Vector2 point, float radius, out Vector2 normal)
+        internal static bool TryEstimateSurfaceNormal(TerrainGrid terrain, Vector2 point, float radius, out Vector2 normal)
         {
             var solidSum = Vector2.zero;
             var solidCount = 0;

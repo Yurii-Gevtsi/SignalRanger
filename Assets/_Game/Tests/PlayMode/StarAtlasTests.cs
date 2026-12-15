@@ -124,8 +124,16 @@ namespace Game.Tests.PlayMode
                     var atlas = backdropArt.GetComponent<CanvasGroup>();
                     Assert.That(overlay.transform.GetSiblingIndex(), Is.GreaterThan(atlas.transform.GetSiblingIndex()));
                     Assert.That(atlas.interactable || atlas.blocksRaycasts, Is.False);
-                    Assert.That(GameObject.Find("Atlas Header"), Is.Null);
-                    Assert.That(GameObject.Find("Campaign Header"), Is.Not.Null);
+                    if (pair.Item1 == "Campaign Mode Tab Portal")
+                    {
+                        Assert.That(GameObject.Find("Atlas Header"), Is.Not.Null);
+                        Assert.That(GameObject.Find("Campaign Header"), Is.Null);
+                    }
+                    else
+                    {
+                        Assert.That(GameObject.Find("Atlas Header"), Is.Null);
+                        Assert.That(GameObject.Find("Campaign Header"), Is.Not.Null);
+                    }
                     Assert.That(overlay.transform.Find("Campaign Card/Campaign Mode Tab Map"), Is.Null);
                     Assert.That(GameObject.Find(pair.Item2), Is.Not.Null, pair.Item1);
                     if (pair.Item1 != "Atlas Sector 2")

@@ -20,7 +20,9 @@ namespace Game.Core.Battle
             float accuracyValue = 0f,
             float ammoValue = -1f,
             float radiusValue = 0f,
-            string coreStatLabelKey = "architect.detail.statDamage")
+            string coreStatLabelKey = "architect.detail.statDamage",
+            int ammoCapacity = 0,
+            bool isCombat = false)
         {
             Index = index;
             Label = label ?? string.Empty;
@@ -36,6 +38,8 @@ namespace Game.Core.Battle
             AmmoValue = ammoValue;
             RadiusValue = radiusValue;
             CoreStatLabelKey = coreStatLabelKey;
+            AmmoCapacity = hasLimitedAmmo ? Math.Max(ammoCapacity, Math.Max(0, ammoRemaining)) : -1;
+            IsCombat = isCombat;
         }
 
         public int Index { get; }
@@ -44,6 +48,8 @@ namespace Game.Core.Battle
         public string AmmoLabel { get; }
         public bool HasLimitedAmmo { get; }
         public int AmmoRemaining { get; }
+        public int AmmoCapacity { get; }
+        public bool IsCombat { get; }
         public bool IsUsable { get; }
         public int Level { get; }
         public string Description { get; }
@@ -111,7 +117,8 @@ namespace Game.Core.Battle
             int controlledBombsRemaining = -1,
             float controlledSecondsRemaining = -1f,
             bool showTurnControls = true,
-            bool canRetryResult = false)
+            bool canRetryResult = false,
+            int moveFacingDirection = 1)
         {
             Status = status;
             TurnNumber = turnNumber;
@@ -164,6 +171,7 @@ namespace Game.Core.Battle
             ControlledBombsRemaining = controlledBombsRemaining;
             ControlledSecondsRemaining = controlledSecondsRemaining;
             ShowTurnControls = showTurnControls;
+            MoveFacingDirection = moveFacingDirection;
         }
 
         /// <summary>Bombs the player's copter can still drop; negative when no bomber is flying.</summary>
@@ -192,6 +200,7 @@ namespace Game.Core.Battle
         public int OpponentWeaponRank { get; }
         public bool RopeControlsActive { get; }
         public bool ShowTurnControls { get; }
+        public int MoveFacingDirection { get; }
 
         public bool ShowOpponentBar => !string.IsNullOrEmpty(OpponentName) && !ShowResult;
         public bool ShowOpponentRank => OpponentWeaponRank > 1;

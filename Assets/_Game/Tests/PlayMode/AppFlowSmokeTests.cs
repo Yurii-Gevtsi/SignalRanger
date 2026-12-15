@@ -1,11 +1,14 @@
 using System.Collections;
+using System.IO;
 using Game.App;
 using Game.Core;
 using Game.Core.Battle;
+using Game.Data.Save;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Game.Tests.PlayMode
 {
@@ -98,18 +101,48 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator BootScene_LoadsAndSpawnsBootstrapper()
+        public IEnumerator FirstBoot_OpensLanguagePickerThenMainMenu()
         {
-            var load = SceneManager.LoadSceneAsync(GameSceneNames.Boot, LoadSceneMode.Single);
-            Assert.That(load, Is.Not.Null, "BootScene must be in Build Settings.");
-            yield return load;
+            AppServices.Initialize();
+            var previousSave = AppServices.SaveService;
+            var saveSlot = typeof(AppServices).GetProperty(nameof(AppServices.SaveService));
+            var path = Path.Combine(Application.temporaryCachePath, "first-boot-" + System.Guid.NewGuid() + ".json");
+            var fixture = new JsonFileSaveService(path);
+            fixture.LoadOrCreate();
+            saveSlot.SetValue(null, fixture);
 
-            // Bootstrapper is created via RuntimeInitializeOnLoadMethod; give one frame.
-            yield return null;
+            try
+            {
+                var load = SceneManager.LoadSceneAsync(GameSceneNames.Boot, LoadSceneMode.Single);
+                Assert.That(load, Is.Not.Null, "BootScene must be in Build Settings.");
+                var deadline = Time.realtimeSinceStartup + 15f;
+                while (!load.isDone || SceneManager.GetActiveScene().name != GameSceneNames.Menu)
+                {
+                    Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline));
+                    Assert.That(GameObject.Find("Startup Splash Canvas"), Is.Null);
+                    yield return null;
+                }
 
-            var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
-            Assert.That(bootstrapper, Is.Not.Null, "GameBootstrapper should be alive after boot.");
-            Assert.That(AppServices.IsInitialized, Is.True);
+                Assert.That(Object.FindAnyObjectByType<GameBootstrapper>(), Is.Not.Null);
+                Assert.That(GameObject.Find("Startup Splash Canvas"), Is.Null);
+                Assert.That(GameObject.Find("Initial Language Picker Canvas"), Is.Not.Null);
+                Assert.That(GameObject.Find("Menu Canvas"), Is.Null);
+
+                var language = AppServices.Localization.LanguageCode;
+                GameObject.Find("Language Link " + language).GetComponent<Button>().onClick.Invoke();
+                yield return null;
+
+                Assert.That(GameObject.Find("Home Navigation"), Is.Not.Null);
+                Assert.That(GameObject.Find("Initial Language Picker Canvas"), Is.Null);
+                Assert.That(GameObject.Find("Intro Canvas"), Is.Null);
+                Assert.That(GameObject.Find("Daily Login Terminal"), Is.Null);
+                Assert.That(new JsonFileSaveService(path).LoadOrCreate().Data.settings.hasSelectedLanguage, Is.True);
+            }
+            finally
+            {
+                saveSlot.SetValue(null, previousSave);
+                fixture.Delete();
+            }
         }
     }
 }

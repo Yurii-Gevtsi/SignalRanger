@@ -10,6 +10,7 @@ using Game.Data.Save;
 using Game.Economy;
 using Game.Infrastructure;
 using Game.Progression;
+using Game.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -38,7 +39,6 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "daily-terminal-" + Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             var day = new DateTime(2026, 11, 24, 12, 0, 0, DateTimeKind.Utc);
             var progress = new ActivityProgressService(fixture.Current, () => day);
             saveProperty.SetValue(null, fixture);
@@ -163,7 +163,8 @@ namespace Game.Tests.PlayMode
                 AssertPreview(6, "chip_2", "20");
                 Click(Find("Login Reward Claim"));
                 yield return null;
-                Assert.That(Find("Chip Reward Card").GetComponent<Image>().sprite.texture.name, Is.EqualTo("dialog_glass"));
+                Assert.That(Find("Chip Reward Card").GetComponent<Image>().sprite,
+                    Is.SameAs(GlassUiStyle.Sprite(GlassUiStyle.PearlDetails, GlassUiStyle.PearlDetailsBorder)));
                 Click(Find("Chip Reward Close"));
                 yield return null;
                 Assert.That(GameObject.Find("Chip Reward Canvas"), Is.Null);
@@ -218,7 +219,6 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "festive-reward-" + Guid.NewGuid().ToString("N") + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             var clock = new FestiveClock { UtcNow = new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc) };
             var config = new FestiveConfig
             {
@@ -357,7 +357,6 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "rewards-" + Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             fixture.Current.settings.languageCode = "uk";
             fixture.Current.settings.hasSelectedLanguage = true;
             fixture.Current.economy.softCurrency = 700;

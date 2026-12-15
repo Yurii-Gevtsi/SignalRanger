@@ -9,6 +9,7 @@ namespace Game.Gameplay.Battle.Runtime
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     internal sealed class ElementalSurfaceVisual : MonoBehaviour
     {
+        private const float FrostSurfaceWidth = .50f;
         private readonly List<Vector3> _vertices = new();
         private readonly List<Color> _colors = new();
         private readonly List<int> _triangles = new();
@@ -64,6 +65,7 @@ namespace Game.Gameplay.Battle.Runtime
             var center = _impact.Floor;
             const float step = 0.096f;
             var previous = -1;
+            var previousFrostTrace = -1;
             for (var column = -Mathf.FloorToInt(radius / step); column * step <= extent; column++)
             {
                 var offset = column * step;
@@ -71,12 +73,15 @@ namespace Game.Gameplay.Battle.Runtime
                 if (offset < -extent || !BattleSimulation.TrySampleElementalFloor(_grid, center, radius, x, out var floor))
                 {
                     previous = -1;
+                    previousFrostTrace = -1;
                     continue;
                 }
                 var mask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((extent - Mathf.Abs(offset)) / 0.27f));
                 if (Frost)
                 {
-                    previous = AddIceColumn(previous, x, floor, mask, opacity, column);
+                    previousFrostTrace = AddFrostTrace(previousFrostTrace, x, floor, mask * opacity);
+                    float iceMask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((extent * FrostSurfaceWidth - Mathf.Abs(offset)) / .13f));
+                    previous = iceMask > 0f ? AddIceColumn(previous, x, floor, iceMask, opacity, column) : -1;
                     continue;
                 }
                 var wave = Mathf.Sin(x * 6.4f - age * 2.2f);
@@ -107,6 +112,19 @@ namespace Game.Gameplay.Battle.Runtime
                 Puff(bubble, size, new Color(.29f,.65f,.10f,alpha * swell));
                 Puff(bubble + size * .21f, size * .42f, new Color(.88f,1f,.57f,alpha * swell));
             }
+        }
+
+        private int AddFrostTrace(int previous, float x, float floor, float opacity)
+        {
+            int segment = _vertices.Count;
+            Vertex(new Vector2(x, floor + .012f), new Color(.39f, .73f, .93f, .28f * opacity));
+            Vertex(new Vector2(x, floor + .050f), new Color(.67f, .89f, 1f, 0f));
+            if (previous >= 0)
+            {
+                Triangle(previous, previous + 1, segment);
+                Triangle(previous + 1, segment + 1, segment);
+            }
+            return segment;
         }
 
         private int AddIceColumn(int last, float x, float floor, float mask, float opacity, int column)
@@ -149,16 +167,17 @@ namespace Game.Gameplay.Battle.Runtime
             var spread = 1f - (1f - time) * (1f - time);
             var alpha = Mathf.SmoothStep(0.95f, 0f, Mathf.Clamp01((time - 0.16f) / 0.84f));
             var origin = _impact.Point + Vector2.up * 0.07f;
+            float width = Frost ? BattleImpactVisual.FrostBurstWidth : 1f;
             if (time < 0.35f)
             {
                 var flash = Frost ? new Color(0.85f, 0.99f, 1f) : new Color(0.89f, 1f, 0.41f);
                 flash.a = (1f - time / 0.35f) * 0.87f;
-                Puff(origin, new Vector2(0.22f, 0.20f) * (1f + 2f * spread), flash);
+                Puff(origin, new Vector2(0.22f * width, 0.20f) * (1f + 2f * spread), flash);
             }
             for (var i = 0; i < 9; i++)
             {
                 var seed = Fract(i * 0.618f + 0.21f);
-                var x = (i / 4f - 1f) * _impact.Radius * (0.22f + 0.72f * spread);
+                var x = (i / 4f - 1f) * _impact.Radius * (0.22f + 0.72f * spread) * width;
                 var y = (0.20f + seed * 0.54f) * spread;
                 if (!Frost)
                 {
@@ -171,7 +190,7 @@ namespace Game.Gameplay.Battle.Runtime
                 cloud.a = alpha * 0.79f;
                 var size = Mathf.Lerp(0.11f, 0.33f + seed * 0.19f, spread);
                 var p = origin + new Vector2(x, y);
-                Puff(p, new Vector2(size * 1.35f, size), cloud);
+                Puff(p, new Vector2(size * 1.35f * width, size), cloud);
                 if (!Frost)
                 {
                     var drop = origin + new Vector2((i / 4f - 1f) * _impact.Radius * .76f * spread,
@@ -181,7 +200,8 @@ namespace Game.Gameplay.Battle.Runtime
                 }
                 var shard = p + Vector2.up * (0.10f + seed * 0.29f) * spread;
                 var light = new Color(0.86f, 1f, 1f, alpha);
-                Facet(shard + Vector2.left * 0.043f, shard + Vector2.up * 0.12f, shard + Vector2.right * 0.043f, light);
+                Facet(shard + Vector2.left * (0.043f * width), shard + Vector2.up * 0.12f,
+                    shard + Vector2.right * (0.043f * width), light);
             }
         }
 

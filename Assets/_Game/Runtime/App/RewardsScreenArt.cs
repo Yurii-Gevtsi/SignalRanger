@@ -28,11 +28,10 @@ namespace Game.App
 
         public readonly Sprite Window = MakeWindow();
         public readonly Sprite WindowAccent = MakeWindowAccent();
-        public readonly Sprite Summary = Card(new(0xe5, 0xf4, 0xfd, 255), new(0xf1, 0xf9, 0xff, 255), Color.white);
-        public readonly Sprite ActiveRow = Card(new(0xe1, 0xf4, 0xfd, 255), new(0xe1, 0xeb, 0xfd, 255), new(0xf0, 0xf9, 0xff, 255));
-        public readonly Sprite ReadyRow = Card(new(0xff, 0xf1, 0xd0, 255), new(0xff, 0xf5, 0xdd, 255), new(0xff, 0xe4, 0xa5, 255), new Color32(0xe5, 0xa3, 0x37, 255));
-        public readonly Sprite ClaimedRow = Card(new(0x91, 0xd7, 0xb8, 255), new(0xa9, 0xdf, 0xce, 255), new(0x64, 0xab, 0x94, 255), new Color32(0x2c, 0x86, 0x69, 255));
-        public readonly Sprite GoldButton = MakeGoldButton();
+        public readonly Sprite Summary = Card(new(0xe7, 0xf5, 0xff, 255), new(0xc5, 0xe5, 0xfa, 255), new(0x80, 0xb2, 0xd0, 255));
+        public readonly Sprite ActiveRow = Card(new(0xe2, 0xef, 0xfa, 255), new(0xba, 0xd5, 0xea, 255), new(0x89, 0xac, 0xcc, 255));
+        public readonly Sprite ReadyRow = Card(new(0xff, 0xf5, 0xdd, 255), new(0xff, 0xe6, 0xad, 255), new(0xc7, 0x8c, 0x32, 255));
+        public readonly Sprite ClaimedRow = Card(new(0xbd, 0xe9, 0xd7, 255), new(0x8e, 0xc8, 0xb6, 255), new(0x54, 0x9f, 0x8a, 255));
         public readonly Sprite DarkDot = Dot(false);
         public readonly Sprite LitDot = Dot(true);
         public readonly Sprite RoundMask = Paint(36, 36, (x, y) =>
@@ -96,19 +95,19 @@ namespace Game.App
         private static float WindowDistance(float x, float y) =>
             RoundedDistance(x, y, WindowWidth, WindowHeight, 29f);
 
-        private static Sprite Card(Color32 left, Color32 right, Color32 border, Color32? leading = null)
+        private static Sprite Card(Color32 top, Color32 bottom, Color32 border)
         {
-            const int width = 510;
-            const int height = 65;
+            const int width = 144;
+            const int height = 64;
             return Paint(width, height, (x, y) =>
             {
-                var d = RoundedDistance(x, y, width, height, 11f);
-                var color = Color.Lerp(left, right, x / width);
-                color = Color.Lerp(color, Color.white, .20f * Mathf.Max(0f, y / height - .25f));
-                if (d > -1.4f) color = border;
-                else if (leading.HasValue && x < 4.5f) color = leading.Value;
+                var d = RoundedDistance(x, y, width, height, 31f);
+                var vertical = y / height;
+                var color = Color.Lerp(bottom, top, vertical);
+                if (d > -1.6f) color = border;
+                else if (d > -3.7f) color = Color.Lerp(border, Color.white, .55f + .37f * vertical);
                 return WithCoverage(color, d);
-            });
+            }, new Vector4(33f, 0f, 33f, 0f));
         }
 
         private static Sprite MakeTab(Color light, Color face, Color shade, Color rim, bool active)
@@ -120,15 +119,13 @@ namespace Game.App
                 var d = RoundedDistance(x, y, width, height, height * .5f);
                 var horizontal = x / width;
                 var vertical = y / height;
-                var fill = Color.Lerp(shade, face, .06f + (1f - horizontal) * .46f + vertical * .13f);
+                var fill = Color.Lerp(shade, face, (active ? .53f : .36f) + (1f - horizontal) * .18f + vertical * .17f);
                 var bevel = Mathf.Clamp01(1f - Mathf.Abs(d + 3f) / 4f);
                 fill = Color.Lerp(fill, light, bevel * .25f);
-                if (d > -2.4f)
-                    fill = active
-                        ? Color.Lerp(light, new Color32(0xff, 0xda, 0x8b, 255), horizontal)
-                        : Color.Lerp(light, rim, vertical * .58f);
+                if (d > (active ? -3.5f : -2.7f))
+                    fill = Color.Lerp(light, rim, active ? .55f + vertical * .37f : vertical * .65f);
                 if (active && x > width - 29f && x < width - 23f && Mathf.Abs(y - height * .5f) < 13f)
-                    fill = new Color32(0xff, 0xe8, 0xa3, 255);
+                    fill = Color.Lerp(rim, Color.white, .48f);
                 return WithCoverage(fill, d);
             });
         }
@@ -145,31 +142,10 @@ namespace Game.App
                 var color = Color.Lerp(well, shade, y / size);
                 if (d > -5.5f)
                 {
-                    color = active
-                        ? Color.Lerp(new Color32(0xed, 0xa2, 0x37, 255), new Color32(0xff, 0xe7, 0xa8, 255), luster)
-                        : Color.Lerp(light, rim, luster);
+                    color = Color.Lerp(light, rim, active ? .58f + .42f * luster : luster);
                 }
                 else if (d > -8f)
                     color = Color.Lerp(well, light, .12f + luster * .28f);
-                return WithCoverage(color, d);
-            });
-        }
-
-        private static Sprite MakeGoldButton()
-        {
-            const int width = 270;
-            const int height = 78;
-            var dark = new Color32(0x36, 0x21, 0x15, 255);
-            var warm = new Color32(0x9c, 0x51, 0x0e, 255);
-            var gold = new Color32(0xff, 0xbe, 0x39, 255);
-            return Paint(width, height, (x, y) =>
-            {
-                var d = RoundedDistance(x, y, width, height, height / 2f);
-                var inner = Color.Lerp(dark, warm, Mathf.Pow(Mathf.Clamp01(y / height), 2f));
-                var ray = Mathf.Max(0f, 1f - Mathf.Abs(d + 5f) / 6f);
-                var highlight = Color.Lerp(gold, new Color32(0xff, 0xf2, 0xb4, 255), Mathf.Clamp01((x / width + y / height) * .65f));
-                var color = Color.Lerp(inner, highlight, Mathf.SmoothStep(0f, 1f, ray));
-                if (d > -2f) color = Color.Lerp(dark, gold, .28f);
                 return WithCoverage(color, d);
             });
         }

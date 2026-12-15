@@ -12,7 +12,6 @@ namespace Game.Core.Battle
         event Action FireRequested;
         event Action<int> WeaponSelected;
         event Action<bool> ArsenalVisibilityChanged;
-        event Action WeaponResetRequested;
         event Action SettingsRequested;
         event Action MoveLeftStarted;
         event Action MoveLeftStopped;

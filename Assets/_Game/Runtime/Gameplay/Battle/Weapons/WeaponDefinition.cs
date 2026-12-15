@@ -47,6 +47,9 @@ namespace Game.Gameplay.Battle.Weapons
         public IReadOnlyList<string> Tags => _tags;
         public bool HasLimitedAmmo => _ammoCount >= 0;
 
+        // Repair tools store their healing strength in the damage field.
+        public bool IsCombatCatalogWeapon => Damage > 0 && (_tags == null || System.Array.IndexOf(_tags, "repair") < 0);
+
         public bool IsValid => !string.IsNullOrWhiteSpace(_weaponId)
             && !string.IsNullOrWhiteSpace(_displayKey)
             && !string.IsNullOrWhiteSpace(_descriptionKey)

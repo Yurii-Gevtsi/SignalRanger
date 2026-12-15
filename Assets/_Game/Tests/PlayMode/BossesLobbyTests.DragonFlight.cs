@@ -31,7 +31,6 @@ namespace Game.Tests.PlayMode
             var captureDelta = Time.captureDeltaTime;
             var fixture = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, "dragon-" + System.Guid.NewGuid() + ".json"));
             fixture.LoadOrCreate();
-            fixture.Current.profile.introCompleted = true;
             fixture.Current.campaign.completedMissionIds.Add("mission.training.01");
             fixture.Current.campaign.highestUnlockedMissionIndex = 1;
             fixture.Current.profile.commanderExperience = CommanderProgressionTable.GetExperienceRequiredForLevel(9);

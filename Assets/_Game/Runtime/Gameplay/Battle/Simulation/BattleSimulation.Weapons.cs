@@ -691,7 +691,7 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             var burstPoint = origin + direction * Mathf.Min(range, 0.95f);
-            var terrainChanged = ApplyTerrainDestruction(burstPoint, weapon, unit.TeamId);
+            var terrainChanged = ApplyTerrainDestruction(burstPoint, weapon, unit.TeamId) > 0f;
             ApplyExplosionKnockback(burstPoint, direction * 8f, weapon, terrainChanged);
             ShotFired?.Invoke(unit.TeamId, weapon, true);
             CompleteInstantAction();

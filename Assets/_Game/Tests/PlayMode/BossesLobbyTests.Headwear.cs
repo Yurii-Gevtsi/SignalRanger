@@ -35,7 +35,6 @@ namespace Game.Tests.PlayMode
             var fixture = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, "headwear-" + Guid.NewGuid() + ".json"));
             fixture.LoadOrCreate();
             var data = fixture.Current;
-            data.profile.introCompleted = true;
             data.profile.commanderExperience = CommanderProgressionTable.GetExperienceRequiredForLevel(9);
             data.campaign.completedMissionIds.Add("mission.training.01");
             data.campaign.highestUnlockedMissionIndex = 1;

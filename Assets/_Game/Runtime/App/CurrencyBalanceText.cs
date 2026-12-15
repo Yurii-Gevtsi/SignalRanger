@@ -78,13 +78,15 @@ namespace Game.App
             if (_savedBalance != null)
                 RefreshSavedValue(_save?.Current);
             else if (_economy != null)
-                _label.text = (_premium ? _economy.PremiumCurrency : _economy.SoftCurrency).ToString();
+                _label.text = AppServices.DisplayCurrency(_premium ? _economy.PremiumCurrency : _economy.SoftCurrency).ToString();
         }
 
         private void RefreshSavedValue(SaveData data)
         {
             if (_savedBalance != null && _label != null && data != null)
-                _label.text = _savedBalance(data).ToString();
+                _label.text = AppServices.DisplayCurrency(_savedBalance(data)).ToString();
+            else if (_savedBalance == null)
+                RefreshValue();
         }
     }
 }

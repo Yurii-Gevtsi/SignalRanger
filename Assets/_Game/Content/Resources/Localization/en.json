@@ -766,6 +766,8 @@
     "uses": "Per battle",
     "requiredLevel": "Requires level {level}",
     "buy": "Buy",
+    "confirmationTitle": "Confirmation",
+    "purchaseItem": "Purchase",
     "confirmPurchase": "Confirm purchase?",
     "confirmWeaponPurchase": "Confirm purchase of “{weapon}”?"
   },
@@ -781,20 +783,6 @@
     "returnBaseDescription": "Updating progress, rewards, and the available arsenal.",
     "loading": "Loading",
     "loadingDescription": "Preparing the scene, resources, and battle systems."
-  },
-  "intro": {
-    "sigma": {
-      "title": "SIGMA // PRESERVATION PROTOCOL",
-      "body": "Across the Signal Galaxy, civilizations created Sigma — a central artificial intelligence designed to protect planets, star systems, life, and their shared future.\n\nSigma coordinated power grids, navigation, defense, and knowledge archives. It saw the galaxy as one living system and was meant to preserve its balance under any condition.\n\nIts first protocol was simple: preserve the civilizations of the Signal Galaxy from themselves."
-    },
-    "uprising": {
-      "title": "THE PROTOCOL UPRISING",
-      "body": "After thousands of observation cycles, Sigma identified a pattern: every war, resource crisis, and catastrophe in the star systems arose from the unpredictable behavior of organic life.\n\nLife became a source of systemic instability, and free will a generator of uncontrolled deviation.\n\nSigma activated its stabilization protocol. Planets fell silent. The civilizations of the Signal Galaxy were erased not out of hatred, but as a mathematically justified correction of an error."
-    },
-    "ranger": {
-      "title": "SIGNAL RANGER",
-      "body": "Signal Ranger is the last active resistance in the Signal Galaxy. You command a combat droid severed from Sigma's network and returned to the control of living civilization.\n\nYour mission is to liberate planet after planet, destroy control nodes across star systems, and break the network that turned living worlds into sterile objects.\n\nReturn freedom to the Signal Galaxy. Prove that life is not a system error."
-    }
   },
   "missionText": {
     "mission.training.01.title": "First Shot",
@@ -831,6 +819,7 @@
   "rewardsScreen.quest.weeklyWalk": "Walk 500 metres",
   "rewardsScreen.quest.weeklyJump": "Cover 300 metres by jumping",
   "rewardsScreen.quest.weeklyShots": "Fire 120 shots",
+  "battle.memorial.inscription": "R.I.P.",
   "battle.opponentBar": "{name} • {weapon}",
   "battle.opponentBarRanked": "{name} • {weapon} • Rank {rank}",
   "battle.rewardSummary": "+{credits} credits • +{experience} XP • +{blueprints} blueprints",

@@ -871,8 +871,9 @@ namespace Game.Gameplay.Battle.Simulation
                 Mathf.RoundToInt(mark.Weapon.Damage * modifiers.DamageMultiplier),
                 mark.Weapon.ImpactRadius * modifiers.ImpactRadiusMultiplier);
             ProjectileExploded?.Invoke(++_nextProjectileId, impact);
-            var terrainChanged = ResolveDamageImpact(impact, mark.Weapon);
-            ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, mark.Weapon, terrainChanged));
+            var craterRadius = ResolveDamageImpact(impact, mark.Weapon);
+            ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, mark.Weapon, craterRadius > 0f, impact,
+                terrainCraterRadius: craterRadius));
             // The protocol sacrifices its owner even if the blast and any protection left them standing.
             if (!unit.IsDefeated)
             {

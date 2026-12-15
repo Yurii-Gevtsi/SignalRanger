@@ -52,7 +52,6 @@ namespace Game.Tests.PlayMode
             var slot = typeof(AppServices).GetProperty(nameof(AppServices.SaveService));
             var save = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, Guid.NewGuid() + ".json"));
             var data = save.LoadOrCreate().Data;
-            data.profile.introCompleted = true;
             data.inventory.selectedSpecies = "raccoon";
             save.Save(data);
             try
