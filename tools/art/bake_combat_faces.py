@@ -18,7 +18,7 @@ from skimage.transform import SimilarityTransform
 PROJECT = Path(__file__).resolve().parents[2]
 BODIES = PROJECT / "Assets/_Game/Content/Resources/Visuals/Species"
 SOURCES = Path(__file__).parent / "sources/combat_faces"
-IMPORT_SETTINGS = PROJECT / "Assets/_Game/Content/Resources/UI/Generated/MainMenu/alien_blink_poses.png.meta"
+IMPORT_SETTINGS = PROJECT / "art_source/resources_review/UI/Generated/MainMenu/alien_blink_poses.png.meta"
 SIZE = 256
 # Contours in the canonical 256 px tile, clockwise from its upper left.
 # Eye openings are separate islands: skin, rivets and the nose between them stay on the body.
@@ -166,7 +166,7 @@ def register(image, reference, stationary):
 
 def camera_iris(face, key):
     # Take only the optical aperture from the captain's approved six-frame bridge blink.
-    with Image.open(PROJECT / "Assets/_Game/Content/Resources/UI/Generated/MainMenu/captain_blink_poses.png") as strip:
+    with Image.open(PROJECT / "art_source/resources_review/UI/Generated/MainMenu/captain_blink_poses.png") as strip:
         x = (0, 2, 4, 5)[key] * (strip.width // 6)
         aperture = strip.crop((x + 250, 127, x + 285, 174)).resize((29, 36), Image.Resampling.LANCZOS)
     mask = Image.new("L", aperture.size)

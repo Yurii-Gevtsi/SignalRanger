@@ -82,7 +82,7 @@ namespace Game.Tests.EditMode.Gameplay
                 Assert.IsNotNull(icon);
                 Assert.IsTrue(icon.enabled);
                 Assert.IsNotNull(icon.sprite);
-                Assert.AreEqual("no-repair-2", icon.sprite.texture.name);
+                Assert.AreEqual("repair_jammer", icon.sprite.texture.name);
                 Assert.IsNotNull(healthLabel);
                 Assert.That(icon.transform.localPosition.y, Is.EqualTo(healthLabel.localPosition.y).Within(0.0001f));
                 Assert.That(icon.transform.localPosition.x, Is.GreaterThan(healthLabel.localPosition.x));

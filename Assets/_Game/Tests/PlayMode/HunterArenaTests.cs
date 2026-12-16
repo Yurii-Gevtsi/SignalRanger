@@ -6,7 +6,9 @@ using Game.Core;
 using Game.Gameplay.Battle.AI.Movement;
 using Game.Gameplay.Battle.Arenas;
 using Game.Gameplay.Battle.Assembly;
+using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Motion;
+using Game.Gameplay.Battle.Simulation;
 using Game.Gameplay.Battle.Terrain;
 using Game.Gameplay.Battle.Units;
 using NUnit.Framework;
@@ -21,6 +23,11 @@ namespace Game.Tests.PlayMode
         private readonly string[] _route = { "scanner", "core_basin", "relay_lower", "relay_upper", "satellite" };
         private readonly Dictionary<string, (Bounds bounds, Texture2D mask)> _parts = new();
         private readonly List<Vector2> _landings = new();
+        private readonly List<(int walk, int steps, int jump, int facing, int stage)> _moves = new();
+        private readonly HashSet<(int stage, int x, int y)> _visited = new();
+        private static readonly int[] Directions = { -1, 1 };
+        private const float WalkStep = 1f / 24f;
+        private const float FlightStep = 1f / 120f;
         private UnitMotionProfile _profile;
         private JumpCandidateGenerator _jumps;
         private TerrainGrid _grid;
@@ -85,6 +92,7 @@ namespace Game.Tests.PlayMode
             var start = new Vector2(scanner.center.x, floor + _profile.HalfHeight);
             Assert.That(Climb(start, 0), Is.True, $"Stopped on {_route[_furthest]} at stage {_furthest}");
             Debug.Log("Hunter ordinary jump landings (world units): " + string.Join(" -> ", _landings));
+            ReplayInBattle(controller, start);
 
             // Damage a shared-art instance and check the other instance in the live collision grid.
             Vector2 lower = _parts["relay_lower"].bounds.center;
@@ -101,23 +109,78 @@ namespace Game.Tests.PlayMode
         {
             _furthest = Mathf.Max(stage, _furthest);
             if (stage == _route.Length - 1) return true;
-            int jumpDirection = stage < 2 ? -1 : 1;
-            foreach (int walkDirection in new[] { jumpDirection, -jumpDirection })
+            var cell = (stage, Mathf.RoundToInt(position.x * 8f), Mathf.RoundToInt(position.y * 8f));
+            if (!_visited.Add(cell)) return false;
+            foreach (int walkDirection in Directions)
             {
                 var motor = new UnitMotor(_grid, _profile, position, _grid.WorldMinY);
                 for (int i = 0; i < 110 && SupportedBy(motor.Position, _route[stage]); i++)
                 {
-                    if (_jumps.TryJumpLanding(motor.Position, jumpDirection, out var landing)
-                        && SupportedBy(landing, _route[stage + 1]))
+                    foreach (int jumpDirection in Directions)
+                    foreach (int facing in Directions)
                     {
+                        if (!_jumps.TryJumpLanding(motor.Position, jumpDirection, out var landing, facing)) continue;
+                        int nextStage = stage + 1;
+                        if (!SupportedBy(landing, _route[nextStage]))
+                        {
+                            // A jump can clear a ledge on the current platform before crossing the gap.
+                            if (landing.y <= motor.Position.y + _grid.CellSize.y || !SupportedBy(landing, _route[stage])) continue;
+                            nextStage = stage;
+                        }
+                        _moves.Add((walkDirection, i, jumpDirection, facing, nextStage));
                         _landings.Add(landing);
-                        if (Climb(landing, stage + 1)) return true;
+                        if (Climb(landing, nextStage)) return true;
                         _landings.RemoveAt(_landings.Count - 1);
+                        _moves.RemoveAt(_moves.Count - 1);
                     }
-                    if (motor.Walk(walkDirection, 1f / 24f) != WalkOutcome.Moved) break;
+                    if (motor.Walk(walkDirection, WalkStep) != WalkOutcome.Moved) break;
                 }
             }
             return false;
+        }
+
+        private void ReplayInBattle(BattleSceneController controller, Vector2 start)
+        {
+            const BindingFlags privateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+            var simulation = (BattleSimulation)typeof(BattleSceneController).GetField("_simulation", privateInstance).GetValue(controller);
+            var player = simulation.State.GetTeam(BattleTeamId.Player).Units[0];
+            var motor = (UnitMotor)typeof(BattleSimulation).GetMethod("GetMotor", privateInstance).Invoke(simulation, new object[] { player.UnitId });
+            var refreshViews = typeof(BattleSceneController).GetMethod("RefreshUnitViews", privateInstance);
+            var camera = (Camera)typeof(BattleSceneController).GetField("_camera", privateInstance).GetValue(controller);
+            bool capture = System.Environment.GetEnvironmentVariable("GAME_UI_QA_OUTPUT") != null;
+            int frame = 0;
+            // Place the droid at the route entrance. All subsequent movement goes through the battle simulation.
+            player.MoveTo(start);
+            motor.Teleport(start);
+            foreach (var move in _moves)
+            {
+                if (move.steps > 0)
+                {
+                    Assert.That(simulation.Walk(move.walk, WalkStep), Is.EqualTo(BattleWalkOutcome.Moved));
+                    for (int i = 0; i < move.steps; i++)
+                    {
+                        simulation.Tick(WalkStep);
+                        Capture();
+                    }
+                    simulation.Walk(0, WalkStep);
+                }
+                simulation.TurnTo(move.facing);
+                Assert.That(simulation.TryStartJump(move.jump), Is.EqualTo(BattleJumpOutcome.Jumped));
+                for (int tick = 0; tick < 480 && !motor.IsStable; tick++)
+                {
+                    simulation.Tick(FlightStep);
+                    if (tick % 4 == 0) Capture();
+                }
+                Assert.That(motor.IsStable && !player.IsDefeated && SupportedBy(player.Position, _route[move.stage]),
+                    Is.True, $"Live jump missed {_route[move.stage]} from {player.Position}");
+            }
+
+            void Capture()
+            {
+                if (!capture) return;
+                refreshViews.Invoke(controller, null);
+                DungeonCombatPreviewTests.Capture(camera, $"hunter-route/{frame++:D4}", 768, 432);
+            }
         }
 
         private bool SupportedBy(Vector2 centre, string instance)

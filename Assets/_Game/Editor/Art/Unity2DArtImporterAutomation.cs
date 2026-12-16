@@ -21,7 +21,6 @@ namespace Game.EditorTools.Art
         private const string ArenaRoot = "Assets/_Game/Content/Art/Arenas/";
         private const string RuntimeArenaRoot = "Assets/_Game/Content/Resources/Visuals/Arenas/";
         private const string GeneratedUiRoot = "Assets/_Game/Content/Resources/UI/Generated/";
-        private const string SupportDropBeamPath = "Assets/_Game/Content/Resources/UI/Battle/resource_drop_beam.png";
         private const string GeneratedArtRoot = "Assets/_Game/Content/Art/Generated/";
         private const string GeneratedCharacterRoot = "Assets/_Game/Art/Characters/Generated/";
 
@@ -107,14 +106,6 @@ namespace Game.EditorTools.Art
 
             var normalizedPath = assetPath.Replace('\\', '/');
             var fileName = Path.GetFileNameWithoutExtension(normalizedPath);
-            // This runtime Texture2D is created into a Sprite at runtime. It must
-            // retain its RGB channels; Single Channel import turns the cyan beam black.
-            if (string.Equals(normalizedPath, SupportDropBeamPath, StringComparison.OrdinalIgnoreCase))
-            {
-                profile = Unity2DArtImportProfile.GeneratedUiTexture;
-                return true;
-            }
-
             if (IsUnder(normalizedPath, GeneratedUiRoot))
             {
                 profile = Unity2DArtImportProfile.GeneratedUiTexture;

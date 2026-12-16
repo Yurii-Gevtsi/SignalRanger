@@ -69,7 +69,7 @@ MonoBehaviour:
   - _instanceId: relay_upper
     _visualResourcePath: Visuals/Arenas/Hunter/hunter_relay_stone_visual
     _maskResourcePath: Visuals/Arenas/Hunter/hunter_relay_stone_mask
-    _position: {x: 5.12625000, y: -0.27812500}
+    _position: {x: 4.87625000, y: -0.87812500}
     _scale: 1.1
     _sortingOrder: -4
     _horizontalMotionRange: 0

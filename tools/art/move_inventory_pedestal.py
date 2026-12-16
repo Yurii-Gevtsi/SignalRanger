@@ -3,8 +3,8 @@
 The equipment screens place worn-gear cards at x = .45 and x = .775, so the pedestal (and the raccoon
 standing on it) belongs at their midpoint. The Portal equipment tab keeps the original background.
 
-Input:  Assets/_Game/Content/Resources/UI/Generated/Portal/portal_outfitting_background.png
-Output: Assets/_Game/Content/Resources/UI/Generated/Portal/portal_inventory_background.png
+Input:  art_source/resources_review/UI/Generated/Portal/portal_outfitting_background.png
+Output: art_source/resources_review/UI/Generated/Portal/portal_inventory_background.png
 """
 from pathlib import Path
 import sys
@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
-DIR = ROOT / "Assets/_Game/Content/Resources/UI/Generated/Portal"
+DIR = ROOT / "art_source/resources_review/UI/Generated/Portal"
 SRC = DIR / "portal_outfitting_background.png"
 OUT = DIR / "portal_inventory_background.png"
 

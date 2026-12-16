@@ -280,10 +280,39 @@ namespace Game.Tests.PlayMode
                 simulation.Tick(0.1f);
                 Assert.That(player.Health, Is.EqualTo(health));
                 var settleBy = Time.realtimeSinceStartup + 1f;
-                while (Time.realtimeSinceStartup < settleBy && (nearFoot.localPosition != nearRest || farFoot.localPosition != farRest))
+                while (Time.realtimeSinceStartup < settleBy && (hunterRig.Moving || !hunterMotor.IsStable))
                     yield return null;
-                Assert.That(nearFoot.localPosition, Is.EqualTo(nearRest));
-                Assert.That(farFoot.localPosition, Is.EqualTo(farRest));
+                Assert.That(hunterRig.Moving, Is.False);
+                Assert.That(hunterMotor.IsStable && hunterMotor.IsGrounded(hunter.Position), Is.True);
+                yield return null;
+
+                // The grounded stance keeps its horizontal span and plants a sole on the current slope.
+                // The height at the old spawn is not an idle pose constraint after walking.
+                Assert.That(nearFoot.localPosition.x, Is.EqualTo(nearRest.x).Within(.001f));
+                Assert.That(farFoot.localPosition.x, Is.EqualTo(farRest.x).Within(.001f));
+                var nearSettled = nearFoot.localPosition;
+                var farSettled = farFoot.localPosition;
+                var closestSole = float.PositiveInfinity;
+                var floorY = hunter.Position.y - hunterMotor.Profile.HalfHeight;
+                foreach (var foot in new[] { nearFoot, farFoot })
+                {
+                    var bounds = foot.GetComponent<SpriteRenderer>().sprite.bounds;
+                    for (int sample = -8; sample <= 8; ++sample)
+                    {
+                        var sole = foot.TransformPoint(new Vector2(bounds.center.x + bounds.extents.x * .105f * sample,
+                            bounds.min.y + bounds.size.y * .06f));
+                        if (terrain.TryFindVisibleSoleSurface(sole.x, floorY + hunterRig.Height * .24f,
+                            hunterRig.Height * .48f, out float surface))
+                            closestSole = Mathf.Min(closestSole, Mathf.Abs(sole.y - surface));
+                    }
+                }
+                Assert.That(closestSole, Is.LessThan(.012f * hunterRig.Height), "A resting foot should contact the current surface.");
+                for (int frame = 0; frame < 4; ++frame)
+                {
+                    yield return null;
+                    Assert.That(nearFoot.localPosition, Is.EqualTo(nearSettled));
+                    Assert.That(farFoot.localPosition, Is.EqualTo(farSettled));
+                }
                 Assert.That(hunterRig.Body.sprite, Is.SameAs(hunterBody));
             }
             finally

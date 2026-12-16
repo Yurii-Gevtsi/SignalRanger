@@ -8,6 +8,7 @@ from scipy.ndimage import gaussian_filter
 from skimage.restoration import inpaint_biharmonic
 
 ROOT = Path(__file__).resolve().parents[2] / "Assets/_Game/Content/Resources/Visuals/Arenas"
+SOURCE = Path(__file__).resolve().parents[2] / "art_source/resources_review/Visuals/Arenas"
 DEST = ROOT / "Ambience"
 tiles = []
 plans = []
@@ -42,7 +43,7 @@ def cut_shape(plate, box, contours):
 
 
 def distant_fragment(path, preview_width, polygon, dark, light):
-    image = Image.open(ROOT/path).convert("RGBA")
+    image = Image.open(SOURCE/path).convert("RGBA")
     mask = Image.new("L", image.size)
     scale = image.width/preview_width
     ImageDraw.Draw(mask).polygon([(x*scale,y*scale) for x,y in polygon],fill=255)

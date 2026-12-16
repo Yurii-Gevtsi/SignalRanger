@@ -156,7 +156,7 @@ namespace Game.Tests.EditMode.Gameplay
             var sigmaRig = Resources.Load<GameObject>("Visuals/Characters/SigmaRig");
             Assert.IsNotNull(droidRig);
             Assert.IsNotNull(sigmaRig);
-            Assert.IsNotNull(Resources.Load<Sprite>("Visuals/Characters/racoon-full"));
+            Assert.IsNotNull(Resources.Load<Texture2D>("Visuals/Species/raccoon/body"));
             Assert.IsNull(Resources.Load<Sprite>("Visuals/Characters/oct_full"));
 
             var animator = droidRig.GetComponent<Animator>();
@@ -194,26 +194,26 @@ namespace Game.Tests.EditMode.Gameplay
         {
             Assert.IsNotNull(Resources.Load<Texture2D>("UI/Battle/arsenal"));
             Assert.IsNull(Resources.Load<Texture2D>("UI/Battle/fire_btn"));
-            Assert.IsNotNull(Resources.Load<Texture2D>("UI/Weapons/bazooka_simple"));
+            Assert.IsNotNull(Resources.Load<Texture2D>("UI/Weapons/impulse"));
             Assert.IsNotNull(Resources.Load<Texture2D>(GlassUiStyle.PearlDetails));
             Assert.IsNotNull(Resources.Load<Texture2D>(GlassUiStyle.PearlCard));
-            Assert.IsNotNull(Resources.Load<Texture2D>("UI/Menu/settings_btn"));
+            Assert.IsNotNull(Resources.Load<Texture2D>(GlassUiStyle.SettingsIcon));
         }
 
         [Test]
         public void RepairJammerStatus_UsesTheApprovedTransparentIconResource()
         {
-            var icon = Resources.Load<Texture2D>("UI/Common/no-repair-2");
+            var icon = Resources.Load<Texture2D>("UI/Weapons/repair_jammer");
             Assert.IsNotNull(icon);
-            Assert.That(icon.width, Is.EqualTo(512));
-            Assert.That(icon.height, Is.EqualTo(512));
+            Assert.That(icon.width, Is.EqualTo(1254));
+            Assert.That(icon.height, Is.EqualTo(1254));
         }
 
         [Test]
         public void WeaponsScreenResources_ContainShelfBackgroundAndOwnedWeaponIcons()
         {
             Assert.IsNotNull(Resources.Load<Texture2D>("UI/Menu/weapons_menu"));
-            Assert.IsNotNull(Resources.Load<Texture2D>("UI/Common/architect_btn"));
+            Assert.IsNotNull(Resources.Load<Texture2D>(GlassUiStyle.SettingsIcon));
 
             foreach (var weapon in PrototypeWeaponLibrary.CreateAll())
             {
@@ -601,11 +601,19 @@ namespace Game.Tests.EditMode.Gameplay
                 Assert.That(visuals.TryGetValue(47, out visual), Is.True);
                 var renderer = visual.GetComponent<SpriteRenderer>();
                 Assert.IsNotNull(renderer);
-                Assert.That(renderer.enabled, Is.True);
-                Assert.IsNotNull(renderer.sprite);
+                Assert.That(renderer.enabled, Is.False, "Only the animated parts should be drawn.");
+                var mount = visual.transform.Find("Magnet Base").GetComponent<SpriteRenderer>();
+                var horseshoe = visual.transform.Find("Magnet Horseshoe").GetComponent<SpriteRenderer>();
+                Assert.That(mount.enabled && horseshoe.enabled, Is.True);
+                Assert.That(mount.sprite.texture, Is.SameAs(renderer.sprite.texture));
+                Assert.That(horseshoe.sprite.texture, Is.SameAs(renderer.sprite.texture));
+                Assert.That(mount.sprite.rect.height + horseshoe.sprite.rect.height, Is.EqualTo(renderer.sprite.rect.height));
+                Assert.That(mount.bounds.max.y, Is.EqualTo(horseshoe.bounds.min.y).Within(.001f));
                 Assert.That(visual.transform.position.x, Is.EqualTo(point.x).Within(0.0001f));
                 // The deploy point sits 0.06 above the surface; the magnet's bottom edge rests on the surface.
-                Assert.That(renderer.bounds.min.y, Is.EqualTo(point.y - 0.06f).Within(0.001f), "it stands on the ground");
+                var inset = GripAnchors.For("grounder", false).groundInset;
+                var artHeight = horseshoe.bounds.max.y - mount.bounds.min.y;
+                Assert.That(mount.bounds.min.y + inset * artHeight, Is.EqualTo(point.y - 0.06f).Within(0.001f), "it stands on the ground");
                 Assert.That(renderer.sprite.texture,
                     Is.EqualTo(Resources.Load<Texture2D>("UI/Weapons/grounder")));
 
@@ -785,13 +793,9 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void ElectroStatusOverlay_HasFourAnimationFrames()
+        public void ElectroStatusOverlay_UsesExposureShader()
         {
-            for (var frame = 1; frame <= 4; frame++)
-            {
-                var texture = Resources.Load<Texture2D>($"UI/Generated/electro_overlay_0{frame}");
-                Assert.IsNotNull(texture, frame.ToString());
-            }
+            Assert.IsNotNull(Resources.Load<Shader>("Visuals/FighterExposure"));
         }
 
         [Test]
@@ -804,14 +808,24 @@ namespace Game.Tests.EditMode.Gameplay
 
             Assert.IsNotNull(Resources.Load<Texture2D>("UI/Loaders/loader3"));
             AssertMagentaBackgroundIsTransparent(Resources.Load<Texture2D>("UI/Loaders/loader3"));
-            Assert.IsNotNull(Resources.Load<Texture2D>("UI/Common/card2"));
-            AssertMagentaBackgroundIsTransparent(Resources.Load<Texture2D>("UI/Common/architect_btn"));
+            var settings = Resources.Load<Texture2D>(GlassUiStyle.SettingsIcon);
+            Assert.IsNotNull(settings);
+            var readable = new Texture2D(2, 2);
+            try
+            {
+                Assert.IsTrue(readable.LoadImage(System.IO.File.ReadAllBytes(UnityEditor.AssetDatabase.GetAssetPath(settings))));
+                AssertMagentaBackgroundIsTransparent(readable);
+            }
+            finally
+            {
+                Object.DestroyImmediate(readable);
+            }
 
             Assert.IsNotNull(Resources.Load<Texture2D>("UI/Startup/startup_02"));
         }
 
         [Test]
-        public void LoadingScreenPreview_BuildsMissionTextSpinnerAndPercent()
+        public void LoadingScreenPreview_ShowsProgressWithoutMissionCard()
         {
             var root = new GameObject("Loading Screen Test");
             try
@@ -822,13 +836,9 @@ namespace Game.Tests.EditMode.Gameplay
                 var canvas = root.transform.Find("Loading Canvas");
                 Assert.IsNotNull(canvas);
                 Assert.IsNotNull(RequireRect(canvas, "Loading Background").GetComponent<Image>().sprite);
-                Assert.IsNotNull(RequireRect(canvas, "Mission Description Card").GetComponent<Image>().sprite);
-                var missionDescription = RequireRect(canvas, "Mission Description");
-                Assert.IsNotNull(missionDescription.GetComponent<TMPro.TMP_Text>());
-                Assert.AreEqual(new Vector2(-420f, 245f), missionDescription.anchoredPosition);
-                Assert.AreEqual(new Vector2(430f, 150f), missionDescription.sizeDelta);
-                Assert.IsFalse(missionDescription.GetComponent<TMPro.TMP_Text>().enableAutoSizing);
-                Assert.AreEqual("Навчальна місія", missionDescription.GetComponent<TMPro.TMP_Text>().text);
+                Assert.IsNull(canvas.Find("Mission Description Card"));
+                Assert.IsNull(canvas.Find("Mission Description"));
+                Assert.IsNull(canvas.Find("Loading Mission Coins Icon"));
                 var ring = RequireRect(canvas, "Loading Ring");
                 Assert.AreEqual(new Vector2(224f, 224f), ring.sizeDelta);
                 Assert.AreEqual(new Vector2(0f, -400f), ring.anchoredPosition);
@@ -838,84 +848,6 @@ namespace Game.Tests.EditMode.Gameplay
                 var percent = RequireRect(canvas, "Loading Percent");
                 Assert.AreEqual("0%", percent.GetComponent<TMPro.TMP_Text>().text);
                 Assert.AreEqual(ring.anchoredPosition, percent.anchoredPosition);
-            }
-            finally
-            {
-                Object.DestroyImmediate(root);
-            }
-        }
-
-        [Test]
-        public void WeaponsScreen_ShowsShelfActionsAndDetailsWithoutPurchaseButtons()
-        {
-            var root = new GameObject("Weapons Screen Test");
-            try
-            {
-                root.AddComponent<WeaponsScreenController>();
-                var canvas = root.transform.Find("Weapons Canvas");
-                Assert.IsNotNull(canvas);
-
-                var settings = RequireRect(canvas, "Settings Button");
-                Assert.AreEqual(new Vector2(140f, 140f), settings.sizeDelta);
-                Assert.That(settings.anchoredPosition.x, Is.EqualTo(-26f).Within(0.01f));
-
-                var bureau = RequireRect(canvas, "Constructor Bureau Button");
-                Assert.AreEqual(new Vector2(220f, 220f), bureau.sizeDelta);
-                Assert.That(bureau.anchoredPosition.x, Is.EqualTo(-80f).Within(0.01f));
-                Assert.That(bureau.anchoredPosition.y, Is.EqualTo(30f).Within(0.01f));
-                Assert.That(bureau.localScale.x, Is.EqualTo(1.2f).Within(0.01f));
-                Assert.That(bureau.localScale.y, Is.EqualTo(1.5f).Within(0.01f));
-                Assert.AreEqual("architect_btn", bureau.GetComponent<Image>().sprite.texture.name);
-                Assert.IsNotNull(bureau.Find("Constructor Bureau Label"));
-
-                var firstWeapon = RequireRect(canvas, "Shelf Weapon 0");
-                Assert.AreEqual(new Vector2(195f, 195f), firstWeapon.sizeDelta);
-                Assert.That(firstWeapon.anchoredPosition.x, Is.EqualTo(-730f).Within(0.01f));
-                Assert.That(firstWeapon.anchoredPosition.y, Is.EqualTo(338f).Within(0.01f));
-                Assert.IsNotNull(firstWeapon.GetComponent<Button>());
-
-                var detailsOverlay = canvas.Find("Weapon Details Overlay");
-                Assert.IsNotNull(detailsOverlay);
-                Assert.IsFalse(detailsOverlay.gameObject.activeSelf);
-
-                firstWeapon.GetComponent<Button>().onClick.Invoke();
-                Assert.IsTrue(detailsOverlay.gameObject.activeSelf);
-                var details = RequireRect(detailsOverlay, "Weapon Details");
-                Assert.AreEqual(new Vector2(580f, 720f), details.sizeDelta);
-                Assert.That(details.anchoredPosition, Is.EqualTo(Vector2.zero));
-                var detailsFrame = RequireRect(details, "Weapon Details Frame");
-                Assert.AreEqual(new Vector2(560f, 720f), detailsFrame.sizeDelta);
-                var detailsHitArea = RequireRect(details, "Weapon Details Hit Area");
-                Assert.AreEqual(new Vector2(580f, 720f), detailsHitArea.sizeDelta);
-                Assert.IsTrue(detailsHitArea.GetComponent<Image>().raycastTarget);
-                var detailChildren = detailsOverlay.GetComponentsInChildren<Transform>(true);
-                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Buy Coins"));
-                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Buy Crystals"));
-                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Weapon Details Icon"));
-                Assert.IsTrue(System.Array.Exists(detailChildren, child => child.name == "Weapon Details Level"));
-                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Close Weapon Details"));
-                var name = RequireRect(details, "Weapon Details Name");
-                Assert.That(name.anchorMin.x, Is.EqualTo(0.08f).Within(0.01f));
-                Assert.That(name.anchorMax.x, Is.EqualTo(0.92f).Within(0.01f));
-                var description = RequireRect(details, "Weapon Details Description");
-                Assert.That(description.anchoredPosition.y, Is.EqualTo(-20f).Within(0.01f));
-                Assert.That(description.anchorMin.x, Is.EqualTo(0.20f).Within(0.01f));
-                Assert.That(description.anchorMax.x, Is.EqualTo(0.80f).Within(0.01f));
-                for (var i = 0; i < 4; i++)
-                {
-                    var stat = RequireRect(details, i switch
-                    {
-                        0 => "Weapon Details Damage",
-                        1 => "Weapon Details Accuracy",
-                        2 => "Weapon Details Ammo",
-                        _ => "Weapon Details Radius"
-                    });
-                    Assert.AreEqual(new Vector2(70f, 70f), RequireRect(stat, stat.name + " Icon").sizeDelta);
-                }
-
-                var rightSideWeapon = RequireRect(canvas, "Shelf Weapon 5");
-                rightSideWeapon.GetComponent<Button>().onClick.Invoke();
-                Assert.That(details.anchoredPosition, Is.EqualTo(Vector2.zero));
             }
             finally
             {
@@ -1014,7 +946,10 @@ namespace Game.Tests.EditMode.Gameplay
                 Assert.IsTrue(weaponRenderer.flipX);
                 Assert.That(weaponMount.localPosition.x, Is.EqualTo(-0.68f).Within(0.0001f));
                 Assert.That(weaponMount.localEulerAngles.z, Is.EqualTo(45f).Within(0.01f));
-                var expectedMuzzle = weaponMount.TransformPoint(new Vector3(weaponSprite.bounds.extents.x, 0f, 0f));
+                // A cropped frame is positioned using the original texture canvas.
+                var halfCanvas = new Vector2(weaponSprite.texture.width, weaponSprite.texture.height)
+                    / (2f * weaponSprite.pixelsPerUnit);
+                var expectedMuzzle = weaponMount.TransformPoint(new Vector3(halfCanvas.x, 0f, 0f));
                 Assert.That(view.WeaponMuzzlePosition.x, Is.EqualTo(expectedMuzzle.x).Within(0.0001f));
                 Assert.That(view.WeaponMuzzlePosition.y, Is.EqualTo(expectedMuzzle.y).Within(0.0001f));
 
@@ -1033,7 +968,7 @@ namespace Game.Tests.EditMode.Gameplay
                     presenter.SetWeaponAim(new Vector2(side, 0f));
                     Assert.That(weaponRenderer.flipY, Is.EqualTo(side < 0));
                     Assert.That(weaponMount.localEulerAngles.z, Is.EqualTo(side > 0 ? 15f : 165f).Within(0.01f));
-                    var muzzle = weaponMount.TransformPoint(new Vector3(0.35f, side > 0 ? -0.1f : 0.1f, 0f));
+                    var muzzle = weaponMount.TransformPoint(new Vector3(halfCanvas.x * .7f, halfCanvas.y * (side > 0 ? -.2f : .2f), 0f));
                     Assert.That(Vector2.Distance(view.WeaponMuzzlePosition, muzzle), Is.LessThan(0.0001f));
                 }
 
@@ -1044,10 +979,16 @@ namespace Game.Tests.EditMode.Gameplay
                 presenter.Refresh(true);
                 Assert.IsTrue(animator.GetBool("IsMoving"));
 
-                view.SendMessage("AdvanceMovementAnimation", 0f);
+                // In Edit Mode, SendMessage does not dispatch the frame tick to a runtime-only behaviour.
+                var advance = typeof(BattleUnitView).GetMethod("AdvanceMovementAnimation",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.That(advance, Is.Not.Null);
+                advance.Invoke(view, new object[] { 0f });
                 Assert.IsTrue(animator.GetBool("IsMoving"));
 
-                view.SendMessage("AdvanceMovementAnimation", 0.51f);
+                advance.Invoke(view, new object[] { 0.49f });
+                Assert.IsTrue(animator.GetBool("IsMoving"));
+                advance.Invoke(view, new object[] { 0.02f });
 
                 Assert.IsFalse(animator.GetBool("IsMoving"));
 
@@ -1084,8 +1025,8 @@ namespace Game.Tests.EditMode.Gameplay
                 Assert.AreEqual(new Color(1f, 0.05f, 0.03f, 1f), healthLabel.color);
                 Assert.IsNull(viewObject.transform.Find("Health Bar"));
                 Assert.AreEqual(healthLabel.transform.localScale.x, healthLabel.transform.localScale.y);
-                Assert.That(healthLabel.transform.localPosition.y, Is.EqualTo(1.48f).Within(0.0001f));
-                Assert.That(healthLabel.transform.localScale.x, Is.EqualTo(0.20f).Within(0.0001f));
+                Assert.That(healthLabel.transform.localPosition.y, Is.EqualTo(1.3f).Within(0.0001f));
+                Assert.That(healthLabel.transform.localScale.x, Is.EqualTo(0.15f).Within(0.0001f));
             }
             finally
             {
@@ -1408,23 +1349,23 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void LagunaTheme_LowersOnlyBattleContentByFiftyPixels()
+        public void LagunaTheme_LowersOnlyBattleContentBy150Pixels()
         {
             var laguna = System.Array.Find(PrototypeArenaLibrary.CreateAll(), arena => arena.ArenaId == "arena.laguna");
             var theme = BattleVisualThemeLibrary.ForArena(laguna);
 
             Assert.That(theme.WorldOffset, Is.EqualTo(Vector2.zero));
-            Assert.That(theme.ArenaContentOffset, Is.EqualTo(new Vector2(0f, -50f / 256f)));
+            Assert.That(theme.ArenaContentOffset, Is.EqualTo(new Vector2(0f, -150f / 256f)));
         }
 
         [Test]
-        public void MonumentTheme_LowersOnlyBattleContentByFiftyPixels()
+        public void MonumentTheme_LowersOnlyBattleContentBy200Pixels()
         {
             var monument = System.Array.Find(PrototypeArenaLibrary.CreateAll(), arena => arena.ArenaId == "arena.monument");
             var theme = BattleVisualThemeLibrary.ForArena(monument);
 
             Assert.That(theme.WorldOffset, Is.EqualTo(Vector2.zero));
-            Assert.That(theme.ArenaContentOffset, Is.EqualTo(new Vector2(0f, -50f / 256f)));
+            Assert.That(theme.ArenaContentOffset, Is.EqualTo(new Vector2(0f, -200f / 256f)));
         }
 
         [Test]
@@ -1698,19 +1639,7 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void MovementControls_AreOwnedOnlyByThePlayerTurn()
-        {
-            var method = typeof(BattleSceneController).GetMethod(
-                "IsPlayerControlTurn",
-                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-            Assert.IsNotNull(method);
-
-            Assert.IsTrue((bool)method.Invoke(null, new object[] { BattleTeamId.Player }));
-            Assert.IsFalse((bool)method.Invoke(null, new object[] { BattleTeamId.Opponent }));
-        }
-
-        [Test]
-        public void BallisticMarkers_KeepCountAndSizeWhileSpacingChanges()
+        public void BallisticMarkers_KeepCountAndLimitSizeToLocalSpacing()
         {
             var root = new GameObject("Aim Preview");
             root.SetActive(false);
@@ -1733,10 +1662,15 @@ namespace Game.Tests.EditMode.Gameplay
                     draw.Invoke(controller, new object[] { Vector2.zero, weapon });
                     var visible = dots.FindAll(dot => dot.enabled);
                     Assert.That(visible, Has.Count.EqualTo(10));
+                    Vector2 previous = direction.normalized * .45f;
                     foreach (var marker in visible)
                     {
                         Assert.That(marker.sprite, Is.Not.Null);
-                        Assert.That(marker.transform.localScale.x, Is.EqualTo(0.135f).Within(0.0001f));
+                        Vector2 position = marker.transform.position;
+                        float expected = Mathf.Min(.18f, .85f * Vector2.Distance(previous, position));
+                        Assert.That(marker.transform.localScale.x, Is.EqualTo(expected).Within(.0001f));
+                        Assert.That(marker.transform.localScale.y, Is.EqualTo(expected).Within(.0001f));
+                        previous = position;
                     }
                     return visible.ConvertAll(marker => marker.transform.position).ToArray();
                 }

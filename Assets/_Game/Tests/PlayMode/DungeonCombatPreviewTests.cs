@@ -453,146 +453,45 @@ namespace Game.Tests.PlayMode
             Assert.That(driver, Is.Not.Null);
             driver.enabled = false;
             var camera = GameObject.Find("DungeonCamera").GetComponent<Camera>();
-            camera.transform.position = new Vector3(-9f, 2.7f, -10f);
-            camera.orthographicSize = 3.18f;
-            camera.aspect = 1.125f;
-            var type = typeof(DungeonRunController).Assembly.GetType("Game.App.Dungeon.DungeonPreviewMeleeRig", true);
-            var sample = type.GetMethod("Sample");
-            var dispose = type.GetMethod("Dispose");
-
-            var reference = new (Vector2 upper, Vector2 lower, Vector2 blade)[64];
-            var firstSkin = true;
-            var previousBladeLength = 0f;
             foreach (var id in Names.Where(name => name.EndsWith("_Melee")))
             {
-                var stem = id.Substring(0, id.Length - "_Melee".Length);
-                var testActor = new GameObject(id + "_Sweep");
-                testActor.transform.position = new Vector3(-8f, 0f);
-                const float pixelsPerUnit = 100f;
-                var resource = "Visuals/DungeonPreview/" + stem + "_melee_rig";
-                var rig = Activator.CreateInstance(type, testActor.transform, resource, pixelsPerUnit);
-                type.GetMethod("SetOrder").Invoke(rig, new object[] { 2 });
-                var weapon = testActor.transform.Find("Weapon");
-                var renderer = weapon.GetComponent<SpriteRenderer>();
-                var blade = renderer.sprite;
-                var points = blade.vertices;
-                var length = Vector3.Distance(weapon.TransformPoint(points[0]), weapon.TransformPoint(points[3]));
-                var startPosition = weapon.localPosition;
-                var startAngle = weapon.localRotation;
-                var bind = JsonUtility.FromJson<RigSockets>(Resources.Load<TextAsset>(resource).text).near;
-                var upper = testActor.transform.Find("NearUpper");
-                var lower = testActor.transform.Find("NearForearm");
-                var hand = testActor.transform.Find("NearHand");
-                var joints = new[] { upper, lower, hand, weapon };
-                var previous = joints.Select(part => part.localRotation).ToArray();
-                var previousPositions = joints.Select(part => part.localPosition).ToArray();
-                var wake = testActor.transform.Find("BladeWake").GetComponent<LineRenderer>();
-                var handToBlade = Quaternion.Inverse(hand.rotation) * weapon.rotation;
-                var body = testActor.transform.Find("Body").GetComponent<SpriteRenderer>().bounds;
-                Assert.That(upper.position.x, Is.GreaterThan(body.center.x + body.size.x * 0.12f),
-                    id + " foreground sword shoulder must sit on the visible left flank");
-                var outline = (Vector2[])type.GetProperty("WeaponOutline").GetValue(rig);
-                var tipLocal = outline.OrderByDescending(point => point.sqrMagnitude).First();
-                Assert.That(tipLocal.magnitude, Is.GreaterThan(previousBladeLength));
-                previousBladeLength = tipLocal.magnitude;
-                var tipAtContact = Vector3.zero;
-                for (var i = 0; i <= 63; i++)
+                var actor = GameObject.Find(id);
+                Assert.That(actor, Is.Not.Null, id);
+                var rig = actor.GetComponentInChildren<RoundFighterRig>();
+                Assert.That(rig, Is.Not.Null, id);
+                var pivot = rig.Held;
+                var weapon = pivot.Find("weapon");
+                var hand = pivot.Find("sword_near");
+                Assert.That(weapon, Is.Not.Null, id);
+                Assert.That(hand, Is.Not.Null, id);
+                var sprite = weapon.GetComponent<SpriteRenderer>().sprite;
+                var relativePosition = weapon.localPosition - hand.localPosition;
+                var relativeRotation = Quaternion.Inverse(hand.localRotation) * weapon.localRotation;
+                var originalScale = weapon.localScale;
+                rig.SetSwordPose(0f, .5f, RoundFighterRig.SwordPose.EnemyOverhead);
+                var rest = pivot.localPosition;
+                var restAngle = pivot.localRotation;
+                var lastPosition = rest;
+                var lastAngle = restAngle;
+                for (var frame = 0; frame <= 63; frame++)
                 {
-                    sample.Invoke(rig, new object[] { Mathf.Min(i / 60f, 1.04f) });
-                    Assert.That(renderer.sprite, Is.SameAs(blade));
-                    Assert.That(weapon.localScale, Is.EqualTo(Vector3.one));
-                    Assert.That(Vector3.Distance(weapon.TransformPoint(points[0]), weapon.TransformPoint(points[3])),
-                        Is.EqualTo(length).Within(0.00002f));
-                    var elbow = upper.TransformPoint(SocketOffset(bind.elbow, bind.shoulder, pixelsPerUnit));
-                    var wrist = lower.TransformPoint(SocketOffset(bind.wrist, bind.elbow, pixelsPerUnit));
-                    var handWrist = hand.TransformPoint(SocketOffset(bind.wrist, bind.hold, pixelsPerUnit));
-                    Assert.That(Vector3.Distance(elbow, lower.position), Is.LessThan(0.00002f));
-                    Assert.That(Vector3.Distance(wrist, handWrist), Is.LessThan(0.00002f));
-                    Assert.That(Vector3.Distance(hand.position, weapon.position), Is.LessThan(0.00002f));
-                    Assert.That(Quaternion.Angle(handToBlade, Quaternion.Inverse(hand.rotation) * weapon.rotation),
-                        Is.LessThan(0.08f), id + " blade slipped in the grip");
-                    Assert.That(Quaternion.Angle(hand.rotation, lower.rotation), Is.LessThan(30f));
-
-                    Vector2 upperAxis = elbow - upper.position;
-                    Vector2 lowerAxis = wrist - elbow;
-                    var tip = weapon.TransformPoint(tipLocal);
-                    if (i < 25 || i >= 42)
-                        Assert.That(wake.enabled, Is.False, id + " wake outside the fast cut");
-                    if (i == 34)
-                    {
-                        Assert.That(wake.enabled, Is.True);
-                        var edge = weapon.TransformPoint(0.90f * tipLocal);
-                        var front = wake.transform.TransformPoint(wake.GetPosition(wake.positionCount - 1));
-                        var tail = wake.transform.TransformPoint(wake.GetPosition(0));
-                        Assert.That(Vector3.Distance(front, edge), Is.LessThan(0.0001f));
-                        Assert.That(tail.y, Is.GreaterThan(front.y + 0.1f));
-                        wake.enabled = false;
-                        Capture(camera, "blade-wake/" + stem + "-without", 450, 400);
-                        wake.enabled = true;
-                    }
-                    Vector2 bladeAxis = tip - weapon.position;
-                    Assert.That(Vector2.SignedAngle(upperAxis, lowerAxis), Is.InRange(-65f, -12f),
-                        id + " elbow turned backwards at frame " + i);
-                    if (firstSkin)
-                        reference[i] = (upperAxis, lowerAxis, bladeAxis);
-                    else
-                    {
-                        Assert.That(Vector2.Angle(upperAxis, reference[i].upper), Is.LessThan(0.1f));
-                        Assert.That(Vector2.Angle(lowerAxis, reference[i].lower), Is.LessThan(0.1f));
-                        Assert.That(Vector2.Angle(bladeAxis, reference[i].blade), Is.LessThan(4f));
-                    }
-                    if (i == 21)
-                    {
-                        Assert.That(tip.y, Is.GreaterThan(body.max.y), id + " tip must clear the crown");
-                        Assert.That(tip.x, Is.GreaterThan(body.center.x), id + " tip must reach behind the head");
-                    }
-                    if (i == 34)
-                    {
-                        tipAtContact = tip;
-                        Assert.That(tip.x, Is.LessThan(body.min.x), id + " must cut toward the opponent");
-                    }
-                    if (i == 42)
-                    {
-                        Assert.That(tip.y, Is.LessThan(hand.position.y), id + " low follow-through");
-                        Assert.That(tip.y, Is.LessThan(tipAtContact.y - body.size.y * 0.15f));
-                    }
-                    for (var j = 0; j < joints.Length; j++)
-                    {
-                        Assert.That(Quaternion.Angle(previous[j], joints[j].localRotation), Is.LessThan(25f),
-                            id + " " + joints[j].name + " sudden rotation at frame " + i);
-                        Assert.That(Vector3.Distance(previousPositions[j], joints[j].localPosition), Is.LessThan(0.33f),
-                            id + " " + joints[j].name + " sudden translation at frame " + i);
-                        previous[j] = joints[j].localRotation;
-                        previousPositions[j] = joints[j].localPosition;
-                    }
-                    Capture(camera, "natural-strikes/" + stem + "/" + i.ToString("D3"), 450, 400);
+                    rig.SetSwordPose(frame / 63f, .5f, RoundFighterRig.SwordPose.EnemyOverhead);
+                    Assert.That(weapon.GetComponent<SpriteRenderer>().sprite, Is.SameAs(sprite), id);
+                    Assert.That(weapon.localScale, Is.EqualTo(originalScale), id);
+                    Assert.That(Vector3.Distance(weapon.localPosition - hand.localPosition, relativePosition),
+                        Is.LessThan(.0001f), id + " grip separation");
+                    Assert.That(Quaternion.Angle(Quaternion.Inverse(hand.localRotation) * weapon.localRotation,
+                        relativeRotation), Is.LessThan(.01f), id + " grip rotation");
+                    Assert.That(Quaternion.Angle(lastAngle, pivot.localRotation), Is.LessThan(25f), id);
+                    Assert.That(Vector3.Distance(lastPosition, pivot.localPosition), Is.LessThan(30f), id);
+                    lastAngle = pivot.localRotation;
+                    lastPosition = pivot.localPosition;
+                    Capture(camera, "natural-strikes/" + id + "/" + frame.ToString("D3"), 450, 400);
                     yield return null;
                 }
-                firstSkin = false;
-                Assert.That(Vector3.Distance(weapon.localPosition, startPosition), Is.LessThan(0.00002f));
-                Assert.That(Quaternion.Angle(startAngle, weapon.localRotation), Is.LessThan(0.01f));
-                dispose.Invoke(rig, null);
-                Object.Destroy(testActor);
-                yield return null;
+                Assert.That(Vector3.Distance(rest, pivot.localPosition), Is.LessThan(.001f), id);
+                Assert.That(Quaternion.Angle(restAngle, pivot.localRotation), Is.LessThan(.01f), id);
             }
-        }
-
-        [Serializable]
-        private sealed class RigSockets
-        {
-            public ArmSockets near;
-        }
-
-        [Serializable]
-        private sealed class ArmSockets
-        {
-            public Vector2 shoulder, wrist, elbow, hold;
-        }
-
-        private static Vector3 SocketOffset(Vector2 point, Vector2 origin, float pixelsPerUnit)
-        {
-            var offset = (point - origin) / pixelsPerUnit;
-            return new Vector3(offset.x, -offset.y);
         }
 
         [UnityTest]

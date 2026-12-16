@@ -21,7 +21,7 @@ WORLD_OFFSETS = {
     "scanner": (-0.73, 0.15),
     "core_basin": (0.16, 0.80),
     "relay_lower": (0.33, 0.37),
-    "relay_upper": (-0.28, 0.30),
+    "relay_upper": (-0.53, -0.30),
     "satellite": (0.01, -0.57),
 }
 

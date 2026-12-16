@@ -11,6 +11,9 @@ from skimage.transform import resize
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "Assets/_Game/Content/Resources/UI/Generated/MainMenu"
+SOURCE_ART = ROOT / "art_source/resources_review/UI/Generated/MainMenu"
+SOURCE_ATLASES = {"robot_turn_poses", "captain_turn_poses", "dragon_turn_poses",
+                  "captain_blink_poses", "alien_blink_poses", "golem_mouth_poses"}
 
 
 def premultiplied(image):
@@ -100,12 +103,12 @@ def shell_projection(front, back, degrees, preserve_horns):
 
 def bake_turn(prefix):
     index, start, finish = TURN_SURFACES[prefix]
-    path = ART / f"{prefix}_{index}.png"
+    path = SOURCE_ART / f"{prefix}_{index}.png"
     if prefix in ("golem_turn", "dragon_turn"):
         species = prefix.removesuffix("_turn")
         front = Image.open(ART.parents[2] / f"Visuals/Species/{species}/body.png").convert("RGBA")
         front.thumbnail((320, 320), Image.Resampling.LANCZOS)
-        back = Image.open(ART / f"{prefix}_3.png").convert("RGBA")
+        back = Image.open(SOURCE_ART / f"{prefix}_3.png").convert("RGBA")
         dragon = prefix == "dragon_turn"
         if not dragon:
             # The golem continues past the rear projection toward the left aisle.
@@ -187,7 +190,7 @@ def turn_pose(keys, key_index, t, bands):
 
 
 def save_atlas(atlas, name, template):
-    dest = ART / (name + ".png")
+    dest = (SOURCE_ART if name in SOURCE_ATLASES else ART) / (name + ".png")
     atlas.save(dest, optimize=True)
     meta = dest.with_suffix(".png.meta")
     if not meta.exists():
@@ -199,7 +202,7 @@ def save_atlas(atlas, name, template):
 def bake(prefix):
     if prefix in TURN_SURFACES:
         return bake_turn(prefix)
-    paths = sorted(ART.glob(prefix + "_[0-9].png"))
+    paths = sorted(SOURCE_ART.glob(prefix + "_[0-9].png"))
     with Image.open(paths[0]) as first:
         w, h = first.size
     # The original UI presents all keys in this same body rectangle.
@@ -233,7 +236,7 @@ def bake(prefix):
 
 
 def bake_orbit():
-    path = ART / "alien_orbit_atlas.png"
+    path = SOURCE_ART / "alien_orbit_atlas.png"
     with Image.open(path) as src:
         w, h = src.width // 8, src.height // 8
         frames = [src.crop((i % 8 * w, i // 8 * h, (i % 8 + 1) * w, (i // 8 + 1) * h)).convert("RGBA") for i in range(64)]

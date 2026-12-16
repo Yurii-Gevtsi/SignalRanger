@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "art_source/arenas/forest/production_source/cosmos_generated.png"
-OUTPUT = ROOT / "Assets/_Game/Content/Resources/Visuals/Arenas/Backgrounds/Cosmos/cosmos.png"
+OUTPUT = ROOT / "art_source/resources_review/Visuals/Arenas/Backgrounds/Cosmos/cosmos.png"
 TARGET_SIZE = (2048, 1152)
 
 

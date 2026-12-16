@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 
-const root = path.resolve('Assets/_Game/Content/Resources/Visuals/DungeonPreview');
+const source = path.resolve('art_source/resources_review/Visuals/DungeonPreview');
 const reports = path.resolve('output/art-generation/dungeon-enemies/strike_rig');
 const canvas = {width: 640, height: 508, channels: 4};
 const empty = {r: 0, g: 0, b: 0, alpha: 0};
@@ -62,7 +62,7 @@ async function matte(shapes) {
 }
 
 async function restFrame(id) {
-  return sharp(path.join(root, id + '_strike.png')).extract({
+  return sharp(path.join(source, id + '_strike.png')).extract({
     left: 0, top: 0, width: canvas.width, height: canvas.height
   }).ensureAlpha().raw().toBuffer();
 }
@@ -154,7 +154,7 @@ async function prepare(design) {
     bodyTop + Math.round((shoulder[1]-top)*scale)];
   const dx = newShoulder[0] - design.near.shoulder[0];
   const dy = newShoulder[1] - design.near.shoulder[1];
-  const body = await sharp(path.join(reports,'left_stance_source.png')).extract({left,top,width,height})
+  const body = await sharp(path.join(source,'left_stance_source.png')).extract({left,top,width,height})
     .resize(Math.round(width*scale),targetHeight,{fit:'fill'}).png().toBuffer();
   const chest = await sharp({create:{...canvas,background:empty}}).composite([{input:body,left:bodyLeft,top:bodyTop}])
     .raw().toBuffer();
@@ -188,14 +188,14 @@ async function prepare(design) {
   }
   const packHeight = y + rowHeight + 2;
   await sharp({create:{width:512,height:packHeight,channels:4,background:empty}})
-    .composite(cells).png().toFile(path.join(root,design.id+'_melee_rig.png'));
+    .composite(cells).png().toFile(path.join(reports,design.id+'_melee_rig.png'));
   await sharp({create:{width:640,height:508,channels:4,background:'#253241'}})
     .composite(restComposite.sort((a,b)=>layerOrder.indexOf(a.name)-layerOrder.indexOf(b.name))
       .map(({input,left,top})=>({input,left,top}))).png().toFile(path.join(reports,design.id+'_assembly.png'));
   const near = Object.fromEntries(['shoulder','elbow','wrist','hold'].map(key =>
     [key,v([arm[key][0]+dx, arm[key][1]+dy])]));
   const configuration = {parts,bladeHeading:design.bladeHeading,near};
-  fs.writeFileSync(path.join(root,design.id+'_melee_rig.json'),JSON.stringify(configuration)+'\n');
+  fs.writeFileSync(path.join(reports,design.id+'_melee_rig.json'),JSON.stringify(configuration)+'\n');
   console.log(design.id, parts.map(p=>p.name).join(', '), 'height', packHeight);
 }
 (async()=>{fs.mkdirSync(reports,{recursive:true});for(const design of designs)await prepare(design);})()

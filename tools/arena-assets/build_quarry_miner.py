@@ -248,7 +248,7 @@ def build_miner():
     with Image.open(MINER_SOURCE / "quarry_miner_detached_limbs.png") as composite:
         bounds = composite.getchannel("A").point(lambda a: 255 if a >= 8 else 0).getbbox()
         composite.crop(bounds).save(portrait)
-    import_like(portrait, portrait.with_name("salvage_portrait.png"))
+    import_like(portrait, ROOT / "art_source/resources_review/UI/Generated/Bosses/salvage_portrait.png")
     sphere = RES / "UI/Generated/Bosses/SteelTable/spheres/quarry_miner.png"
     with Image.open(ARENA_SOURCE / "malachite_mine_lobby.png") as globe:
         bounds = globe.getchannel("A").point(lambda a: 255 if a >= 8 else 0).getbbox()

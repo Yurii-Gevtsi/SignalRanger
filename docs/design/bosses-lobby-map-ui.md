@@ -32,7 +32,7 @@ Unity Play Mode виконав чотири цільові тести. Два т
 
 Вбудований imagegen підготував окремі панораму та порожню платформу за затвердженим макетом. Бриф панорами задає спільний горизонт і плавний перехід від синіх скель через зелене плато з водоспадами до теплого промислового краю. Бриф платформи задає порожній металевий диск із блакитним кільцем на прозорому фоні. Тексти, вузли та маршрут складаються окремими елементами Unity.
 
-Runtime-файли збережено в `Assets/_Game/Content/Resources/UI/Generated/Bosses/bosses_panorama.png` і `boss_platform.png`. Обидва PNG мають RGBA та пікселі alpha = 0. Платформу звірено на темному, світлому й кольоровому тлі у `Logs/bosses-platform-alpha-qa.png`. Нові текстури використовують штатний профіль GeneratedUiTexture. Замок узято з `UI/Shop/lock`, ореол і навігацію — з чинних ресурсів «Мапи».
+Вихідні зображення збережено в `art_source/resources_review/UI/Generated/Bosses/bosses_panorama.png` і `art_source/resources_review/UI/Generated/Bosses/boss_platform.png`. Обидва PNG мають RGBA та пікселі alpha = 0. Платформу звірено на темному, світлому й кольоровому тлі у `Logs/bosses-platform-alpha-qa.png`. Замок узято з `UI/Shop/lock`, ореол і навігацію — з чинних ресурсів «Мапи».
 
 ## Огляд змін
 

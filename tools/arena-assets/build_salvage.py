@@ -67,7 +67,8 @@ def build():
     characters = RES / "Visuals/Characters"
     folder = output_folder(characters / "Salvage", characters / "Hunter")
     walk = output_folder(folder / "Walk", characters / "Hunter")
-    sample = characters / "Hunter/hunter_track_00.png"
+    source_art = ROOT / "art_source/resources_review"
+    sample = source_art / "Visuals/Characters/Hunter/hunter_track_00.png"
     strip = Image.open(SOURCE / "rounded_v1/rounded_walk_3x1.png")
     for i in range(3):
         frame = strip.crop((960*i, 0, 960*(i+1), 320))
@@ -75,7 +76,7 @@ def build():
         frame.save(path)
         import_like(path, sample, 280)
         if i == 0:
-            portrait = RES / "UI/Generated/Bosses/salvage_portrait.png"
+            portrait = source_art / "UI/Generated/Bosses/salvage_portrait.png"
             frame.crop(frame.getbbox()).save(portrait)
             import_like(portrait, portrait.with_name("hunter_tracker.png"))
     larva = Image.open(SOURCE / "larvae/colors/tangerine.png")

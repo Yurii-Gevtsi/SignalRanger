@@ -10,8 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "art_source/characters/hunter/concepts/parallax_v2/parallax_tracker.png"
 ROUND_ART = SOURCE.parent.parent / "rounded_v1"
 RESOURCES = ROOT / "Assets/_Game/Content/Resources"
-OUTPUT = RESOURCES / "Visuals/Characters/Hunter"
-PORTRAIT = RESOURCES / "UI/Generated/Bosses/hunter_tracker.png"
+SOURCE_ART = ROOT / "art_source/resources_review"
+OUTPUT = SOURCE_ART / "Visuals/Characters/Hunter"
+PORTRAIT = SOURCE_ART / "UI/Generated/Bosses/hunter_tracker.png"
 FRAME_COUNT = 8
 
 # Each row defines a plate seam on a visible tread face as
@@ -83,8 +84,8 @@ def main():
     pixels = np.asarray(source)
     assert source.size == (1291, 1218) and source.getchannel("A").getextrema() == (0, 255)
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    PORTRAIT.parent.mkdir(parents=True, exist_ok=True)
     template = ROOT / "Assets/_Game/Art/Characters/Droid04/locomotion_01.png.meta"
-    write_meta(OUTPUT, OUTPUT.parent.with_suffix(".meta"))
     cut = (134, 0, 1254, 1216)
     runtime_size = (420, 456)
     hull = Image.open(ROUND_ART / "hunter_master.png").convert("RGBA")

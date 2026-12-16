@@ -3,6 +3,7 @@ const path = require('node:path');
 const sharp = require('sharp');
 
 const art = path.resolve('Assets/_Game/Content/Resources/Visuals/DungeonPreview');
+const sourceArt = path.resolve('art_source/resources_review/Visuals/DungeonPreview');
 const qa = path.resolve('output/art-generation/dungeon-enemies/strike_rig');
 const {jobs} = JSON.parse(fs.readFileSync(path.join(qa, 'fall_brief.json'), 'utf8'));
 const transparent = {r: 0, g: 0, b: 0, alpha: 0};
@@ -26,7 +27,7 @@ function svgPolygon(points, color, stroke) {
 }
 
 async function isolateGun(id, shapes, height) {
-  const source = sharp(path.join(art, id + '_ranged.png'));
+  const source = sharp(path.join(sourceArt, id + '_ranged.png'));
   const {width, height: rawHeight} = await source.metadata();
   const svg = (body) => Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + rawHeight + '">' + body + '</svg>');
   const shell = await source.ensureAlpha().composite([{input:svg(svgPolygon(shapes.main, 'white')), blend:'dest-in'}]).png().toBuffer();

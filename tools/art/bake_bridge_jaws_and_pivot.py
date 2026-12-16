@@ -5,12 +5,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import gaussian_filter, label, map_coordinates
 
-from bake_bridge_inbetweens import ART, flow, premultiplied, sample, save_atlas
+from bake_bridge_inbetweens import ART, SOURCE_ART, flow, premultiplied, sample, save_atlas
 
 
 KEYS = Path(__file__).parent / "sources" / "bridge"
 SPECIES = ART.parents[2] / "Visuals" / "Species"
-TEMPLATE = ART / "dragon_turn_poses.png.meta"
+TEMPLATE = SOURCE_ART / "dragon_turn_poses.png.meta"
 
 
 def atlas(name, frames, columns):
@@ -115,7 +115,7 @@ def dragon_jaw():
 
 def golem_sip():
     rest = Image.open(SPECIES/"golem/body.png").convert("RGBA")
-    key = Image.open(ART/"golem_mouth_0.png").convert("RGBA").resize(rest.size,Image.Resampling.LANCZOS)
+    key = Image.open(SOURCE_ART/"golem_mouth_0.png").convert("RGBA").resize(rest.size,Image.Resampling.LANCZOS)
     box = (199,230,432,334)
     # Keep the existing stone cuts and move the edges of their actual seam apart.
     # The pre-painted key supplies the molten interior between those edges.

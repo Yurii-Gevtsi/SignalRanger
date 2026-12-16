@@ -426,20 +426,9 @@ namespace Game.Gameplay.Battle.Assembly
         /// listing - the HUD selector shows the evolved art once the weapon reaches
         /// rank 5/10, not just the base icon.
         /// </summary>
-        private static string ResolveHudIconId(WeaponDefinition weapon)
+        private string ResolveHudIconId(WeaponDefinition weapon)
         {
-            var progress = WeaponProgressionBridge.Resolve(weapon.WeaponId);
-            if (progress == null)
-            {
-                return weapon.IconId;
-            }
-
-            var resource = WeaponEvolutionIconResolver.ResolveCurrentIconResource(
-                weapon.IconId, progress.rank, (WeaponUpgradeBranch)progress.branch);
-            const string prefix = "UI/Weapons/";
-            return resource.StartsWith(prefix, System.StringComparison.Ordinal)
-                ? resource.Substring(prefix.Length)
-                : weapon.IconId;
+            return ResolveEvolvedIconId(weapon.IconId, weapon, _playerProgression);
         }
 
         private bool IsWeaponSwitchBlockedByGuide()

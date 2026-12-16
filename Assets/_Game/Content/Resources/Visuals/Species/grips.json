@@ -2076,58 +2076,6 @@
    }
   },
   {
-   "id": "spider_mine_sprites_a",
-   "groundInset": 0.0049,
-   "oneHanded": { "x": 0.2218, "y": 0.3521 },
-   "near": {
-    "x": 0.2116,
-    "y": 0.4321
-   },
-   "far": {
-    "x": 0.7487,
-    "y": 0.0454
-   }
-  },
-  {
-   "id": "spider_mine_sprites_a:left",
-   "groundInset": 0.0049,
-   "oneHanded": { "x": 0.7782, "y": 0.3521 },
-   "near": {
-    "x": 0.2116,
-    "y": 0.4171
-   },
-   "far": {
-    "x": 0.7487,
-    "y": 0.044
-   }
-  },
-  {
-   "id": "spider_mine_sprites_b",
-   "groundInset": 0.0,
-   "oneHanded": { "x": 0.22, "y": 0.35 },
-   "near": {
-    "x": 0.2099,
-    "y": 0.4404
-   },
-   "far": {
-    "x": 0.75,
-    "y": 0.133
-   }
-  },
-  {
-   "id": "spider_mine_sprites_b:left",
-   "groundInset": 0.0,
-   "oneHanded": { "x": 0.78, "y": 0.35 },
-   "near": {
-    "x": 0.2099,
-    "y": 0.4177
-   },
-   "far": {
-    "x": 0.75,
-    "y": 0.137
-   }
-  },
-  {
    "id": "sticky_grenade",
    "oneHanded": { "x": 0.31962, "y": 0.35955 },
    "near": {
