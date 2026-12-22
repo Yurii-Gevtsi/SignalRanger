@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "fdf62d2a-fff1-405d-a8e3-0fe5a37f83e6",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "catalog-workshop-weapon-rotation",
+  "profile": "default",
+  "request": {
+    "message": "Extend the approved full rotation to all weapon previews in shop and workshop including current weapon art and demonstrate both in live game.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T20:22:30.668Z",
+  "updatedAt": "2026-11-25T20:22:30.668Z"
+}

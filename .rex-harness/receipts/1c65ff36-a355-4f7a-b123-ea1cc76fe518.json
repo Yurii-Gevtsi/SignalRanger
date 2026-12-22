@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "1c65ff36-a355-4f7a-b123-ea1cc76fe518",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-job-worker-count",
+      "3",
+      "-projectPath",
+      "C:/Projects/Game/Logs/AimFarSideQA",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.ReversingAim_KeepsTheWeaponPivotOnTheDroid;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordAimReversals",
+      "-testResults",
+      "C:/Projects/Game/Logs/aim-depth.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/aim-depth.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 2,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T16:34:52.627Z"
+}

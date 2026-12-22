@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+  "diffRef": "Scoped working tree listed in sourceDigests, compared with the preceding low-ground review, its camera frames and its accepted requirements",
+  "sourceDigests": {
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs": "81F01C1692D17921E09FE3D33F4CE22FABC420BB3E28BD039C5E09D92B52E6AB",
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.EmberCrust.cs": "0D59C2FF79BD968CA167B0C6C3961CAAC721DFC31030BDDC5CF0904A1D8B24B4",
+    "Assets/_Game/Content/Resources/Visuals/MoltenFlow.shader": "C4C5F4B4B6951BF03D34F974E0780A2446272B4FE79C0311CA631AFE22CBAB87",
+    "Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs": "A4E3584ECEBAF9F2D7810ECB208BFB55D3B7C8173D242F54EC3782EF57493365",
+    "docs/architecture/weapon-behavior-reference-alignment.md": "DB47DB184B8E438C2634864CB42895040BF628896125C5AF34FD38656B5B2468"
+  },
+  "specStatus": "available",
+  "specSource": ".rex-harness/requirements/surface-fire-continuous-short.json and docs/architecture/weapon-behavior-reference-alignment.md",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "receipt:df5a5711-2640-4f31-8def-e7028906c9d1",
+    "receipt:68a269eb-34cf-4eb8-9904-ebb9871d9019",
+    "receipt:ac66d9a8-f954-44da-a64e-63fa57757823",
+    "file:Captures/pve-fire/verification/continuous-short-playmode.xml",
+    "file:Captures/pve-fire/surface-flame/continuous-short/ground.png",
+    "file:Captures/pve-fire/surface-flame/continuous-short/fire-gun.webp",
+    "file:Captures/pve-fire/surface-flame/continuous-short/incendiary-grenade.webp"
+  ],
+  "limits": "Desktop Unity campaign on a linked destructible floor and raised ledge, at regular and close-up camera scales. No device performance claim."
+}

@@ -1,5 +1,7 @@
 # UI Text Style Guide
 
+Use the [visual standard](ui-visual-standard.md) for concept approval, surface contrast and component states. White and gold defaults below apply on dark surfaces. Use a dark navy foreground on pearl surfaces, with accessible semantic variants for positive and warning values. Verify actual rendered glyphs in each supported script. Keep text live in TMP. A concept palette is a design target until its shared runtime roles have been implemented and verified.
+
 ## Rule
 
 All new runtime UI text must be styled through `Game.UI.SciFiTextStyle.Apply(...)`.

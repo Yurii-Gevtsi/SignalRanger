@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "a6dea2bc-365e-4868-80f9-dd0f4b00f987",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/shop-confirmation-review/assert_compact_result.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "8a155e9392ee7ea1727a8832202a29d26836d9581056c11b9f9b3e8ff2e97900",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-14T17:15:55.763Z"
+}

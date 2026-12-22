@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "c2987571-c21f-4406-8279-0cf0f1877a98",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/shop-confirmation-review/assert_shop_result.py",
+      "Temp/shop-confirmation-review/baseline.json",
+      "baseline"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "d8a63a8f47f9404be6ce315e75ca8ad04c1b022472456228357eea35841f29c6",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-14T15:09:16.468Z"
+}

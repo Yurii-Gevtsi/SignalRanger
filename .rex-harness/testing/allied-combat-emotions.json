@@ -1,0 +1,109 @@
+{
+  "scope": "Five current allies, each entering the campaign and dungeon via the menu with an isolated saved roster. Continuous planted idle breathing, an occasional glance, distinct surprise, anger on HP loss. Preserve loadouts, grips, health, boss behavior and facial occlusion.",
+  "oracle": "Observe distinct rendered sprite cells for all four acts in both modes, both equipment variants, original proportions, and recovery after real HP loss. Inspect the recordings at 16 fps.",
+  "nonGoals": "Enemy expressions, bridge idle artwork, damage balance, a new equipment catalog or one face asset per helmet.",
+  "decisions": "20 raster cells per species. Close and reopen with the same lid drawings. Translate the breathing body and helmet together above planted feet.",
+  "state": "Passed 21 PlayMode scenarios, including all five species in each mode with and without headwear plus the independent raccoon damage/recovery regression. XML: Logs/painted-combat.xml.",
+  "testReview": "The original ten scenarios remain; the dressed scenarios and planted-feet and recovery assertions extend coverage. The capture-only campaign turn timer allows offline PNG encoding without expiring the player's turn. Gameplay timings outside the fixture stay as configured.",
+  "seam": "AlliedCombatExpressionTests.Campaign and Dungeon drive normal menu buttons and existing battle actions.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/allied-combat-emotions.json",
+  "redCandidate": {
+    "expected": "Chosen species and moving chest at rest.",
+    "publicEntry": "Play -> Portal -> enter dungeon -> observe the selected fighter before starting movement.",
+    "command": {
+      "executable": "python",
+      "args": [
+        ".rex-harness/testing/check-allied-combat.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "observed": "Dungeon raccoon scale ratio was exactly 1. Four other leaders also loaded raccoon_dungeon. See Logs/crew-combat-before.xml.",
+    "receiptRef": "receipt:9d77fb25-65a0-4eea-9d58-5f5fd4224038",
+    "setup": "Isolated test profiles with each crew member assigned as leader. The initial campaign capture helper missed the newly added atlas sector step.",
+    "failureReason": "Dungeon uses a fixed raccoon body and its standing combat rig does not breathe."
+  },
+  "review": {
+    "schemaVersion": 1,
+    "kind": "rex.standards-spec-review.v1",
+    "baseline": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+    "diffRef": "Scoped working tree, including the new shader, motion and PlayMode fixture",
+    "specRef": "docs/design/starting-character-species.md",
+    "standardsFindings": [],
+    "specFindings": [],
+    "verdict": "pass",
+    "evidenceRefs": [
+      "Logs/crew-combat.xml",
+      "Captures/crew-combat-emotions",
+      "Logs/crew-combat-before.xml"
+    ],
+    "sha256": {
+      "Assets/_Game/Content/Resources/Visuals/CombatFace.shader": "e7c66f2c1f2cbcfe1b4c764af6d308bc4c0f8f653c5a074663ec1e252348148e",
+      "Assets/_Game/Runtime/Core/CombatFaceMotion.cs": "a6a6da22eb42438ab555e4bb026ab131fcbd28647abf4b1c4aacdfa643767b73",
+      "Assets/_Game/Runtime/Core/RoundFighterRig.cs": "9e023e422de4ada4f138654498f07e027be168093ddcc27e634cbdee7710dc39",
+      "Assets/_Game/Tests/PlayMode/AlliedCombatExpressionTests.cs": "1ad7e6c6180cce1bbdf327ce967758019595887453ae9e0a8096d0fe8e647399",
+      "Assets/_Game/Runtime/App/Dungeon/PortalGearArt.cs": "67203d365b943dc215017168c1d6064c9fc4e0c721e4f87c55441c95e3809fed",
+      "Assets/_Game/Runtime/App/PortalFighterPreview.cs": "3c49487e6fed27bff4eddc3acb2959a8e176ec9ca11bc74bb155181f6e4d0d7a",
+      "Assets/_Game/Runtime/App/MenuSceneController.PortalPage.cs": "ec216382bf986d701a92f54003f705a24c3b4b03d93f9adc5af4ca0f31e42a69",
+      "Assets/_Game/Runtime/App/MenuSceneController.Portal.cs": "f993bcd10c44c7856493d9db4fda72b8b64b5847551cb860a6f5ec6cc8e76621",
+      "Assets/_Game/Runtime/Gameplay/Battle/Runtime/BattleUnitView.cs": "7a398230b3556999fa03832e479a13a740963d9f1a5f0357bd82ffa2704212a5",
+      "Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.UnitVisuals.cs": "8802a5b5c8b7976d7454b70512e9de34a2c17e4ddb7b69520c2b3c42e24ecfde",
+      "Assets/_Game/Runtime/App/Dungeon/DungeonRunController.cs": "af73bf23cd9bf26d97d60e0165823b6b22697a1d71c0e90c9fef0e5ee078a7ff",
+      "docs/design/starting-character-species.md": "72035c03075e57927a2d04a917f5ff709bf0d6e8d95328832757e102e60584d0"
+    }
+  },
+  "revision": {
+    "request": "Replace facial deformation with painted registered flipbooks, including blink and anger. Keep the current campaign, dungeon and wardrobe routes.",
+    "nonGoals": "No changes to battle rules or bridge acting.",
+    "decisions": "20 raster cells per species. Close and reopen with the same lid drawings. Translate the breathing body and helmet together above planted feet.",
+    "oracle": "Observe distinct rendered sprite cells for all four acts in both modes, both equipment variants, original proportions, and recovery after real HP loss. Inspect the recordings at 16 fps.",
+    "state": "Passed 21 PlayMode scenarios, including all five species in each mode with and without headwear plus the independent raccoon damage/recovery regression. XML: Logs/painted-combat.xml.",
+    "files": [
+      "tools/art/sources/combat_faces",
+      "tools/art/bake_combat_faces.py",
+      "Captures/crew-combat-emotions/storyboard.png",
+      "Captures/crew-combat-emotions/damage-closeup.gif"
+    ]
+  },
+  "actingRevision": {
+    "criteria": "Each of five allies chuckles twice instead of surprise. Raccoon retains approved natural blink and snarl, mechanical lens shuts like the bridge camera iris and turns red at fang peak. Alien closes laterally with a vertical seam, retaining existing anger. Mouthless robot uses red V-brow anger and violet arched chuckling eyes. Dragon peaks at red eyes with two cool nasal vapor jets that dissipate.",
+    "firstSlice": "Registered face rows, then dragon nasal vapor at peak damage response.",
+    "nonGoals": "Do not change gameplay rules, original bodies, outfits, existing bridge clips or already approved acting apart from the specified optical accents.",
+    "oracle": "Inspect registered RGBA keys, exercise full clip and real HP loss in both player modes/headwear variants, inspect motion GIFs from Unity.",
+    "state": "All 21 distinct Unity scenarios passed across the main run and a targeted retry. The first run had one unrelated Unity AI Assistant relay error in the helmeted robot dungeon scenario. All five helmeted dungeon scenarios passed on retry with unchanged assertions.",
+    "artVerification": "Byte-identical prior natural lid region, all gaze keys, robot/dragon/golem blinks, and alien/golem anger. New vapor atlas has transparent padding and no saturated flame-colored pixels.",
+    "testReview": "All earlier live assertions retained. Added two chuckle beats, peak-only dragon vapor, six or more rendered smoke keys and complete recovery. Red-optics check uses the actual campaign capture independent of sprite properties.",
+    "captures": [
+      "Captures/crew-combat-emotions/acting-comparison.gif",
+      "Captures/crew-combat-emotions/dragon-exhale.gif"
+    ],
+    "review": {
+      "schemaVersion": 1,
+      "kind": "rex.standards-spec-review.v1",
+      "baseline": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+      "diffRef": "Scoped working files and retained previous face-bake baseline",
+      "specRef": ".rex-harness/requirements/crew-acting.json",
+      "standardsFindings": [],
+      "specFindings": [],
+      "verdict": "pass",
+      "evidenceRefs": [
+        "Logs/crew-acting.xml",
+        "Logs/crew-acting-helmets.xml",
+        "Captures/crew-combat-emotions/acting-comparison.gif",
+        "Captures/crew-combat-emotions/dragon-exhale.gif"
+      ],
+      "sha256": {
+        "tools\\art\\bake_combat_faces.py": "08de24b9544afb8e600adea8b788aab1754432cc194b5bc948568f08cf2b66ff",
+        "Assets\\_Game\\Runtime\\Core\\CombatFaceMotion.cs": "1b7defc2a45d2c8afb9826733b01e26fd82a40bce5b49c0b3a4656a6f05b5aa0",
+        "Assets\\_Game\\Tests\\PlayMode\\AlliedCombatExpressionTests.cs": "286fef161aee0ecfeff75304060bf4aa99f51456ba8440270a798e4fa928739e",
+        "docs\\design\\starting-character-species.md": "055edf474009f09009f42b779be71b25306dd7eaf632cd65dd75cb49ae71dcc3",
+        "Assets\\_Game\\Content\\Resources\\Visuals\\Species\\alien\\combat_faces.png": "aeb226c908822b21fb1d3a990ef3650fbe32b705cc88eccf0f850ea22dc424ac",
+        "Assets\\_Game\\Content\\Resources\\Visuals\\Species\\dragon\\combat_faces.png": "8401c1a4051f79e9804a50bc397442c3d7fea5425b1654c1d240968d00115a94",
+        "Assets\\_Game\\Content\\Resources\\Visuals\\Species\\golem\\combat_faces.png": "85fd3b3b2697ff27cecf9e05550e5c8f4bb792379f277ca04bc055baf94e7f42",
+        "Assets\\_Game\\Content\\Resources\\Visuals\\Species\\raccoon\\combat_faces.png": "f72b53d9c862935da25be58fd94f44f97349a2d2c68cb18a4eaff0f995cd3031",
+        "Assets\\_Game\\Content\\Resources\\Visuals\\Species\\robot\\combat_faces.png": "c4234770ab1113a1d6cbe7548f79321c99a11fe3cf70095e1df554e95dfb1d4a",
+        "Assets\\_Game\\Content\\Resources\\Visuals\\Species\\dragon\\nasal_vapor.png": "cd0227020022810979091432fc40b618dddd432e9611c8c41aee1553f75dd835"
+      }
+    }
+  }
+}

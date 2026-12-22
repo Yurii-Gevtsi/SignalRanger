@@ -1,0 +1,19 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/unity-local-two-client-pvp-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity BootScene and Window > Play Mode > Scenarios",
+    "setup": "The authored BootScene and Play Mode Scenario assets, inspected before editing.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "Logs/local-pvp-scenario-contract.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "BootScene contains NGO and UTP, and a scenario offers one tagged host and one tagged guest.",
+    "observed": "Exit 1. BootScene has neither network component, and the scenario asset does not exist.",
+    "failureReason": "The shipped startup scene and Play Mode configuration do not provide the two-editor entry point.",
+    "receiptRef": "receipt:ca065b9e-2f38-49ba-a5fe-5fedde044540"
+  }
+}

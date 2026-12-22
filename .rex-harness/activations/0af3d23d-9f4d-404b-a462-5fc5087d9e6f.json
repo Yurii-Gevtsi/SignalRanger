@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "0af3d23d-9f4d-404b-a462-5fc5087d9e6f",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "bridge-console-sleep",
+  "profile": "default",
+  "request": {
+    "message": "At each raccoon console contact switch the touched screen. Replace bridge captain anger with sleeping through an alien or dragon departure.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-03T15:39:08.346Z",
+  "updatedAt": "2026-12-03T15:39:08.346Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "e24df121-a016-4b0d-9f5c-9d9997d42565",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".utmp/check-boss-test.py",
+      ".utmp/salvage-red.xml"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "be49717d7ecb589fbfc30348f9442fbee7bd28a90f4205b115cf121131400c53",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T15:14:39.774Z"
+}

@@ -1,0 +1,15 @@
+force-field selected True
+field visual False
+hopping-grenade selected True
+bird hops available=False
+bird hops available=False
+bird hops available=False
+bomber selected True
+bomber pods=4
+bomber pods=3
+bomber pods=2
+bomber pods=1
+bomber pods=0
+bomber pods=0
+ufo-carrier selected True
+carrier tested pickup=9

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "513ff253-b520-4a52-b31e-1685bdbcba2a",
+  "command": {
+    "executable": "node",
+    "args": [
+      ".rex-harness/testing/arsenal-range-entry.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "c12bdf5114659d579eb1f990789da8c208330044140465703897dec78d59d32a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T17:19:08.131Z"
+}

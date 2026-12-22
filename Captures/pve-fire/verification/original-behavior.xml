@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0,4472337">
+  <test-suite type="TestSuite" id="1000" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="931" result="Failed" site="Child" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.447234" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2062" name="Game.Tests.EditMode.dll" fullname="C:/Projects/Game/.utmp/pve-bot-rope-review/Library/ScriptAssemblies/Game.Tests.EditMode.dll" runstate="Runnable" testcasecount="931" result="Failed" site="Child" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.415917" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3248" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2063" name="Game" fullname="Game" runstate="Runnable" testcasecount="931" result="Failed" site="Child" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.404926" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2064" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="931" result="Failed" site="Child" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.393635" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2065" name="EditMode" fullname="Game.Tests.EditMode" runstate="Runnable" testcasecount="931" result="Failed" site="Child" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.381169" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2072" name="Gameplay" fullname="Game.Tests.EditMode.Gameplay" runstate="Runnable" testcasecount="628" result="Failed" site="Child" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.351217" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1291" name="BattleSimulationTests" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" testcasecount="346" result="Failed" site="Child" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.317548" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1606" name="IncendiaryGrenade_ScattersDropsToBothSidesInShortArcs" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.IncendiaryGrenade_ScattersDropsToBothSidesInShortArcs" methodname="IncendiaryGrenade_ScattersDropsToBothSidesInShortArcs" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="56608915" result="Failed" start-time="2026-11-20 13:41:26Z" end-time="2026-11-20 13:41:27Z" duration="0.116644" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected: 16
+  But was:  8
+]]></message>
+                    <stack-trace><![CDATA[at Game.Tests.EditMode.Gameplay.BattleSimulationTests.IncendiaryGrenade_ScattersDropsToBothSidesInShortArcs () [0x000b6] in C:\Projects\Game\.utmp\pve-bot-rope-review\Assets\_Game\Tests\EditMode\Gameplay\BattleSimulationTests.cs:5828
+]]></stack-trace>
+                  </failure>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1294" name="SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-20 13:41:27Z" end-time="2026-11-20 13:41:27Z" duration="0.092031" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <failure>
+                    <message><![CDATA[One or more child tests had errors]]></message>
+                  </failure>
+                  <test-case id="1292" name="SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid(&quot;weapon.fire-gun&quot;)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid(&quot;weapon.fire-gun&quot;)" methodname="SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1886464184" result="Failed" start-time="2026-11-20 13:41:27Z" end-time="2026-11-20 13:41:27Z" duration="0.066415" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  ground contact travels sideways
+  Expected: greater than 0.449999988f
+  But was:  0.0f
+]]></message>
+                      <stack-trace><![CDATA[at Game.Tests.EditMode.Gameplay.BattleSimulationTests.SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid (System.String weaponId) [0x0044f] in C:\Projects\Game\.utmp\pve-bot-rope-review\Assets\_Game\Tests\EditMode\Gameplay\BattleSimulationTests.SurfaceFire.cs:93
+]]></stack-trace>
+                    </failure>
+                    <output><![CDATA[Half-depth width 0,13, depth 11,00, ground-fire erosion span 2,75, largest sideways flow 0,00.
+]]></output>
+                  </test-case>
+                  <test-case id="1293" name="SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid(&quot;weapon.incendiary-grenade&quot;)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid(&quot;weapon.incendiary-grenade&quot;)" methodname="SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="2121464074" result="Failed" start-time="2026-11-20 13:41:27Z" end-time="2026-11-20 13:41:27Z" duration="0.022088" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                    <failure>
+                      <message><![CDATA[  ground contact travels sideways
+  Expected: greater than 0.449999988f
+  But was:  0.0f
+]]></message>
+                      <stack-trace><![CDATA[at Game.Tests.EditMode.Gameplay.BattleSimulationTests.SurfaceFire_CreatesAConnectedBasinThatCanReceiveADroid (System.String weaponId) [0x0044f] in C:\Projects\Game\.utmp\pve-bot-rope-review\Assets\_Game\Tests\EditMode\Gameplay\BattleSimulationTests.SurfaceFire.cs:93
+]]></stack-trace>
+                    </failure>
+                    <output><![CDATA[Half-depth width 0,25, depth 4,38, ground-fire erosion span 0,44, largest sideways flow 0,00.
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

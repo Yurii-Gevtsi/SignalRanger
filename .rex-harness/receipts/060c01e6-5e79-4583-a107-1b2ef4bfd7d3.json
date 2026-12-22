@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "060c01e6-5e79-4583-a107-1b2ef4bfd7d3",
+  "command": {
+    "executable": "pwsh",
+    "args": [
+      "-NoProfile",
+      "-File",
+      "Logs/battle-presentation/run-jump.ps1"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T13:07:50.152Z"
+}

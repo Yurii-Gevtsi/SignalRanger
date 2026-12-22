@@ -1,0 +1,9 @@
+{
+  "scope": "Working tree menu controller, approved art, localization and affected PlayMode tests.",
+  "baseline": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+  "runtimeSHA256": "838B0EB1D180725BFEB884B0DBBEEFA7870287571792B41A5B476AA1790B4597",
+  "testsSHA256": "D04C44DC76417EA96DEF3F7AC160306F5FECF18BE2CDFB215C22BE563FCC5F41",
+  "standards": "Existing in-menu entry and session services reused. Localized display names and CTA have 13-dictionary parity. No placeholder combat launches. All ten source sprites match the approved RGBA assets.",
+  "spec": "Live PlayMode captured both five-slot pages with title above preview and empty description. Both ready bosses launched their respective arenas. Four tests passed in Logs/steel-boss-final.xml.",
+  "evidence": "Captures/bosses/steel-table/boss-selection.gif"
+}

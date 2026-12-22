@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "1ff2d5b6-013f-4abe-be92-df7fd519dede",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "raid-switch-polish-dec22",
+  "profile": "default",
+  "request": {
+    "message": "Guarded small raid UI correction on approved screen. Remove yellow Selected Mission border only, keep arrow controls, verify selection in Unity. Proposed reactor switch skin pending selection. Local worktree relative to 7e186c53.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "specialist-review-required",
+      "evidenceRefs": [
+        "risk-domain:react"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-22T11:42:33.310Z",
+  "updatedAt": "2026-12-22T11:42:33.310Z"
+}

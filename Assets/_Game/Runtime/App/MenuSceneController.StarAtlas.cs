@@ -1,5 +1,6 @@
 using System;
 using Game.Core.Localization;
+using Finish = Game.App.StarAtlasPlaque.Finish;
 using Game.UI;
 using TMPro;
 using UnityEngine;
@@ -11,15 +12,14 @@ namespace Game.App
     {
         private const int AtlasSlotsPerPage = 4;
         private const string AtlasArt = "UI/Generated/Campaign/";
-        private static readonly Vector2 AtlasSize = new(1672, 941);
-        private static readonly Color AtlasText = new(1f, .94f, .79f);
-        // Top-left coordinates on the approved panoramic painting. Slots follow the route clockwise.
+        private static readonly Vector2 AtlasSize = new(1846, 852);
+        private const string AtlasLock = SectorViewArt + "planet-lock";
         private static readonly Rect[] SectorAreas = {
-            new(365, 93, 477, 340), new(842, 93, 461, 340),
-            new(842, 433, 461, 369), new(365, 433, 477, 369)
+            new(402, 98, 521, 313), new(923, 98, 520, 313),
+            new(923, 411, 520, 341), new(402, 411, 521, 341)
         };
         private static readonly Vector2[] SectorBadges = {
-            new(521, 284), new(938, 284), new(938, 652), new(521, 652)
+            new(668, 358), new(1175, 358), new(1170, 654), new(671, 654)
         };
         private RectTransform _atlasRoot;
         private CanvasGroup _atlasInput;
@@ -42,26 +42,9 @@ namespace Game.App
                 AtlasSize, Vector2.zero);
             _atlasLeft = CreateRect("Atlas Left Wing", _atlasFrame, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero);
             _atlasRight = CreateRect("Atlas Right Wing", _atlasFrame, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero);
-            AtlasArtwork("Atlas Raid Art", _atlasLeft, "atlas_raid", new Rect(0, 80, 380, 378));
-            AtlasArtwork("Atlas Arena Art", _atlasRight, "atlas_arena", new Rect(1280, 14, 385, 310));
-            AtlasArtwork("Atlas Dock Art", _atlasRight, "atlas_dock", new Rect(1320, 318, 336, 194));
-            AtlasArtwork("Atlas Portal Art", _atlasRight, "atlas_portal", new Rect(1280, 530, 392, 282));
+            backdrop.color = new Color(.52f, .68f, .84f);
             FitAtlasToSafeArea();
-
-            AtlasDestination(CampaignModeTab.Raid, GameText.RaidTitle(), new Rect(8, 94, 342, 363), 185, 431);
-            AtlasDestination(CampaignModeTab.Arena, GameText.ModeArena(), new Rect(1304, 69, 353, 259), 1474, 306);
-            // These three numbers denote podium places in the painting, independently of the campaign.
-            AtlasPodiumPlace(2, 1401, 217);
-            AtlasPodiumPlace(1, 1464, 211);
-            AtlasPodiumPlace(3, 1526, 221);
-
-            var boss = BossRoster[CurrentAtlasBossIndex()];
-            CreateImage("Atlas Boss Sphere", _atlasLeft, CenterAnchor, CenterAnchor, CenterAnchor,
-                new Vector2(322, 298), AtlasPosition(184, 629), boss.Sphere, true, null);
-            AtlasDestination(CampaignModeTab.Bosses, GameText.ModeBosses(), new Rect(15, 479, 329, 353), 182, 800);
-            var dock = AtlasPlaqueAt("Atlas Seasonal Dock", _atlasRight, 1473, 508, 302, 49);
-            AtlasLabel("Atlas Seasonal Dock Label", dock, T("starAtlas.seasonalDock"), 27, new Vector2(269, 40));
-            AtlasDestination(CampaignModeTab.Portal, T("mode.portal"), new Rect(1315, 548, 346, 288), 1478, 810);
+            BuildAtlasDestinations();
             BuildAtlasPage();
             var popup = ResourceInfoPopupController.Create(_atlasRoot);
             var header = GlassMenuHeader.Create(_atlasRoot, "Atlas", T("starAtlas.title"), HideStarAtlas);
@@ -86,8 +69,12 @@ namespace Game.App
             if (area.width <= 0 || area.height <= 0) area = new Rect(0, 0, Screen.width, Screen.height);
             var canvasPerPixel = _atlasRoot.rect.size / new Vector2(Screen.width, Screen.height);
             var room = area.size * canvasPerPixel;
-            // The first interactive landmark starts at y=69. The sky above it can sit behind the header.
-            const float topSky = 60f;
+            if (_arenaStandings != null)
+            {
+                _arenaStandings.localScale = Vector3.one * Mathf.Min(room.x / ArenaPageSize.x, room.y / (RankingSize.y + 80));
+                _arenaStandings.anchoredPosition = (area.center - new Vector2(Screen.width, Screen.height) * .5f) * canvasPerPixel;
+            }
+            const float topSky = 92f;
             float headerHeight = GlassMenuHeader.TopInset(_atlasRoot.rect.size);
             float scale = Mathf.Min(room.x / AtlasSize.x, (room.y - headerHeight) / (AtlasSize.y - topSky));
             if (scale <= 0) return;
@@ -100,7 +87,7 @@ namespace Game.App
                 + Vector2.down * ((headerHeight - topSky * scale) * .5f);
             if (_campaignCardFrame != null)
             {
-                if (_selectedCampaignMode == CampaignModeTab.Arena || _selectedCampaignMode == CampaignModeTab.Bosses)
+                if (_selectedCampaignMode is CampaignModeTab.Arena or CampaignModeTab.Bosses or CampaignModeTab.Raid)
                 {
                     float arenaScale = Mathf.Min(room.x / ArenaPageSize.x, (room.y - headerHeight) / ArenaPageSize.y);
                     _campaignCardFrame.localScale = Vector3.one * Mathf.Max(.01f, arenaScale);
@@ -110,6 +97,9 @@ namespace Game.App
                 }
                 float cardScale = Mathf.Clamp01(Mathf.Min((room.x - 92f) / CampaignCardSize.x,
                     (room.y - headerHeight - 58f) / CampaignCardSize.y));
+                // Reserve the constellation's horizontal span as well as the full mission panel.
+                if (_selectedCampaignMode == CampaignModeTab.Map)
+                    cardScale = Mathf.Min(cardScale, room.x / (CampaignDetailsWidth + 1640f));
                 _campaignCardFrame.localScale = new Vector3(cardScale, cardScale, 1f);
                 _campaignCardFrame.anchoredPosition = (area.center - new Vector2(Screen.width, Screen.height) * .5f) * canvasPerPixel
                     + Vector2.down * (headerHeight * .5f);
@@ -139,7 +129,8 @@ namespace Game.App
             int first = _atlasPage * AtlasSlotsPerPage;
             int count = Mathf.Min(AtlasSlotsPerPage, sectors.Length - first);
             string panorama = FormattableString.Invariant($"atlas_sectors_{first + 1:00}_{first + AtlasSlotsPerPage:00}");
-            var art = AtlasArtwork("Atlas Region Art", _atlasPageContents, panorama, new Rect(325, 60, 1010, 766));
+            var art = AtlasArtwork("Atlas Region Art", _atlasPageContents, panorama, new Rect(397, 87, 1052, 669));
+            art.preserveAspect = false;
             var grade = Resources.Load<Material>(AtlasArt + panorama + "_grade");
             if (grade != null)
                 art.material = grade;
@@ -147,34 +138,35 @@ namespace Game.App
             var route = routeRect.gameObject.AddComponent<StarAtlasRoute>();
             route.VisibleSectors = count;
             route.raycastTarget = false;
+            int current = IsCampaignSectorComplete(0) && CampaignPlanetCatalog.Sectors.Length > 1 ? 1 : 0;
             for (int slot = 0; slot < count; slot++)
             {
                 int index = first + slot;
                 var region = AtlasHit("Atlas Sector " + (index + 1), SectorAreas[slot], () => OpenAtlasSector(index), _atlasPageContents);
                 var point = SectorBadges[slot];
-                const float numberOffset = 132f;
-                var plaque = AtlasPlaqueAt("Atlas Sector Badge", _atlasPageContents, point.x + numberOffset, point.y, 332, 58);
-                var numberPosition = Vector2.left * numberOffset;
-                AtlasLabel("Atlas Sector Number", plaque, (index + 1).ToString("00"), 32, new Vector2(51, 48), numberPosition);
+                bool active = index == current;
+                bool available = sectors[index].Planets.Length > 0;
+                float width = available ? 342 : 364;
+                var finish = active ? Finish.Amber : Finish.Pearl;
+                var plaque = AtlasPlaqueAt("Atlas Sector Badge", _atlasPageContents, point.x, point.y, width, 60, finish);
+                var medallion = AtlasDisc(plaque, "Sector Medallion", 75, 31 - width * .5f, finish);
+                AtlasLabel("Atlas Sector Number", medallion, (index + 1).ToString("00"), 32, new Vector2(57, 48));
                 var button = region.GetComponent<Button>();
                 button.targetGraphic = plaque.GetComponent<Graphic>();
-                button.interactable = sectors[index].Planets.Length > 0;
-                if (!button.interactable)
+                button.interactable = available;
+                if (!available)
                 {
-                    // The lock conveys availability. Keep the number's backing opaque on bright clouds.
                     button.transition = Selectable.Transition.None;
                     button.targetGraphic.CrossFadeColor(Color.white, 0f, true, true);
-                    CreateImage("Atlas Sector Lock", plaque, CenterAnchor, CenterAnchor, CenterAnchor,
-                        new Vector2(28, 30), numberPosition + Vector2.down * 42f, "UI/Shop/lock", true, null)
-                        .GetComponent<Image>().raycastTarget = false;
+                    AtlasIcon("Atlas Sector Lock", plaque, AtlasLock, 34, new Vector2(width * .5f - 29, 0));
                 }
-                var label = AtlasLabel("Atlas Sector Name " + (index + 1), plaque, T(sectors[index].LocalizationKey),
-                    34, new Vector2(248, 48), Vector2.right * 26f);
-                label.alignment = TextAlignmentOptions.MidlineLeft;
-                label.textWrappingMode = TextWrappingModes.NoWrap;
-                label.overflowMode = TextOverflowModes.Ellipsis;
+                AtlasLabel("Atlas Sector Name " + (index + 1), plaque, T(sectors[index].LocalizationKey),
+                    29, new Vector2(width - (available ? 91 : 129), 49), Vector2.right * (available ? 29 : 12));
+                if (active)
+                    AtlasArtwork("Atlas Ship", _atlasPageContents, "atlas_ship",
+                        new Rect(point.x + (slot == 0 ? 30 : -185), point.y - 110, 202, 85));
             }
-            var pagination = AtlasPlaqueAt("Atlas Pagination", _atlasPageContents, 835, 863, 330, 63);
+            var pagination = AtlasPlaqueAt("Atlas Pagination", _atlasPageContents, 923, 793, 348, 66);
             string range = count == 0 ? "0" : $"{first + 1:00}–{first + count:00}";
             AtlasLabel("Atlas Sector Range", pagination, range, 34, new Vector2(181, 54));
             AtlasPageArrow(-1, first > 0);
@@ -185,19 +177,18 @@ namespace Game.App
         {
             bool next = direction > 0;
             var button = AtlasHit(next ? "Atlas Next Page" : "Atlas Previous Page",
-                new Rect(next ? 922 : 670, 831, 77, 64), () =>
+                new Rect(next ? 1021 : 748, 759, 77, 68), () =>
                 {
                     _atlasPage += direction;
                     BuildAtlasPage();
                 }, _atlasPageContents);
-            var baseImage = CreateImage("Arrow Base", button, new Vector2(.16f,.07f), new Vector2(.84f,.93f),
-                CenterAnchor, Vector2.zero, Vector2.zero, GlassUiStyle.PearlCatalogArt + "pearl-button", true, null);
+            var baseImage = AtlasDisc(button, "Arrow Base", 55, 0, available ? Finish.Ice : Finish.Muted);
             var arrow = CreateImage("Arrow", button, new Vector2(.29f,.23f), new Vector2(.71f,.77f),
                 CenterAnchor, Vector2.zero, Vector2.zero, GlassUiStyle.PearlCatalogArt + "straight", true,
                 new Color(1f, 1f, 1f, available ? 1f : .4f));
             if (!next) arrow.localRotation = Quaternion.Euler(0, 180, 0);
             var control = button.GetComponent<Button>();
-            control.targetGraphic = baseImage.GetComponent<Image>();
+            control.targetGraphic = baseImage.GetComponent<Graphic>();
             control.interactable = available;
         }
 
@@ -208,23 +199,10 @@ namespace Game.App
             ShowCampaignCard(false, CampaignModeTab.Map);
         }
 
-        private void AtlasDestination(CampaignModeTab mode, string title, Rect area, float labelX, float labelY)
-        {
-            var wing = area.center.x < AtlasSize.x * .5f ? _atlasLeft : _atlasRight;
-            var button = AtlasHit("Campaign Mode Tab " + mode, area, () =>
-            {
-                if (mode == CampaignModeTab.Bosses) _selectedBoss = CurrentAtlasBossIndex();
-                ShowCampaignCard(false, mode);
-            }, wing);
-            var plaque = AtlasPlaqueAt("Atlas " + mode + " Plaque", wing, labelX, labelY, 242, 51);
-            button.GetComponent<Button>().targetGraphic = plaque.GetComponent<Graphic>();
-            AtlasLabel("Campaign Mode Tab " + mode + " Label", plaque, title, 31, new Vector2(207, 44));
-        }
-
         private void AtlasPodiumPlace(int number, float x, float y)
         {
             var rank = AtlasLabel("Atlas Podium " + number, _atlasRight, number.ToString(),
-                17, new Vector2(31, 25), AtlasPosition(x, y));
+                14, new Vector2(26, 21), AtlasPosition(x, y));
             rank.color = new Color(.12f,.07f,.03f);
         }
 
@@ -240,15 +218,35 @@ namespace Game.App
             target.color = Color.clear;
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = target;
-            button.onClick.AddListener(() => onClick());
+            button.onClick.AddListener(() => { if (button.IsInteractable()) onClick(); });
             return rect;
         }
 
-        private static RectTransform AtlasPlaqueAt(string name, RectTransform frame, float x, float y, float w, float h)
+        private static RectTransform AtlasPlaqueAt(string name, RectTransform frame, float x, float y, float w, float h, Finish finish = Finish.Pearl)
         {
             var rect = CreateRect(name, frame, CenterAnchor, CenterAnchor, CenterAnchor, new Vector2(w,h), AtlasPosition(x,y));
-            rect.gameObject.AddComponent<StarAtlasPlaque>().raycastTarget = false;
+            var panel = rect.gameObject.AddComponent<StarAtlasPlaque>();
+            panel.raycastTarget = false;
+            panel.Surface = finish;
             return rect;
+        }
+
+        private static RectTransform AtlasDisc(RectTransform parent, string name, float diameter, float x, Finish finish)
+        {
+            var rect = CreateRect(name, parent, CenterAnchor, CenterAnchor, CenterAnchor,
+                Vector2.one * diameter, new Vector2(x, 0));
+            var disc = rect.gameObject.AddComponent<StarAtlasPlaque>();
+            disc.Surface = finish;
+            disc.raycastTarget = false;
+            return rect;
+        }
+
+        private Image AtlasIcon(string name, RectTransform parent, string resource, float size, Vector2 position = default)
+        {
+            var icon = CreateImage(name, parent, CenterAnchor, CenterAnchor, CenterAnchor, Vector2.one * size,
+                position, resource, true, null).GetComponent<Image>();
+            icon.raycastTarget = false;
+            return icon;
         }
 
         private TMP_Text AtlasLabel(string name, RectTransform parent, string caption, int fontSize, Vector2 size,
@@ -258,7 +256,9 @@ namespace Game.App
                 caption, GameTextRole.Button);
             label.rectTransform.sizeDelta = size;
             label.rectTransform.anchoredPosition = position;
-            label.color = AtlasText;
+            SatinMenuStyle.ApplyInk(label);
+            label.fontStyle |= FontStyles.Bold;
+            label.characterSpacing = -2f;
             label.enableAutoSizing = true;
             label.fontSizeMin = Mathf.Min(15, fontSize);
             label.fontSizeMax = fontSize;

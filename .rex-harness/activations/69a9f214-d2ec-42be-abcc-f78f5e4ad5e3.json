@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "69a9f214-d2ec-42be-abcc-f78f5e4ad5e3",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "game-balance-spec-20261121",
+  "profile": "default",
+  "request": {
+    "message": "Prepare design specification only. Consolidate current game design into one Ukrainian Markdown economic and combat balance specification for five playable characters, all modes, shops and progression. Deliver design document only.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-21T18:08:27.172Z",
+  "updatedAt": "2026-11-21T18:08:27.172Z"
+}

@@ -108,7 +108,10 @@ namespace Game.Gameplay.Battle.Assembly
 
         private static WeaponDefinition[] CreateOpponentWeapons(IEnumerable<WeaponDefinition> allWeapons)
         {
-            if (GameSessionContext.SelectedBattleMode is BattleMode.Story or BattleMode.Training or BattleMode.Raid)
+            var mode = GameSessionContext.SelectedBattleMode;
+            if (mode is BattleMode.Story or BattleMode.Training ||
+                mode == BattleMode.Raid && (GameSessionContext.IsAdminTestRaid ||
+                    GameSessionContext.SelectedOpponentWeaponIds.Length == 0))
                 return CreateMissionWeapons(allWeapons);
 
             var byId = allWeapons
@@ -153,7 +156,7 @@ namespace Game.Gameplay.Battle.Assembly
         {
             if (!CanUseLocalTurnControls()
                 || HasProjectilesInFlight
-                || HasActiveMotion
+                || HasActiveMotion && !_simulation.IsClimbing && !_simulation.IsDropping
                 || HasActiveWeaponEffect
                 || HasPendingGroundAction
                 || _simulation.IsAttackCommitted)
@@ -168,6 +171,7 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
+            if (_simulation.IsClimbing) ReleaseSpeciesJump();
             SelectWeapon(weaponIndex);
             _firstBattleGuide?.ObserveWeaponSelected();
             _cameraPanActive = false;
@@ -384,7 +388,8 @@ namespace Game.Gameplay.Battle.Assembly
             // Input can be spent while the distinct round or beam is still leaving the held weapon.
             if (KeepsFiringPose(presenter, _inventory?.Selected)) return;
             presenter.View.SetWeaponMountAimLocked(_playerWeaponSelected && _aimState.HasInput);
-            if (!_playerWeaponSelected || _inventory?.Selected == null || _hideHeldWeaponForReusableThrow
+            if (_simulation.IsClimbing || presenter.State.FallingFromWall ||
+                !_playerWeaponSelected || _inventory?.Selected == null || _hideHeldWeaponForReusableThrow
                 || BattleSimulation.IsMarkedStrikeWeapon(_inventory.Selected)
                 || IsPlayerTurnShotSpent())
             {

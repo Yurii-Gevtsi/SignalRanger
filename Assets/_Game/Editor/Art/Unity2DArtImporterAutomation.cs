@@ -157,6 +157,13 @@ namespace Game.EditorTools.Art
             }
         }
 
+        private static int UiLimit(string path)
+        {
+            // Battlefield props render at character scale. Mission icons also appear in the briefing.
+            if (IsUnder(path, GeneratedUiRoot + "Raid/Props/")) return 128;
+            return IsUnder(path, GeneratedUiRoot + "Raid/Missions/") ? 256 : UiMaxTextureSize;
+        }
+
         private static void ConfigureUiTexture(TextureImporter importer)
         {
             importer.textureType = TextureImporterType.Default;
@@ -166,13 +173,13 @@ namespace Game.EditorTools.Art
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Bilinear;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.maxTextureSize = UiMaxTextureSize;
+            importer.maxTextureSize = UiLimit(importer.assetPath);
             var format = UiTextureFormat(importer.assetPath);
             importer.textureCompression = format == TextureImporterFormat.RGBA32
                 ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;
             importer.compressionQuality = 100;
             importer.crunchedCompression = false;
-            ConfigureAndroidCompression(importer, UiMaxTextureSize, format);
+            ConfigureAndroidCompression(importer, UiLimit(importer.assetPath), format);
         }
 
         // Block compression leaves visible squares in the faint outer edge on dark skies.
@@ -349,7 +356,7 @@ namespace Game.EditorTools.Art
                     issues.Add($"{assetPath}: generated UI must remain a sRGB Default Texture2D");
                 }
 
-                ValidateAndroidSettings(assetPath, importer, UiMaxTextureSize, UiTextureFormat(assetPath), issues);
+                ValidateAndroidSettings(assetPath, importer, UiLimit(assetPath), UiTextureFormat(assetPath), issues);
 
                 return;
             }

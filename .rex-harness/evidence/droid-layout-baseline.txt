@@ -1,0 +1,38 @@
+2340x1080
+Pager control: Architect Droid Carousel Left
+Pager control: Architect Droid Carousel Right
+Outside frame interior: Architect Droid Name
+Outside frame interior: Architect Droid Stat 0 Label
+Outside frame interior: Architect Droid Stat 0 Value
+Outside frame interior: Architect Droid Stat 1 Label
+Outside frame interior: Architect Droid Stat 1 Value
+Outside frame interior: Architect Droid Stat 2 Label
+Outside frame interior: Architect Droid Stat 2 Value
+Outside frame interior: Architect Droid Stat 3 Label
+Outside frame interior: Architect Droid Stat 3 Value
+Outside frame interior: Architect Droid Stat 4 Label
+Outside frame interior: Architect Droid Stat 4 Value
+Outside frame interior: Architect Droid Part Name
+Outside frame interior: Architect Droid Part Level
+Outside frame interior: Architect Droid Part Icon
+Outside frame interior: Architect Droid Part Divider A
+Outside frame interior: Architect Droid Part Description
+Outside frame interior: Architect Droid Part Divider B
+Outside frame interior: Architect Droid Part Stat 0 Value
+Outside frame interior: Architect Droid Part Divider C
+Outside frame interior: Architect Droid Cost Label
+Outside frame interior: Architect Droid Upgrade Coins
+Outside frame interior: Architect Droid Upgrade Crystals
+Outside frame interior: Architect Droid Upgrade Crystals Amount
+Outside frame interior: Architect Droid Part Card Head Title
+Outside frame interior: Architect Droid Part Card Head Icon
+Outside frame interior: Architect Droid Part Card Head Level
+Outside frame interior: Architect Droid Part Card Body Title
+Outside frame interior: Architect Droid Part Card Body Icon
+Outside frame interior: Architect Droid Part Card Body Level
+Outside frame interior: Architect Droid Part Card Chassis Title
+Outside frame interior: Architect Droid Part Card Chassis Icon
+Outside frame interior: Architect Droid Part Card Chassis Level
+Outside frame interior: Architect Droid Part Card Booster Title
+Outside frame interior: Architect Droid Part Card Booster Icon
+Outside frame interior: Architect Droid Part Card Booster Level

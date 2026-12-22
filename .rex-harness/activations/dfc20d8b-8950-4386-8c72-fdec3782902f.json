@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "dfc20d8b-8950-4386-8c72-fdec3782902f",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "raid-pve-lobby-ui",
+  "profile": "default",
+  "request": {
+    "message": "Replace the existing Raid tab preview with the approved Raid layout using separable textures and the existing three difficulty actions, localization, reward icons and Start flow. The heavy icon should visually outweigh the assault icon. Verify in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T11:19:11.399Z",
+  "updatedAt": "2026-11-17T11:19:11.399Z"
+}

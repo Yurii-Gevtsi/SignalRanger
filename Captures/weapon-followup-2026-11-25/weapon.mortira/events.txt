@@ -1,0 +1,16 @@
+6	pose facing=-1 artwork=mortira angle=139,9761 renderer=True
+13	pose facing=1 artwork=mortira angle=40,02387 renderer=True
+18	fire input
+18	projectile 1 (-5.78, -0.42) artwork=mortira_shot type=projectile.weapon.mortira
+18	shot weapon.mortira
+19	after trigger held=mortira Battle Mount
+27	exploded 1
+27	impact (-1.95, -0.05)
+27	projectile 2 (-2.07, 0.15) artwork=mortira_shot type=projectile.weapon.mortira.fragment
+27	projectile 3 (-1.83, 0.15) artwork=mortira_shot type=projectile.weapon.mortira.fragment
+30	fragments separated 0,8566648 world units
+36	exploded 3
+36	impact (-0.84, -0.15)
+38	exploded 2
+38	impact (-3.41, -1.04)
+175	final player=(-6.30, -0.50) enemy=(3.70, -0.36) projectiles=0

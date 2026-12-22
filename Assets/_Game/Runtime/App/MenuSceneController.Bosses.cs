@@ -1,7 +1,6 @@
 using System;
 using Game.Core;
-using Game.Core.Localization;
-using Game.Gameplay.Battle.Units;
+using Game.Data.Progression;
 using Game.UI;
 using TMPro;
 using UnityEngine;
@@ -23,44 +22,79 @@ namespace Game.App
             public readonly string NameKey;
             public readonly Action PrepareBattle;
             public readonly string LaunchName;
-            public readonly string DescriptionKey;
+            public readonly string TextPrefix;
             public readonly string PreviewRig;
-            public readonly string HealthArchetype;
+            public readonly bool HasTerritory;
+            private readonly int _minimum;
+            private readonly string _levelKey;
+            public int RequiredLevel
+            {
+                get
+                {
+                    var level = AppServices.RemoteConfig?.GetInt(_levelKey, _minimum) ?? _minimum;
+                    return level > 0 && level <= CommanderProgressionTable.MaxLevel ? level : _minimum;
+                }
+            }
 
-            public LobbyBoss(string sphere, string nameKey, Action prepareBattle = null,
-                string descriptionKey = null, string sphereArt = null,
-                string previewRig = null, string healthArchetype = null)
+            public LobbyBoss(string sphere, int minimum, Action prepareBattle = null,
+                string sphereArt = null, string previewRig = null, bool territory = false)
             {
                 Id = sphere;
+                _minimum = minimum;
+                _levelKey = sphere == "hunter" ? "bosses_unlock_level" : $"boss_{sphere}_unlock_level";
                 PreviewRig = previewRig;
-                HealthArchetype = healthArchetype;
+                HasTerritory = territory;
                 Sphere = BossTableArt + "spheres/" + (sphereArt ?? sphere);
-                NameKey = nameKey;
+                NameKey = "bossLobby." + (sphere == "salvager" ? "salvage" : sphere);
+                TextPrefix = !territory && prepareBattle != null ? "bossLobby.droid" : NameKey;
                 PrepareBattle = prepareBattle;
                 LaunchName = prepareBattle == null ? "Boss Battle Unavailable"
                     : $"Start {char.ToUpperInvariant(sphere[0])}{sphere.Substring(1)} Battle";
-                DescriptionKey = descriptionKey;
             }
         }
 
-        private static LobbyBoss DroidBoss(string id, int model)
+        private static LobbyBoss DroidBoss(string id, int model, int minimum)
         {
             var nameKey = "bossLobby." + id;
             var suffix = model.ToString("00");
             var rig = model == 5 ? "UI/Generated/Droids/droid_05_preview" :
                 "Visuals/Characters/DroidRig" + (model == 1 ? string.Empty : suffix);
-            return new LobbyBoss(id, nameKey, () => AppServices.Session.SelectDroidBoss(rig, nameKey, id));
+            return new LobbyBoss(id, minimum, () => AppServices.Session.SelectDroidBoss(rig, nameKey, id));
         }
 
         private static readonly LobbyBoss[] BossRoster =
         {
-            new("hunter", "bossLobby.hunter", () => AppServices.Session.SelectHunterBoss(), "bossLobby.hunterDescription", previewRig: "hunter", healthArchetype: "archetype.hunter"),
-            new("salvager", "bossLobby.salvage", () => AppServices.Session.SelectSalvageBoss(), "bossLobby.salvageDescription", healthArchetype: "archetype.salvage"),
-            new("miner", "bossLobby.miner", () => AppServices.Session.SelectQuarryMinerBoss(), "bossLobby.minerDescription", sphereArt: "quarry_miner", previewRig: "quarry_miner", healthArchetype: "archetype.bulwark"),
-            DroidBoss("echo", 2), DroidBoss("relay", 3),
-            new("tugs", "bossLobby.tugs"), new("twins", "bossLobby.twins"), DroidBoss("guard", 4),
-            DroidBoss("barrage", 5), new("core", "bossLobby.core")
+            new("hunter", 6, () => AppServices.Session.SelectHunterBoss(), previewRig: "hunter", territory: true),
+            new("salvager", 8, () => AppServices.Session.SelectSalvageBoss(), territory: true),
+            new("miner", 12, () => AppServices.Session.SelectQuarryMinerBoss(), sphereArt: "quarry_miner",
+                previewRig: "quarry_miner", territory: true),
+            DroidBoss("echo", 2, 15), DroidBoss("relay", 3, 20),
+            new("tugs", 22), new("twins", 25), DroidBoss("guard", 4, 30),
+            DroidBoss("barrage", 5, 36), new("core", 42)
         };
+
+        private readonly struct BossAccess
+        {
+            public readonly int Level;
+            public readonly string Previous;
+            public readonly bool LevelMet, PreviousMet, Ready, Defeated;
+            public bool CanLaunch => Ready && (AppServices.IsAdminModeEnabled || LevelMet && PreviousMet);
+
+            public BossAccess(int index)
+            {
+                var boss = BossRoster[index];
+                var cleared = AppServices.SaveService.Current.campaign.defeatedBossIds;
+                Ready = boss.PrepareBattle != null;
+                Level = boss.RequiredLevel;
+                LevelMet = MenuPlayerLevelPanel.CurrentLevel >= Level;
+                Defeated = cleared.Contains(boss.Id);
+                // The next playable encounter cannot require an unreleased fight.
+                int prior = index - 1;
+                while (prior >= 0 && BossRoster[prior].PrepareBattle == null) prior--;
+                Previous = prior >= 0 ? BossRoster[prior].Id : null;
+                PreviousMet = Previous == null || cleared.Contains(Previous);
+            }
+        }
 
         private int _selectedBoss;
         private static int CurrentAtlasBossIndex()
@@ -75,9 +109,9 @@ namespace Game.App
             }
             return lastPlayable;
         }
-        private readonly Outline[] _bossSelection = new Outline[BossSlotsPerPage];
-        private TMP_Text _bossTitle;
-        private TMP_Text _bossDescription;
+        private RectTransform _bossPanel;
+        private RectTransform _bossSelection;
+        private readonly Image[] _bossChoices = new Image[BossSlotsPerPage];
         private Image _bossTerritory;
         private RectTransform _bossStage;
         private RectTransform _bossActor;
@@ -107,30 +141,21 @@ namespace Game.App
                 int index = first + slot;
                 var choice = ArenaButton(sector, $"Boss Slot {slot + 1}", string.Empty, 59 + slot * 223, 493, 203, 169,
                     () => SelectBoss(index), art: BossRoster[index].Sphere);
-                choice.GetComponent<Image>().preserveAspect = true;
-                var outline = choice.gameObject.AddComponent<Outline>();
-                outline.effectColor = new Color(.54f, .94f, 1f, .9f);
-                outline.effectDistance = new Vector2(3f, -3f);
-                _bossSelection[slot] = outline;
+                _bossChoices[slot] = choice.GetComponent<Image>();
+                _bossChoices[slot].preserveAspect = true;
+                var badge = AtlasDisc(choice, "Boss Status", 52f, 0f, StarAtlasPlaque.Finish.Navy);
+                badge.anchoredPosition = new Vector2(72,-50);
+                AtlasIcon("Status Icon", badge, AtlasLock, 36);
             }
+            _bossSelection = ArenaBox(sector, "Boss Selection", 0, 455, 216, 219);
+            _bossSelection.gameObject.AddComponent<BossSelectionMark>().raycastTarget = false;
+            _bossPanel = ArenaPicture(sector, "Boss Details Panel", SatinMenuStyle.LargePanel, 1196, 19, 604, 682);
+            BossMapGlass.Bind(_bossPanel.GetComponent<Image>(), _bossTerritory);
 
-            var details = ArenaPicture(sector, "Boss Details Panel", BossTableArt + "pearl-details", 1210, 8, 602, 708);
-            BossMapGlass.Bind(details.GetComponent<Image>(), _bossTerritory);
-            _bossTitle = ArenaText(details, "Boss Name", string.Empty, 43, 43, 516, 77, 50, pearl: true);
-            _bossDescription = CreateLobbyLabel(details, "Boss Description", string.Empty, new Vector2(0, 17),
-                new Vector2(514, 382), 32, GameTextRole.Body, TextAlignmentOptions.TopLeft);
-            GlassUiStyle.ApplyPearlInk(_bossDescription);
-            _bossDescription.enableAutoSizing = true;
-            _bossDescription.fontSizeMin = 22;
-            _bossDescription.fontSizeMax = 31;
-            _bossDescription.richText = true;
-            var start = ArenaButton(details, "Start Boss Battle", T("bossLobby.startBattle"), 68, 570, 466, 102,
-                StartSelectedBossBattle, art: "UI/Generated/SettingsPearl/primary", pearl: true);
-            _startBossBattle = start.GetComponent<Button>();
-            var launchLabel = _startBossBattle.transform.Find("Title").GetComponent<TMP_Text>();
-            launchLabel.name = "Boss Launch Label";
-            launchLabel.fontSizeMax = 39f;
-
+            var pager = ArenaBox(sector, "Boss Pager", 476, 674, 236, 50);
+            var plate = pager.gameObject.AddComponent<StarAtlasPlaque>();
+            plate.Surface = StarAtlasPlaque.Finish.Navy;
+            plate.raycastTarget = false;
             AddBossPageArrow(sector, -1, 467);
             AddBossPageArrow(sector, 1, 655);
             ArenaText(sector, "Boss Pagination", $"{page + 1}/{BossPageCount}", 535, 667, 110, 58,
@@ -158,17 +183,9 @@ namespace Game.App
         {
             _selectedBoss = index;
             var boss = BossRoster[index];
-            for (int i = 0; i < _bossSelection.Length; i++)
-                if (_bossSelection[i] != null) _bossSelection[i].enabled = i == index % BossSlotsPerPage;
-
-            _bossTitle.text = T(boss.NameKey);
-            var description = boss.DescriptionKey == null ? string.Empty : T(boss.DescriptionKey);
-            if (boss.HealthArchetype != null && PrototypeArchetypeLibrary.TryGetById(boss.HealthArchetype, out var archetype))
-            {
-                var health = $"{T("portalInventory.health")}: <b>{archetype.MaxHealth}</b>";
-                description = string.IsNullOrEmpty(description) ? health : description + "\n\n" + health;
-            }
-            _bossDescription.text = description;
+            RefreshBossBadges();
+            _bossSelection.anchoredPosition = new Vector2(52 + index % BossSlotsPerPage * 223, -455);
+            BuildBossDetails(index, new BossAccess(index));
 
             if (_bossActor != null)
             {
@@ -176,36 +193,55 @@ namespace Game.App
                 Destroy(_bossActor.gameObject);
             }
 
-            var territory = boss.HealthArchetype == null ? null : LoadSprite(BossTerritoryArt + boss.Id);
+            var territory = boss.HasTerritory ? LoadSprite(BossTerritoryArt + boss.Id) : null;
             _bossTerritory.sprite = territory != null ? territory : LoadSprite("UI/Generated/Campaign/campaign_sector_02_background");
             var terrainSize = _bossTerritory.sprite.rect.size;
             _bossTerritory.GetComponent<AspectRatioFitter>().aspectRatio = terrainSize.x / terrainSize.y;
             if (boss.PreviewRig != null)
             {
-                _bossActor = ArenaBox(_bossStage, "Boss Fighter", 646, 469, 0, 0);
+                _bossActor = ArenaBox(_bossStage, "Boss Fighter", 646, 456, 0, 0);
                 var preview = _bossActor.gameObject.AddComponent<PortalFighterPreview>();
-                preview.SizeScale = 1.05f;
+                preview.SizeScale = 1.28f;
                 preview.BuildRig(_bossStage, () => RoundFighterRig.Create(_bossActor, boss.PreviewRig, 385f));
             }
             else if (territory != null)
             {
                 _bossActor = ArenaPicture(_bossStage, "Boss Fighter", "Visuals/Characters/Salvage/Walk/salvage_walk_00",
-                    375, 237, 528, 226, true);
+                    238, 153, 805, 337, true);
                 _bossActor.gameObject.AddComponent<BossPortraitIdle>();
             }
             else
             {
-                _bossActor = ArenaPicture(_bossStage, "Boss Sphere Preview", boss.Sphere, 378, 99, 480, 360, true);
+                _bossActor = ArenaPicture(_bossStage, "Boss Sphere Preview", boss.Sphere, 332, 26, 567, 424, true);
             }
+        }
 
-            _startBossBattle.name = boss.LaunchName;
-            _startBossBattle.interactable = boss.PrepareBattle != null;
+        private void RefreshBossBadges()
+        {
+            int first = _selectedBoss / BossSlotsPerPage * BossSlotsPerPage;
+            for (int slot = 0; slot < BossSlotsPerPage && first + slot < BossRoster.Length; slot++)
+            {
+                var access = new BossAccess(first + slot);
+                var choice = _bossChoices[slot];
+                var badge = choice.transform.Find("Boss Status");
+                choice.color = access.CanLaunch ? Color.white : new Color(.75f,.80f,.90f);
+                badge.gameObject.SetActive(!access.CanLaunch || access.Defeated);
+                badge.Find("Status Icon").GetComponent<Image>().sprite = LoadSprite(access.CanLaunch
+                    ? BossCheck : access.Ready ? AtlasLock : "UI/Battle/Pearl/hourglass");
+            }
         }
 
         private void StartSelectedBossBattle()
         {
             var prepare = BossRoster[_selectedBoss].PrepareBattle;
-            if (!_startBossBattle.interactable || prepare == null) return;
+            if (_startBossBattle == null || !_startBossBattle.IsInteractable() || prepare == null) return;
+            var access = new BossAccess(_selectedBoss);
+            if (!access.CanLaunch)
+            {
+                RefreshBossBadges();
+                BuildBossDetails(_selectedBoss, access);
+                return;
+            }
             _startBossBattle.interactable = false;
             prepare();
             AppServices.SceneLoader.Load(GameSceneNames.Battle);

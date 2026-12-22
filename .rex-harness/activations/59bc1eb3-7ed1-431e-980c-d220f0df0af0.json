@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "59bc1eb3-7ed1-431e-980c-d220f0df0af0",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "droid04-approved-small-nozzles-integration",
+  "profile": "default",
+  "request": {
+    "message": "Integrate approved compact-nozzle D4 master into five workshop assets and existing battle rig; six distinct leg-only locomotion frames with identical upper-body pixels and stable scale; preserve gameplay and other droids",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-18T12:58:13.378Z",
+  "updatedAt": "2026-11-18T12:58:13.378Z"
+}

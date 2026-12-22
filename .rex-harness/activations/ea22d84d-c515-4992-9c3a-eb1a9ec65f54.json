@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "ea22d84d-c515-4992-9c3a-eb1a9ec65f54",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "ship-bridge-v01-implementation-20261218",
+  "profile": "default",
+  "request": {
+    "message": "Apply approved bridge v01 visual redesign using existing shared Unity components and localized labels with six destinations. Record cleanup policy and remove superseded owned temporary previews after verification. Preserve navigation behavior and external work. Verify via Unity PlayMode.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-18T09:05:15.705Z",
+  "updatedAt": "2026-12-18T09:05:15.705Z"
+}

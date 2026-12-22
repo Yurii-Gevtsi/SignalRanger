@@ -1,0 +1,15 @@
+6	pose facing=-1 artwork=guardian_drone angle=0 renderer=True
+13	pose facing=1 artwork=guardian_drone angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.02, -0.04) artwork=guardian_drone type=projectile.weapon.guardian-drone.deploy
+18	shot weapon.guardian-drone
+19	after trigger held=none
+27	exploded 1
+27	mine deployed (-5.44, -0.90)
+27	impact (-5.44, -0.94)
+28	mine triggered
+32	projectile 2 (-5.44, -0.30) artwork=mortira_shot type=projectile.weapon.guardian-drone.shot
+32	exploded 2
+32	damage opponent.archetype.striker.01 54 weapon.guardian-drone
+32	impact (-4.79, -0.45)
+145	final player=(-6.30, -0.50) enemy=(-4.79, -0.45) projectiles=0

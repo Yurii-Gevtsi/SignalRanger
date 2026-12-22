@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "11084944-b29b-470d-b742-e00c7f8ff76c",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "battle-arena-ambient-rollout",
+  "profile": "default",
+  "request": {
+    "message": "Arena ambient motion and themed kill boundaries",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-07T17:20:26.895Z",
+  "updatedAt": "2026-12-07T17:20:26.895Z"
+}

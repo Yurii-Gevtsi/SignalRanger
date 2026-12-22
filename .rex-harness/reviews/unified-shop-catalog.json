@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "git ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus pre-existing working changes. Reviewed SHA-256: ShopScreenController E84C98A1802DB1D771E1669AD4151891861D35DBB774166343765D53D0196EAF; WeaponProgressionCatalog B7474B0CF1DBFF37624F6026CD0EAA080A4022B9A326BCC066AF669D258F2F53; SaveData 170DC933F98BC82434EB980FA3E07B1CA3827F03A39A335B9DFBA43E626B0562.",
+  "diffRef": "file:Assets/_Game/Runtime/App/ShopScreenController.cs",
+  "specStatus": "available",
+  "specSource": "file:.rex-harness/testing/unified-shop-catalog.md",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:output/unified-shop-catalog/verification.json",
+    "file:output/unified-shop-catalog/01-catalog.png",
+    "file:output/unified-shop-catalog/02-weapon.png",
+    "file:output/unified-shop-catalog/shop-flow.gif",
+    "receipt:20f18952-aeb2-49f4-b626-ce373fe045de"
+  ]
+}

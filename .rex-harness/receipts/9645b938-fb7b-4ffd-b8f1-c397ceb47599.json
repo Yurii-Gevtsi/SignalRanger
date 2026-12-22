@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "9645b938-fb7b-4ffd-b8f1-c397ceb47599",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-dungeon-facing.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "372e28da8b9f4f6407e06abd29dac33a69d36a074bde93e6bfbd514b3f5fe6e9",
+  "stderrSha256": "4ff1355ce33c327bca5feb6bd3c8bc74efb435227069529905400988c802a6af",
+  "observedAt": "2026-11-19T15:18:57.187Z"
+}

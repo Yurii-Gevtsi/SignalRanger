@@ -1,0 +1,13 @@
+{
+  "status": "failed",
+  "progress": {
+    "completed": 2,
+    "total": 2,
+    "failures": [
+      {
+        "full_name": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles(\"04\")",
+        "message": "  visible jet trails during a real jump\r\n  Expected: 2\r\n  But was:  1\r\n"
+      }
+    ]
+  }
+}

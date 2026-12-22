@@ -109,6 +109,17 @@ namespace Game.Gameplay.Battle.Simulation
         public BattleJumpOutcome TryStartJump(int directionX)
         {
             var active = GetActiveUnitOrNull();
+            if (_climbing && directionX * active.FacingDirectionX < 0 && CanAcceptMovementInput())
+            {
+                DropGrip();
+                active.FallingFromWall = false;
+                var wallJump = ArchetypeFor(active.TeamId);
+                GetMotor(active.UnitId).StartJump(Math.Sign(directionX) * wallJump.FrontJumpDistance, wallJump.FrontJumpHeight);
+                active.SetFacing(Math.Sign(directionX));
+                _jumpHeld = Math.Sign(directionX);
+                _clingEligible = true;
+                return BattleJumpOutcome.Jumped;
+            }
             if (directionX != 0 && active?.Species == "dragon" && TryOpenDragonWings(active, directionX))
                 return BattleJumpOutcome.Jumped;
             if (directionX != 0 && active?.Species == "robot" && !_airImpulseUsed && CanAcceptMovementInput())
@@ -117,7 +128,7 @@ namespace Game.Gameplay.Battle.Simulation
                 if (airborne != null && airborne.IsJumping)
                 {
                     var profile = ArchetypeFor(active.TeamId);
-                    airborne.StartJump(Math.Sign(directionX) * profile.FrontJumpDistance * .48f, profile.FrontJumpHeight * .62f);
+                    airborne.StartJump(Math.Sign(directionX) * profile.FrontJumpDistance * .7f, profile.FrontJumpHeight * .62f);
                     active.SetFacing(Math.Sign(directionX));
                     active.SpeciesFlash = .25f;
                     _airImpulseUsed = true;

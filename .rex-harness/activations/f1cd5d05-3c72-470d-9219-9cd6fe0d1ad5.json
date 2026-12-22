@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "f1cd5d05-3c72-470d-9219-9cd6fe0d1ad5",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "laguna-clouds-sector-planets",
+  "profile": "default",
+  "request": {
+    "message": "Laguna cloud motion and direct sector planet navigation",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-07T15:42:05.560Z",
+  "updatedAt": "2026-12-07T15:42:05.560Z"
+}

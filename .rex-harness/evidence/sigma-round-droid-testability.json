@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/sigma-round-droid-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode: GameSessionService.SelectMission then the actual BattleScene",
+    "setup": "Run CampaignMissionsUseRoundSigmaDroidsByDifficulty against the isolated project before changing the battle visual routing. Original Unity result: Logs/sigma-round-red-isolated.xml.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "from xml.etree import ElementTree as E; t=E.parse('Logs/sigma-round-red-isolated.xml').find('.//test-case'); assert t.get('fullname')=='Game.Tests.PlayMode.RaidSigmaCombatTests.CampaignMissionsUseRoundSigmaDroidsByDifficulty'; assert t.get('result')=='Passed', t.findtext('failure/message')"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Campaign difficulty 0 presents a round modular Sigma scout in BattleScene.",
+    "observed": "Mission mission.training.01 reaches BattleScene but its opponent does not have a RoundFighterRig. Unity assertion: Expected not null, but was null.",
+    "receiptRef": "receipt:db1d3d7f-d474-439f-ac93-8cde513b200c",
+    "failureReason": "Campaign still resolves a legacy difficulty-specific chassis prefab instead of a modular fighter."
+  }
+}

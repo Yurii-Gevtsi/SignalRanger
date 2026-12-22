@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "adf1a1ba-fed7-4c49-8c40-50ce68934278",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import xml.etree.ElementTree as E; root=Path('Captures/pve-fire/verification'); checks=[('ember-crust-playmode.xml',2),('ember-crust-physics.xml',4)]; runs=[(E.parse(root/p).getroot(),n) for p,n in checks]; assert all(r.get('result')=='Passed' and int(r.get('passed'))==n and int(r.get('total'))==n for r,n in runs); print('Campaign fire and grenade, 2/2. Terrain and slope physics, 4/4.')"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "4eaa83b6a6cecd46775b993682332347cf27daa41bbeb85b845533c05edc12ca",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T16:59:15.079Z"
+}

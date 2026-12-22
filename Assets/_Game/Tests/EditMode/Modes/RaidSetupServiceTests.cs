@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.App.Content;
+using Game.Core.Modes;
 using Game.Data.Progression;
 using Game.Progression.Missions;
 using Game.Progression.Modes;
@@ -9,6 +10,29 @@ namespace Game.Tests.EditMode.Modes
 {
     public sealed class RaidSetupServiceTests
     {
+        [Test]
+        public void RaidPlanDrawsAllMissionsWithoutRepeatingPreviousOrChangingPreview()
+        {
+            var content = DefaultGameContentCatalog.Create();
+            var service = new RaidSetupService(content.Missions);
+            var cleared = ClearedBasics(content);
+            var seen = new HashSet<RaidMission>();
+            var names = new HashSet<string>();
+            for (int i = 0; i < 128; i++)
+            {
+                string seed = "mission-" + i;
+                var first = service.CreateSetup(cleared, 5, RaidDifficulty.Normal, seed).Plan;
+                seen.Add(first.Mission);
+                names.Add(first.Mission.ToString());
+                Assert.AreEqual(first, service.CreateSetup(cleared, 5, RaidDifficulty.Normal, seed).Plan);
+                Assert.AreNotEqual(first.Mission, service.CreateSetup(cleared, 5, RaidDifficulty.Normal, seed,
+                    previous: first.Mission).Plan.Mission);
+            }
+            Assert.AreEqual(5, seen.Count);
+            CollectionAssert.AreEquivalent(new[] { "Intercept", "Sabotage", "Cargo", "Hunt", "Clear" }, names);
+            Assert.AreEqual(RaidMission.Clear, service.CreateSetup(cleared, 5, RaidDifficulty.Test, "test", "arena").Plan.Mission);
+        }
+
         [Test]
         public void WithNoLiberatedPlanet_TheRaidIsUnavailable()
         {
@@ -22,15 +46,19 @@ namespace Game.Tests.EditMode.Modes
         }
 
         [Test]
-        public void AfterTheFirstChapter_TheRaidRunsOnItsArena()
+        public void TrainingIsExcludedAndFirstLiberatedCombatArenaIsUsed()
         {
             var content = DefaultGameContentCatalog.Create();
             var service = new RaidSetupService(content.Missions);
 
+            var tutorial = new List<string>();
+            foreach (var mission in content.Missions)
+                if (mission.ChapterId == "chapter.basics") tutorial.Add(mission.MissionId);
+            Assert.IsFalse(service.CreateSetup(tutorial, 5, RaidDifficulty.Normal, "seed").IsAvailable);
             var setup = service.CreateSetup(ClearedBasics(content), 5, RaidDifficulty.Normal, "seed");
 
             Assert.That(setup.IsAvailable, Is.True);
-            Assert.That(setup.ArenaId, Is.EqualTo("arena.desert-sci-fi"));
+            Assert.That(setup.ArenaId, Is.EqualTo("arena.bones"));
             Assert.That(setup.OpponentWeaponIds, Is.Not.Empty);
         }
 
@@ -139,7 +167,7 @@ namespace Game.Tests.EditMode.Modes
             var completed = new List<string>();
             foreach (var mission in content.Missions)
             {
-                if (mission != null && mission.ChapterId == "chapter.basics")
+                if (mission != null && mission.ChapterId is "chapter.basics" or "chapter.tactical-tools")
                 {
                     completed.Add(mission.MissionId);
                 }

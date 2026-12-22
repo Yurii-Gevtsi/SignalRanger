@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "47e4892a-4c89-4585-bd44-6b4e87656c7b",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-rig-joints-feedback",
+  "profile": "default",
+  "request": {
+    "message": "Improve local animation artwork in the Dungeon preview on supplied screenshots: smooth the thigh and torso joins during run, restore far arm swing, keep blade visible at windup and chest anchored to hips, and swap to a distinct angry head with narrowed eyes and changed mouth on damage. Keep the approved idle pose.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "499f5026-937a-454a-a8cb-8c2fdcdaa7ab",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:Logs/dungeon-rig-joints-requirements.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "da753bf2-4833-402d-8df7-c5ddf3880216",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "artifact:Logs/dungeon-rig-joints-requirements.json",
+        "intent:implement"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Logs/dungeon-rig-joints-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "151dbc5b-c6b2-4dfe-99fb-4d27ed82c507",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "artifact:Logs/dungeon-rig-joints-requirements.json",
+        "intent:implement",
+        "activation:software.testing.design:completed",
+        "file:Logs/dungeon-rig-joints-testability.json",
+        "receipt:f1aa331e-f5c1-46ec-b782-fc485cf5da80"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:f1aa331e-f5c1-46ec-b782-fc485cf5da80"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Logs/dungeon-rig-joints-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:9c3460b7-0c98-4d22-bce1-b6f4a78b0df2"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/Dungeon/DungeonAnimationTest.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:6cac7927-7ddf-42d4-8287-4939e9e6fbfa"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "ae9871ec-8644-4d16-a4c4-24ee175137c2",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:Logs/dungeon-rig-joints-review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Logs/dungeon-rig-joints-review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "artifact:Logs/dungeon-rig-joints-requirements.json",
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:Logs/dungeon-rig-joints-requirements.json"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Logs/dungeon-rig-joints-testability.json",
+        "receipt:f1aa331e-f5c1-46ec-b782-fc485cf5da80"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Logs/dungeon-rig-joints-testability.json",
+    "redCandidate": {
+      "publicEntry": "DungeonAnimationTestScene Play Mode, first enemy windup and the run loop used by the scene Animator.",
+      "setup": "The supplied live screenshots document occlusion and waist separation. Sample the serialized run and strike keyframes linked into the real scene controller.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Logs/check-dungeon-rig-joints.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The raised blade angles forward outside the head, the feet remain planted as the chest inclines slightly, and the far arm has a visible sweep.",
+      "observed": "Blade at 140 degrees behind the head, chest rotates 12 degrees off the hips, feet drift 0.3 u, and the far arm sweep is 20 degrees. Assertion on windup blade failed.",
+      "receiptRef": "receipt:f1aa331e-f5c1-46ec-b782-fc485cf5da80",
+      "failureReason": "A backward wound-up wrist and whole-rig attack translation combine with a high torso lean. Limiting the prior far arm excessively made the swing hard to see."
+    }
+  },
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:Logs/dungeon-rig-joints-requirements.json",
+    "acceptanceCriteria": [
+      "At both ends of the run cycle the thighs join the pelvis through continuous armor, and the far hand visibly swings with the stride.",
+      "The sword blade stays readable in the windup and the chest stays supported above the legs.",
+      "On damage the head snaps to a narrowed angry expression with a changed mouth and red cyber eye."
+    ],
+    "nonGoals": [
+      "Changes to the approved idle look, route, damage rules, and current slow run speed."
+    ],
+    "firstSlice": {
+      "outcome": "Repair the Dungeon preview rig in the supplied run and windup reproductions.",
+      "verification": "Sample extreme poses, compare idle sprite identity, and check a live Dungeon run."
+    },
+    "observations": [
+      {
+        "kind": "change.behavior-requested",
+        "evidenceRefs": [
+          "artifact:Logs/dungeon-rig-joints-requirements.json",
+          "intent:implement"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-17T16:16:56.898Z",
+  "updatedAt": "2026-11-17T16:48:30.326Z"
+}

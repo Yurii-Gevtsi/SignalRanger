@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "faac8ca2-4075-4008-ba54-fdbcd67aa9b0",
+  "command": {
+    "executable": "node",
+    "args": [
+      "tools/run-unity-mcp-editmode-test.mjs",
+      "Game.Tests.EditMode.Modes.RaidSetupServiceTests.RaidPlanDrawsAllMissionsWithoutRepeatingPreviousOrChangingPreview"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "40ef66dc9959ae0e7435f4aefc47bbb918cfffc37384c967861cad87bd42b606",
+  "observedAt": "2026-12-22T09:58:22.556Z"
+}

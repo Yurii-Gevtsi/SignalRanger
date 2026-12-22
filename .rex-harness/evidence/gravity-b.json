@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/gravity-b.json",
+  "redCandidate": {
+    "publicEntry": "Game.Core.GameSessionContext.ConfigureRaid",
+    "setup": "Use the compiled Game.Core assembly to select gravity with seed 29 for a standard raid and an admin test raid.",
+    "command": {
+      "executable": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        ".rex-harness/evidence/gravity-route.ps1"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Keep seed 29 for the standard raid, leave admin weather manual.",
+    "observed": "Raid lost the selected gravity seed",
+    "receiptRef": "receipt:d86f8550-ef80-4721-baa7-7fe3e8a92a73",
+    "failureReason": "Gravity selection is missing in the normal raid setup."
+  }
+}

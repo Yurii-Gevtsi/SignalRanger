@@ -1,0 +1,17 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/jetpack-flight-control.json",
+  "redCandidate": {
+    "publicEntry": "Menu to Weapon Audit Range to selected jetpack on the raccoon",
+    "setup": "Run the existing Unity WeaponAuditCapture for weapon.boost at 960 pixels with both facing poses and lift-off.",
+    "command": {
+      "executable": "python",
+      "args": ["Temp/check-jetpack-control-frames.py", "Temp/jetpack-control-before"],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "A separate red throttle and cyan console indicator are visible on the raccoon's chest in both ready poses.",
+    "observed": "The fresh before frames record zero red throttle and cyan indicator pixels in the control region in both directions.",
+    "failureReason": "The selected jetpack shows the rear turbine without its controller.",
+    "receiptRef": "receipt:dd2bd091-649e-4f03-82df-2c98279ebcae"
+  }
+}

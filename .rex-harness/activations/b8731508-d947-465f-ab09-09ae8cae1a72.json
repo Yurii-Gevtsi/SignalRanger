@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "b8731508-d947-465f-ab09-09ae8cae1a72",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "arsenal-inner-rim-corner",
+  "profile": "default",
+  "request": {
+    "message": "Correct only the Arsenal right top corner sprite: the pale insert must meet the curved exterior trim. Preserve shell, battle chest and UI behavior. Verify zoomed actual battle capture.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-13T16:31:05.550Z",
+  "updatedAt": "2026-12-13T16:31:05.550Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "39b5c06a-c439-483b-a56b-a5fef43d388b",
+  "command": {
+    "executable": "python",
+    "args": [
+      "output/resources-review-2026-12-16/check-unity-result.py",
+      "output/resources-review-2026-12-16/unity-baseline-4788.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "9fb0c6fc0116e0b38a3057e5af7325c4e4a4edceb723e8f05693d513fcab57c3",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-16T12:02:30.224Z"
+}

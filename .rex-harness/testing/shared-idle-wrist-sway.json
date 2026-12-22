@@ -1,0 +1,70 @@
+{
+  "decisionRef": "file:.rex-harness/testing/shared-idle-wrist-sway.json",
+  "kind": "behavior-delta",
+  "redCandidate": {
+    "publicEntry": "Play, Raid, Test, Start Raid",
+    "setup": "Isolated save with admin mode. Observe the rendered fighter over one sequence and into the next.",
+    "expected": "Blink, anger, smirk and look, then blink. Each cycle gap is a neutral breathing pause.",
+    "observed": "The fourth expression was another blink (0) instead of look (3).",
+    "failureReason": "The preview selected only three slots; its second slot replaced the ordinary look with anger.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "Logs/check-wrist-sway.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:522ea039-e4fb-455f-bb17-24d33d040451"
+  },
+  "scope": "Breathing wrists of current crew in bridge, wardrobe, portal fitting, dungeon and battle. Full four-expression raid preview and standard battle checks.",
+  "decisions": [
+    "One body-relative wrist motion uses the existing breathing phase. In dungeons the grip pivot carries the wrist and blade together while idle.",
+    "Raid preview orders blink, anger, smirk and look, with 2.5-second neutral holds. Campaign still uses anger on HP loss. Dungeon expressive motion stays damage-only."
+  ],
+  "nonGoals": "Weapon aiming, attack geometry, loot, store or catalogue content, player-facing text and authored face art.",
+  "baselineReport": "Logs/wrist-sway-baseline.xml",
+  "backlog": "file:.rex-harness/checks/portal-shop-catalog-count.json",
+  "state": "All 31 relevant scenarios passed across the full run and targeted retry. Motion verified in five live contexts.",
+  "evidence": {
+    "main": "Logs/wrist-sway-acceptance.xml",
+    "focusedRerun": "Logs/wrist-sway-followup.xml",
+    "clips": {
+      "campaign-four-expressions": {
+        "file": "Captures/crew-combat-emotions/campaign-four-expressions.gif",
+        "frames": 110
+      },
+      "raid-four-expressions": {
+        "file": "Captures/crew-combat-emotions/raid-four-expressions.gif",
+        "frames": 134
+      },
+      "bridge-idle-wrists": {
+        "file": "Captures/crew-combat-emotions/bridge-idle-wrists.gif",
+        "frames": 64
+      },
+      "dungeon-idle-wrists": {
+        "file": "Captures/crew-combat-emotions/dungeon-idle-wrists.gif",
+        "frames": 64
+      },
+      "fitting-idle-wrists": {
+        "file": "Captures/crew-combat-emotions/fitting-idle-wrists.gif",
+        "frames": 48
+      }
+    }
+  },
+  "review": {
+    "files": {
+      "Assets/_Game/Runtime/Core/FighterWristSway.cs": "c2ec9c2ec0a7568c49554ff754f30e940be08cb53239f79ce2b29cbc1b48081c",
+      "Assets/_Game/Runtime/Core/RoundFighterRig.cs": "3ea21e88d48812f99e826e4d1bd985a502d941890213d44819949743670d80b0",
+      "Assets/_Game/Runtime/Core/CombatFaceMotion.cs": "7732466767529e54c23eb5dcc2234f4e8c0137995bf61571be3f7c9f4ba00f38",
+      "Assets/_Game/Runtime/App/BridgeCrewFigure.cs": "f3486259323db2d33c632383d3dbe2f506c9ac39048b1a13d70c7a606a1f96ff",
+      "Assets/_Game/Runtime/App/PortalFighterPreview.cs": "e851f782e1ddeeab008ebb92d47c1aee4df15d435c4a68afbfc0a19b491108e6",
+      "Assets/_Game/Tests/PlayMode/AdminRaidTests.cs": "4e150ba57baf4f63b0611b7c02fb5f65e9acc0fdf03b7e69e2b2736212f00ae0",
+      "Assets/_Game/Tests/PlayMode/AlliedCombatExpressionTests.cs": "607dbae7cfffea005a98a68d4b574d843f98be14758137ba8565af807fcb1303",
+      "Assets/_Game/Tests/PlayMode/MainMenuBridgeTests.cs": "b164e3e546584c79cb3218f21ca2d24223895cf458a0beaca3470f4265120475"
+    },
+    "standards": "Sway samples a single body-relative pose from existing clocks and absolute rest transforms. Fitting uses the same rig, and equipment stays parented. No eligibility, UI text or painted assets changed. Separate shop count finding recorded as backlog.",
+    "spec": "Both wrists move and rock in normal battle, dungeon and the shared UI paths. In dungeon the blade stays fixed relative to the grip and anger follows actual HP loss. Campaign includes blink, glance, smirk, and damage anger. Admin raid demonstrates those four in order with measured neutral pauses.",
+    "testReview": "All recovery assertions are retained. Observe recovery 14 frames after the latest observed change of HP, rather than treating a repeat hit as an overlong first reaction.",
+    "verdict": "Passed requested animation and combat checks on the Unity desktop test host."
+  }
+}

@@ -73,6 +73,7 @@ namespace Game.UI.Battle
         private TMP_Text _controlledBombsText;
         private Image _statusPanel;
         private Image _turnPanel;
+        private WindIndicator _windIndicator;
         private GameObject _settingsControl;
         private Button _moveLeftButton;
         private Button _moveRightButton;
@@ -177,6 +178,24 @@ namespace Game.UI.Battle
             RenderTutorialCopy(state.Status);
             _statusPanel.gameObject.SetActive(state.ShowTutorialCard);
             _turnPanel.gameObject.SetActive(state.ShowTurnTimer && !arsenalOpen);
+            if (state.WindLevel.HasValue && _windIndicator == null)
+            {
+                var panel = CreatePanel("Wind Indicator", _turnPanel.transform.parent, new Vector2(.5f, 1f),
+                    new Vector2(.5f, 1f), new Vector2(1f, 1f), new Vector2(158f, 70f),
+                    new Vector2(-80f, TimerPositionY), Color.white, _turnPanel.sprite);
+                panel.pixelsPerUnitMultiplier = _turnPanel.pixelsPerUnitMultiplier;
+                panel.raycastTarget = false;
+                var meter = CreateRect("Wind Meter", panel, Vector2.zero, Vector2.one,
+                    Vector2.one * .5f, Vector2.zero, Vector2.zero);
+                _windIndicator = meter.gameObject.AddComponent<WindIndicator>();
+                _windIndicator.raycastTarget = false;
+            }
+            if (_windIndicator != null)
+            {
+                _windIndicator.transform.parent.gameObject.SetActive(state.WindLevel.HasValue
+                    && state.ShowTurnTimer && !arsenalOpen && !state.ShowResult);
+                _windIndicator.SetLevel(state.WindLevel.GetValueOrDefault());
+            }
             _turnText.text = state.TurnSecondsRemaining > 0f
                 ? Mathf.CeilToInt(state.TurnSecondsRemaining).ToString()
                 : "--";

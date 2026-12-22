@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/raid-sigma-combat-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode: Menu → Raid → Hard → Start → BattleScene opponent.",
+    "setup": "Live profile has unlocked arenas. Unity MCP captured the actual opponent Animator controller and weapon cradle after visiting the real battle entry. Snapshot: Logs/raid-sigma-rig-live.json.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import json; from pathlib import Path; d=json.loads(Path('Logs/raid-sigma-rig-live.json').read_text(encoding='utf-8')); assert (d['Scene'],d['Mode'],d['Tier'])==('BattleScene','Raid',2), d; assert d['Controller']=='RaidSigmaHeavy' and d['Cradle'],d"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Hard raid loads RaidSigmaHeavy and exposes WeaponCradle.",
+    "observed": "BattleScene, Raid, tier 2, original SigmaRig controller, WeaponCradle absent.",
+    "receiptRef": "receipt:09c1a8c6-733c-4bd6-b6ba-815379a9f163",
+    "failureReason": "The battle scene uses its shared Sigma rig for every opponent without Raid-specific chassis selection."
+  }
+}

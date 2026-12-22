@@ -1,0 +1,54 @@
+{
+  "oracle": "A full clockwise loop on the right and a full counterclockwise loop on the left separated by a cross-screen drag produce a full turn in each direction, with one touch ID and no lift; verify in a captured campaign turn.",
+  "scope": "Relocatable rotational input for direct weapons in the same uninterrupted gesture. Ballistic pull, release and camera independence stay covered.",
+  "seam": "Campaign HUD, actual Input System drag, direction and rendered dots.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/floating-direct-aim.json",
+  "redCandidate": {
+    "setup": "Direct weapon via normal menu and campaign entry, one finger",
+    "observed": "  counterclockwise after relocation\n  Expected: in range (300,450)\n  But was:  -0.178837016f\n",
+    "failureReason": "The initial screen anchor never moves",
+    "receiptRef": "receipt:3e1a5edd-c5b4-42c4-9e6c-58fdfb8f0eb3",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game/Logs/FloatingAimQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordRelocatedDirectAim;Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt",
+        "-testResults",
+        "C:/Projects/Game/Logs/floating-aim.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/floating-aim.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "White trajectory rotates around both centers",
+    "publicEntry": "Press in the campaign and draw two circles joined by a drag"
+  },
+  "greenCommand": {
+    "activationId": "6f6f99c5-8b3a-4602-a4dd-0d7381674d9a",
+    "commandToken": "5c2294f3-efe5-43c3-b4f3-a2f2670a6991",
+    "capabilityId": "software.testing.tdd",
+    "providerKind": "skill",
+    "providerId": "rex-tdd",
+    "instructionsRef": "skill-sources/rex-tdd/SKILL.md",
+    "stageId": "green",
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ]
+  },
+  "implementation": "Bound the direct steering displacement in viewport units and move the gesture center only by the overflow. Ballistic drag stays relative to initial press.",
+  "review": "Tests cover the held rotation on both sides of a live campaign, direct and ballistic camera independence and release, and fine aim control. The GIF shows the actual touch circle and trajectory.",
+  "artifact": "Captures/direct-aim-moving-center.gif",
+  "status": "completed",
+  "observed": "Before: -359.4 and -0.2 degrees. After: -359.9 and +358.4 degrees, same one-touch gesture. PlayMode 3/3. Math tests 13/13."
+}

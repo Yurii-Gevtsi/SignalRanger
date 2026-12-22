@@ -1,0 +1,31 @@
+{
+  "redCandidate": {
+    "setup": "Synchronized isolated Unity project; Play Mode invokes the actual menu buttons and loads the battle.",
+    "observed": "Unity failed one test with Expected arena.quarry-miner, actual arena.training-meadow in Logs/quarry-miner-red-live.xml.",
+    "failureReason": "The third slot still configures the generic droid boss with no arena ID.",
+    "expected": "The third boss loads arena.quarry-miner with a floor spawn and a distinct Miner rig above it.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-force-d3d11",
+        "-projectPath",
+        "C:/Projects/Game/Logs/SigmaRoundUnityVerification",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.BossesLobbyTests.MinerSlotStartsMalachiteMineWithPlayerBelowBoss",
+        "-testResults",
+        "C:/Projects/Game/Logs/quarry-miner-red-live.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/quarry-miner-red-live.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:29796afd-a4d5-460f-915b-188769273c54",
+    "publicEntry": "Play > Bosses > third boss > Start battle"
+  },
+  "decisionRef": "file:.rex-harness/evidence/quarry-miner-testability.json",
+  "kind": "behavior-delta"
+}

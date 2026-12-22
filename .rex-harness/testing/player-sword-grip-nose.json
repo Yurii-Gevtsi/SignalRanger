@@ -1,0 +1,72 @@
+{
+  "seam": "Game portal route to fight and first campaign battle entry, real glove sprite vertices and body landmark. Sample supported timings separately.",
+  "scope": "Shorten horizontal grip travel in player sword strikes only. Keep vertical path, headings, collision and opponent strike.",
+  "oracle": "The leading visible glove geometry stays behind the nose on every frame. Track maximum forward excess of the near paw over the authored nose x=.78 in both right-facing body textures. Keep +120/-70, blade wake head on blade and stance.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/player-sword-grip-nose.json",
+  "redCandidate": {
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game/Logs/GripReachQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactDungeonSwing;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactCampaignSwing",
+        "-testResults",
+        "C:/Projects/Game/Logs/grip-reach.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/grip-reach.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The sword glove stays at or behind the nose throughout the attack in each mode.",
+    "publicEntry": "Enter dungeon through the portal and advance to melee; swing a sword in the campaign.",
+    "receiptRef": "receipt:d1416214-de46-4d0f-8898-83eeeba00da9",
+    "setup": "Portal route, actual hero sword renderer; campaign fire control.",
+    "failureReason": "The forward displacement and extra horizontal thrust move the player glove beyond the nose.",
+    "observed": "  Expected: in range (-0,5,0,002)\n  But was:  0.281893581f\n"
+  },
+  "greenCommand": {
+    "activationId": "a9c16bb2-940d-41cf-89d4-c96978fd06e5",
+    "commandToken": "e1945db2-be1e-45c8-b40d-1eb6f1163148",
+    "capabilityId": "software.testing.tdd",
+    "providerKind": "skill",
+    "providerId": "rex-tdd",
+    "instructionsRef": "skill-sources/rex-tdd/SKILL.md",
+    "stageId": "green",
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ]
+  },
+  "implementation": "Scale only the forward travel of the player grip; keep the vertical motion, combat and bearing curve.",
+  "review": "Per-frame glove outline checked against the nose in dungeon and campaign while tracking the sprite bearing and wake attachment.",
+  "artifact": "Captures/player-sword-compact-reach.gif",
+  "status": "completed",
+  "measurements": {
+    "gloveEdgeMinusNoseInBodyHeights": {
+      "before": {
+        "dungeon": 0.2722,
+        "arena": 0.2819
+      },
+      "after": {
+        "dungeon": -0.0639,
+        "arena": -0.0263
+      }
+    },
+    "gripHeightMaxDeltaIn155DungeonFrames": 0.0,
+    "gameplayGIF": "Captures/player-sword-compact-reach.gif",
+    "receipt": "0e39a8e6-5d69-4e1d-8b16-ae69fbb69996",
+    "passed": {
+      "liveBattleModes": 2,
+      "poseCases": 4
+    }
+  }
+}

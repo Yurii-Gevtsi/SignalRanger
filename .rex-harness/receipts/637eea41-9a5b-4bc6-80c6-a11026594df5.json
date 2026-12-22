@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "637eea41-9a5b-4bc6-80c6-a11026594df5",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-force-d3d11",
+      "-job-worker-count",
+      "3",
+      "-projectPath",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "SurfaceFire_",
+      "-testResults",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review/surface-flame-playmode.xml",
+      "-logFile",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review/surface-flame-playmode.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "091720cd4b3c931be7dbd406cccc430f9feaa8b5b30a659ae0b8db4d8d92498d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T18:23:12.772Z"
+}

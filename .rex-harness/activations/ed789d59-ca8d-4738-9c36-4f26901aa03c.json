@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "ed789d59-ca8d-4738-9c36-4f26901aa03c",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "mirrored-direct-aim",
+  "profile": "default",
+  "request": {
+    "message": "Make straight touch aiming mirror the drag and match ballistic angular smoothing, preserve the floating anchor and fixed direct power, verify both in campaign gameplay.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T14:53:39.666Z",
+  "updatedAt": "2026-11-25T14:53:39.666Z"
+}

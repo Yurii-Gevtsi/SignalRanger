@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=missle angle=162,2553 renderer=True
+13	pose facing=1 artwork=missle angle=17,74467 renderer=True
+18	fire input
+18	projectile 1 (-6.11, -0.72) artwork=missle_fly type=projectile.weapon.missle
+18	shot weapon.missle
+19	after trigger held=none
+25	exploded 1
+25	damage opponent.archetype.striker.01 44 projectile.weapon.missle
+25	impact (-2.72, -0.38)
+160	final player=(-6.30, -0.50) enemy=(-2.48, -0.73) projectiles=0

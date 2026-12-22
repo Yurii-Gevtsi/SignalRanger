@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "207487d3-78b8-41d8-825d-0bb5aadc1c74",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "pearl-settings-reference",
+  "profile": "default",
+  "request": {
+    "message": "Replace existing settings console with the supplied light pearl screenshot design. Remove obsolete settings-only images and controls, preserve normal settings entry points and navigation, verify in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-13T13:57:30.503Z",
+  "updatedAt": "2026-12-13T13:57:30.503Z"
+}

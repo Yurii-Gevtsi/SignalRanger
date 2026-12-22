@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "a2481e9c-7733-40aa-8a81-7acf78d8f0f5",
+  "command": {
+    "executable": "node",
+    "args": [
+      ".utmp/dock-staff-20261218/check.cjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "ad6b2db83f161c88a881edf14ec82e4c3c2430383dd70a73613e40ec2fb04f3e",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-18T09:23:06.965Z"
+}

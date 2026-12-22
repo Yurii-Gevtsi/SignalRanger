@@ -1,0 +1,5 @@
+Rewards Back True
+Shop Button True
+Shop Tab Arena True
+Shop Tab Dungeon True
+Shop Tab Equipment True

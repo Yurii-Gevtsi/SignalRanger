@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "f1aa331e-f5c1-46ec-b782-fc485cf5da80",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-dungeon-rig-joints.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "8d490e90886144293003ebaa6276253afa5b5e58fdd0a2115bf0d6cbdde535cb",
+  "stderrSha256": "4ef5680f36e2a0f1d54868d076b5c7beeca83942a24bae3ef997e2e11649e727",
+  "observedAt": "2026-11-17T16:20:51.068Z"
+}

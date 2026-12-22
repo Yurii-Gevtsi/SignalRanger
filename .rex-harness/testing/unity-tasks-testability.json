@@ -1,0 +1,23 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/unity-tasks-hub.md",
+  "redCandidate": {
+    "publicEntry": "Unity PlayMode RewardsScreenTests.TasksAndLoginRewardsAreUsableThroughTheMenu through Rewards Button in MenuScene.",
+    "setup": "Existing screen in a separate Unity project snapshot with a local fixture and controlled UTC time.",
+    "command": {
+      "executable": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        ".rex-harness/testing/unity-tasks-check.ps1",
+        "-Label",
+        "tasks-hub-red"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Visible quest period summary above the daily rows.",
+    "observed": "Unity PlayMode report Logs/tasks-hub-red.xml recorded a null Quest Summary after opening the screen.",
+    "failureReason": "The current RewardsScreenController has no progress summary or reset timer.",
+    "receiptRef": "receipt:6348fa60-eca9-464d-b29f-4f76a6d07437"
+  }
+}

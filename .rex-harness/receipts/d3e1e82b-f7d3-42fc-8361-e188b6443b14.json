@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d3e1e82b-f7d3-42fc-8361-e188b6443b14",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/battle-result-cards/run-playmode.mjs",
+      "baseline",
+      "Game.Tests.PlayMode.GlassMenuScreensTests.BattleDialogsUseSharedGlassInTheFirstMission"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "c240b7db38c91c18b013711dbeb514f6f881bc643c37517defce557e64a6f782",
+  "observedAt": "2026-12-13T13:26:32.738Z"
+}

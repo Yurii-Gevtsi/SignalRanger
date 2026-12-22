@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/portal-menu-fullscreen-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode: Play Button → Campaign Mode Tab Portal → Enter Portal",
+    "setup": "Isolated Unity project copy and QA profile with scheduled event clock in PortalLobbyTests",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "from xml.etree import ElementTree as ET; r=ET.parse('Logs/portal-menu-red-isolated.xml').getroot(); t=next(r.iter('test-case')); assert t.get('result')=='Passed', t.findtext('failure/message')"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The Portal page displays the animated instance of the gameplay Raccoon rig on the platform.",
+    "observed": "Unity entered the Portal page but PortalLobbyTests.cs:68 failed with a null preview animator.",
+    "receiptRef": "receipt:75c7d387-5566-4143-84a8-71ec27576c46",
+    "failureReason": "Page currently builds background and title only."
+  }
+}

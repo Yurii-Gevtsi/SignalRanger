@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "a03375d2-de5e-4f59-98de-245f3a6fd522",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shop-sword-hologram",
+  "profile": "default",
+  "request": {
+    "message": "Animate a volumetric plasma sword turntable above illuminated hologram pedestal in shop detail view; capture through shop Home UI.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T15:52:21.696Z",
+  "updatedAt": "2026-11-25T15:52:21.696Z"
+}

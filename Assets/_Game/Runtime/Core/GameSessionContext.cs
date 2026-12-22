@@ -26,9 +26,20 @@ namespace Game.Core
         public static string SelectedOpponentArchetypeId { get; private set; } = string.Empty;
         public static string[] SelectedLoadoutWeaponIds { get; private set; } = System.Array.Empty<string>();
         public static string SelectedDroidId { get; private set; } = string.Empty;
+        public static string AdminRaidPartner => IsAdminTestRaid ? (SelectedDroidId == "robot" ? "alien" : "robot") : null;
         public static int SelectedMissionRewardSoftCurrency { get; private set; }
         public static string SelectedMissionRewardUnlockWeaponId { get; private set; } = string.Empty;
         public static int SelectedAiDifficulty { get; private set; }
+        public static uint? WindSeed { get; private set; }
+        public static bool WindEnabled => WindSeed.HasValue;
+        public static bool SteadyWind { get; private set; }
+        public static bool FrostFrontEnabled { get; private set; }
+        public static bool ToxicRainEnabled { get; private set; }
+        public static bool FireRainEnabled { get; private set; }
+        public static bool MeteorShowerEnabled { get; private set; }
+        private static bool HasOtherWeather => WindEnabled || FrostFrontEnabled || FireRainEnabled || MeteorShowerEnabled || GravitySeed.HasValue;
+        public static uint? GravitySeed { get; private set; }
+        public static bool SteadyGravity { get; private set; }
 
         /// <summary>Rank per opponent weapon, aligned by index with <see cref="SelectedOpponentWeaponIds"/>.</summary>
         public static int[] SelectedOpponentWeaponRanks { get; private set; } = System.Array.Empty<int>();
@@ -51,6 +62,14 @@ namespace Game.Core
         public static bool IsTrainingSkirmish => SelectedBattleMode == BattleMode.Training;
         public static System.Func<bool> AdminModeEnabled { private get; set; }
         private static bool _adminTestRaid;
+        // Sticky for the entire exercise, including when admin access is revoked mid-fight.
+        public static bool IsRaidExercise { get; private set; }
+        public static bool ExerciseAccessRevoked => IsRaidExercise && AdminModeEnabled?.Invoke() != true;
+        public static RaidModifier ActiveRaidModifier => WindEnabled ? RaidModifier.Wind :
+            FrostFrontEnabled ? RaidModifier.Frost : FireRainEnabled ? RaidModifier.FireRain :
+            MeteorShowerEnabled ? RaidModifier.Meteors : GravitySeed.HasValue ? RaidModifier.Gravity :
+            ToxicRainEnabled ? RaidModifier.Toxic : RaidModifier.None;
+        public static RaidPlan SelectedRaid { get; private set; }
         public static bool IsAdminTestRaid => SelectedBattleMode == BattleMode.Raid
             && _adminTestRaid && AdminModeEnabled?.Invoke() == true;
         public static bool SupportDropsEnabled { get; private set; } = true;
@@ -72,8 +91,19 @@ namespace Game.Core
             string rewardUnlockWeaponId,
             int aiDifficulty,
             bool supportDropsEnabled = true,
-            string missionText = "")
+            string missionText = "",
+            uint? windSeed = null,
+            bool steadyWind = false, bool frostFront = false, bool fireRain = false, bool meteorShower = false,
+            uint? gravitySeed = null, bool steadyGravity = false, bool toxicRain = false)
         {
+            WindSeed = windSeed;
+            FrostFrontEnabled = frostFront && !WindEnabled;
+            FireRainEnabled = fireRain && !WindEnabled && !FrostFrontEnabled;
+            MeteorShowerEnabled = meteorShower && !WindEnabled && !FrostFrontEnabled && !FireRainEnabled;
+            GravitySeed = WindEnabled || FrostFrontEnabled || FireRainEnabled || MeteorShowerEnabled ? null : gravitySeed;
+            ToxicRainEnabled = toxicRain && !HasOtherWeather;
+            SteadyGravity = GravitySeed.HasValue && steadyGravity;
+            SteadyWind = WindEnabled && steadyWind;
             SelectedMissionText = missionText ?? string.Empty;
             SelectedBossId = null;
             SelectedMissionIndex = missionIndex < 0 ? 0 : missionIndex;
@@ -108,6 +138,14 @@ namespace Game.Core
 
         public static void ConfigureTrainingSkirmish()
         {
+            WindSeed = null;
+            FrostFrontEnabled = false;
+            FireRainEnabled = false;
+            ToxicRainEnabled = false;
+            MeteorShowerEnabled = false;
+            GravitySeed = null;
+            SteadyGravity = false;
+            SteadyWind = false;
             SelectedBattleMode = BattleMode.Training;
             SelectedDifficultyProfileId = "difficulty.normal";
             SelectedOpponentArchetypeId = "archetype.striker";
@@ -118,13 +156,24 @@ namespace Game.Core
         }
 
         public static string SelectedBossId { get; private set; }
-        public static void ConfigureHunterBoss() => ConfigureBoss("hunter", HunterArenaId, "archetype.hunter");
-        public static void ConfigureSalvageBoss() => ConfigureBoss("salvager", SalvageArenaId, "archetype.salvage");
+        public static string BossArchetype(string id) => id switch
+        {
+            "hunter" => "archetype.hunter",
+            "salvager" => "archetype.salvage",
+            "miner" => "archetype.bulwark",
+            _ => "archetype.striker"
+        };
+
+        public static string[] BossWeapons(string id) => id == "miner"
+            ? new[] { "weapon.hopping-grenade", "weapon.impulse" }
+            : new[] { "weapon.impulse", "weapon.rail-rifle", "weapon.mortira" };
+
+        public static void ConfigureHunterBoss() => ConfigureBoss("hunter", HunterArenaId);
+        public static void ConfigureSalvageBoss() => ConfigureBoss("salvager", SalvageArenaId);
         public static void ConfigureQuarryMinerBoss()
         {
-            ConfigureBoss("miner", QuarryMinerArenaId, "archetype.bulwark");
+            ConfigureBoss("miner", QuarryMinerArenaId);
             BossDroidNameKey = "bossLobby.miner";
-            SelectedOpponentWeaponIds = new[] { "weapon.hopping-grenade", "weapon.impulse" };
         }
 
         public static string BossDroidRig { get; private set; }
@@ -132,12 +181,12 @@ namespace Game.Core
 
         public static void ConfigureDroidBoss(string rig, string nameKey, string bossId)
         {
-            ConfigureBoss(bossId, string.Empty, "archetype.striker");
+            ConfigureBoss(bossId, string.Empty);
             BossDroidRig = rig;
             BossDroidNameKey = nameKey;
         }
 
-        private static void ConfigureBoss(string bossId, string arenaId, string archetypeId)
+        private static void ConfigureBoss(string bossId, string arenaId)
         {
             ClearMissionSelection();
             BossDroidRig = null;
@@ -147,8 +196,8 @@ namespace Game.Core
             SelectedArenaIndex = 0;
             SelectedArenaId = arenaId;
             SelectedDifficultyProfileId = "difficulty.hard";
-            SelectedOpponentArchetypeId = archetypeId;
-            SelectedOpponentWeaponIds = new[] { "weapon.impulse", "weapon.rail-rifle", "weapon.mortira" };
+            SelectedOpponentArchetypeId = BossArchetype(bossId);
+            SelectedOpponentWeaponIds = BossWeapons(bossId);
             SelectedOpponentWeaponRanks = System.Array.Empty<int>();
             SelectedAiDifficulty = 2;
             SupportDropsEnabled = BattleMode.Bosses.AllowsSupportDrops();
@@ -168,10 +217,21 @@ namespace Game.Core
             int[] opponentWeaponRanks,
             int[] opponentWeaponBranches,
             int aiDifficulty,
-            bool adminTest = false)
+            bool adminTest = false,
+            uint? windSeed = null, RaidPlan plan = default, bool frostFront = false, bool fireRain = false,
+            bool meteorShower = false, uint? gravitySeed = null, bool toxicRain = false, bool exercise = false)
         {
             ClearMissionSelection();
             SelectedBattleMode = BattleMode.Raid;
+            IsRaidExercise = exercise;
+            SelectedRaid = adminTest ? default : plan;
+            WindSeed = adminTest ? null : windSeed;
+            FrostFrontEnabled = !adminTest && frostFront && !WindEnabled;
+            FireRainEnabled = !adminTest && fireRain && !WindEnabled && !FrostFrontEnabled;
+            MeteorShowerEnabled = !adminTest && meteorShower && !WindEnabled && !FrostFrontEnabled && !FireRainEnabled;
+            GravitySeed = adminTest || WindEnabled || FrostFrontEnabled || FireRainEnabled || MeteorShowerEnabled
+                ? null : gravitySeed;
+            ToxicRainEnabled = !adminTest && toxicRain && !HasOtherWeather;
             _adminTestRaid = adminTest && AdminModeEnabled?.Invoke() == true;
             SelectedArenaIndex = arenaIndex < 0 ? 0 : arenaIndex;
             SelectedArenaId = arenaId ?? string.Empty;
@@ -181,7 +241,7 @@ namespace Game.Core
             SelectedOpponentWeaponRanks = opponentWeaponRanks ?? System.Array.Empty<int>();
             SelectedOpponentWeaponBranches = opponentWeaponBranches ?? System.Array.Empty<int>();
             SelectedAiDifficulty = ClampDifficulty(aiDifficulty);
-            SupportDropsEnabled = BattleMode.Raid.AllowsSupportDrops();
+            SupportDropsEnabled = !exercise && BattleMode.Raid.AllowsSupportDrops();
         }
 
         /// <summary>
@@ -218,7 +278,17 @@ namespace Game.Core
 
         private static void ClearMissionSelection()
         {
+            WindSeed = null;
+            FrostFrontEnabled = false;
+            FireRainEnabled = false;
+            ToxicRainEnabled = false;
+            MeteorShowerEnabled = false;
+            GravitySeed = null;
+            SteadyGravity = false;
+            SteadyWind = false;
             _adminTestRaid = false;
+            IsRaidExercise = false;
+            SelectedRaid = default;
             SelectedBossId = null;
             SelectedMissionIndex = 0;
             SelectedMissionId = string.Empty;

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Motion;
+using Game.Gameplay.Battle.Simulation;
 using Game.Gameplay.Battle.Terrain;
 using UnityEngine;
 
@@ -23,8 +25,12 @@ namespace Game.Gameplay.Battle.AI.Movement
         private readonly float _killY;
         private readonly float _walkTickSeconds;
 
-        public WalkReachabilityScanner(TerrainGrid terrain, UnitMotionProfile profile, float killY)
+        private readonly BattleGravity _gravity;
+
+        public WalkReachabilityScanner(TerrainGrid terrain, UnitMotionProfile profile, float killY,
+            BattleGravity gravity = null)
         {
+            _gravity = gravity;
             _terrain = terrain;
             _profile = profile;
             _killY = killY;
@@ -38,17 +44,26 @@ namespace Game.Gameplay.Battle.AI.Movement
         /// every <paramref name="sampleSpacing"/> world units, up to
         /// <paramref name="maxDistance"/> of horizontal travel each way.
         /// </summary>
-        public void ScanReachable(Vector2 start, float maxDistance, float sampleSpacing, List<Vector2> results)
+        public void ScanReachable(Vector2 start, float maxDistance, float sampleSpacing, List<Vector2> results,
+            SurfaceRain avoid = null)
         {
             results.Clear();
             results.Add(start);
-            ScanDirection(start, -1, maxDistance, sampleSpacing, results);
-            ScanDirection(start, 1, maxDistance, sampleSpacing, results);
+            ScanDirection(start, -1, maxDistance, sampleSpacing, results, avoid);
+            ScanDirection(start, 1, maxDistance, sampleSpacing, results, avoid);
         }
 
-        private void ScanDirection(Vector2 start, int direction, float maxDistance, float sampleSpacing, List<Vector2> results)
+        internal bool ExposedNextRound(Vector2 point, Vector2 enemy)
         {
-            var motor = new UnitMotor(_terrain, _profile, start, _killY);
+            if (_gravity?.NextLevel != -1) return false;
+            float x = point.x + Mathf.Sign(point.x - enemy.x) * 1.6f;
+            return !_terrain.TryFindSurfaceBelow(x, point.y + .5f, 4f, out _);
+        }
+
+        private void ScanDirection(Vector2 start, int direction, float maxDistance, float sampleSpacing, List<Vector2> results,
+            SurfaceRain avoid)
+        {
+            var motor = new UnitMotor(_terrain, _profile, start, _killY) { EnvironmentGravity = _gravity };
             var lastSampledX = start.x;
 
             for (var guard = 0; guard < WalkStepBudget; guard++)
@@ -72,6 +87,7 @@ namespace Game.Gameplay.Battle.AI.Movement
                     return;
                 }
 
+                if (avoid != null && avoid.Contains(new Vector2(motor.Position.x,motor.BodyBounds.yMin))) return;
                 if (Mathf.Approximately(motor.Position.x, before.x))
                 {
                     return;

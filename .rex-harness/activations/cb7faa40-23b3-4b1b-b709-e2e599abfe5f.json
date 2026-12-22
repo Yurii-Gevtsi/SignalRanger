@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "cb7faa40-23b3-4b1b-b709-e2e599abfe5f",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "spider-coherent-joints-and-top-cradle",
+  "profile": "default",
+  "request": {
+    "message": "Correct spider droid 04 art using one coherent master: stout connected front axles, matching partially hidden rear armored feet, weapon cradle on upper left deck. Rebuild static upper and six walking frames without body drift, update existing workshop part resources and exact weapon/nozzle anchors. Preserve existing jump behavior and other droids. User explicitly requests revised bounded approach after rejecting patchwork image.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T16:23:07.735Z",
+  "updatedAt": "2026-11-17T16:23:07.735Z"
+}

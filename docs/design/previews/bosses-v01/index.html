@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Боси · Порівняння v01</title>
+<style>
+@font-face{font-family:Exo;src:url('../../../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf')}
+*{box-sizing:border-box}
+body{margin:0;background:#031228;color:#f0f6ff;font:16px Exo,system-ui,sans-serif}
+main{max-width:min(100%,max(800px,calc((100dvh - 155px)*2.1667)));margin:auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header,footer{padding:15px 18px}
+h1{margin:0;font-size:20px}
+small{font-size:14px;color:#abc3df;font-weight:500}
+button{font:inherit;font-weight:600;background:#0b2444;color:#e0f0ff;border:1px solid #345574;padding:.55em .95em;border-radius:2em;cursor:pointer}
+button:hover{border-color:#55d5fb}
+button[aria-pressed=true]{background:linear-gradient(#ecf6ff,#bcd1ec);color:#092447;border-color:white}
+#states button[aria-pressed=true]{background:linear-gradient(#fff1ba,#ffc56b);border-color:#ffc56b}
+button:focus-visible{outline:2px solid #80edff;outline-offset:3px}
+img{display:block;width:100%;height:auto}
+footer{font-size:15px;color:#c6dbf1}#note{max-width:75ch}
+@media(max-width:850px){body,footer{font-size:14px}header,footer{padding:10px}nav{gap:5px}button{padding:.48em .72em}}
+</style>
+<main>
+<header>
+<h1>Боси <small> / v01</small></h1>
+<nav id="states" aria-label="Вибір боса"><button>01 Мисливець</button><button>02 Утилізатор</button><button>06 Буксири</button></nav>
+<nav id="views" aria-label="Джерело"><button>У грі</button><button>Концепт</button></nav>
+</header>
+<img id="screen" src="01-hunter.png" width="1846" height="852" alt="Мисливець">
+<footer><span id="note" aria-live="polite"></span><small>← → Вибір боса · Пробіл для порівняння</small></footer>
+</main>
+<script>
+const files=['01-hunter','02-salvager','06-tugs'];
+const notes=['Доступний бій. Характеристики й першу нагороду взято з плану економіки.','Приклад блокування. Для бою потрібні 8-й рівень і перемога над Мисливцем.','Бій у розробці. Сферу можна переглянути, кнопки запуску немає.'];
+const states=[...document.querySelectorAll('#states button')], views=[...document.querySelectorAll('#views button')];
+const screenImage=document.getElementById('screen'), note=document.getElementById('note');
+let index=0, view=1;
+function show(){
+ states.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+ views.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===view)));
+ screenImage.src=(view?'':'unity-')+files[index]+'.png';
+ screenImage.alt=states[index].textContent+' · '+views[view].textContent;
+ note.textContent=view?notes[index]:'Кадр Unity Play Mode. Профіль адміністратора, рівень 50.';
+}
+states.forEach((button,i)=>button.onclick=()=>{index=i;show()});
+views.forEach((button,i)=>button.onclick=()=>{view=i;show()});
+window.addEventListener('keydown',event=>{
+ if(event.ctrlKey||event.metaKey||event.altKey)return;
+ if(event.key==='ArrowRight')index=(index+1)%files.length;
+ else if(event.key==='ArrowLeft')index=(index+files.length-1)%files.length;
+ else if(event.code==='Space')view=1-view;
+ else return;
+ event.preventDefault();show();
+});
+show();
+</script>
+</html>

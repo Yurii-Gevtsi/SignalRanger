@@ -1,0 +1,14 @@
+enter laguna
+laguna Birds count=1 edges=LR duration=18.57 alpha=1 size=1.050 cameraSize=9.705 order=19 colliders=0
+laguna Birds count=3 edges=LR duration=15.13 alpha=1 size=1.050 cameraSize=9.705 order=19 colliders=0
+laguna Birds count=1 edges=LR duration=14.95 alpha=1 size=1.050 cameraSize=9.705 order=19 colliders=0
+laguna Birds count=3 edges=RL duration=16.35 alpha=1 size=1.050 cameraSize=9.705 order=19 colliders=0
+laguna Birds count=1 edges=LR duration=18.56 alpha=1 size=1.050 cameraSize=9.705 order=19 colliders=0
+laguna Birds count=3 edges=RL duration=15.83 alpha=1 size=1.050 cameraSize=9.705 order=19 colliders=0
+laguna Birds count=2 edges=RL duration=16.78 alpha=1 size=1.050 cameraSize=9.705 order=19 colliders=0
+laguna sampler pairCount=2 speedVariation=128 bent=121 backwards=0 of 128
+enter vines
+vines Ray count=1 edges=RL duration=19.26 alpha=1 size=1.325 cameraSize=9.705 order=19 colliders=0
+vines Ray count=1 edges=LR duration=20.51 alpha=1 size=1.325 cameraSize=9.705 order=19 colliders=0
+vines sampler pairCount=2 speedVariation=128 bent=121 backwards=0 of 128
+completed

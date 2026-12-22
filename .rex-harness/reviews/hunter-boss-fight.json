@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus the scoped working tree used for the Unity verification. Concurrent aim changes were included in the final compilation without editing their implementation.",
+  "diffRef": "Scoped git diff ca6417a for GameSessionContext, BattleMode, BattleSimulation partials, LaserFenceLinkResolver and the boss lobby plus new Tracker assets and BossesLobbyTests.",
+  "specStatus": "available",
+  "specSource": "User acceptance of Tracker and requirements for its tread animation, boss lobby and first encounter, recorded in art_source/arenas/hunter/concept_v1/README.md",
+  "standardsFindings": [],
+  "standardsChecks": {
+    "scope": "Boss session entry, turn lifecycle, weapon stock, fence node/link reuse, battle presentation, sprite frame profile and localization reuse",
+    "checkedSmellsWithoutFindings": [
+      "Mysterious Name",
+      "Duplicated Code",
+      "Feature Envy",
+      "Data Clumps",
+      "Primitive Obsession",
+      "Repeated Switches",
+      "Shotgun Surgery",
+      "Divergent Change",
+      "Speculative Generality",
+      "Message Chains",
+      "Middle Man",
+      "Refused Bequest"
+    ],
+    "verification": "Scoped diff --check, exact RGBA upper-pixel comparison, localization audit and integrity gate, and final Unity Play Mode compilation"
+  },
+  "specFindings": [],
+  "specChecks": "Boss lobby to the dedicated arena, fixed hideout spawn, stationary hit through intact cage, breach and follow-up hit, hard AI walk, aim and weapon selection, and cage restoration on the next turn and in the authored cave.",
+  "verdict": "pass",
+  "evidenceRefs": [
+    "receipt:17dc700c-72ba-4001-ae9c-24478c16fb73",
+    "file:Assets/_Game/Tests/PlayMode/BossesLobbyTests.cs",
+    "file:art_source/arenas/hunter/concept_v1/README.md"
+  ]
+}

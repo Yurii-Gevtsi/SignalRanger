@@ -1,0 +1,272 @@
+{
+  "items": {
+    "bur": {
+      "name": "Буровий лазер",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/bur.png",
+      "order": 1
+    },
+    "impulse": {
+      "name": "Імпульсна гармата",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/impulse.png",
+      "order": 2
+    },
+    "granata": {
+      "name": "Граната",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/granata.png",
+      "order": 3
+    },
+    "rope": {
+      "name": "Мотузка",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/rope.png",
+      "order": 4
+    },
+    "plasma-sword": {
+      "name": "Плазмовий меч",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/plasma_sword.png",
+      "order": 5
+    },
+    "ion-shotgun": {
+      "name": "Іонна рушниця",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/ion_shotgun.png",
+      "order": 6
+    },
+    "c4": {
+      "name": "Динаміт",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/C4.png",
+      "order": 7
+    },
+    "mine": {
+      "name": "Сенсорна міна",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/mine_off.png",
+      "order": 8
+    },
+    "heal": {
+      "name": "Аптечка",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/heal.png",
+      "order": 9
+    },
+    "titanium-disc": {
+      "name": "Титановий сюрикен",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/titanium_shuriken.png",
+      "order": 10
+    },
+    "bur-rocket": {
+      "name": "Бурова ракета",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/bur_rocket.png",
+      "order": 11
+    },
+    "titanium-barrier": {
+      "name": "Титанова балка",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/titanium_barrier.png",
+      "order": 12
+    },
+    "mortira": {
+      "name": "Важка мортира",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/mortira.png",
+      "order": 13
+    },
+    "sticky-grenade": {
+      "name": "Липка граната",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/sticky_grenade.png",
+      "order": 14
+    },
+    "teleport": {
+      "name": "Телепорт-сфера",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/teleport.png",
+      "order": 15
+    },
+    "rail-rifle": {
+      "name": "Рейкова гвинтівка",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/rail_rifle.png",
+      "order": 16
+    },
+    "cryo-grenade": {
+      "name": "Кріо граната",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/cryo_grenade.png",
+      "order": 17
+    },
+    "hopping-grenade": {
+      "name": "Стрибаюча граната",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/hopping_grenade.png",
+      "order": 18
+    },
+    "incendiary-grenade": {
+      "name": "Запалювальна граната",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/incendiary_grenade.png",
+      "order": 19
+    },
+    "repair-jammer": {
+      "name": "Блокатор лікування",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/repair_jammer.png",
+      "order": 20
+    },
+    "missle": {
+      "name": "Самонавідна ракета",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/missle.png",
+      "order": 21
+    },
+    "orbital-rocket": {
+      "name": "Орбітальна ракета",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/missle_5_10_A.png",
+      "order": 22
+    },
+    "guardian-drone": {
+      "name": "Дрон-охоронець",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/guardian_drone.png",
+      "order": 23
+    },
+    "emp": {
+      "name": "EMP-гармата",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/emp.png",
+      "order": 24
+    },
+    "turn-transfer": {
+      "name": "Передача ходу",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/turn_transfer.png",
+      "order": 25
+    },
+    "electric-harpoon": {
+      "name": "Електричний гарпун",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/electric_harpoon.png",
+      "order": 26
+    },
+    "swap-jump": {
+      "name": "Обмінний телепорт",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/teleport_5_10_A.png",
+      "order": 27
+    },
+    "grounder": {
+      "name": "Заземлювач",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/grounder.png",
+      "order": 28
+    },
+    "force-field": {
+      "name": "Силове поле",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/force_field.png",
+      "order": 29
+    },
+    "boost": {
+      "name": "Джетпак",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/boost.png",
+      "order": 30
+    },
+    "sky-hook": {
+      "name": "Феєрверк",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/sky_hook.png",
+      "order": 31
+    },
+    "spider-mine": {
+      "name": "Павук-підривник",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/spider_mine.png",
+      "order": 32
+    },
+    "virus": {
+      "name": "Вірус",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/virus.png",
+      "order": 33
+    },
+    "bomber": {
+      "name": "Вампір",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/bomber.png",
+      "order": 34
+    },
+    "ufo-carrier": {
+      "name": "Транспортер",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/ufo_carrier.png",
+      "order": 35
+    },
+    "self-destruct": {
+      "name": "Пояс камікадзе",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/self_destruct.png",
+      "order": 36
+    },
+    "nuclear-charge": {
+      "name": "Ядерний заряд",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/nuclear_charge.png",
+      "order": 37
+    },
+    "laser-fence": {
+      "name": "Лазерний бар’єр",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/laser_fence.png",
+      "order": 38
+    },
+    "freeze": {
+      "name": "Кріо-гармата",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/freeze.png",
+      "order": 39
+    },
+    "fire-gun": {
+      "name": "Вогнемет",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/fire_gun.png",
+      "order": 40
+    },
+    "toxic": {
+      "name": "Нанотоксичний заряд",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/toxic.png",
+      "order": 41
+    },
+    "blaster-caset": {
+      "name": "Серійний дробовик",
+      "source": "Assets/_Game/Content/Resources/UI/Weapons/blaster_caset.png",
+      "order": 42
+    }
+  },
+  "groups": [
+    [
+      "bur",
+      "granata",
+      "heal",
+      "titanium-barrier",
+      "ion-shotgun",
+      "boost"
+    ],
+    [
+      "impulse",
+      "mortira",
+      "rail-rifle",
+      "emp",
+      "freeze",
+      "toxic"
+    ],
+    [
+      "rope",
+      "plasma-sword",
+      "titanium-disc",
+      "electric-harpoon",
+      "fire-gun",
+      "blaster-caset"
+    ],
+    [
+      "c4",
+      "mine",
+      "sticky-grenade",
+      "cryo-grenade",
+      "hopping-grenade",
+      "incendiary-grenade"
+    ],
+    [
+      "bur-rocket",
+      "missle",
+      "orbital-rocket",
+      "sky-hook",
+      "nuclear-charge",
+      "teleport"
+    ],
+    [
+      "repair-jammer",
+      "guardian-drone",
+      "turn-transfer",
+      "swap-jump",
+      "grounder",
+      "force-field"
+    ],
+    [
+      "spider-mine",
+      "virus",
+      "bomber",
+      "ufo-carrier",
+      "self-destruct",
+      "laser-fence"
+    ]
+  ]
+}

@@ -1,0 +1,25 @@
+6	pose facing=-1 artwork=ion_shotgun angle=181,6689 renderer=True
+13	pose facing=1 artwork=ion_shotgun angle=358,3311 renderer=True
+18	fire input
+18	projectile 1 (-5.81, -0.72) artwork=black pellet, width 0,088 type=projectile.weapon.ion-shotgun
+18	projectile 2 (-5.81, -0.71) artwork=black pellet, width 0,085 type=projectile.weapon.ion-shotgun
+18	projectile 3 (-5.81, -0.69) artwork=black pellet, width 0,082 type=projectile.weapon.ion-shotgun
+18	projectile 4 (-5.81, -0.68) artwork=black pellet, width 0,080 type=projectile.weapon.ion-shotgun
+18	projectile 5 (-5.81, -0.66) artwork=black pellet, width 0,083 type=projectile.weapon.ion-shotgun
+18	shot weapon.ion-shotgun
+19	after trigger held=ion_shotgun Battle Mount
+22	exploded 5
+22	damage opponent.archetype.striker.01 7 projectile.weapon.ion-shotgun
+22	impact (-2.71, -0.45)
+22	exploded 4
+22	damage opponent.archetype.striker.01 7 projectile.weapon.ion-shotgun
+22	impact (-2.71, -0.51)
+22	exploded 3
+22	damage opponent.archetype.striker.01 8 projectile.weapon.ion-shotgun
+22	impact (-2.71, -0.57)
+22	exploded 2
+22	damage opponent.archetype.striker.01 8 projectile.weapon.ion-shotgun
+22	impact (-2.71, -0.63)
+22	exploded 1
+22	impact (-2.73, -1.03)
+78	final player=(-6.30, -0.50) enemy=(-2.50, -0.36) projectiles=0

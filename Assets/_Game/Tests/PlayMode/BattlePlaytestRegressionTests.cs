@@ -709,6 +709,24 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator MovementControls_AreOwnedOnlyByThePlayerTurn()
+        {
+            yield return Load(enabled: true);
+            var canvas = GameObject.Find("Battle HUD Canvas").transform;
+            void AssertControls(bool visible)
+            {
+                foreach (var name in new[] { "Move Left", "Move Right", "Jump Left", "Jump Right", "Arsenal" })
+                    Assert.That(canvas.Find(name).gameObject.activeInHierarchy, Is.EqualTo(visible), name);
+            }
+            Assert.That(State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
+            AssertControls(true);
+            Simulation.AdvancePlayerTurnClock(Simulation.MovementTimeRemaining + .1f);
+            yield return null;
+            Assert.That(State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Opponent));
+            AssertControls(false);
+        }
+
+        [UnityTest]
         public IEnumerator ArsenalAndSettingsLeaveTheBattleDeadlineRunning()
         {
             yield return Load(enabled: true);

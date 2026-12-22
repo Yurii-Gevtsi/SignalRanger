@@ -121,6 +121,7 @@ namespace Game.App
             if (scene.name == GameSceneNames.Battle)
             {
                 Game.Gameplay.Battle.Assembly.BattleSceneBootstrap.EnsureCreated();
+                RaidBriefing.OnBattleLoaded();
             }
         }
 

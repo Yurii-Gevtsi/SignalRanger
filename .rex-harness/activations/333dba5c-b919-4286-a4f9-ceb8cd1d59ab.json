@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "333dba5c-b919-4286-a4f9-ceb8cd1d59ab",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shared-silver-equipment-panels",
+  "profile": "default",
+  "request": {
+    "message": "Implement the approved cool silver equipment artwork in the store, battle arsenal weapon details and both workshop side panels, and retire superseded artwork",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "589858ba-8e59-42c7-baed-68d15ff0acf7",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/shared-silver/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "3226c7c9-fc53-40cb-8668-5b1b6a721749",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:Logs/battle-presentation/shared-silver/testability.json",
+        "receipt:01bc8d4e-775d-472f-ae1c-f228ddbf0cf5"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:6e004b32-f0c1-4cc3-9fb6-96224ca7a6f9"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/shared-silver/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:eed29d34-02ae-4ff9-b540-fcf954e79a33"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:c6594697-e223-4515-b8ba-85f22b661cd6"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "4f8ecd2d-5dc2-4421-a88a-c7c8624ace10",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/shared-silver/review.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/shared-silver/review.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Logs/battle-presentation/shared-silver/testability.json",
+        "receipt:01bc8d4e-775d-472f-ae1c-f228ddbf0cf5"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Logs/battle-presentation/shared-silver/testability.json",
+    "redCandidate": {
+      "publicEntry": "The actual Unity Resources catalog sprites and the visible price strip produced by ShopScreenController",
+      "setup": "Unmodified shared Resources artwork for store, battle details and workshop, measured with the palette and transparency contract in the work item. Unity MCP cannot take live frames at the moment.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Logs/battle-presentation/shared-silver/verify.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The four actual shared surfaces and the catalog price strip have the approved cool silver palette, while PNG sizes, transparent corners and the selected gold rim are preserved.",
+      "observed": "Exit code 1. RGBA center samples are 244/236/228, 254/244/228, 239/238/238, and 239/236/235. The price strip is 229/224/215. All five fail the expected silver range.",
+      "receiptRef": "receipt:01bc8d4e-775d-472f-ae1c-f228ddbf0cf5",
+      "failureReason": "The in-use UI material has the previous ivory treatment and the old warm price strip tint."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-14T15:28:06.411Z",
+  "updatedAt": "2026-12-14T15:35:33.866Z"
+}

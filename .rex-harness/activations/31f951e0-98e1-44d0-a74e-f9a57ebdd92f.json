@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "31f951e0-98e1-44d0-a74e-f9a57ebdd92f",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "workshop-light-steel-safe-area",
+  "profile": "default",
+  "request": {
+    "message": "Apply approved clean light-steel 3D workshop backdrop and safe-area layout. Keep shared artwork and carousel behavior. Verify panels on notched landscape.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-14T14:13:18.598Z",
+  "updatedAt": "2026-12-14T14:13:18.598Z"
+}

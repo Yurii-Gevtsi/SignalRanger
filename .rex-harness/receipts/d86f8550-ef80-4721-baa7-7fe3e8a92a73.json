@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d86f8550-ef80-4721-baa7-7fe3e8a92a73",
+  "command": {
+    "executable": "pwsh",
+    "args": [
+      "-NoProfile",
+      "-File",
+      ".rex-harness/evidence/gravity-route.ps1"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "b354b8035c1ad458d2080f24444ae307de4be7a0a28efab18ef5fd66b8833aa7",
+  "observedAt": "2026-12-21T14:18:48.098Z"
+}

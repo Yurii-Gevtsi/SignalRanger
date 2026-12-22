@@ -14,6 +14,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Finish = Game.App.StarAtlasPlaque.Finish;
 
 namespace Game.App
 {
@@ -23,6 +24,8 @@ namespace Game.App
         private bool UsesPioneerPanel => _selectedCampaignClusterIndex == 0;
         private GlassMenuHeader _campaignHeader;
         private Image _campaignSectorSky;
+        private Material _campaignPearl;
+        private Material _pioneerSky;
         private const string UiResourceRoot = "UI/Menu/";
         private static readonly Color BackgroundColor = new(0.02f, 0.025f, 0.03f);
         private static readonly Color TextShadowColor = new(0.02f, 0.03f, 0.05f, 0.88f);
@@ -34,7 +37,7 @@ namespace Game.App
         private static readonly Vector2 CampaignModeRightSize = new(520f, 650f);
         private static readonly Vector2 CampaignModeRightPosition = new(600f, -8f);
         private static readonly Vector2 CampaignStartButtonSize = new(490f, 100f);
-        private const float CampaignRightTextWidth = 492f;
+        private const float CampaignDetailsWidth = 686f;
         private static readonly Vector4 CampaignCardSliceBorder = new(220f, 220f, 220f, 220f);
 
         private enum CampaignModeTab
@@ -130,6 +133,8 @@ namespace Game.App
         private void OnDestroy()
         {
             Canvas.preWillRenderCanvases -= FitAtlasToSafeArea;
+            if (_campaignPearl != null) Destroy(_campaignPearl);
+            if (_pioneerSky != null) Destroy(_pioneerSky);
             if (AppServices.Localization != null)
             {
                 AppServices.Localization.LanguageChanged -= RefreshForLanguage;
@@ -268,6 +273,7 @@ namespace Game.App
             _atlasRoot = null;
             _atlasFrame = null;
             _atlasPageContents = null;
+            _dockWindow = null;
             _portalPage = null;
             _crewLounge = null;
             _crewSeats = null;
@@ -409,10 +415,18 @@ namespace Game.App
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, GlassUiStyle.Dialog, false, null);
             frame.GetComponent<Image>().raycastTarget = true;
             bool arena = initialMode == CampaignModeTab.Arena;
-            if (arena) blocker.color = new Color(.078f, .137f, .211f);
+            if (arena)
+            {
+                blocker.color = BackgroundColor;
+                var wall = CreateRect("Arena Bulkhead", overlay, Vector2.zero, Vector2.one, CenterAnchor,
+                    Vector2.zero, Vector2.zero);
+                wall.gameObject.AddComponent<ArenaBulkhead>().raycastTarget = false;
+                wall.SetAsFirstSibling();
+            }
             bool bossSector = initialMode == CampaignModeTab.Bosses;
             if (bossSector) blocker.color = BackgroundColor;
-            frame.gameObject.SetActive(initialMode != CampaignModeTab.Map && !arena && !bossSector && !portal);
+            bool raid = initialMode == CampaignModeTab.Raid;
+            frame.gameObject.SetActive(initialMode != CampaignModeTab.Map && !arena && !bossSector && !portal && !raid);
             _campaignModeContent = CreateRect("Campaign Mode Content", card, new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), CampaignModeContentSize, Vector2.zero);
             if (portal)
@@ -430,13 +444,13 @@ namespace Game.App
                 CampaignModeTab.Portal => PortalText("mode.portal"),
                 _ => GameText.CampaignMapTitle()
             };
-            _campaignHeader = initialMode == CampaignModeTab.Map || arena || bossSector
+            _campaignHeader = initialMode == CampaignModeTab.Map || arena || bossSector || raid
                 ? GlassMenuHeader.Create(overlay, "Campaign", null, null)
                 : GlassMenuHeader.Create(overlay, "Campaign", title, ReturnToStarAtlas, backName: "Close Campaign Card");
             if (initialMode == CampaignModeTab.Map)
                 _campaignHeader.AddBreadcrumb("Campaign", "Close Campaign Card", ReturnToStarAtlas,
                     T(CampaignPlanetCatalog.Sectors[_selectedCampaignClusterIndex].LocalizationKey));
-            if (arena || bossSector)
+            if (arena || bossSector || raid)
             {
                 _campaignHeader.AddBreadcrumb("Campaign", "Close Campaign Card", ReturnToStarAtlas, title);
                 BindArenaBalances(_campaignHeader, popup);
@@ -468,8 +482,6 @@ namespace Game.App
             _selectedCampaignMode = mode;
             if (_bossTerritory != null)
                 _bossTerritory.gameObject.SetActive(mode == CampaignModeTab.Bosses);
-            if (_arenaScenery != null)
-                _arenaScenery.gameObject.SetActive(mode == CampaignModeTab.Arena);
             if (_campaignModeContent == null)
             {
                 return;
@@ -510,13 +522,38 @@ namespace Game.App
                 ? SectorViewArt + "pioneer-sky" : "UI/Generated/Campaign/" + sector.BackgroundResource;
             var art = LoadSprite(sky);
             _campaignSectorSky.sprite = art;
+            if (UsesPioneerPanel && _pioneerSky == null)
+            {
+                var shader = Resources.Load<Shader>("UI/Generated/Campaign/PioneerSky");
+                if (shader != null && shader.isSupported)
+                {
+                    _pioneerSky = new Material(shader);
+                    _pioneerSky.SetTexture("_Sky", LoadSprite("UI/Generated/Campaign/atlas-background").texture);
+                }
+            }
+            _campaignSectorSky.material = UsesPioneerPanel ? _pioneerSky : null;
             _campaignSectorSky.GetComponent<AspectRatioFitter>().aspectRatio = art.rect.width / art.rect.height;
             _campaignPlanetPanel = CreateRect("Campaign Planet Panel", parent, CenterAnchor, CenterAnchor, CenterAnchor,
                 Vector2.zero, Vector2.zero);
-            _campaignMapDetails = CreateSlicedImage("Campaign Map Details", parent, CenterAnchor, CenterAnchor,
-                CenterAnchor, new Vector2(555f, 798f), Vector2.zero, SatinMenuStyle.LargePanel, SatinMenuStyle.LargePanelBorder);
+            _campaignMapDetails = CreateImage("Campaign Map Details", parent, CenterAnchor, CenterAnchor,
+                CenterAnchor, new Vector2(CampaignDetailsWidth, 819f), Vector2.zero, SatinMenuStyle.LargePanel, false, null);
+            ApplyCampaignPearl(_campaignMapDetails);
             BuildCampaignMapDetails(_campaignMapDetails, sector.Planets);
             FitAtlasToSafeArea();
+        }
+
+        private void ApplyCampaignPearl(RectTransform panel)
+        {
+            if (_campaignPearl == null)
+            {
+                var shader = Resources.Load<Shader>("UI/Generated/Bosses/SteelTable/map-glass");
+                if (shader != null && shader.isSupported)
+                {
+                    _campaignPearl = new Material(shader);
+                    _campaignPearl.SetFloat("_PearlOnly", 1f);
+                }
+            }
+            panel.GetComponent<Image>().material = _campaignPearl;
         }
 
         private void FitSectorPlanets(float safeWidth, float contentHeight)
@@ -554,8 +591,8 @@ namespace Game.App
                     for (var j = 0; j < i; j++)
                         diameter = Mathf.Min(diameter, Vector2.Distance(template[i], template[j]) - 12f);
                 }
-                var rim = diameter * .63f;
-                var bottom = Mathf.Max(rim, diameter * .43f + 64f);
+                var rim = diameter * .60f;
+                var bottom = diameter * .46f + 82f;
                 var span = max - min;
                 var spread = new Vector2(
                     Mathf.Clamp((bounds.width - 2f * rim) / Mathf.Max(1f, span.x), 0f, 1.38f),
@@ -582,7 +619,7 @@ namespace Game.App
 
             var route = CreateRect("Campaign Planet Route", left, CenterAnchor, CenterAnchor, CenterAnchor,
                 bounds.size, Vector2.zero);
-            var surfaceOffset = Vector2.down * (diameter * .43f);
+            var surfaceOffset = Vector2.down * (diameter * .46f);
             for (var i = 1; i < planets.Length; i++)
             {
                 var color = SectorRouteColor(cleared[i - 1] && cleared[i], unlocked[i]);
@@ -622,7 +659,20 @@ namespace Game.App
             halo.preserveAspect = true;
             halo.raycastTarget = false;
             halo.transform.SetAsFirstSibling();
-            ApplyCampaignPlanetSelection(button, index == _selectedPlanetIndex);
+            var orbitSize = new Vector2(diameter * 1.13f, diameter * .46f);
+            var orbitPosition = Vector2.down * (diameter * .19f);
+            var far = CreateRect("Far Orbit", button, CenterAnchor, CenterAnchor, CenterAnchor,
+                orbitSize, orbitPosition).gameObject.AddComponent<CampaignOrbit>();
+            far.raycastTarget = false;
+            far.transform.SetAsFirstSibling();
+            var near = CreateRect("Near Orbit", button, CenterAnchor, CenterAnchor, CenterAnchor,
+                orbitSize, orbitPosition).gameObject.AddComponent<CampaignOrbit>();
+            near.NearSide = true;
+            near.raycastTarget = false;
+            var pointer = AtlasIcon("Planet Pointer", button, SectorViewArt + "play-mark", 40,
+                Vector2.up * (diameter * .545f));
+            pointer.color = new Color32(255,186,45,255);
+            pointer.rectTransform.localEulerAngles = Vector3.back * 90;
             if (!reachable || cleared)
             {
                 var status = CreateLobbyImage(button, $"Campaign Planet {number} {(reachable ? "Liberated" : "Lock")}",
@@ -635,22 +685,19 @@ namespace Game.App
             var routeColor = SectorRouteColor(cleared, reachable);
             if (constellationRoute == null)
                 DrawSectorRouteDot(parent, "Campaign Planet Node", position + Vector2.up * routeY, 28f, routeColor);
-            var labelWidth = Mathf.Min(303f, spacing - 8f);
-            var label = CreateRect($"Planet {number} Caption", parent, CenterAnchor, CenterAnchor, CenterAnchor,
-                new Vector2(labelWidth, 49f), position + Vector2.up * (routeY - 39f));
-            var caption = CreateLobbyLabel(label, $"Planet {number} Label", T(planet.LocalizationKey),
-                new Vector2(26f, 0f), new Vector2(labelWidth - 64f, 46f), 29, GameTextRole.Button);
-            caption.color = reachable ? SciFiTextStyle.GoldText : new Color(.76f, .82f, .92f);
-            caption.enableAutoSizing = true;
-            var textWidth = Mathf.Min(caption.preferredWidth, caption.rectTransform.rect.width);
+            var labelWidth = Mathf.Min(diameter * .94f, spacing - 8f);
+            var captionPosition = position + Vector2.up * (routeY - 38f);
             if (constellationRoute != null)
-                label.anchoredPosition = ClearRouteCaption(label.anchoredPosition, textWidth + 64f, constellationRoute);
-            caption.rectTransform.anchoredPosition = new Vector2((labelWidth - 64f - textWidth) * .5f + 31f, 0f);
-            var badge = CreateLobbyImage(label, "Planet Number Plate", SectorViewArt + "route-number",
-                new Vector2(-textWidth * .5f - 4f, 0f), new Vector2(54f, 36f));
-            badge.GetComponent<Image>().color = Color.Lerp(Color.white, routeColor, .56f);
-            CreateLobbyLabel(badge, "Planet Number", number.ToString("00"), Vector2.zero,
-                new Vector2(50f, 34f), 23, GameTextRole.Button, TextAlignmentOptions.Center).color = routeColor;
+                captionPosition = ClearRouteCaption(captionPosition, labelWidth, constellationRoute);
+            var label = CreateRect($"Planet {number} Caption", button, CenterAnchor, CenterAnchor, CenterAnchor,
+                new Vector2(labelWidth, 57f), captionPosition - position);
+            var plaque = label.gameObject.AddComponent<StarAtlasPlaque>();
+            plaque.raycastTarget = true;
+            CampaignLabel($"Planet {number} Label", label, T(planet.LocalizationKey), 33,
+                new Vector2(labelWidth - 76f, 45f), new Vector2(25f,0f));
+            var badge = AtlasDisc(label, "Planet Number Plate", 46f, 31f - labelWidth * .5f, Finish.Navy);
+            AtlasLabel("Planet Number", badge, number.ToString("00"), 26, new Vector2(42,36)).color = Color.white;
+            ApplyCampaignPlanetSelection(button, index == _selectedPlanetIndex);
         }
 
         private static Color SectorRouteColor(bool cleared, bool reachable) => cleared
@@ -768,6 +815,17 @@ namespace Game.App
             arrowRect.GetComponent<Image>().raycastTarget = false;
         }
 
+        private TMP_Text CampaignLabel(string name, RectTransform parent, string text, int size, Vector2 bounds,
+            Vector2 position)
+        {
+            var label = AtlasLabel(name, parent, text, size, bounds, position);
+            SciFiTextStyle.ApplyPearlCatalog(label, GameTextRole.Button, size, TextAlignmentOptions.Center);
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 16;
+            label.fontSizeMax = size;
+            return label;
+        }
+
         private void BuildCampaignMapDetails(Transform parent, CampaignPlanetCatalog.Planet[] planets)
         {
             for (var i = parent.childCount - 1; i >= 0; i--)
@@ -778,21 +836,17 @@ namespace Game.App
             }
 
             var selected = planets[Mathf.Clamp(_selectedPlanetIndex, 0, planets.Length - 1)];
-            var band = CreateSlicedImage("Campaign Planet Heading Surface", parent,
-                new Vector2(.04f, .80f), new Vector2(.96f, .95f), CenterAnchor, Vector2.zero, Vector2.zero,
-                GlassUiStyle.PearlDetails, GlassUiStyle.PearlDetailsBorder);
-            band.GetComponent<Image>().color = new Color(.88f, .95f, 1f);
-            SatinMenuStyle.AddIndicator(parent);
-            var emblem = CreateLobbyImage(parent, "Campaign Planet Title Emblem", SectorViewArt + "planet-emblem",
-                new Vector2(-199f, 293f), new Vector2(68f, 57f), keepAspect: true);
-            var titleColor = SatinMenuStyle.Ink;
-            emblem.GetComponent<Image>().color = titleColor;
-            var title = CreateLobbyLabel(parent, "Campaign Planet Title", T(selected.LocalizationKey),
-                new Vector2(36f, 293f), new Vector2(372f, 70f), 45, GameTextRole.DisplayTitle);
-            SatinMenuStyle.ApplyInk(title, titleColor);
-            title.enableAutoSizing = true;
-            DrawSectorDetailsDivider(parent, 225f);
-            DrawSectorDetailsDivider(parent, -209f);
+            var details = (RectTransform)parent;
+            var emblem = AtlasIcon("Campaign Planet Title Emblem", details, SectorViewArt + "planet-emblem",
+                100, new Vector2(-141, 344));
+            emblem.color = SatinMenuStyle.Ink;
+            CampaignLabel("Campaign Planet Title", details, T(selected.LocalizationKey), 68,
+                new Vector2(376, 92), new Vector2(109, 344)).alignment = TextAlignmentOptions.MidlineLeft;
+            var well = CreateRect("Campaign Mission Panel", details, CenterAnchor, CenterAnchor, CenterAnchor,
+                new Vector2(646, 479), new Vector2(0, 36));
+            var inset = well.gameObject.AddComponent<StarAtlasPlaque>();
+            inset.Surface = Finish.Inset;
+            inset.raycastTarget = false;
             var isSectorLocked = !IsCampaignSectorUnlocked(_selectedCampaignClusterIndex);
             var isReachable = !isSectorLocked && IsPlanetReachable(_selectedPlanetIndex);
             if (!isReachable || string.IsNullOrWhiteSpace(selected.ChapterId))
@@ -826,92 +880,88 @@ namespace Game.App
             }
 
             var hasIncompleteMission = EnsureSelectedCampaignMission(selected.ChapterId);
-            var rowSpacing = chapterMissions.Count == 4 ? 100f : 124f;
-            const float railX = -234f;
-            const float nodeSize = 57f;
-            for (var i = 0; i < chapterMissions.Count; i++)
+            var rowSpacing = Mathf.Min(154f, 459f / chapterMissions.Count);
+            for (int i = 0; i < chapterMissions.Count; i++)
             {
                 var mission = chapterMissions[i];
-                var y = ((chapterMissions.Count - 1) / 2f - i) * rowSpacing + 8f;
-                var complete = IsCampaignMissionCompleted(mission.MissionId);
-                if (i + 1 < chapterMissions.Count)
-                {
-                    var line = CreateRect("Difficulty Progress Line", parent, CenterAnchor, CenterAnchor, CenterAnchor,
-                        new Vector2(4f, rowSpacing - nodeSize * .78f), new Vector2(railX, y - rowSpacing * .5f));
-                    var image = line.gameObject.AddComponent<Image>();
-                    image.color = complete && IsCampaignMissionCompleted(chapterMissions[i + 1].MissionId)
-                        ? SciFiTextStyle.SuccessText : new Color(.27f, .46f, .62f);
-                    image.raycastTarget = false;
-                }
-                var isSelected = string.Equals(mission.MissionId, _selectedCampaignMissionId, StringComparison.Ordinal);
-                var active = isSelected && IsCampaignMissionAvailable(selected.ChapterId, mission.MissionId);
-                var node = CreateLobbyImage(parent, $"Difficulty Progress Node {i + 1}",
-                    "UI/Generated/Campaign/campaign_mission_node", new Vector2(railX, y), Vector2.one * nodeSize);
-                var ring = node.GetComponent<Image>();
-                ring.color = complete ? SciFiTextStyle.SuccessText
-                    : active ? SciFiTextStyle.CyanText : new Color(.51f, .62f, .72f);
-                ring.raycastTarget = false;
-                var numeral = CreateLobbyLabel(node, "Difficulty Progress Number", (i + 1).ToString(),
-                    Vector2.zero, Vector2.one * 47f, 30, GameTextRole.Button, TextAlignmentOptions.Center);
-                numeral.color = complete || active ? Color.white : new Color(.74f, .79f, .84f);
-                BuildCampaignMissionCard(parent, mission, i + 1, y, rowSpacing - 22f, complete, isSelected);
+                float y = ((chapterMissions.Count - 1) * .5f - i) * rowSpacing;
+                bool complete = IsCampaignMissionCompleted(mission.MissionId);
+                bool available = !complete && IsCampaignMissionAvailable(selected.ChapterId, mission.MissionId);
+                bool selectedRow = available && mission.MissionId == _selectedCampaignMissionId;
+                BuildCampaignMissionCard(well, mission, i + 1, y, rowSpacing * .76f, complete, available, selectedRow);
+            }
+            for (int i = 1; i < chapterMissions.Count; i++)
+            {
+                var arrow = AtlasIcon("Difficulty Progress Arrow " + i, well, SectorViewArt + "route-arrow",
+                    rowSpacing * .24f, new Vector2(-207, (chapterMissions.Count * .5f - i) * rowSpacing));
+                arrow.rectTransform.localEulerAngles = Vector3.back * 90;
+                arrow.color = IsCampaignMissionCompleted(chapterMissions[i-1].MissionId)
+                    ? new Color32(68, 255, 208, 255) : new Color32(118, 185, 247, 255);
             }
 
             if (hasIncompleteMission && IsSelectedCampaignMissionAvailable(selected.ChapterId))
             {
-                var start = CreateImageButton("Open Selected Mission", parent, CenterAnchor, CenterAnchor, CenterAnchor,
-                    new Vector2(473f, 113f), new Vector2(0f, -304f), SatinMenuStyle.PrimaryButton, StartSelectedCampaignMission);
-                start.GetComponent<Image>().preserveAspect = false;
-                var label = CreateLobbyLabel(start, "Open Selected Mission Label", GameText.EnterBattle(),
-                    new Vector2(24f, 0f), new Vector2(326f, 64f), 38, GameTextRole.Button, TextAlignmentOptions.Center);
-                label.enableAutoSizing = true;
-                CreateLobbyImage(start, "Campaign Start Play Symbol", SectorViewArt + "play-mark",
-                    new Vector2(-158f, 0f), new Vector2(31f, 36f));
+                var start = CampaignCapsule("Open Selected Mission", details, -290, 598, 122, Finish.Ice,
+                    true, StartSelectedCampaignMission);
+                CampaignLabel("Open Selected Mission Label", start, GameText.EnterBattle(), 60,
+                    new Vector2(400, 88), new Vector2(45,0));
+                var play = AtlasIcon("Campaign Start Play Symbol", start, SectorViewArt + "play-mark",
+                    54, new Vector2(-151, 0));
+                play.color = SatinMenuStyle.Ink;
+            }
+            else if (!hasIncompleteMission)
+            {
+                AtlasIcon("Planet Liberation Seal", details, SectorViewArt + "liberated-hologram", 123, new Vector2(0,-290));
             }
         }
 
         private void BuildCampaignPlanetLockMessage(Transform parent)
         {
-            var message = CreateModeText(parent, "Campaign Planet Lock Message", GameText.CampaignPreviousPlanetLockedFromSigma(),
-                Vector2.zero, 26, TextAlignmentOptions.Center, SatinMenuStyle.Ink, CampaignRightTextWidth);
-            SatinMenuStyle.ApplyInk(message);
+            var details = (RectTransform)parent;
+            AtlasIcon("Campaign Locked", details, SectorViewArt + "planet-lock", 128, new Vector2(0, 105));
+            var message = AtlasLabel("Campaign Planet Lock Message", details, GameText.CampaignPreviousPlanetLockedFromSigma(),
+                35, new Vector2(528, 142), new Vector2(0, -50));
+            message.textWrappingMode = TextWrappingModes.Normal;
+            message.color = Color.white;
         }
 
-        private void DrawSectorDetailsDivider(Transform parent, float y)
+        private static RectTransform CampaignCapsule(string name, RectTransform parent, float y,
+            float width, float height, Finish finish, bool available, Action action)
         {
-            CreateLobbyImage(parent, "Campaign Planet Details Divider", SatinMenuStyle.PanelDivider,
-                new Vector2(0f, y), new Vector2(454f, 28f));
+            var rect = CreateRect(name, parent, CenterAnchor, CenterAnchor, CenterAnchor,
+                new Vector2(width, height), new Vector2(0, y));
+            var plate = rect.gameObject.AddComponent<StarAtlasPlaque>();
+            plate.Surface = finish;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = plate;
+            var colors = CreateButtonColors();
+            colors.disabledColor = Color.white;
+            button.colors = colors;
+            button.interactable = available;
+            button.onClick.AddListener(() => { if (button.IsInteractable()) action(); });
+            return rect;
         }
 
-        private void BuildCampaignMissionCard(Transform parent, MissionDefinition mission, int number, float y, float height,
-            bool completed, bool selected)
+        private void BuildCampaignMissionCard(RectTransform parent, MissionDefinition mission, int number, float y,
+            float height, bool completed, bool available, bool selected)
         {
-            var (plate, icon) = mission.Difficulty switch
-            {
-                0 => ("difficulty-plate", "raid_scout"),
-                2 => ("difficulty-hard", "raid_heavy"),
-                _ => ("difficulty-normal", "raid_assault")
-            };
-            var card = CreateImageButton($"Campaign Mission Card {number}", parent,
-                CenterAnchor, CenterAnchor, CenterAnchor, new Vector2(446f, height), new Vector2(15f, y),
-                SectorViewArt + plate, () => SelectCampaignMission(mission.MissionId));
-            var background = card.GetComponent<Image>();
-            background.preserveAspect = false;
-            background.color = selected ? Color.white : new Color(.79f, .83f, .9f);
-            if (selected)
-                CreateLobbyImage(card, "Selected Mission Marker", SectorViewArt + "route-node",
-                    new Vector2(-198f, 0f), Vector2.one * 15f).GetComponent<Image>().color = SciFiTextStyle.CyanText;
-            CreateLobbyImage(card, "Difficulty Droid", RaidArt + icon, new Vector2(-143f, 0f),
-                new Vector2(116f, height - 8f), keepAspect: true);
-            var title = CreateLobbyLabel(card, "Mission Difficulty", GameText.MissionDifficulty(mission.Difficulty),
-                new Vector2(25f, 0f), new Vector2(229f, height - 12f), 39, GameTextRole.Button, gold: true);
-            title.enableAutoSizing = true;
-
+            var finish = completed ? Finish.Completed : selected ? Finish.Amber : Finish.Pending;
+            var card = CampaignCapsule($"Campaign Mission Card {number}", parent, y, selected ? 610 : 598,
+                height, finish, available, () => SelectCampaignMission(mission.MissionId));
+            string icon = mission.Difficulty switch { 0 => "raid_scout", 2 => "raid_heavy", _ => "raid_assault" };
+            var portrait = CreateLobbyImage(card, "Difficulty Droid", RaidArt + icon, new Vector2(-205, 5),
+                new Vector2(186, height + 13), keepAspect: true);
+            portrait.GetComponent<Image>().raycastTarget = false;
+            var title = CampaignLabel("Mission Difficulty", card, GameText.MissionDifficulty(mission.Difficulty),
+                47, new Vector2(323, height - 14), new Vector2(56,0));
+            title.alignment = TextAlignmentOptions.MidlineLeft;
+            title.color = selected ? SatinMenuStyle.Ink : Color.white;
             if (completed)
-            {
-                CreateLobbyImage(card, $"Campaign Mission {number} Completed", SectorViewArt + "liberated-hologram",
-                    new Vector2(177f, 0f), Vector2.one * 52f, keepAspect: true).GetComponent<Image>().raycastTarget = false;
-            }
+                AtlasIcon($"Campaign Mission {number} Completed", card, SectorViewArt + "liberated-hologram",
+                    65, new Vector2(239, 0));
+            if (selected)
+                AtlasIcon("Selected Mission Marker", card, SectorViewArt + "play-mark", 48, new Vector2(243, 0))
+                    .color = new Color32(236, 129, 6, 255);
         }
 
         private bool IsPlanetReachable(int planetIndex)
@@ -1283,29 +1333,16 @@ namespace Game.App
                 return true;
             }
 
-            var firstMissionId = string.Empty;
-            for (var i = 0; i < AppServices.Missions.Length; i++)
+            // The same ordered chapter gates both the card and the final launch check.
+            foreach (var mission in AppServices.Missions)
             {
-                var mission = AppServices.Missions[i];
                 if (mission == null || !string.Equals(mission.ChapterId, chapterId, StringComparison.Ordinal))
-                {
                     continue;
-                }
-
-                if (string.IsNullOrWhiteSpace(firstMissionId))
-                {
-                    firstMissionId = mission.MissionId;
-                }
-
-                if (!string.Equals(mission.MissionId, missionId, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                return string.Equals(missionId, firstMissionId, StringComparison.Ordinal)
-                    || IsCampaignMissionCompleted(firstMissionId);
+                if (string.Equals(mission.MissionId, missionId, StringComparison.Ordinal))
+                    return true;
+                if (!IsCampaignMissionCompleted(mission.MissionId))
+                    return false;
             }
-
             return false;
         }
 
@@ -1335,6 +1372,12 @@ namespace Game.App
             var halo = planetButton.Find("Planet Selection Halo").GetComponent<Image>();
             var showHalo = selected && planetButton.GetComponent<Button>().interactable;
             halo.gameObject.SetActive(showHalo);
+            planetButton.Find("Near Orbit").gameObject.SetActive(showHalo);
+            planetButton.Find("Far Orbit").gameObject.SetActive(showHalo);
+            planetButton.Find("Planet Pointer").gameObject.SetActive(showHalo);
+            var caption = planetButton.GetComponentInChildren<StarAtlasPlaque>();
+            caption.Surface = showHalo ? Finish.Amber :
+                planetButton.GetComponent<Button>().interactable ? Finish.Pearl : Finish.Muted;
             if (showHalo)
             {
                 _campaignPlanetHalo = halo;
@@ -1351,6 +1394,7 @@ namespace Game.App
 
         private void Update()
         {
+            if (_atlasRoot != null) RefreshAtlas();
             if (_campaignPlanetHalo == null || !_campaignPlanetHalo.isActiveAndEnabled)
             {
                 return;
@@ -1362,7 +1406,7 @@ namespace Game.App
         private void UpdatePlanetPulse()
         {
             var pulse = .5f + .5f * Mathf.Cos((Time.unscaledTime - _planetPulseStart) * 3.2f);
-            _campaignPlanetHalo.color = Color.Lerp(new Color(.62f, .88f, .94f, .55f), Color.white, pulse);
+            _campaignPlanetHalo.color = Color.Lerp(new Color(.7f, .32f, .06f, .55f), new Color(1f,.62f,.12f,1f), pulse);
         }
 
         private void SelectCampaignMission(string missionId)
@@ -1388,7 +1432,10 @@ namespace Game.App
                 return;
             }
 
-            var setup = session.PrepareRaid(_selectedRaidDifficulty, Guid.NewGuid().ToString("N"));
+            var setup = _selectedRaidDifficulty == RaidDifficulty.Test && _testMission >= 0 && _raidTestPanel
+                ? session.PrepareRaidExercise(_testMaps[_testMap].ArenaId, RaidBriefing.Missions[_testMission],
+                    _testEffect, _testTier)
+                : session.PrepareRaid(_selectedRaidDifficulty);
             if (!session.SelectRaid(setup))
             {
                 return;

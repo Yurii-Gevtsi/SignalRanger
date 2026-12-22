@@ -20,7 +20,7 @@ namespace Game.Gameplay.Battle.Simulation
         /// </summary>
         public void EndActiveTurn()
         {
-            if (_stationaryTarget || Result.IsFinished || GetActiveUnitOrNull() == null)
+            if (_stationaryTarget || Result.IsFinished || ResolvingEnvironment || GetActiveUnitOrNull() == null)
             {
                 return;
             }
@@ -28,9 +28,40 @@ namespace Game.Gameplay.Battle.Simulation
             EndPlayerTurnFromTimer();
         }
 
+        public bool CanDisableRelay => !Result.IsFinished && _state.Turn.ActiveTeam == BattleTeamId.Player
+            && !IsAttackCommitted && !HasActiveMotion && !HasProjectilesInFlight && !HasActiveWeaponEffect
+            && !HasPendingGroundAction && !CanContinueRepeatedShot && !HasPlayerCopter && _boost == null
+            && _turnTransfer == null && _playerMovement.HasTimeRemaining && CanActiveUnitFire()
+            && _state.Raid?.NearRelay == true;
+
+        public bool TryDisableRelay()
+        {
+            if (!CanDisableRelay) return false;
+            _state.Raid.DisableRelay();
+            _turnService.SpendAction(_state);
+            AdvanceTurnOrStartRetreat(TurnAdvanceReason.InstantActionCompleted);
+            return true;
+        }
+
+        private void OnRaidDetonation(Vector2 p, bool pod)
+        {
+            if (!pod) return;
+            ApplyTerrainCrater(p,1.15f,BattleTeamId.Player);
+            foreach (var team in _state.Teams)
+            foreach (var unit in team.Units)
+            {
+                var delta = unit.Position - p;
+                float force = 1f - delta.magnitude / 2.1f;
+                if (unit.IsDefeated || force <= 0) continue;
+                ApplyDamage(unit,Mathf.CeilToInt(35 * force),"raid.pod",BattleTeamId.Player);
+                GetMotor(unit.UnitId)?.AddImpulse((delta.normalized + Vector2.up * .8f) * (force * 6));
+            }
+            WakeUnitsWithoutSupport();
+        }
+
         public void AdvanceTurnDueToNoUsableWeapon()
         {
-            if (_stationaryTarget) return;
+            if (_stationaryTarget || ResolvingEnvironment) return;
             ProcessPoisonForEndingActiveTurn();
             ProcessElementalForEndingActiveTurn(_chillEffects);
             ProcessElementalForEndingActiveTurn(_fireEffects);
@@ -43,15 +74,9 @@ namespace Game.Gameplay.Battle.Simulation
             ConsumeAimJamForActiveTurn();
             ConsumeEmpStunForActiveTurn();
             ExpireGroundersForEndingTurn();
-            DischargeNearbyRobots(GetActiveUnitOrNull());
+            FinishSpeciesTurn();
             if (Result.IsFinished) return;
-            _turnService.AdvanceTurn(_state);
-            _turnSequence++;
-            ResetMotionForNewTurn();
-            ProcessRepairEffectsForActiveTurn();
-            ProcessBurnForActiveTurn();
-            ProcessEmpWeakenForActiveTurn();
-            PublishNewTurn(TurnAdvanceReason.OpponentSkippedNoUsableWeapon);
+            AdvanceTeam(TurnAdvanceReason.OpponentSkippedNoUsableWeapon);
         }
 
         /// <summary>
@@ -61,6 +86,7 @@ namespace Game.Gameplay.Battle.Simulation
         /// </summary>
         private void AdvanceTurnOrStartRetreat(TurnAdvanceReason reason)
         {
+            if (_shockPending) return;
             if (_weaponAuditRange && _state.Turn.ActiveTeam == BattleTeamId.Player)
             {
                 // Resolve the physical action normally, then rearm its owner in the same turn.
@@ -91,8 +117,10 @@ namespace Game.Gameplay.Battle.Simulation
 
         private void AdvanceTurnNow(TurnAdvanceReason reason)
         {
+            if (ResolvingEnvironment) return;
             if (_stationaryTarget)
             {
+                if (_shockPending) FinishSpeciesTurn();
                 RearmActiveTurn();
                 LaunchPendingOrbitalStrikeIfDue();
                 return;
@@ -110,8 +138,13 @@ namespace Game.Gameplay.Battle.Simulation
             ConsumeAimJamForActiveTurn();
             ConsumeEmpStunForActiveTurn();
             ExpireGroundersForEndingTurn();
-            DischargeNearbyRobots(GetActiveUnitOrNull());
+            FinishSpeciesTurn();
             if (Result.IsFinished) return;
+            AdvanceTeam(reason);
+        }
+
+        private void BeginNextTeam(TurnAdvanceReason reason)
+        {
             _turnService.AdvanceTurn(_state);
             _turnSequence++;
             ResetMotionForNewTurn();
@@ -144,7 +177,7 @@ namespace Game.Gameplay.Battle.Simulation
             }
         }
 
-        private void ResetMotionForNewTurn()
+        private void ReleaseTurnControls()
         {
             _turnTransfer = null;
             EndBoost();
@@ -155,6 +188,11 @@ namespace Game.Gameplay.Battle.Simulation
             }
             _walkIntentDirection = 0;
             _retreatRemaining = -1f;
+        }
+
+        private void ResetMotionForNewTurn()
+        {
+            ReleaseTurnControls();
             _controlledProjectileInput = Vector2.zero;
             if (_projectiles.Count == 0)
             {
@@ -296,6 +334,7 @@ namespace Game.Gameplay.Battle.Simulation
                 return new BattleFireResult(BattleFireOutcome.Blocked, _state.Turn.ActiveTeam, selection.Weapon);
             }
 
+            SeedRobotContacts();
             ShotFired?.Invoke(owner.TeamId, selection.Weapon, false);
             TurnTransferred?.Invoke(owner.UnitId, target.UnitId);
             UnitsMoved?.Invoke();
@@ -332,15 +371,28 @@ namespace Game.Gameplay.Battle.Simulation
             ConsumeAimJamForActiveTurn();
             ConsumeEmpStunForActiveTurn();
             ExpireGroundersForEndingTurn();
-            DischargeNearbyRobots(GetActiveUnitOrNull());
+            FinishSpeciesTurn();
             if (Result.IsFinished) return;
-            _turnService.AdvanceTurn(_state);
-            _turnSequence++;
-            ResetMotionForNewTurn();
-            ProcessRepairEffectsForActiveTurn();
-            ProcessBurnForActiveTurn();
-            ProcessEmpWeakenForActiveTurn();
-            PublishNewTurn(TurnAdvanceReason.PlayerTimerExpired);
+            AdvanceTeam(TurnAdvanceReason.PlayerTimerExpired);
+        }
+
+        private void AdvanceTeam(TurnAdvanceReason reason)
+        {
+            if (_state.Raid != null)
+            {
+                _state.Raid.EndTeamTurn();
+                Result = BattleResultEvaluator.Evaluate(_state);
+                if (Result.IsFinished)
+                {
+                    BattleFinished?.Invoke(Result, BattleFinishReason.InstantActionCompleted);
+                    return;
+                }
+            }
+            if (Front != null && !AdvanceFrost()) return;
+            if (Rain != null && !AdvanceRain(GetActiveUnitOrNull())) return;
+            if (Meteors != null && AdvanceMeteors(reason)) return;
+            if (WaitForGravityLanding(reason)) return;
+            BeginNextTeam(reason);
         }
 
         private void PublishNewTurn(TurnAdvanceReason reason)
@@ -355,7 +407,7 @@ namespace Game.Gameplay.Battle.Simulation
 
         public void AdvancePlayerTurnClock(float elapsedSeconds)
         {
-            if (_weaponAuditRange || _state.Turn.ActiveTeam != BattleTeamId.Player || Result.IsFinished)
+            if (_weaponAuditRange || _state.Turn.ActiveTeam != BattleTeamId.Player || Result.IsFinished || ResolvingEnvironment)
             {
                 return;
             }

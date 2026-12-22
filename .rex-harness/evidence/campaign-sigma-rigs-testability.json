@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/campaign-sigma-rigs-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode: GameSessionService.SelectMission, then BattleScene opponent rig",
+    "setup": "Select mission.training.02 from the actual mission catalog, load BattleScene with Time.timeScale=0, and capture its opponent Controller and WeaponCradle at Logs/campaign-sigma-rig-red.json.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import json; from pathlib import Path; d=json.loads(Path('Logs/campaign-sigma-rig-red.json').read_text(encoding='utf-8')); assert (d['Scene'],d['Mode'],d['Tier'])==('BattleScene','Story',1), d; assert d['Controller']=='RaidSigmaAssault' and d['Cradle'],d"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Normal story mission loads RaidSigmaAssault with WeaponCradle.",
+    "observed": "BattleScene, Story, tier 1, SigmaRig and no WeaponCradle.",
+    "receiptRef": "receipt:77debfb0-5ab5-4708-a537-bafb897e41d7",
+    "failureReason": "The difficulty-specific opponent rig branch only handles Raid."
+  }
+}

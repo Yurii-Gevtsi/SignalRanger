@@ -40,6 +40,8 @@ namespace Game.Gameplay.Battle.Runtime
         private TextMeshPro healthLabel;
         private TextMeshPro _damageLabel;
         private SpriteRenderer _turnChevron;
+        private SpriteRenderer _poisonMark;
+        private bool _poisoned;
         private SpriteRenderer _helmet;
         private float _healthAnchorY = HealthLabelPosition.y;
         private float _healthScale = HealthLabelScale.x;
@@ -426,24 +428,46 @@ namespace Game.Gameplay.Battle.Runtime
             }
         }
 
-        public void SetFrost(bool chilled, bool frozen)
+        public void SetFrost(bool chilled, bool frozen, float feet = 0, float height = 0, float angle = 0)
         {
             if (!_frost && (chilled || frozen))
             {
                 _frost = gameObject.AddComponent<FighterFrostVisual>();
                 _frost.Bind(_fighter ? _fighter.Body : bodyRenderer, _visualRoot, _fighter != null);
             }
-            if (_frost) _frost.SetCoverage(frozen ? 0.46f : chilled ? 0.34f : 0f);
+            if (_frost) _frost.SetCoverage(chilled, frozen, feet, height, angle);
         }
 
         public void SetExposure(bool poisoned, bool shocked)
         {
             if (!_exposure && (poisoned || shocked))
-                _exposure = FighterExposureVisual.Create(transform, _fighter ? _fighter.Body : bodyRenderer);
+                _exposure = FighterExposureVisual.Create(transform, _fighter ? _fighter.Body : bodyRenderer,
+                    _fighter ? _fighter.transform : _visualRoot);
+            _poisoned = poisoned;
+            if (poisoned && !_poisonMark) _poisonMark = BattleCombatText.CreatePoisonMark(transform);
+            if (!poisoned && _poisonMark) _poisonMark.enabled = false;
             if (_exposure) _exposure.SetExposure(poisoned, shocked);
         }
 
         private Game.Core.RoundFighterRig _fighter;
+        internal Game.Core.RoundFighterRig Fighter => _fighter;
+        private Material _fallSkin, _restSkin;
+
+        internal void SetWallPose(float seconds, bool falling)
+        {
+            if (!_fighter) return;
+            _fighter.WallSeconds = seconds;
+            if (falling == _fighter.WallFall) return;
+            _fighter.WallFall = falling;
+            if (falling)
+            {
+                _restSkin = _fighter.Body.sharedMaterial;
+                if (!_fallSkin)
+                    _fallSkin = new Material(Resources.Load<Shader>("Visuals/AlienWallFall"));
+                _fighter.Body.sharedMaterial = _fallSkin;
+            }
+            else _fighter.Body.sharedMaterial = _restSkin;
+        }
 
         private const float SwordSwingDuration = .58f;
         private float _swordElapsed = -1f;
@@ -781,11 +805,10 @@ namespace Game.Gameplay.Battle.Runtime
             }
         }
 
-        public void SetSpeciesGlow(string species, float remaining)
+        internal void SetRegenerationGlow(float remaining)
         {
-            if (!_fighter || !_fighter.Body || (species != "alien" && species != "robot")) return;
-            _fighter.Body.color = Color.Lerp(Color.white, species == "robot" ? Color.cyan : Color.green,
-                Mathf.Clamp01(remaining * 2.5f));
+            if (!_fighter || !_fighter.Body) return;
+            _fighter.Body.color = Color.Lerp(Color.white, Color.green, Mathf.Clamp01(remaining * 2.5f));
         }
 
         public void PlayDamageExpression()
@@ -855,6 +878,13 @@ namespace Game.Gameplay.Battle.Runtime
             healthLabel.enabled = visible && !_defeated;
             healthLabel.transform.localScale = new Vector3(scale, scale, 1f);
             healthLabel.transform.position = anchor;
+            if (_poisonMark && _poisoned)
+            {
+                _poisonMark.enabled = healthLabel.enabled;
+                var offset = (healthLabel.preferredWidth * .5f + 1.55f) * scale;
+                _poisonMark.transform.position = anchor + Vector3.right * (focus.x > .91f ? -offset : offset);
+                _poisonMark.transform.localScale = Vector3.one * (scale * 2.45f);
+            }
 
             if (marker && visible)
             {
@@ -885,8 +915,10 @@ namespace Game.Gameplay.Battle.Runtime
             _damageLabel.color = color;
             _damageLabel.transform.localScale = new Vector3(scale, scale, 1f);
             float damageWidth = _damageLabel.preferredWidth * scale;
+            float separation = (healthLabel.preferredWidth + _damageLabel.preferredWidth) * .5f;
+            float lift = separation > 4.2f || _poisoned ? 3.65f : 1.95f;
             var position = anchor + new Vector3(side * scale * 4.2f,
-                scale * (1.95f + 2.65f * Mathf.SmoothStep(0f, 1f, progress)), 0f);
+                scale * (lift + 2.65f * Mathf.SmoothStep(0f, 1f, progress)), 0f);
             _damageLabel.transform.position = ClampDamageLabel(camera, position, damageWidth);
         }
 
@@ -949,6 +981,7 @@ namespace Game.Gameplay.Battle.Runtime
 
         private void OnDestroy()
         {
+            if (_fallSkin) Destroy(_fallSkin);
             if (_defeatVisual) Destroy(_defeatVisual.gameObject);
         }
 

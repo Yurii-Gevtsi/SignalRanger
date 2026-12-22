@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "4f1730d0-9b15-4599-9d23-b82851e87609",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "battle-client-turn-presentation",
+  "profile": "default",
+  "request": {
+    "message": "Implement requested battle corrections: remove PvP opponent weapon label, bind droid visuals to each player, preserve local-team HP colors, support PvP spectator camera/settings while blocking combat controls, keep thirty-second PvE turns running through menus, and resolve PvP exit as forfeit with normal battle results. Verify specific behaviors on existing test surfaces.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "active",
+  "stepIndex": 1,
+  "phaseId": "delivery",
+  "currentCapabilityId": "software.testing.tdd",
+  "completedCapabilities": [
+    "software.testing.design"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "00839144-12bd-4c6c-9dc5-211d849ba176",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/setup/ugs-setup.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/setup/ugs-setup.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/EditMode/Gameplay/BattleSimulationTests.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/battle-client-turn-presentation-testability.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": {
+    "schemaVersion": 1,
+    "activationId": "aa426661-0ccb-44a4-9bbf-cae4b0cb310c",
+    "capabilityId": "software.testing.tdd",
+    "recipeId": "software.testing.tdd.recipe",
+    "reasonCode": "honest-red-candidate",
+    "triggerEvidenceRefs": [
+      "request:current",
+      "activation:software.testing.design:completed",
+      "file:.rex-harness/evidence/battle-client-turn-presentation-testability.json",
+      "receipt:f8172370-88ad-4880-ab27-ea64fc1ae6f7"
+    ],
+    "status": "active",
+    "stageIndex": 1,
+    "stageId": "green",
+    "completedStages": [
+      "red"
+    ],
+    "evidence": [
+      {
+        "kind": "failing-test-observed",
+        "refs": [
+          "receipt:f8172370-88ad-4880-ab27-ea64fc1ae6f7"
+        ]
+      },
+      {
+        "kind": "red-failure-reason-recorded",
+        "refs": [
+          "file:.rex-harness/evidence/battle-client-turn-presentation-testability.json"
+        ]
+      }
+    ]
+  },
+  "currentCommand": {
+    "schemaVersion": 1,
+    "type": "provider.invoke",
+    "activationId": "aa426661-0ccb-44a4-9bbf-cae4b0cb310c",
+    "capabilityId": "software.testing.tdd",
+    "recipeId": "software.testing.tdd.recipe",
+    "stageId": "green",
+    "reasonCode": "honest-red-candidate",
+    "triggerEvidenceRefs": [
+      "request:current",
+      "activation:software.testing.design:completed",
+      "file:.rex-harness/evidence/battle-client-turn-presentation-testability.json",
+      "receipt:f8172370-88ad-4880-ab27-ea64fc1ae6f7"
+    ],
+    "provider": {
+      "kind": "skill",
+      "id": "rex-tdd",
+      "source": "bundled",
+      "instructionsRef": "skill-sources/rex-tdd/SKILL.md"
+    },
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ],
+    "executionToken": "010c498d-bce3-4118-80e6-801c70c0cb6c"
+  },
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/evidence/battle-client-turn-presentation-testability.json",
+        "receipt:f8172370-88ad-4880-ab27-ea64fc1ae6f7"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/evidence/battle-client-turn-presentation-testability.json",
+    "redCandidate": {
+      "publicEntry": "BattleScene during the opponent turn, and battle settings during the local turn.",
+      "setup": "User reports from the running two-editor scenario, and source checks of the battle update and UI paths.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Logs/battle-client-turn-contract.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Opponent turns leave camera pan available and camera settings and arsenal do not stop the local turn clock.",
+      "observed": "The running client blocked camera pan on the opponent turn. The source contract failed for that gate and the paused settings clock.",
+      "receiptRef": "receipt:f8172370-88ad-4880-ab27-ea64fc1ae6f7",
+      "failureReason": "Battle action authority gates the camera, while menus gate the turn clock and pause the global time scale."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd"
+    ]
+  },
+  "createdAt": "2026-11-20T09:06:49.245Z",
+  "updatedAt": "2026-11-20T09:07:55.413Z"
+}

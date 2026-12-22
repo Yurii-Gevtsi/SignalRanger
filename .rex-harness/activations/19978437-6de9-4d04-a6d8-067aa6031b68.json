@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "19978437-6de9-4d04-a6d8-067aa6031b68",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "restore-pearl-language-picker",
+  "profile": "default",
+  "request": {
+    "message": "Unify the language picker artwork at first boot and from settings using the existing pearl modal, preserving the entry points and testing both in Unity Play Mode.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-15T15:48:49.946Z",
+  "updatedAt": "2026-12-15T15:48:49.946Z"
+}

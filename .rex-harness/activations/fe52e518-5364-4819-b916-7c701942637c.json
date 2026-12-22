@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "fe52e518-5364-4819-b916-7c701942637c",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-left-stance-blade-wake",
+  "profile": "default",
+  "request": {
+    "message": "Turn the three melee bodies left to the off-screen raccoon, near left shoulder foremost. Keep the accepted rig swing and add a shared short blade wake to the fast cut. Verify all in the existing Unity scene and GIF.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.implementation.minimize",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "990b842c-ff44-4692-8acc-6f72add49afb",
+      "capabilityId": "software.implementation.minimize",
+      "recipeId": "software.implementation.minimize.recipe",
+      "reasonCode": "new-construct-proposed",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "minimize"
+      ],
+      "evidence": [
+        {
+          "kind": "reuse-ladder-evaluated",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "minimal-option-recorded",
+          "refs": [
+            "file:tools/art/prepare_dungeon_strike_rigs.cjs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "fa9b5371-3c29-402e-855d-97d6091a8c7c",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/DungeonCombatPreviewTests.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Logs/dungeon-facing-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "36897369-f3b1-4091-9e75-02a3afdcb767",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:Logs/dungeon-facing-testability.json",
+        "receipt:9645b938-fb7b-4ffd-b8f1-c397ceb47599"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:9645b938-fb7b-4ffd-b8f1-c397ceb47599"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Logs/dungeon-facing-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:b87f5d80-2e58-4024-bc1a-7ba4eef1fd70"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Logs/dungeon-facing-rig.diff"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:a9051deb-dcdd-4f17-8395-ec78fe8fcb09"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/DungeonCombatPreviewTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "74cf0312-5269-4886-94de-70e00a530ef2",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:docs/design/dungeon-animation-test-scene.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Logs/dungeon-facing-playmode.xml"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "new-construct-proposed",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Logs/dungeon-facing-testability.json",
+        "receipt:9645b938-fb7b-4ffd-b8f1-c397ceb47599"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Logs/dungeon-facing-testability.json",
+    "redCandidate": {
+      "publicEntry": "Three existing DungeonAnimationTestScene melee loadouts",
+      "setup": "Inspect runtime torso silhouettes and the socket of the visible sword shoulder; validate visible arc and stroke in Play Mode.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Logs/check-dungeon-facing.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The camera-facing left sword shoulder projects on the screen-right side of the left-facing torso.",
+      "observed": "The reptiloid sword shoulder is on the screen-left side of the body midpoint; the original GIF shows a frontal torso.",
+      "receiptRef": "receipt:9645b938-fb7b-4ffd-b8f1-c397ceb47599",
+      "failureReason": "The near arm was bound to the old forward-facing sprite's opposite shoulder."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.implementation.minimize",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-19T15:16:14.767Z",
+  "updatedAt": "2026-11-19T15:28:29.427Z"
+}

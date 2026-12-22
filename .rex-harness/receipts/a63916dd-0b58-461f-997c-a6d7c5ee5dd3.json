@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "a63916dd-0b58-461f-997c-a6d7c5ee5dd3",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/home-menu-polish/verify-separation.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "73280accaf0c4a6033d53d3e2a4e671c5cbf8f6d54d03372d8ca6b365946683b",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-09T16:52:48.669Z"
+}

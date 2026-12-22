@@ -1,0 +1,41 @@
+{
+  "scope": "Player slingshot gesture and dotted trajectory feedback. Preserve weapon power limits, fire commitment, aim upgrades, laser collision and training impact endpoint. Weapon balance, AI and input for placement tools are outside scope.",
+  "acceptance": "A small sideways pointer adjustment during a short direct pull turns the real aim a small amount. Reversing direction converges even at 180 degrees. Normalized screen gestures work independently of camera motion. During a ballistic power sweep dots move continuously and spread with strength. A tap or release preserves the last displayed shot.",
+  "seam": "Exercise real battle preview SpriteRenderer positions at adjacent power levels and input-to-AimState calculations across drag distances and frame rates. Run focused Unity EditMode tests for control and preview.",
+  "baseline": "Development with existing unrelated work. Current preview rounds the active dot count and returns the upper sampling time for a requested distance. Direct aiming interpolates normalized vectors and uses the raw short-pull angle.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/smooth-player-drag-aim.json",
+  "redCandidate": {
+    "expected": "Dot 11 moves less than 0.005 units",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-nographics",
+        "-projectPath",
+        "C:/Projects/Game/Logs/AimControlVerification",
+        "-runTests",
+        "-testPlatform",
+        "EditMode",
+        "-testFilter",
+        "Game.Tests.EditMode.Gameplay.BattleVisualResourceTests.BallisticDots_ExpandContinuouslyWithShotPower",
+        "-testResults",
+        "C:/Projects/Game/Logs/aim-red.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/aim-red.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "observed": "Unity EditMode measured 0.202109918 units",
+    "setup": "Render a horizontal ballistic shot at powers 9.999 and 10.001",
+    "failureReason": "Rounding dot count redistributes every dot",
+    "publicEntry": "Battle trajectory SpriteRenderer positions",
+    "receiptRef": "receipt:b7b22b5c-2267-4b5a-b9af-818ffe67221b"
+  },
+  "implementation": "BattleSceneController reads drag in viewport fractions, the aim calculator smooths the shortest angular path and power with frame-time response and a direct-shot center band. Battle trajectory sampling interpolates distance and retains fractional dot intervals through power changes. Training preview samples only to impact. An idle touchscreen allows mouse input.",
+  "editMode": "Logs/aim-green.xml: 19 passed, including the red dot movement below 0.005 world units, center noise, 180-degree steering at 30/60/120 Hz, and aim upgrades.",
+  "review": "The previously failing rendered dot transition passed the identical Unity command (receipt:ae66b3ee-54b3-4b13-a99c-31c50cf5789b). Compared the existing impact guide spacing and count assertions following the change to fractional intervals, both assertions remain. The original red XML is retained in Logs/aim-original.xml. FireWithAim still receives the same AimState, and no simulation or balance changes were required.",
+  "standardsReview": "Scoped uncommitted diff against ca6417af3d80ab98f09088ffdf028e5d2e874cbc. Controller retains pointer lifecycle and weapon presentation, calculator owns drag response. No per-frame allocations added in the gesture path, no player text or balance edits. Existing uncommitted work on shared files was preserved. Scoped git diff --check passed.",
+  "specReview": "Passed 19 EditMode and 4 PlayMode cases. Logs/aim-battle.xml confirms mouse and synthetic touch, stationary pull under zoom/pan, no shot on lift, correct launch velocity after Fire, trajectory hiding, and camera drag for non-aimed weapons. Logs/aim-green.xml covers direct center noise, short lateral deltas, reversal at 30/60/120 Hz and continuous preview expansion. PlayMode ran in a copy with the unrelated external editor bridge removed. Physical device comfort remains untested.",
+  "capture": "Captures/aiming-ballistic-and-direct.gif: 219 decoded frames at 25 fps, 864x528, 8.76 s. Production PlayMode arena camera, scripted drag through the production aim calculator, weapon presentation and trajectory renderers. Visual QA checked weak/strong ballistic dots and both directions of the laser. Capture test passed (Logs/aim-capture.xml)."
+}

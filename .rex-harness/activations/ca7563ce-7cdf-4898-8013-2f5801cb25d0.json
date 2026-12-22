@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "ca7563ce-7cdf-4898-8013-2f5801cb25d0",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "first-launch-direct-to-menu",
+  "profile": "default",
+  "request": {
+    "message": "Open the main menu immediately after the initial language choice and skip the legacy story intro on new and partially onboarded saves",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-14T14:56:27.483Z",
+  "updatedAt": "2026-12-14T14:56:27.483Z"
+}

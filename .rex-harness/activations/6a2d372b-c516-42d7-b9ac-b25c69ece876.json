@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "6a2d372b-c516-42d7-b9ac-b25c69ece876",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "aim-touch-circle",
+  "profile": "default",
+  "request": {
+    "message": "Implement visual feedback for the current aiming drag: immediately show a slightly larger translucent white movement-button disk without its arrow at the pointer, follow the pointer, hide on release or cancellation.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "90375d7e-4fe2-493d-9f65-21fa39f87440",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "c3d664b6-e2ce-4102-80e6-097698e060bc",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/aim-touch-circle.json",
+        "receipt:f026bab2-1cca-435a-b0d1-763ee5ba1e7a"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:f026bab2-1cca-435a-b0d1-763ee5ba1e7a"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:d2ae22ca-9104-4ab5-ae4b-0517f9a61788"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:d2ae22ca-9104-4ab5-ae4b-0517f9a61788"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "2807742a-80dd-4b2a-ba83-53da800addc1",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/aim-touch-circle.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/aim-touch-circle.json",
+        "receipt:f026bab2-1cca-435a-b0d1-763ee5ba1e7a"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/aim-touch-circle.json",
+    "redCandidate": {
+      "publicEntry": "Drag in battle and reverse direction",
+      "setup": "Select disc or grenade in PlayMode",
+      "command": {
+        "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+        "args": [
+          "-batchmode",
+          "-projectPath",
+          "C:/Projects/Game/Logs/AimCircleQA",
+          "-runTests",
+          "-testPlatform",
+          "PlayMode",
+          "-testFilter",
+          "Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt;Game.Tests.PlayMode.BattlePlaytestRegressionTests.ReversingAim_KeepsTheWeaponPivotOnTheDroid",
+          "-testResults",
+          "C:/Projects/Game/Logs/aim-circle-tests.xml",
+          "-logFile",
+          "C:/Projects/Game/Logs/aim-circle-tests.log"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Visible tracking circle and stable pivot",
+      "observed": "Missing HUD circle on both presses and mirrored mount X on reversal",
+      "receiptRef": "receipt:f026bab2-1cca-435a-b0d1-763ee5ba1e7a",
+      "failureReason": "Raw facing multiplies the pivot offset; no pointer visual in HUD"
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-20T15:51:13.277Z",
+  "updatedAt": "2026-11-20T16:14:52.527Z"
+}

@@ -1,0 +1,24 @@
+{
+  "verdict": "pass",
+  "scope": "Uncommitted bridge menu change, compared with the pre-edit bridge UI, prior single gesture, and original art layout inspected in this chat.",
+  "standards": {
+    "observed": "Visible parts use the existing five species rigs. All new UI images ignore raycasts. The retained captain click target and seven navigation buttons passed the bridge scenario. New raster imports have alpha and matching metadata. No Example files or localization keys were edited.",
+    "evidence": [
+      "Assets/_Game/Runtime/App/BridgeCrewFigure.cs",
+      "Assets/_Game/Runtime/App/MenuSceneController.Home.cs",
+      "Logs/bridge-crew-delivery.xml"
+    ]
+  },
+  "spec": {
+    "observed": "The full-crew in-game sequence shows three distinct activities at each workstation. The same recruitment and visibility checks passed with capture disabled. Spatially registered props, eye sweep, in-front/behind routing, screen change and music notes were checked in the captured frames.",
+    "evidence": [
+      "Logs/bridge-crew-confirmation.log",
+      "Logs/bridge-crew-main.xml",
+      "Captures/bridge-crew-ambient/bridge.gif",
+      "docs/design/main-menu-bridge-work-item.md"
+    ]
+  },
+  "untested": [
+    "Physical phone performance"
+  ]
+}

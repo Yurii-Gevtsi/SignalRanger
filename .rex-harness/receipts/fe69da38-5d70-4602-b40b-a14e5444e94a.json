@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "fe69da38-5d70-4602-b40b-a14e5444e94a",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/battle-ui-revision/shop-oracle.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "c06853febab7eab013154fc09e9802f2bac3961bbc6502bccaee581df6481a16",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T17:02:03.210Z"
+}

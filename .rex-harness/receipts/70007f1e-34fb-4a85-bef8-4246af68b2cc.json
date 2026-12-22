@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "70007f1e-34fb-4a85-bef8-4246af68b2cc",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/check-crew-optics.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "eb5fb3995d5cbf3e63cfd691147abd3309e2fb9fb98fb737f83ff4d66c402ab1",
+  "stderrSha256": "1e6ceb2c7838ff8ae2abc830fa6660eb3fb886c146895172b5af6d82c41bf10e",
+  "observedAt": "2026-12-02T11:04:35.858Z"
+}

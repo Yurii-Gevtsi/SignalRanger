@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "6d620838-8a57-4939-b7dc-cc917edfd7ed",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from xml.etree import ElementTree as E; t=E.parse('Logs/sigma-round-red-isolated.xml').find('.//test-case'); assert t.get('fullname')=='Game.Tests.PlayMode.RaidSigmaCombatTests.CampaignMissionsUseRoundSigmaDroidsByDifficulty'; assert t.get('result')=='Passed', t.findtext('failure/message')"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-24T14:12:29.428Z"
+}

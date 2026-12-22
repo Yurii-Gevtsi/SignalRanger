@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2,585422">
+  <test-suite type="TestSuite" id="1000" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="1098" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2.585422" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2243" name="Game.Tests.EditMode.dll" fullname="C:/Projects/Game/Logs/CenturionFitQA/Library/ScriptAssemblies/Game.Tests.EditMode.dll" runstate="Runnable" testcasecount="1098" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2.520679" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="19864" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2244" name="Game" fullname="Game" runstate="Runnable" testcasecount="1098" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2.443677" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2245" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="1098" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2.367715" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2246" name="EditMode" fullname="Game.Tests.EditMode" runstate="Runnable" testcasecount="1098" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2.316518" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2248" name="Progression" fullname="Game.Tests.EditMode.Progression" runstate="Runnable" testcasecount="190" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2.135194" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1075" name="PortalGearTests" fullname="Game.Tests.EditMode.Progression.PortalGearTests" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="2.097510" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1076" name="CatalogContainsAllSeventyFiveApprovedItems" fullname="Game.Tests.EditMode.Progression.PortalGearTests.CatalogContainsAllSeventyFiveApprovedItems" methodname="CatalogContainsAllSeventyFiveApprovedItems" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="204906475" result="Passed" start-time="2026-12-01 16:44:19Z" end-time="2026-12-01 16:44:21Z" duration="1.914393" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1079" name="CrewHeadwearIsIndependentAndRollsBackOnFailedWrite" fullname="Game.Tests.EditMode.Progression.PortalGearTests.CrewHeadwearIsIndependentAndRollsBackOnFailedWrite" methodname="CrewHeadwearIsIndependentAndRollsBackOnFailedWrite" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="1823373683" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.063432" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1082" name="EachSlotEnforcesOneWearerAndSupportsTransferWithWriteRollback" fullname="Game.Tests.EditMode.Progression.PortalGearTests.EachSlotEnforcesOneWearerAndSupportsTransferWithWriteRollback" methodname="EachSlotEnforcesOneWearerAndSupportsTransferWithWriteRollback" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="114716755" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.008036" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1078" name="FailedWriteCanRetryWithoutChargingTwice" fullname="Game.Tests.EditMode.Progression.PortalGearTests.FailedWriteCanRetryWithoutChargingTwice" methodname="FailedWriteCanRetryWithoutChargingTwice" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="738055073" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.002399" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1085" name="LegacyBeltsRefundOnce" fullname="Game.Tests.EditMode.Progression.PortalGearTests.LegacyBeltsRefundOnce" methodname="LegacyBeltsRefundOnce" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="1917251621" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.007565" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1083" name="LegacyDuplicateHeadwearKeepsRaccoonAndMigratesIndependentCrewHat" fullname="Game.Tests.EditMode.Progression.PortalGearTests.LegacyDuplicateHeadwearKeepsRaccoonAndMigratesIndependentCrewHat" methodname="LegacyDuplicateHeadwearKeepsRaccoonAndMigratesIndependentCrewHat" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="1706820403" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.002540" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1084" name="LegacyEyePurchasesRefundOnce" fullname="Game.Tests.EditMode.Progression.PortalGearTests.LegacyEyePurchasesRefundOnce" methodname="LegacyEyePurchasesRefundOnce" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="245762015" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.002447" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1080" name="MixedEquipmentContributesItsSlotSpecificStats" fullname="Game.Tests.EditMode.Progression.PortalGearTests.MixedEquipmentContributesItsSlotSpecificStats" methodname="MixedEquipmentContributesItsSlotSpecificStats" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="1134052188" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.007736" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1077" name="PurchaseAndWearRoundTripWithoutRepeatingStarterGrants" fullname="Game.Tests.EditMode.Progression.PortalGearTests.PurchaseAndWearRoundTripWithoutRepeatingStarterGrants" methodname="PurchaseAndWearRoundTripWithoutRepeatingStarterGrants" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="591871424" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.003872" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1081" name="RetiredPurchasesRefundOnceWithoutPayingForFreeStarterItems" fullname="Game.Tests.EditMode.Progression.PortalGearTests.RetiredPurchasesRefundOnceWithoutPayingForFreeStarterItems" methodname="RetiredPurchasesRefundOnceWithoutPayingForFreeStarterItems" classname="Game.Tests.EditMode.Progression.PortalGearTests" runstate="Runnable" seed="316530068" result="Passed" start-time="2026-12-01 16:44:21Z" end-time="2026-12-01 16:44:21Z" duration="0.002848" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

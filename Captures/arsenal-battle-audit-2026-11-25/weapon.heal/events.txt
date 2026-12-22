@@ -1,0 +1,7 @@
+6	pose facing=-1 artwork=heal angle=0 renderer=True
+13	pose facing=1 artwork=heal angle=0 renderer=True
+18	fire input
+18	owner repair turn=1 HP 67->92 (+25)
+18	shot weapon.heal
+19	after trigger held=heal Battle Mount
+130	final player=(-6.30, -0.50) enemy=(-2.50, -0.36) projectiles=0

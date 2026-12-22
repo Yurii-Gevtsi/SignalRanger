@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "b6aac205-a55a-43b9-8286-c27799a363d9",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dragon-wing-flight",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved modular dragon artwork and airborne wing animation using existing fighter rig; verify menu and live battle jump",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "49180dae-75c7-4f04-8c71-5a97df54c658",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/starting-character-species.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/starting-character-species.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/starting-character-species.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.utmp/dragon-wing-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "061290d0-a981-4612-ae79-ef7c924220c8",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.utmp/dragon-wing-testability.json",
+        "receipt:c79eb02f-b012-4b35-b408-bf675705b57b"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:c79eb02f-b012-4b35-b408-bf675705b57b"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.utmp/dragon-wing-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:2df5604d-659e-4b77-9bdb-c95167717e91"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Core/RoundFighterRig.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:2df5604d-659e-4b77-9bdb-c95167717e91"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/BossesLobbyTests.DragonFlight.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "2bcc9c8f-d75e-4dde-9eea-185ace69517c",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/dragon-wing-flight.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/dragon-wing-flight.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.utmp/dragon-wing-testability.json",
+        "receipt:c79eb02f-b012-4b35-b408-bf675705b57b"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.utmp/dragon-wing-testability.json",
+    "redCandidate": {
+      "publicEntry": "Runtime dragon rig poses loaded by the bridge and battle",
+      "setup": "Read the current dragon resource in both free-hand and weapon poses",
+      "command": {
+        "executable": "node",
+        "args": [
+          "-e",
+          "const a=require('./Assets/_Game/Content/Resources/Visuals/Species/dragon/rig.json');for(const p of [a.idle_run,a.two_handed])for(const id of ['wing_near','wing_far','tail'])require('node:assert').ok(p.some(x=>x.id===id),id)"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Near wing, far wing and tail are independent rig parts.",
+      "observed": "AssertionError: wing_near",
+      "receiptRef": "receipt:c79eb02f-b012-4b35-b408-bf675705b57b",
+      "failureReason": "Both wings are painted onto body.png; neither can pivot during flight."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-30T10:11:23.049Z",
+  "updatedAt": "2026-11-30T10:31:33.052Z"
+}

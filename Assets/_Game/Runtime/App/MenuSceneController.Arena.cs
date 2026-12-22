@@ -4,6 +4,7 @@ using Game.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Finish = Game.App.StarAtlasPlaque.Finish;
 
 namespace Game.App
 {
@@ -24,8 +25,6 @@ namespace Game.App
 
         private static readonly Vector2 ArenaPageSize = new(1846f, 752f);
         private static readonly Vector2 ArenaTopLeft = new(0, 1);
-        private RectTransform _arenaScenery;
-        private RectTransform _arenaPage;
         private RectTransform _arenaStandings;
         private ScrollRect _arenaScroll;
         private ArenaSeasonSnapshot _arenaSeason;
@@ -39,69 +38,103 @@ namespace Game.App
         private void BuildArenaModeContent(Transform parent)
         {
             _arenaSeason = JsonUtility.FromJson<ArenaSeasonSnapshot>(Resources.Load<TextAsset>(ArenaArt + "sector-season").text);
-            if (_arenaScenery == null || _arenaScenery.parent != _campaignCardOverlay.transform)
+            var page = CreateRect("Arena Sector", parent, CenterAnchor, CenterAnchor, CenterAnchor, ArenaPageSize, Vector2.zero);
+            // Keep the display and its captions in the same safe-area space as the season card.
+            ArenaPicture(page, "Arena Preview Art", ArenaArt + "sector_table", 3, -14, 1200, 632, true);
+            var strip = ArenaInset(page, "Arena Benefits", 75, 607, 1040, 86, Finish.Inset);
+            ArenaBenefit(strip, 62, "sector_duel", "arenaSector.duel", 250);
+            ArenaBenefit(strip, 447, "arena_rating_graph", "arenaLobby.ratingTitle", 182);
+            ArenaBenefit(strip, 750, "arena_token", "portalLobby.tokens", 180);
+            foreach (int x in new[] { 398, 705 })
             {
-                _arenaScenery = CreateImage("Arena Preview Art", _campaignCardOverlay.transform,
-                    Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero, Vector2.zero, ArenaArt + "sector_table", false, null);
-                _arenaScenery.SetAsFirstSibling();
-                var fit = _arenaScenery.gameObject.AddComponent<AspectRatioFitter>();
-                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                fit.aspectRatio = 1846f / 852f;
-                ArenaBenefit(158, "sector_duel", "arenaSector.duel", 218);
-                ArenaBenefit(435, "arena_rating_graph", "arenaLobby.ratingTitle", 183);
-                ArenaBenefit(708, "arena_token", "portalLobby.tokens", 160);
+                var divider = ArenaBox(strip, "Separator", x, 24, 2, 38).gameObject.AddComponent<Image>();
+                divider.color = SatinMenuStyle.Indicator;
+                divider.raycastTarget = false;
             }
-            _arenaPage = CreateRect("Arena Sector", parent, CenterAnchor, CenterAnchor, CenterAnchor, ArenaPageSize, Vector2.zero);
-            var panel = ArenaPicture(_arenaPage, "Arena Action Panel", ArenaArt + "silver-sector-panel", 1207, 23, 603, 691);
-            ArenaPicture(panel, "Arena Crest", ArenaArt + "arena_cup", 252, -37, 99, 81, true);
-            ArenaPicture(panel, "Calendar", ArenaArt + "arena_calendar", 46, 51, 82, 71, true);
+
+            var panel = ArenaPicture(page, "Arena Action Panel", SatinMenuStyle.LargePanel, 1198, 15, 614, 692);
+            ApplyCampaignPearl(panel);
+            ArenaPicture(panel, "Calendar", ArenaArt + "arena_calendar", 53, 25, 94, 84, true);
             var culture = System.Globalization.CultureInfo.GetCultureInfo(AppServices.Localization.LanguageCode);
-            ArenaText(panel, "Arena Season", string.Format(T("arenaSector.season"), _arenaSeason.season.ToString("00")),
-                150, 35, 400, 53, 43, pearl: true);
-            var starts = _arenaSeason.StartDate;
-            var ends = _arenaSeason.EndDate;
-            ArenaText(panel, "Season Dates", starts.ToString("d", culture) + " – " + ends.ToString("d", culture),
-                150, 87, 400, 34, 26, pearl: true);
-            var days = Math.Max(0, (ends - DateTime.UtcNow.Date).Days);
-            ArenaText(panel, "Season Remaining", string.Format(T("arenaSector.remaining"), days), 150, 119, 400, 31, 25, pearl: true);
-            var leaders = ArenaPicture(panel, "Arena Leaders", GlassUiStyle.PearlDetails, 28, 160, 547, 363);
-            GlassUiStyle.ApplyPearlSurface(leaders.GetComponent<Image>(), GlassUiStyle.PearlDetails);
-            ArenaText(leaders, "Title", T("arenaSector.leaders"), 32, 8, 480, 48, 36, pearl: true);
+            ArenaInk(panel, "Arena Season", ArenaSeasonTitle(), 177, 11, 405, 62, 51);
+            ArenaInk(panel, "Season Dates", _arenaSeason.StartDate.ToString("d", culture) + " – " +
+                _arenaSeason.EndDate.ToString("d", culture), 177, 71, 410, 42, 29);
+            var leaders = ArenaInset(panel, "Arena Leaders", 18, 127, 578, 310);
+            ArenaInk(leaders, "Title", T("arenaSector.leaders"), 34, 4, 515, 51, 40);
             for (int i = 0; i < Mathf.Min(3, _arenaSeason.players.Length); i++)
             {
-                float y = 58 + 70 * i;
-                ArenaRule(leaders, 27, y, 493);
-                ArenaMedal(leaders, i + 1, 44, y + 5, 68, 58);
-                var player = _arenaSeason.players[i];
-                ArenaText(leaders, "Player", ArenaName(i), 138, y, 235, 68, 33, pearl: true);
-                ArenaText(leaders, "Points", player.points.ToString(), 368, y, 130, 68, 34,
-                    alignment: TextAlignmentOptions.MidlineRight, pearl: true);
+                float y = 55 + 62 * i;
+                if (i > 0) ArenaRule(leaders, 32, y, 514);
+                ArenaMedal(leaders, i + 1, 33, y + 6, 68, 50);
+                ArenaInk(leaders, "Player", ArenaName(i), 135, y, 261, 62, 36);
+                ArenaInk(leaders, "Points", _arenaSeason.players[i].points.ToString(), 401, y, 143, 62, 36,
+                    TextAlignmentOptions.MidlineRight);
             }
-            var open = ArenaButton(leaders, "Arena Standings Open", T("arenaSector.rankingRewards"), 17, 274, 513, 71,
-                () => { ArenaDetailsRequested?.Invoke(ArenaLobbySection.Rating); ShowArenaStandings(); },
-                icon: ArenaArt + "arena_rewards", art: "UI/Generated/SettingsPearl/button", pearl: true);
-            var chevron = ArenaPicture(open, "Chevron", ArenaArt + "arena_chevron", 466, 20, 22, 33, true);
-            chevron.GetComponent<Image>().color = SatinMenuStyle.Ink;
-            ArenaButton(panel, "Find Arena Match", T("bossLobby.startBattle"), 36, 545, 531, 115, OpenDuel,
-                art: SectorViewArt + "start-plate");
+            if (_arenaSeason.localPlace > 0 && _arenaSeason.localPlace <= _arenaSeason.players.Length)
+            {
+                var summary = CampaignCapsule("Arena Personal Rank", leaders, -123, 574, 61, Finish.Amber,
+                    true, () => OpenArenaRating(true));
+                ArenaRankLabels(summary, false);
+            }
+
+            var open = CampaignCapsule("Arena Standings Open", panel, -135, 560, 74, Finish.Pearl,
+                true, () => OpenArenaRating(false));
+            AtlasIcon("Icon", open, ArenaArt + "arena_rewards", 76, new Vector2(-217, 0));
+            AtlasLabel("Title", open, T("arenaSector.rankingRewards"), 32, new Vector2(374, 60), new Vector2(20, 0));
+            AtlasIcon("Chevron", open, ArenaArt + "arena_chevron", 34, new Vector2(241, 0)).color = SatinMenuStyle.Ink;
+
+            var start = CampaignCapsule("Find Arena Match", panel, -259, 566, 114, Finish.Ice, true, OpenDuel);
+            CampaignLabel("Title", start, T("bossLobby.startBattle"), 51, new Vector2(377, 88), new Vector2(46, 0));
+            AtlasIcon("Play", start, SectorViewArt + "play-mark", 51, new Vector2(-155, 0)).color = SatinMenuStyle.Ink;
+        }
+
+        private string ArenaSeasonTitle() => string.Format(T("arenaSector.season"), _arenaSeason.season.ToString("00"));
+
+        private RectTransform ArenaInset(Transform parent, string name, float x, float y, float w, float h,
+            Finish finish = Finish.PearlInset)
+        {
+            var rect = ArenaBox(parent, name, x, y, w, h);
+            var surface = rect.gameObject.AddComponent<StarAtlasPlaque>();
+            surface.Surface = finish;
+            surface.raycastTarget = false;
+            return rect;
+        }
+
+        private void OpenArenaRating(bool jumpToPlayer)
+        {
+            ArenaDetailsRequested?.Invoke(ArenaLobbySection.Rating);
+            ShowArenaStandings(jumpToPlayer);
+        }
+
+        private void ArenaRankLabels(RectTransform row, bool expanded)
+        {
+            int place = _arenaSeason.localPlace;
+            AtlasLabel("Title", row, T("arenaSector.myPlace"), expanded ? 34 : 30,
+                new Vector2(expanded ? 280 : 207, 55), new Vector2(expanded ? -366 : -159, 0));
+            AtlasLabel("My Place", row, place.ToString(), expanded ? 37 : 33,
+                new Vector2(98, 55), new Vector2(expanded ? -159 : -1, 0));
+            if (expanded) AtlasLabel("My Name", row, T("arenaSector.you"), 32, new Vector2(185, 55), new Vector2(30, 0));
+            AtlasLabel("My Points", row, T("arenaSector.points") + " " + _arenaSeason.players[place - 1].points,
+                expanded ? 34 : 30, new Vector2(expanded ? 298 : 192, 55), new Vector2(expanded ? 287 : 174, 0));
+        }
+
+        private TMP_Text ArenaInk(Transform parent, string name, string value, float x, float y, float w, float h,
+            int size, TextAlignmentOptions alignment = TextAlignmentOptions.MidlineLeft)
+        {
+            var label = ArenaText(parent, name, value, x, y, w, h, size, alignment: alignment, pearl: true);
+            label.fontStyle |= FontStyles.Bold;
+            label.characterSpacing = -2;
+            label.fontSizeMin = 15;
+            return label;
         }
 
         private string ArenaName(int index) => index + 1 == _arenaSeason.localPlace
             ? ResolvePlayerName(AppServices.SaveService.Current) : _arenaSeason.players[index].name;
 
-        private void ArenaBenefit(float x, string icon, string key, float textWidth)
+        private void ArenaBenefit(RectTransform strip, float x, string icon, string key, float textWidth)
         {
-            var slot = CreateRect(key + " Plate", _arenaScenery, new Vector2(x / 1846f, 1f - 782f / 852f),
-                new Vector2((x + 260f) / 1846f, 1f - 717f / 852f), ArenaTopLeft, Vector2.zero, Vector2.zero);
-            CreateImage(key + " Icon", slot, new Vector2(0f, .09f), new Vector2(.25f, .91f),
-                CenterAnchor, Vector2.zero, Vector2.zero, ArenaArt + icon, true, null);
-            var label = CreateLabel(key, slot, new Vector2(.28f, 0f), new Vector2(Mathf.Min(1f, .28f + textWidth / 260f), 1f),
-                29, TextAlignmentOptions.MidlineLeft, T(key), GameTextRole.Button);
-            label.color = new Color32(255, 230, 143, 255);
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 16f;
-            label.fontSizeMax = 29f;
-            label.raycastTarget = false;
+            ArenaPicture(strip, key + " Icon", ArenaArt + icon, x, 12, 65, 62, true);
+            ArenaInk(strip, key, T(key), x + 79, 0, textWidth, 86, 31).color = Color.white;
         }
 
         private RectTransform ArenaBox(Transform parent, string name, float x, float y, float w, float h)

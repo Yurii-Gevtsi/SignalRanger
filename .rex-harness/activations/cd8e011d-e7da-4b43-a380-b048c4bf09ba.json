@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "cd8e011d-e7da-4b43-a380-b048c4bf09ba",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "direct-aim-angular-tracking",
+  "profile": "default",
+  "request": {
+    "message": "Match direct weapon bearing to touch-joystick bearing and preserve floating control during translation. Check 15 degrees, small motion, release and ballistic regression in campaign.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-21T12:18:56.307Z",
+  "updatedAt": "2026-11-21T12:18:56.307Z"
+}

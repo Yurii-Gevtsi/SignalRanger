@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "0a55dec9-f7e6-47c2-868a-e80dfdd98d5b",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "coordinated-bridge-crew",
+  "profile": "default",
+  "request": {
+    "message": "Implement the requested coordinated main menu crew animation mix. Add the four already implemented combat expressions to the bridge using the live crew timeline, schedule unique actions with breathing pauses, prevent overlapping identical emotions and offscreen trips, add raccoon reactions and alternate console reaches. Verify via normal main menu Unity play and GIF.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 5,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.implementation.minimize",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.specialist",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "832224ec-541f-4d2a-8104-2d66f954371b",
+      "capabilityId": "software.implementation.minimize",
+      "recipeId": "software.implementation.minimize.recipe",
+      "reasonCode": "new-construct-proposed",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "minimize"
+      ],
+      "evidence": [
+        {
+          "kind": "reuse-ladder-evaluated",
+          "refs": [
+            "file:docs/design/main-menu-bridge-work-item.md"
+          ]
+        },
+        {
+          "kind": "minimal-option-recorded",
+          "refs": [
+            "file:docs/design/main-menu-bridge-work-item.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "6135919d-ad92-4611-a950-baf9cd7cfcea",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/main-menu-bridge-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/main-menu-bridge-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/MainMenuBridgeTests.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/coordinated-bridge-crew.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "e3485759-7ef7-4632-8929-e6a1c60da6e0",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/coordinated-bridge-crew.json",
+        "receipt:4c40e803-cc26-45e5-8d33-4d4f7071c849"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:4c40e803-cc26-45e5-8d33-4d4f7071c849"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/coordinated-bridge-crew.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:c22df940-509b-4d0e-a62a-06444daeb704"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:docs/design/main-menu-bridge-work-item.md"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:879128f3-6f8e-4c35-a716-02e5486eef1b"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/MainMenuBridgeTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "1bbb7a2d-5ce1-451e-95a0-864920fe9ea6",
+      "capabilityId": "software.review.specialist",
+      "recipeId": "software.review.specialist.recipe",
+      "reasonCode": "specialist-review-required",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed",
+        "risk-domain:react"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review-risk"
+      ],
+      "evidence": [
+        {
+          "kind": "specialist-scope-recorded",
+          "refs": [
+            "file:.rex-harness/testing/coordinated-bridge-crew.json"
+          ]
+        },
+        {
+          "kind": "specialist-verdict-recorded",
+          "refs": [
+            "file:.rex-harness/testing/coordinated-bridge-crew.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "973bd463-e2b7-4ec0-aa91-9a0eaaa3ce11",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/coordinated-bridge-crew.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/coordinated-bridge-crew.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "new-construct-proposed",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "specialist-review-required",
+      "evidenceRefs": [
+        "risk-domain:react"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/coordinated-bridge-crew.json",
+        "receipt:4c40e803-cc26-45e5-8d33-4d4f7071c849"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/coordinated-bridge-crew.json",
+    "redCandidate": {
+      "publicEntry": "Open the ordinary main menu",
+      "setup": "Temporary normal profile with all four hired stations; observe live UI on the bridge",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Logs/check-bridge-cues.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Only one blink at a time; all four expressions, five visible reactions and never two actors offscreen",
+      "observed": "The captain's painted eyelid and alien blink were both visible on the same frame.",
+      "receiptRef": "receipt:4c40e803-cc26-45e5-8d33-4d4f7071c849",
+      "failureReason": "The main-menu actor clocks trigger their own blink independently."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "deep",
+    "capabilityIds": [
+      "software.implementation.minimize",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.specialist",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-02T17:12:49.245Z",
+  "updatedAt": "2026-12-02T17:33:58.503Z"
+}

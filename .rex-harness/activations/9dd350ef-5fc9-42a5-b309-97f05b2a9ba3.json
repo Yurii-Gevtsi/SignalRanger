@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "9dd350ef-5fc9-42a5-b309-97f05b2a9ba3",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "flamethrower-surface-reaction",
+  "profile": "default",
+  "request": {
+    "message": "Implement a bounded Unity flamethrower presentation and hot-ground contact reaction. Ground fire still cuts terrain. Capture live gameplay on the light combatant.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.specialist",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "603ba088-0334-437a-942f-8f9da2207081",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/flamethrower-surface-reaction.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "1d7148bd-7113-4a1c-b032-5e786cf1ff59",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/flamethrower-surface-reaction.json",
+        "receipt:9622c948-6532-4ed2-b442-c9ebc0486e87"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:5b1cda3f-ffd9-4ec8-91de-5494b0ae90c5"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/flamethrower-surface-reaction.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:0ee59691-56ef-4615-818f-15d068da4c6d"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Simulation/BattleSimulation.Damage.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:67b1f61e-0681-4b66-a461-09944c96eb80"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "4dbc9cb3-6218-46d1-8586-d562ca2f9cc5",
+      "capabilityId": "software.review.specialist",
+      "recipeId": "software.review.specialist.recipe",
+      "reasonCode": "specialist-review-required",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed",
+        "risk-domain:react"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review-risk"
+      ],
+      "evidence": [
+        {
+          "kind": "specialist-scope-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/flamethrower-surface-reaction.md"
+          ]
+        },
+        {
+          "kind": "specialist-verdict-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/flamethrower-surface-reaction.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "70c7ceae-e80c-4ca6-9454-2e9adaaf9727",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/flamethrower-surface-reaction.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/flamethrower-surface-reaction.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "specialist-review-required",
+      "evidenceRefs": [
+        "risk-domain:react"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/flamethrower-surface-reaction.json",
+        "receipt:9622c948-6532-4ed2-b442-c9ebc0486e87"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/flamethrower-surface-reaction.json",
+    "redCandidate": {
+      "publicEntry": "Battle weapon range, raccoon firing at the scout",
+      "setup": "Check the retained live before GIF of the selected flamethrower on the scout at 15 fps.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Logs/check-flamethrower-frames.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "At least nine of 29 mid-shot frames contain separate readable airborne fire shapes.",
+      "observed": "The before footage contains two qualifying connected components in only six of 29 frames.",
+      "receiptRef": "receipt:9622c948-6532-4ed2-b442-c9ebc0486e87",
+      "failureReason": "The live stream renders predominantly as a continuously joined ribbon."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "deep",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.specialist",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-25T20:01:10.324Z",
+  "updatedAt": "2026-11-25T20:23:23.000Z"
+}

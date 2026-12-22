@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "f290ce00-88b8-498a-8a20-0b2762a8824f",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/check-arsenal-job.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "0791115d1eebfefb06e211e7d290f68cb7d588055f1afb20244862b5a6602586",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-25T12:39:33.893Z"
+}

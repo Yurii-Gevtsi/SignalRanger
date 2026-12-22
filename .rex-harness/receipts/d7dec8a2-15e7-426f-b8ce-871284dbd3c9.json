@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d7dec8a2-15e7-426f-b8ce-871284dbd3c9",
+  "command": {
+    "executable": "pwsh",
+    "args": [
+      "-NoProfile",
+      "-File",
+      "C:/Projects/Game/Temp/daily-login-test-result.ps1"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "596c5b05faa059faaa9be7d8beb440ac811374c73d37d438a574a9323d0a05bc",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-01T17:02:51.525Z"
+}

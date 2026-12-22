@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d0f498b2-a146-4ad6-bb54-d683a9787038",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/pioneer-sector-satin/check-live.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "11ce80dad5b740bf7b72d47f605b0f8d889d7e79cbf6f8477a738c24e0dc7d56",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-09T17:46:09.035Z"
+}

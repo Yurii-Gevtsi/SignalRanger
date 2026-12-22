@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "7cd5fe01-e3a8-4670-8d83-9386bd18dd94",
+  "command": {
+    "executable": "git",
+    "args": [
+      "-c",
+      "core.safecrlf=false",
+      "diff",
+      "--stat",
+      "--",
+      "Assets/_Game"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "63aebea8fd12bfda8669e8a13ede6ad40bf3e90f09a50a37e552d461c0959b9d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-16T09:14:40.857Z"
+}

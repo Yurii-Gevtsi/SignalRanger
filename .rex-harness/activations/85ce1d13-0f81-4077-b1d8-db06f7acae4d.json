@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "85ce1d13-0f81-4077-b1d8-db06f7acae4d",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "refine-crew-acting",
+  "profile": "default",
+  "request": {
+    "message": "Refine the painted crew acting in the existing flipbooks and verify clips in battle and dungeon.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "d0ec23b2-408a-4cf7-8242-e2958ec7beaf",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:crew-acting-requirements"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "1d3ca0ba-489b-492e-a5fb-62673bbb7a9e",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "artifact:crew-acting-requirements"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/AlliedCombatExpressionTests.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/crew-optics-decision.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "34ea655d-bef9-4fbd-b516-68fd462e9ab2",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "artifact:crew-acting-requirements",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/crew-optics-decision.json",
+        "receipt:70007f1e-34fb-4a85-bef8-4246af68b2cc"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:70007f1e-34fb-4a85-bef8-4246af68b2cc"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/crew-optics-decision.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:34cd1168-ba65-4c4b-b394-1119f7ff9886"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:tools/art/bake_combat_faces.py"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:ea3cfdd1-f6d2-456e-99c4-113b182565e9"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "be94c1f3-5af3-4237-b25a-89597fa68624",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/allied-combat-emotions.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "artifact:crew-acting-requirements"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:crew-acting-requirements"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/crew-optics-decision.json",
+        "receipt:70007f1e-34fb-4a85-bef8-4246af68b2cc"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/crew-optics-decision.json",
+    "redCandidate": {
+      "publicEntry": "Campaign mission encounter via the menu, actual player HP loss recorded on screen.",
+      "setup": "Compare the chroma at the eye locations across the existing and revised game captures from the same fixture camera.",
+      "command": {
+        "executable": "python",
+        "args": [
+          ".rex-harness/testing/check-crew-optics.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Red emission appears at the snarl peak in the raccoon lens, robot eyes and dragon eyes.",
+      "observed": "The baseline raccoon lens had zero red pixels during the entire hit.",
+      "receiptRef": "receipt:70007f1e-34fb-4a85-bef8-4246af68b2cc",
+      "failureReason": "The actual combat atlas does not change the raccoon lens when damage plays."
+    }
+  },
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:crew-acting-requirements",
+    "acceptanceCriteria": [
+      "Each of five allies chuckles twice instead of surprise. Raccoon retains approved natural blink and snarl, mechanical lens shuts like the bridge camera iris and turns red at fang peak. Alien closes laterally with a vertical seam, retaining existing anger. Mouthless robot uses red V-brow anger and violet arched chuckling eyes. Dragon peaks at red eyes with two cool nasal vapor jets that dissipate."
+    ],
+    "nonGoals": [
+      "Do not change gameplay rules, original bodies, outfits, existing bridge clips or already approved acting apart from the specified optical accents."
+    ],
+    "firstSlice": {
+      "outcome": "Registered face rows, then dragon nasal vapor at peak damage response.",
+      "verification": "Inspect registered RGBA keys, exercise full clip and real HP loss in both player modes/headwear variants, inspect motion GIFs from Unity."
+    },
+    "observations": [
+      {
+        "kind": "change.behavior-requested",
+        "evidenceRefs": [
+          "artifact:crew-acting-requirements"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-02T11:01:49.843Z",
+  "updatedAt": "2026-12-02T11:19:02.766Z"
+}

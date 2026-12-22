@@ -104,6 +104,19 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
+        public void Species_AlienCannotRegenerateThroughPoison()
+        {
+            var h = CreateHarness(CreateWeapon("weapon.test"), playerSpecies: "alien");
+            SettleUnits(h);
+            var player = h.State.GetUnit(ToxicPlayer);
+            player.ApplyDamage(70,"test");
+            h.Simulation.EnableToxicRain();
+            RainRound(h.Simulation);
+            Assert.IsTrue(h.Simulation.IsUnitPoisoned(ToxicPlayer));
+            Assert.AreEqual(27, player.Health);
+        }
+
+        [Test]
         public void Species_DragonDoubleJumpGlidesUprightAndCanLiftAgain()
         {
             var battle = CreateHarness(CreateWeapon("weapon.test"), playerSpecies: "dragon");
@@ -175,7 +188,7 @@ namespace Game.Tests.EditMode.Gameplay
         }
 
         [Test]
-        public void Species_RobotDischargesOnlyOnceUntilItsOwnTurn()
+        public void Species_RobotEntryCostsTurnAndReentryWorksAfterStartingInside()
         {
             var battle = CreateHarness(CreateWeapon("weapon.impulse"), opponentSpecies:"robot");
             var player = battle.State.GetTeam(BattleTeamId.Player).Units[0];
@@ -183,8 +196,89 @@ namespace Game.Tests.EditMode.Gameplay
             PlaceDroidAt(battle,robot.UnitId,player.Position+Vector2.right);
             battle.Simulation.Tick(.02f);
             Assert.AreEqual(92,player.Health);
+            Assert.AreEqual(robot.UnitId, battle.State.Turn.ActiveUnitId);
             battle.Simulation.EndActiveTurn();
-            Assert.AreEqual(92,player.Health);
+            Assert.AreEqual(84,player.Health, "Robot ended its own turn nearby");
+            battle.Simulation.Tick(.02f);
+            Assert.AreEqual(player.UnitId, battle.State.Turn.ActiveUnitId);
+            Assert.AreEqual(84,player.Health);
+            PlaceDroidAt(battle, player.UnitId, robot.Position - Vector2.right * 2.6f);
+            battle.Simulation.Tick(.02f);
+            PlaceDroidAt(battle, player.UnitId, robot.Position - Vector2.right * 2.4f);
+            battle.Simulation.Tick(.02f);
+            Assert.AreEqual(76,player.Health);
+            Assert.AreEqual(robot.UnitId, battle.State.Turn.ActiveUnitId);
+        }
+
+        [Test]
+        public void Species_EndInsideFieldAndBlockedSight()
+        {
+            var battle = CreateHarness(CreateWeapon("weapon.test"), playerMaxHealth: 150, opponentSpecies:"robot");
+            var player = battle.State.GetUnit("player.test.01");
+            var robot = battle.State.GetUnit("opponent.test.01");
+            battle.Simulation.EndActiveTurn();
+            PlaceDroidAt(battle,robot.UnitId,player.Position+Vector2.right*2);
+            battle.Simulation.Tick(.02f);
+            Assert.AreEqual(150,player.Health, "Approaching does not steal the enemy turn");
+            battle.Simulation.EndActiveTurn();
+            Assert.AreEqual(138,player.Health);
+            battle.Simulation.AdvancePlayerTurnClock(35);
+            Assert.AreEqual(126,player.Health);
+            battle.Terrain.StampSolidRect(player.Position + Vector2.right, new Vector2(.35f,3));
+            battle.Simulation.EndActiveTurn();
+            battle.Simulation.Tick(.02f);
+            battle.Simulation.EndActiveTurn();
+            Assert.AreEqual(126,player.Health);
+        }
+
+        [Test]
+        public void Species_ClimbBudgetRenewsAfterReleaseAndDropsOnTurnEnd()
+        {
+            var battle = CreateHarness(CreateWeapon("weapon.test"), playerSpecies:"alien");
+            var sim = battle.Simulation;
+            battle.Terrain.StampSolidRect(new Vector2(-2.30f, 2.9f), new Vector2(.38f, 7.8f));
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                Assert.AreEqual(BattleJumpOutcome.Jumped, sim.TryStartJump(1));
+                for (int i = 0; i < 100 && !sim.IsClimbing; i++) sim.Tick(1f/120);
+                Assert.That(sim.ClimbRemaining, Is.InRange(4.98f,5f));
+                TickMany(sim, 120, 1f/120);
+                Assert.That(sim.ClimbRemaining, Is.InRange(3.97f,4.01f));
+                if (attempt == 0) sim.ReleaseSpeciesJump();
+                else sim.EndActiveTurn();
+                Assert.IsFalse(sim.IsClimbing);
+                Assert.IsTrue(battle.State.GetUnit("player.test.01").FallingFromWall);
+                TickMany(sim, 160, 1f/120);
+                Assert.IsFalse(sim.HasActiveMotion);
+            }
+        }
+
+        [Test]
+        public void Species_ClimbExpiresAfterFiveContinuousSeconds()
+        {
+            var slow = new Game.Gameplay.Battle.Units.CharacterArchetype("slow","slow",100,1,3,1,.4f,1.6f,.9f,1.1f,.7f);
+            var battle = CreateHarness(CreateWeapon("weapon.test"), playerSpecies:"alien",jumpTestArchetype:slow);
+            battle.Terrain.StampSolidRect(new Vector2(-2.30f, 3.4f), new Vector2(.38f, 8.8f));
+            var sim = battle.Simulation;
+            sim.TryStartJump(1);
+            for (int i = 0; i < 100 && !sim.IsClimbing; i++) sim.Tick(1f/120);
+            TickMany(sim, 590, 1f/120);
+            Assert.IsTrue(sim.IsClimbing);
+            TickMany(sim, 15, 1f/120);
+            Assert.IsTrue(sim.IsDropping);
+            TickMany(sim, 50, 1f/120);
+            Assert.IsFalse(sim.IsClimbing, "Holding cannot auto-grip after expiry");
+        }
+
+        [Test]
+        public void Species_AlienMantlesAnIntactLedge()
+        {
+            var battle = CreateHarness(CreateWeapon("weapon.test"), playerSpecies:"alien");
+            battle.Terrain.StampSolidRect(new Vector2(-1.49f, .5f), new Vector2(2,3));
+            battle.Simulation.TryStartJump(1);
+            TickMany(battle.Simulation, 350, 1f/120);
+            Assert.IsFalse(battle.Simulation.HasActiveMotion);
+            Assert.Greater(battle.State.GetUnit("player.test.01").Position.y, 2f);
         }
     }
 }

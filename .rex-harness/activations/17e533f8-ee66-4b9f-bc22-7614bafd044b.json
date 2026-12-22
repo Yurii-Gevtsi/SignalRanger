@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "17e533f8-ee66-4b9f-bc22-7614bafd044b",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "arena-footer-three-weapons",
+  "profile": "default",
+  "request": {
+    "message": "Place existing Harpoon, Nuclear Bomb and Sword icons in the Arena fight banner at three fan angles.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T14:50:49.013Z",
+  "updatedAt": "2026-11-17T14:50:49.013Z"
+}

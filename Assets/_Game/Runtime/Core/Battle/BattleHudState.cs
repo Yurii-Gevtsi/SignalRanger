@@ -118,8 +118,10 @@ namespace Game.Core.Battle
             float controlledSecondsRemaining = -1f,
             bool showTurnControls = true,
             bool canRetryResult = false,
-            int moveFacingDirection = 1)
+            int moveFacingDirection = 1,
+            int? windLevel = null)
         {
+            WindLevel = windLevel;
             Status = status;
             TurnNumber = turnNumber;
             ActiveTeam = activeTeam;
@@ -220,6 +222,7 @@ namespace Game.Core.Battle
         public string ActiveTeam { get; }
         public float TurnSecondsRemaining { get; }
         public bool ShowTurnTimer { get; }
+        public int? WindLevel { get; }
         public int PlayerHealth { get; }
         public int PlayerMaxHealth { get; }
         public int OpponentHealth { get; }

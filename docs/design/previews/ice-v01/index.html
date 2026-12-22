@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Крижана корона · Морозний фронт</title>
+<style>
+:root{color-scheme:dark;--ice:#72e4ff;--gold:#ffce7c;--mint:#82edb4;--dim:#a7bed3;--edge:#2b435c;--pink:#ff9d95}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0,#19395a,transparent 60%),#071222;color:#f2f8ff;font:16px/1.45 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1330px;margin:auto;padding:32px clamp(15px,3vw,46px)}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,3.4vw,46px);line-height:1.14;letter-spacing:-.035em}h2{font-size:19px}
+small,footer,.hint{font-size:14px;color:var(--dim)}
+header,.between,nav,footer,.result{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:22px}header small{display:block;color:var(--ice);font-size:12px;font-weight:700;letter-spacing:.14em;margin-bottom:8px}
+button{background:#142b45;color:inherit;font:inherit;font-weight:600;font-size:15px;border:1px solid #365978;border-radius:12px;padding:11px 16px;cursor:pointer}
+button:hover{border-color:var(--ice)}button[aria-pressed=true]{background:var(--ice);color:#08213a;border-color:var(--ice)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+nav{justify-content:flex-start;gap:7px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:16px}
+section,aside{background:#0c1d32;border:1px solid var(--edge);border-radius:21px;padding:23px;min-width:0}
+aside{display:flex;flex-direction:column;gap:23px;background:linear-gradient(135deg,#17304b,#0d1c30)}
+input{accent-color:var(--ice);width:100%;margin:17px 0 4px;cursor:pointer}
+label{font-weight:600}output{color:var(--ice);font-weight:700;font-size:19px}
+#summary{min-height:52px;margin-top:8px;max-width:760px}
+#chart{margin:12px 0 22px}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 16px}
+.phases button{padding:9px 4px;font-size:14px}.phases button[aria-pressed=true]{background:#193c55;color:var(--ice)}
+.board{border:1px solid #31506a;background:linear-gradient(#0a172c,#112b45);padding:15px 0 0;border-radius:16px;overflow:hidden}
+.label{text-align:center;color:var(--ice);font-weight:650;font-size:15px}
+.stage{height:150px;position:relative;background:linear-gradient(transparent 96%,#5d7491 96%)}
+.zone{position:absolute;bottom:0;left:30%;width:40%;height:90%;border-inline:2px dashed var(--ice);background:linear-gradient(transparent,#5cb7ff38);display:flex;align-items:flex-end;justify-content:center}
+.zone:after{content:"";width:100%;height:10px;background:repeating-linear-gradient(120deg,#aedfea 0 8px,#60c7ff 8px 16px)}
+[data-phase="1"] .zone{background:linear-gradient(transparent,#81efffa1);border-inline-style:solid}
+[data-phase="2"] .zone{background:none;border:none}
+[data-phase="3"] .zone{display:none}
+.token{position:absolute;bottom:14px;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:14px;font-weight:700;transition:left .25s}
+.token b{display:block;width:46px;height:46px;line-height:40px;font-size:23px;border-radius:50%;background:#12283e;border:3px solid var(--mint);margin:7px auto 2px}
+.token.lock b{border-radius:11px;background:#bcecff;border-color:#60cbff;color:#0c4369}
+.token em{font-style:normal;color:var(--mint)}
+.token.hurt em{color:var(--pink)}
+.ground{display:grid;grid-template-columns:30% 40% 30%;text-align:center;font-size:13px;background:#203957;padding:8px 0;color:#cee3f9}
+.ground span:nth-child(2){color:#93f4ff}
+.result{margin-top:17px;flex-direction:column;align-items:flex-start;gap:4px}
+#verdict{color:var(--mint);font-weight:700;font-size:21px}
+#explain{min-height:48px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding:12px;border-radius:12px;background:#102a44;text-align:center}
+.stats strong{font-size:23px;display:block}.stats div+div{border-left:1px solid #355572}
+aside{gap:14px}.decision{display:grid;gap:7px}.decision button{text-align:left;padding:11px}
+#next{background:var(--ice);color:#102135;margin-top:auto;width:100%}
+#note{background:#0b1b30;padding:14px;border-radius:12px}
+footer{align-items:flex-start;margin-top:17px}footer p{max-width:930px}a{white-space:nowrap;color:var(--ice)}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}.decision{grid-template-columns:1fr 1fr}header,footer{flex-wrap:wrap}main{padding-top:16px}}
+@media(max-width:580px){section,aside{padding:13px}.phases{grid-template-columns:1fr 1fr}.stats strong{font-size:17px}.stats small,.ground,.token{font-size:12px}.stats{padding:10px 4px}.decision button{font-size:14px;padding:9px}.stage{height:124px}.label{font-size:14px}#reset{padding:6px 10px}#verdict{font-size:19px}.token b{width:38px;height:38px;line-height:32px}}
+</style>
+<main>
+<header><div><small>СЕКТОР 06　/　КРИЖАНА КОРОНА</small><h1>Морозний фронт</h1></div><button id="reset">Скинути</button></header>
+<div class="grid">
+<section><h2>Що станеться з бійцем?</h2>
+<p class="hint" id="summary">Обери дію й пройди чотири етапи. А — твій боєць зі 100 балами здоров’я. В обох команд є по ходу до удару.</p>
+<div class="phases" role="group" aria-label="Етап"><button>1. Загроза</button><button>2. Удар</button><button>3. Крига</button><button>4. Відлига</button></div>
+<div class="board" id="board"><div id="label" class="label"></div>
+<div class="stage"><div class="zone"></div><div class="token" id="actor"><em id="hp"></em><b>А</b></div></div>
+<div class="ground"><span>Ґрунт</span><span id="surface"></span><span>Ґрунт</span></div>
+</div>
+<div class="result" aria-live="polite"><p id="verdict"></p><p id="explain"></p></div>
+<div class="stats"><div><small>Шкода фронту</small><strong id="damage"></strong></div><div><small>Ходьба</small><strong id="speed"></strong></div><div><small>Постріл</small><strong>Доступний</strong></div></div>
+</section>
+<aside><h2>Дія бійця</h2>
+<div class="decision" role="group" aria-label="Сценарій"><button>Залишитися в зоні</button><button>Вийти до удару</button><button>Зайти після удару</button><button>Вибух відкинув у зону</button></div>
+<p class="hint" id="choice"></p>
+<p id="note" class="hint">Пробний баланс. Удар забирає 10% максимального здоров’я. Після нього ділянка два раунди сповільнює ходьбу на 70%. Звичайна швидкість повертається одразу за межею криги.</p>
+<button id="next"></button>
+</aside></div>
+<footer><p>Схема для обговорення. «Удар» показує наслідки на перший власний хід, «Крига» — наступний раунд. У прикладі враховано лише вплив середовища. Шкоду від зброї та інші статуси опущено.</p><a href="../../raid-ice.md">Правила фронту ↗</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const phases=Array.from(document.querySelectorAll('.phases button')),modes=Array.from(document.querySelectorAll('.decision button'));
+const positions=[[50,50,50,50],[50,16,16,16],[16,16,50,50],[16,50,50,50]];
+const choices=['Зберегти вигідну позицію й прийняти удар.','Встигнути вийти на суху опору до кінця відліку.','Дочекатися удару на сухому ґрунті. У другому раунді пройти по кризі.','Боєць стояв у безпеці. Перед ударом суперник зіштовхнув його в позначену зону.'];
+let phase=0,mode=0;
+function state(m,p){
+ const hit=positions[m][1]===50 && p>=1;
+ const lock=hit&&p===1;
+ const slow=positions[m][p]===50 && (p===1||p===2) && !lock;
+ return {x:positions[m][p],hp:hit?90:100,loss:lock?10:0,speed:lock?0:slow?30:100,lock,slow};
+}
+function render(){
+ const s=state(mode,phase);
+ phases.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===phase)));
+ modes.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===mode)));
+ $('choice').textContent=choices[mode];$('board').dataset.phase=phase;
+ $('label').textContent=['До удару · по ходу кожної команди','Фронт пройшов · перший раунд криги','Другий раунд криги','Ділянка відтанула'][phase];
+ $('surface').textContent=['Зона загрози','Крига','Крига','Ґрунт'][phase];
+ $('actor').style.left=s.x+'%';$('actor').className='token'+(s.lock?' lock hurt':'');
+ $('hp').textContent=s.hp+' / 100';$('damage').textContent=s.loss?'−10':'0';$('speed').textContent=s.speed+'%';
+ const message=phase===0?['Зона позначена','Зараз тут можна вільно рухатися. Важливо, де боєць опиниться на момент удару.']:
+  phase===3?['Рух відновлено','Крига зникла. Втрачений запас здоров’я не відновлюється автоматично.']:
+  s.lock?['Заморозка на один власний хід','Боєць отримав разову шкоду. Він може прицілитися й атакувати з місця. Ходьба, стрибок і політ заблоковані.']:
+  s.slow?['Лише сповільнення','На кризі доступно 30% швидкості ходьби. Стрибок працює. Немає повторної шкоди чи заморозки.']:
+  ['Поза небезпекою','На момент удару боєць був на сухій опорі. Рухається зі звичайною швидкістю.'];
+ $('verdict').textContent=message[0];$('verdict').style.color=s.lock?'var(--pink)':s.slow?'var(--gold)':phase===0?'var(--ice)':'var(--mint)';
+ $('explain').textContent=message[1];$('next').textContent=['Показати удар →','Наступний раунд →','Показати відлигу →','Повторити сценарій ↺'][phase];
+}
+phases.forEach((btn,i)=>btn.onclick=()=>{phase=i;render()});
+modes.forEach((btn,i)=>btn.onclick=()=>{mode=i;render()});
+$('next').onclick=()=>{phase=(phase+1)%4;render()};
+$('reset').onclick=()=>{phase=mode=0;render()};render();
+</script>
+</html>

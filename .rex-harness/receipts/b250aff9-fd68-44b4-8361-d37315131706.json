@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "b250aff9-fd68-44b4-8361-d37315131706",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-job-worker-count",
+      "4",
+      "-projectPath",
+      "C:/Projects/Game/Logs/ShortArcQA",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordShortArc;Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt",
+      "-testResults",
+      "C:/Projects/Game/Logs/short-arc.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/short-arc.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-21T10:21:14.406Z"
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "rex.standards-spec-review.v1",
+  "fixedPoint": "7e186c533443a0f2d090458487b8e35469b77206",
+  "diffRef": "git diff HEAD -- Assets/_Game/Runtime/App/MenuSceneController.StarAtlas.cs Assets/_Game/Runtime/App/MenuSceneController.Portal.cs Assets/_Game/Runtime/App/StarAtlasPlaque.cs Assets/_Game/Runtime/App/StarAtlasRoute.cs Assets/_Game/Tests/PlayMode/StarAtlasTests.cs",
+  "scope": "Working tree atlas changes and new AtlasEventWindow.cs and MenuSceneController.AtlasDestinations.cs, rendering, access, localization, portal, dock, Play Mode checks. Other pending edits excluded.",
+  "specSource": "docs/design/campaign-map-mission-route-ui.md",
+  "standards": {
+    "source": [
+      "AGENTS.md",
+      "docs/design/ui-visual-standard.md"
+    ],
+    "checks": "Reviewed 12 smell categories for the bounded change. No blocking name, duplicate logic, misplaced data, grouped parameter, primitive, repeated switch, shotgun change, divergent responsibility, speculative capability, call chain, forwarding, or inheritance findings.",
+    "findings": []
+  },
+  "spec": {
+    "checks": "Compared approved art against game captures for 01-04, both portal and dock states and default/cleared profiles. Verified 05-08 pagination, exact badge numbers, navigation, localization and Friday windows. 13 of 13 Unity tests passed.",
+    "findings": []
+  },
+  "limitations": [
+    "Mobile build size and physical device metrics pending. Android importer verified, incremental ASTC cost estimated.",
+    "The active seasonal sample has a destination window only. No event published or game mode designed."
+  ],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:Captures/star-atlas-v01/01-start.png",
+    "file:Captures/star-atlas-v01/dock-portal.gif",
+    "file:Captures/star-atlas-v01/07-page.png",
+    "receipt:1db5e647-9231-4b90-a700-fcedb6e81cd2"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "HEAD ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus the scoped active working tree. Excludes prior BattleUnitView and workshop edits outside the droid rig selection and optional weapon cradle.",
+  "diffRef": "git diff HEAD -- Assets/_Game/Runtime/Core/GameSessionContext.cs Assets/_Game/Runtime/App/AppServices.cs Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.UnitVisuals.cs Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.Weapons.cs Assets/_Game/Runtime/Gameplay/Battle/Runtime/BattleUnitView.cs Assets/_Game/Tests/PlayMode/BattlePlaytestRegressionTests.cs; inspect the untracked Droid02/03/04 art folders, DroidRig02/03/04 prefabs and ArchitectScreenController.Droids.cs session-selection lines",
+  "specStatus": "available",
+  "specSource": "docs/design/droid-workshop.md, sections Бойові анімації №2 і №3 and Павук №4",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:.rex-harness/evidence/battle-droid-locomotion-playmode.json",
+    "file:.rex-harness/evidence/battle-spider-droid-04-playmode.json",
+    "file:.rex-harness/evidence/battle-droid-locomotion-refactor.txt",
+    "file:.rex-harness/evidence/battle-spider-droid-04-refactor.txt"
+  ]
+}

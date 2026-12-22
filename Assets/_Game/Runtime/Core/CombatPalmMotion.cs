@@ -89,7 +89,8 @@ namespace Game.Core
             var posedSize = new Vector2(.60f * span, .98f * span);
             var drawnSize = Vector2.Lerp(size, posedSize, gather);
             tr.localScale = new Vector3(drawnSize.x / rect.x, drawnSize.y / rect.y, 1);
-            float angle = gloves && !inwardThumb ? 154f : 139f;
+            // Inward thumbs put the finger pad farther from the wrist axis.
+            float angle = gloves ? (inwardThumb ? 150f : 154f) : 139f;
             var restRotation = Quaternion.Inverse(rig.rotation) * resting.transform.rotation;
             tr.localRotation = Quaternion.Slerp(restRotation, Quaternion.Euler(0, 0, side * (angle + 1.8f * slide)), gather);
             // The native paws face left at rest. Stock inventory gloves face right.

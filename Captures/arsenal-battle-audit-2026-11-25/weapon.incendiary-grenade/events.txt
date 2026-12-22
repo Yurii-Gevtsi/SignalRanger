@@ -1,0 +1,42 @@
+6	pose facing=-1 artwork=incendiary_grenade angle=0 renderer=True
+13	pose facing=1 artwork=incendiary_grenade angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.51, -0.82) artwork=incendiary_grenade type=projectile.weapon.incendiary-grenade
+18	shot weapon.incendiary-grenade
+19	after trigger held=none
+26	exploded 1
+26	damage opponent.archetype.striker.01 18 projectile.weapon.incendiary-grenade
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	fire blob
+26	impact (-2.82, -1.03)
+130	final player=(-6.30, -0.50) enemy=(-2.69, -1.96) projectiles=0

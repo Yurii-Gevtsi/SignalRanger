@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "b47b5a6e-f4b4-4de2-8e4c-a3e791bf8f9d",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "daily-login-art-edge-polish",
+  "profile": "default",
+  "request": {
+    "message": "Repair the existing terminal visual edges: smooth hologram alpha, align gold trim to existing card, fit the seventh-day chest into its card. Keep functional and localization behavior intact. Verify in Unity Play Mode.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-01T17:37:33.634Z",
+  "updatedAt": "2026-12-01T17:37:33.634Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "7519bcff-0383-4dde-b863-cfd1b93113e3",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import xml.etree.ElementTree as E; r=E.parse('Temp/workshop-projection/final.xml').getroot(); assert r.get('result')=='Passed' and r.get('passed')=='8'; print('Unity Play Mode: '+r.get('passed')+' passed')"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "a324b4dc7cce1281af69b363ae95dd798cb816f0c50e2eaf6ab69ca7614e15cb",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-14T14:21:45.683Z"
+}

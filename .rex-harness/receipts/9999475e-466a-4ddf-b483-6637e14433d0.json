@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "9999475e-466a-4ddf-b483-6637e14433d0",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from xml.etree import ElementTree as ET; r=ET.parse('Logs/portal-menu-red-isolated.xml').getroot(); t=next(r.iter('test-case')); assert t.get('result')=='Passed', t.findtext('failure/message')"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-19T15:59:27.456Z"
+}

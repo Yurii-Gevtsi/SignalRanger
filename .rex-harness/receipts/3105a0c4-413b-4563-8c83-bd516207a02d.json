@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "3105a0c4-413b-4563-8c83-bd516207a02d",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/ambient4/check-art.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "49a58a9b41614022fe87b4ff2b289530c8feabd6f3a4bf608bcabfe083b0946e",
+  "stderrSha256": "7b769c64ce8ec4d31937d234eebf9ab7a7ad4df23e48cead57c93d01c11df8f2",
+  "observedAt": "2026-12-08T08:26:18.028Z"
+}

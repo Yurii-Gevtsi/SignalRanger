@@ -1,0 +1,95 @@
+{
+  "scope": "Shorter, lower melee sword backswing in the common pose. Preserve ready grip, forward follow-through, hit timing and combat rules.",
+  "seam": "Portal from menu and first dungeon encounter, real blade sprite tip transformed into hero space each frame; also launch a sword strike in the campaign.",
+  "oracle": "In the live dungeon the blade tip stays on the forward side of the hero centerline throughout the strike. Its peak is below 1.65 hero heights. The ready hand stays at the near paw and the strike extends forward.",
+  "preserved": "Dungeon monsters have a separately approved overhead tell in docs/design/dungeon-animation-test-scene.md. The correction is for the fighter shown by the player, in dungeon and arena.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/compact-melee-backswing.json",
+  "redCandidate": {
+    "publicEntry": "Portal dungeon first strike, recorded sword renderer and paw in body coordinates.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "Logs/check-low-sword.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "observed": "Original 1.4417, previous and replay 1.6026 heights; comparison fails.",
+    "receiptRef": "receipt:9200faa8-e737-413e-bad1-24fd6b4552a4",
+    "expected": "Lower final backswing than both reference recordings, by .15 hero heights or more",
+    "failureReason": "Comparing different phases hid the rise in tip height from straightening the blade.",
+    "setup": "Same attack sampled at 25 fps, aligned to first moving hand frame."
+  },
+  "greenCommand": {
+    "activationId": "660ec9e0-86d0-4fa1-ac5c-0bf5538fc8b4",
+    "commandToken": "925bcb04-52f9-41b0-8d25-11c1f230523a",
+    "capabilityId": "software.testing.tdd",
+    "providerKind": "skill",
+    "providerId": "rex-tdd",
+    "instructionsRef": "skill-sources/rex-tdd/SKILL.md",
+    "stageId": "green",
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ]
+  },
+  "implementation": "Lower the ready-to-strike wrist to .31 body height and incline the fighter blade to 75 degrees; update the tip-at-reversal regression.",
+  "review": "Two live encounters, onset-aligned scene samples and independent arena pixel check against both references.",
+  "artifact": "Captures/low-sword-windup.gif",
+  "status": "completed",
+  "result": {
+    "newTipPeak": 1.604,
+    "oldTipX": -0.88,
+    "battleTests": "Logs/compact-swing.xml",
+    "poseTests": "Logs/compact-swing-pose.xml",
+    "newTipX": 0.037,
+    "oldTipPeak": 1.791
+  },
+  "correction": {
+    "scope": "Lower the visible blade tip at the backswing reversal, respecting existing center limit and ready/grip.",
+    "seam": "Recorded world-space tip and hand from the first routed dungeon encounter, confirmed with the actual campaign and dungeon renderings.",
+    "oracle": "At equivalent onset-aligned frames the tip remains below both recorded backswing curves; at reversal by at least .15 hero heights. Check tip and hilt plus follow-through in dungeon, inspect campaign GIF.",
+    "result": {
+      "newHeight": 1.2069,
+      "arenaPixelYs": [
+        208,
+        188,
+        234
+      ],
+      "publicReplay": "Logs/check-low-sword.py",
+      "originalHeight": 1.4417,
+      "previousHeight": 1.6026,
+      "clips": "Logs/LowSwordDungeonFrames and Logs/LowSwordCampaignFrames",
+      "arenaOracle": "Logs/check-low-sword-arena.py"
+    }
+  },
+  "previousRed": {
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game/Logs/CompactSwingQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactDungeonSwing;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactCampaignSwing",
+        "-testResults",
+        "C:/Projects/Game/Logs/compact-swing.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/compact-swing.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "A lower sword tip that stops over the center during windup, then reaches forward.",
+    "setup": "Portal route, actual hero sword renderer; campaign fire control.",
+    "observed": "  blade tip at the hero centerline or forward\n  Expected: greater than or equal to -0.0199999996f\n  But was:  -0.880279064f\n",
+    "receiptRef": "receipt:261c01e1-0b45-48b9-9294-ff4a6a49f904",
+    "failureReason": "The shared lifted key pose puts the hand high behind the body and angles the blade backwards.",
+    "publicEntry": "Enter dungeon through the portal and advance to melee; swing a sword in the campaign."
+  }
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23,3389707">
+  <test-suite type="TestSuite" id="1179" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="140" result="Passed" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23.338971" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1172" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/Logs/DragonFlightQA/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="140" result="Passed" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23.316130" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29296" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1173" name="Game" fullname="Game" runstate="Runnable" testcasecount="140" result="Passed" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23.313168" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1174" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="140" result="Passed" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23.309588" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1175" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="140" result="Passed" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23.306680" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1053" name="BossesLobbyTests" fullname="Game.Tests.PlayMode.BossesLobbyTests" classname="Game.Tests.PlayMode.BossesLobbyTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23.300938" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1054" name="RecruitedDragonWalksGlidesAndLiftsWithUpControl" fullname="Game.Tests.PlayMode.BossesLobbyTests.RecruitedDragonWalksGlidesAndLiftsWithUpControl" methodname="RecruitedDragonWalksGlidesAndLiftsWithUpControl" classname="Game.Tests.PlayMode.BossesLobbyTests" runstate="Runnable" seed="1616901331" result="Passed" start-time="2026-11-30 11:03:17Z" end-time="2026-11-30 11:03:40Z" duration="23.266345" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Multiplayer] Duel matchmaking and transport attached.
+[UGS] Online services attached. Provider: Anonymous. PlayerId: bxuaJBxMvncfLyCLHzlF6uNvWwHT
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

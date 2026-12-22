@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/workshop-detail-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode > Workshop > Weapons and Droids",
+    "setup": "Galaxy A56 2340x1080, open workshop and read the live UI layouts after changing tabs.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "from pathlib import Path; import sys; s=Path('Logs/workshop-detail-check.txt').read_text(encoding='utf-8').splitlines(); assert s[0] in ('2340x1080','1920x1080'); print('\\n'.join(s)); sys.exit(bool(s[1:]))"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Increased weapon pitch and frame width, a droid description region of at least 125 UI units and purchase section at most 120, spread upper/lower cards.",
+    "observed": "2340x1080\nWeapon pitch 193\nWeapon frame width 250\nDescription height 84,80002\nPurchase block height 159\nDroid card vertical pitch 225",
+    "failureReason": "The current card pitch, panel allocation and top/bottom stage positions are fixed at the previous sizes.",
+    "receiptRef": "receipt:4b8e6d4e-2535-4030-b8a0-f7c37edce11a"
+  }
+}

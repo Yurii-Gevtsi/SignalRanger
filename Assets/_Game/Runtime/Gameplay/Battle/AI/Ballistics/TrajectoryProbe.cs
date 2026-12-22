@@ -1,4 +1,5 @@
 using Game.Gameplay.Battle.Terrain;
+using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Projectiles;
 using Game.Gameplay.Battle.Weapons;
 using UnityEngine;
@@ -19,6 +20,16 @@ namespace Game.Gameplay.Battle.AI.Ballistics
 
         private readonly TerrainGrid _terrain;
         private readonly Vector2 _gravityBase;
+        private readonly BattleGravity _gravity;
+        internal float GravityFactor => _gravity?.Scale ?? 1f;
+        internal bool CanPushOverEdge(Vector2 impact, Vector2 target)
+        {
+            if (_gravity?.Level != -1 || Mathf.Abs(impact.x - target.x) < .08f || impact.y > target.y) return false;
+            float x = target.x + Mathf.Sign(target.x - impact.x) * 1.6f;
+            return !_terrain.TryFindSurfaceBelow(x, target.y + .5f, 4f, out _);
+        }
+        private readonly BattleWind _wind;
+        public float WindFor(WeaponDefinition weapon) => _wind?.ForAim(weapon?.WeaponId) ?? 0f;
         private readonly float _tickSeconds;
         private readonly float _subStepLength;
         private readonly float _fallDeathY;
@@ -28,8 +39,11 @@ namespace Game.Gameplay.Battle.AI.Ballistics
         /// <param name="tickSeconds">Fixed simulation tick (BattleSimulationSettings.SimulationTickSeconds).</param>
         /// <param name="subStepLength">Max distance per collision sub-step (BattleSimulation.ProjectileSubStepLength = 0.04).</param>
         /// <param name="fallDeathY">Kill height (BattleSimulationSettings.FallDeathY).</param>
-        public TrajectoryProbe(TerrainGrid terrain, Vector2 gravityBase, float tickSeconds, float subStepLength, float fallDeathY)
+        public TrajectoryProbe(TerrainGrid terrain, Vector2 gravityBase, float tickSeconds, float subStepLength, float fallDeathY,
+            BattleWind wind = null, BattleGravity gravity = null)
         {
+            _gravity = gravity;
+            _wind = wind;
             _terrain = terrain;
             _gravityBase = gravityBase;
             _tickSeconds = Mathf.Max(1f / 480f, tickSeconds);
@@ -50,7 +64,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             in TrajectoryObstacles obstacles,
             WeaponDefinition weapon = null)
         {
-            var gravity = _gravityBase * gravityScale;
+            var gravity = BattleWind.FlightAcceleration(_gravityBase * GravityFactor, gravityScale, WindFor(weapon));
             var position = origin;
             var velocity = launchVelocity;
             var remainingLifetime = Mathf.Max(0f, timeoutSeconds);

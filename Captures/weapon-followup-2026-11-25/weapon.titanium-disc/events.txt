@@ -1,0 +1,22 @@
+6	pose facing=-1 artwork=titanium_shuriken angle=0 renderer=True
+13	pose facing=1 artwork=titanium_shuriken angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.44, -0.67) artwork=titanium_shuriken type=projectile.weapon.titanium-disc
+18	shot weapon.titanium-disc
+19	after trigger held=none
+23	exploded 1
+23	damage opponent.archetype.striker.01 16 projectile.weapon.titanium-disc
+23	impact (-2.72, -0.38)
+29	throw input 2 turn=1
+29	projectile 2 (-6.44, -0.67) artwork=titanium_shuriken type=projectile.weapon.titanium-disc
+29	shot weapon.titanium-disc
+33	exploded 2
+33	damage opponent.archetype.striker.01 16 projectile.weapon.titanium-disc
+33	impact (-2.72, -0.38)
+37	throw input 3 turn=1
+37	projectile 3 (-6.44, -0.67) artwork=titanium_shuriken type=projectile.weapon.titanium-disc
+37	shot weapon.titanium-disc
+41	exploded 3
+41	damage opponent.archetype.striker.01 16 projectile.weapon.titanium-disc
+41	impact (-2.72, -0.38)
+85	final player=(-6.30, -0.50) enemy=(-2.50, -0.36) projectiles=0

@@ -1,0 +1,38 @@
+{
+  "runner": "mcp__unityMCP__run_tests",
+  "arguments": {
+    "mode": "PlayMode",
+    "assembly_names": [
+      "Game.Tests.PlayMode"
+    ],
+    "group_names": [
+      "Game\\.Tests\\.PlayMode\\.BattlePlaytestRegressionTests\\.(SelectedBattleDroid_AnimatesFourFramesAndReturnsToIdle|UnsupportedBattleDroid_UsesStarterRig)"
+    ],
+    "include_details": true,
+    "include_failed_tests": true,
+    "init_timeout": 45000
+  },
+  "observed": {
+    "job_id": "a6dd7b8f736b4176945aa97a09860db9",
+    "status": "succeeded",
+    "mode": "PlayMode",
+    "started_unix_ms": 1794914859274,
+    "finished_unix_ms": 1794914884396,
+    "last_update_unix_ms": 1794914884396,
+    "progress": {
+      "completed": 3,
+      "total": 3,
+      "current_test_full_name": null,
+      "current_test_started_unix_ms": 1794914881835,
+      "last_finished_test_full_name": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.UnsupportedBattleDroid_UsesStarterRig",
+      "last_finished_unix_ms": 1794914884320,
+      "stuck_suspected": false,
+      "editor_is_focused": false,
+      "blocked_reason": null,
+      "failures_so_far": [],
+      "failures_capped": false
+    },
+    "error": null,
+    "result": null
+  }
+}

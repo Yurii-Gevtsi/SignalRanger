@@ -1,0 +1,19 @@
+{
+  "kind": "rex.standards-spec-review.v1",
+  "diffRef": "file:Logs/quarry-miner-implementation.diff",
+  "verdict": "pass",
+  "status": "complete",
+  "specStatus": "available",
+  "standardsFindings": [],
+  "specFindings": [],
+  "evidenceRefs": [
+    "file:Logs/quarry-refined-playmode.xml",
+    "file:Logs/quarry-freight-return.xml",
+    "file:Captures/quarry-miner/mine-refined/quarry-miner-wide.png",
+    "file:Captures/quarry-miner/freight-return/freight-round-trip.gif",
+    "receipt:bea0510b-20b8-46ec-ada3-bc168d6b5db1"
+  ],
+  "specSource": "file:docs/design/droid-boss-roster.md",
+  "schemaVersion": 1,
+  "fixedPoint": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc"
+}

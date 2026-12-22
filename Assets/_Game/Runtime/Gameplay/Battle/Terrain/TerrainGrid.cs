@@ -29,9 +29,31 @@ namespace Game.Gameplay.Battle.Terrain
         public int Height { get; }
 
         public float WorldMinX => Origin.x;
+        // Non-destructible encounter geometry participates in movement, shots and teleport checks.
+        internal System.Func<Vector2, bool> ObjectiveSolid { get; set; }
         public float WorldMinY => Origin.y;
         public float WorldMaxX => Origin.x + Width * CellSize.x;
         public float WorldMaxY => Origin.y + Height * CellSize.y;
+
+        // Small fixed landing decks on uneven raid terrain are ground even
+        // for terrain-only probes. They survive craters and mask rebuilds.
+        internal System.Collections.Generic.List<Rect> FixedDecks { get; private set; }
+
+        internal void AddFixedDeck(Rect deck)
+        {
+            FixedDecks ??= new System.Collections.Generic.List<Rect>();
+            FixedDecks.Add(deck);
+        }
+
+        private bool GroundCell(int x, int y)
+        {
+            if (_solid[y * Width + x]) return true;
+            if (FixedDecks == null) return false;
+            var world = CellToWorld(x,y);
+            foreach (var deck in FixedDecks)
+                if (deck.Contains(world)) return true;
+            return false;
+        }
 
         public bool IsSolidCell(int x, int y)
         {
@@ -40,7 +62,7 @@ namespace Game.Gameplay.Battle.Terrain
                 return false;
             }
 
-            return _solid[y * Width + x];
+            return GroundCell(x, y) || (ObjectiveSolid != null && ObjectiveSolid(CellToWorld(x, y)));
         }
 
         public void SetSolidCell(int x, int y, bool solid)
@@ -268,7 +290,7 @@ namespace Game.Gameplay.Battle.Terrain
         /// Scans straight down from the start height and returns the world Y of
         /// the top edge of the first solid cell in the column.
         /// </summary>
-        public bool TryFindSurfaceBelow(float worldX, float startWorldY, float maxDrop, out float surfaceWorldY)
+        public bool TryFindSurfaceBelow(float worldX, float startWorldY, float maxDrop, out float surfaceWorldY, bool terrainOnly = false)
         {
             surfaceWorldY = 0f;
             var x = Mathf.FloorToInt((worldX - Origin.x) / CellSize.x);
@@ -279,10 +301,10 @@ namespace Game.Gameplay.Battle.Terrain
 
             var startY = Mathf.Clamp(Mathf.FloorToInt((startWorldY - Origin.y) / CellSize.y), 0, Height - 1);
             var minY = Mathf.Max(0, Mathf.FloorToInt((startWorldY - maxDrop - Origin.y) / CellSize.y));
-            var wasSolid = IsSolidCell(x, startY);
+            var wasSolid = terrainOnly ? GroundCell(x, startY) : IsSolidCell(x, startY);
             for (var y = startY; y >= minY; y--)
             {
-                var solid = _solid[y * Width + x];
+                var solid = terrainOnly ? GroundCell(x, y) : IsSolidCell(x, y);
                 if (solid && !wasSolid)
                 {
                     surfaceWorldY = Origin.y + (y + 1) * CellSize.y;

@@ -1,0 +1,18 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/unified-shop-catalog-testability.json",
+  "redCandidate": {
+    "publicEntry": "ShopScreenController.Open, the opener used by MenuSceneController",
+    "setup": "Initialized Unity MenuScene in Play Mode, with no existing shop open",
+    "command": {
+      "executable": "node",
+      "args": [".rex-harness/testing/unified-shop-catalog.mjs"],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The shop exposes an Arena tab alongside the other storefronts.",
+    "observed": "The shop opens with the legacy carousel and no Arena tab.",
+    "failureReason": "The current shop only presents the regular assortment.",
+    "receiptRef": "receipt:c8c0d134-98eb-4a5d-bac3-18f76dd34a1e"
+  }
+}

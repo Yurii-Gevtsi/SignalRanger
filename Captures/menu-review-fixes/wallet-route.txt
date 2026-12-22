@@ -1,0 +1,10 @@
+Portal Comparison Close True
+Crew Gear Back True
+Play Button True
+Campaign Mode Tab Portal True
+Enter Portal True
+Portal Page Tab Shop True
+Back Button True
+Portal Back True
+Close Campaign Card True
+Shop Button True

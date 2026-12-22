@@ -1,0 +1,14 @@
+6	pose facing=-1 artwork= angle= renderer=False
+13	pose facing=1 artwork= angle= renderer=False
+18	fire input
+18	shot weapon.nuclear-charge
+18	turn Opponent InstantActionCompleted
+18	projectile 1 (-2.50, 15.93) artwork=nuclear_charge type=projectile.weapon.nuclear-charge
+18	turn Player PlayerTimerExpired
+19	after trigger held=none
+31	exploded 1
+31	damage opponent.archetype.striker.01 64 projectile.weapon.nuclear-charge
+31	impact (-2.50, 0.06)
+40	turn Opponent PlayerTimerExpired
+40	turn Player PlayerTimerExpired
+130	final player=(-6.30, -0.50) enemy=(-3.36, -0.75) projectiles=0

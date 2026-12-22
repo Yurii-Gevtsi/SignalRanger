@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "c1dd07f8-835e-4047-8df5-a21a4177e1a2",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game/Logs/HunterArenaVerification",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.BossesLobbyTests.HunterSlotOffersAPlayableFight",
+      "-testResults",
+      "C:/Projects/Game/Logs/hunter-boss-red.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/hunter-boss-red.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 4294967295,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T08:20:30.053Z"
+}

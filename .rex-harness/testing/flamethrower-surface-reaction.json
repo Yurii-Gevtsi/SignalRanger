@@ -1,0 +1,19 @@
+{
+  "decisionRef": "file:.rex-harness/testing/flamethrower-surface-reaction.json",
+  "kind": "behavior-delta",
+  "redCandidate": {
+    "command": {
+      "executable": "python",
+      "args": [
+        "Logs/check-flamethrower-frames.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:9622c948-6532-4ed2-b442-c9ebc0486e87",
+    "publicEntry": "Battle weapon range, raccoon firing at the scout",
+    "failureReason": "The live stream renders predominantly as a continuously joined ribbon.",
+    "expected": "At least nine of 29 mid-shot frames contain separate readable airborne fire shapes.",
+    "observed": "The before footage contains two qualifying connected components in only six of 29 frames.",
+    "setup": "Check the retained live before GIF of the selected flamethrower on the scout at 15 fps."
+  }
+}

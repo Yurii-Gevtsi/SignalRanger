@@ -1,0 +1,72 @@
+{
+  "decisionRef": "file:.rex-harness/testing/bridge-animation-polish.json",
+  "kind": "behavior-delta",
+  "redCandidate": {
+    "publicEntry": "Ordinary main menu with the five hired crew members",
+    "setup": "Previous current-code Play Mode run captured the actual departure and reaction frames at sixteen frames per second on the bridge.",
+    "expected": "Captain reaction starts in the first two frames at the visible edge.",
+    "observed": "The recorded delays measured even from full exit were 42 frames for the alien and 60 frames for the dragon.",
+    "failureReason": "The director notified only on complete exit and enqueued the reaction behind the captain's other actions.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "Logs/check-bridge-polish.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:c7b3619a-3ab2-4225-8cd4-5bc7e3529603"
+  },
+  "implementation": {
+    "scope": "Main menu bridge with five hired crew members",
+    "changes": [
+      "Attach the screwdriver handle to the fingertips and keep the robot's treads clear of the chair through narrower steps.",
+      "Keep torso proportions constant through idle facial overlays. Ease between registered frames, hold the scowl for half a second, and repurpose the original pixels for robot brow movement and raccoon gaze.",
+      "Observe the traveler's current body edge in the game viewport and start the captain's directional reaction in the departure frame. Keep survey motion running during a compatible reaction."
+    ],
+    "green": {
+      "command": "python Logs/check-bridge-polish.py",
+      "receipt": "receipt:22fea303-9a62-4ac5-8491-479401785848",
+      "capture": "Logs/bridge-polish-reviewed-frames",
+      "alienEdgeAndReactionFrames": [383, 384],
+      "dragonEdgeAndReactionFrames": [674, 675],
+      "heldScowlFramesAt16Fps": 8
+    },
+    "refactorCheck": "receipt:f258aa43-fbb5-4459-b62b-7e0eb979b822",
+    "standardPlayMode": {
+      "result": "2 passed",
+      "report": "Logs/bridge-polish-standard.xml"
+    },
+    "reviewNotes": "Both departures and the screwdriver check passed in the wide captured scene with no torso scaling. The full wide-window suite reported an initial wrist-swing offset of 1.845 degrees against the existing 2.6-degree threshold in the first 0.8 seconds. The unchanged test passed when repeated in the standard window. Pixel checks covered all 120 expression cells and all 74 active body turn keys."
+  },
+  "resourceLifecycleReview": {
+    "execution": "Local evidence review without a delegated reviewer",
+    "scope": "Per-figure face blend material and the wide capture's temporary render target",
+    "evidence": [
+      "BridgeCrewFigure owns the blend material. BridgeCrewActivity and BridgeHologramGesture release it on destruction.",
+      "MainMenuBridgeTests restores the Canvas and camera and releases the recording target in finally.",
+      "The Play Mode purchase, crew refresh, and menu reload scenario passed. Unity reported no leaked weak pointers on shutdown in Logs/bridge-polish-standard.log."
+    ],
+    "severity": "No material lifecycle blocker observed in the reviewed scenario",
+    "action": "Keep the observed wide-window wrist assertion in the verification notes. No retained-memory benchmark was run."
+  },
+  "standardsAndSpecReview": {
+    "schemaVersion": "rex.standards-spec-review.v1",
+    "fixedPoint": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+    "diffRef": "Logs/bridge-polish-review.diff",
+    "specSource": "Latest user request and docs/design/main-menu-bridge-work-item.md, section Плавність спільної сцени",
+    "standards": {
+      "reviewed": "Bridge schedule, registered artwork, lifetime and Play Mode capture. Checked naming, duplication, feature ownership, data clumps, primitive values, switch repetition, change locality, responsibility, unused generality, chains, forwarding, and inheritance.",
+      "findings": [{
+        "location": "Assets/_Game/Tests/PlayMode/MainMenuBridgeTests.cs:232",
+        "severity": "judgement",
+        "evidence": "The wide recording elapsed phase differs with camera setup. The first 0.8 seconds measure a displacement from the starting angle, producing 1.845 degrees. The same threshold and test pass in the standard window.",
+        "followup": "If the camera mode needs a stable gate, validate the same threshold across a complete idle breathing cycle."
+      }]
+    },
+    "spec": {
+      "reviewed": "Wide same-screen timings, fingertip and both foot contacts, stable proportions, local pupil movement, gradual brows, and half-second peak. Play Mode exercised 1792 consecutive frames, 120 expression cells and 74 registered body turn keys were checked independently, and the live GIFs were decoded and inspected.",
+      "findings": []
+    },
+    "verdict": "The requested bridge behavior is supported by standard Play Mode and the live captures. One test-observation limitation is recorded for the wider recording setup."
+  }
+}

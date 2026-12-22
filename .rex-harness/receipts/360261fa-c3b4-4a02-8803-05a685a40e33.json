@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "360261fa-c3b4-4a02-8803-05a685a40e33",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from xml.etree import ElementTree as ET; r=ET.parse('Logs/campaign-sigma-playmode.xml').getroot(); c={e.get('fullname'): e.get('result') for e in r.iter('test-case')}; p='Game.Tests.PlayMode.RaidSigmaCombatTests.'; assert r.get('result')=='Passed' and r.get('passed')=='5', r.attrib; assert all(c[p+n]=='Passed' for n in ('CampaignMissionsUseSigmaChassisByDifficulty','RaidDifficultiesSpawnTheirMovingChassisAndMountWeapons')),c; assert sum(n.startswith('Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle') and v=='Passed' for n,v in c.items())==3,c; print(c)"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "3d11bc2cffe76ddba0327e94c18ebd865bf14253c2a1f16bbc6f80afbabd82a6",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T15:44:39.989Z"
+}

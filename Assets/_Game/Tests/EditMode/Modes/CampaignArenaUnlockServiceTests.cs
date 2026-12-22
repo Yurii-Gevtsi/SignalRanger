@@ -84,7 +84,7 @@ namespace Game.Tests.EditMode.Modes
         }
 
         [Test]
-        public void ClearingTheFirstShippedChapter_OpensTheDesertArena()
+        public void ShippedCampaign_ExcludesTrainingAndUnlocksBonesAfterSecondChapter()
         {
             var content = DefaultGameContentCatalog.Create();
             var completed = new List<string>();
@@ -98,7 +98,13 @@ namespace Game.Tests.EditMode.Modes
 
             var unlocked = CampaignArenaUnlockService.ResolveUnlockedArenas(content.Missions, completed);
 
-            Assert.That(unlocked, Is.EqualTo(new[] { "arena.desert-sci-fi" }));
+            Assert.That(completed, Is.Not.Empty);
+            Assert.That(unlocked, Is.Empty, "The first chapter is entirely on the training map.");
+            foreach (var mission in content.Missions)
+                if (mission != null && mission.ChapterId == "chapter.tactical-tools")
+                    completed.Add(mission.MissionId);
+            Assert.That(CampaignArenaUnlockService.ResolveUnlockedArenas(content.Missions, completed),
+                Is.EqualTo(new[] { "arena.bones" }));
         }
 
         private static MissionDefinition Mission(string missionId, string chapterId, string arenaId)

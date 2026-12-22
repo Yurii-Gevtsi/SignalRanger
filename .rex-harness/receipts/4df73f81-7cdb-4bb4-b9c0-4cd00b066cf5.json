@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "4df73f81-7cdb-4bb4-b9c0-4cd00b066cf5",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-force-d3d11",
+      "-projectPath",
+      "C:/Projects/Game/.utmp/burn-contact-live",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "FireGun_CampaignHitAnimatesThenSmoldersAtSameSites",
+      "-testResults",
+      "C:/Projects/Game/Logs/burn-contact-baseline.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/burn-contact-baseline.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T17:02:03.128Z"
+}

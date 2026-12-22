@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "58382b82-7fc3-4e6d-943b-c0e76551ae61",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "alien-lateral-smirk",
+  "profile": "default",
+  "request": {
+    "message": "Guarded single-character combat raster asset correction. Alien smirk partially closes both eyes horizontally using approved side membrane artwork. Validate the exported atlas and normal admin raid. Existing runtime and timing.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-02T16:38:16.392Z",
+  "updatedAt": "2026-12-02T16:38:16.392Z"
+}

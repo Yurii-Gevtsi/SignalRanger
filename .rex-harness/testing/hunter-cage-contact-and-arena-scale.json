@@ -1,0 +1,32 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/hunter-cage-contact-and-arena-scale.json",
+  "redCandidate": {
+    "publicEntry": "BattleSimulation.EnableHunterCage, Walk, Tick, EndActiveTurn and deployment/explosion/removal events",
+    "setup": "Create a flat real simulation, deploy the Hunter cage, move inside and hand over the turn; in a separate case drive onto a beam or overlap a corner hull.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-nographics",
+        "-projectPath",
+        "C:/Projects/Game/Logs/HunterArenaVerification",
+        "-runTests",
+        "-testPlatform",
+        "EditMode",
+        "-testFilter",
+        "HunterCage_",
+        "-testResults",
+        "C:/Projects/Game/Logs/hunter-cage-check.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/hunter-cage-check.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Keep the same nodes on intact handover; one explosion and standard damage on contact, all four nodes removed, then a new centered square.",
+    "observed": "All three targeted Unity Edit Mode tests failed. Moving inside and handing over produced eight deployment events. Beam and hull contact emitted zero explosions.",
+    "failureReason": "The cage compares the previous origin for equality instead of checking containment. Normal beam contact only consumes a beam and never detonates the cage.",
+    "receiptRef": "receipt:af072e59-446a-4a16-bfdf-e8a7d934429d"
+  }
+}

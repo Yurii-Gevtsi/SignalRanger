@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "ded1536d-4494-44ea-8b56-1610c105eda6",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "workshop-detail-polish",
+  "profile": "default",
+  "request": {
+    "message": "Implement bounded workshop layout polish: give selected weapon upgrade cards clear spacing and fit their existing titles; compact droid purchase and stat rows, enlarge description and part icon, and route fixed connectors from all four cards to the corresponding droid anatomy. Verify at 2340x1080 and 1920x1080 in Play Mode.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "e84ac05c-5cb1-4afa-aac1-a6bcc17fc5db",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "2f11e9b7-8646-4cc1-bf9f-0198ee4ad168",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "explicit-intent-implement",
+      "triggerEvidenceRefs": [
+        "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json",
+        "intent:implement"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/workshop-detail-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "b5f1914f-f63d-477b-82c1-d94bca0ad867",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "explicit-intent-implement",
+      "triggerEvidenceRefs": [
+        "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json",
+        "intent:implement",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/evidence/workshop-detail-testability.json",
+        "receipt:4b8e6d4e-2535-4030-b8a0-f7c37edce11a"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:4b8e6d4e-2535-4030-b8a0-f7c37edce11a"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/workshop-detail-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:ebe32bce-21ae-4028-8036-6250ca60017a"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/ArchitectScreenController.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:4dc90678-ce3b-4a40-90cd-3adcfc7e7535"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "52ef2db1-920c-4322-ac45-2d7e8fac9e16",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/workshop-detail-polish-review.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/workshop-detail-polish-review.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json",
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json"
+      ]
+    },
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/evidence/workshop-detail-testability.json",
+        "receipt:4b8e6d4e-2535-4030-b8a0-f7c37edce11a"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/evidence/workshop-detail-testability.json",
+    "redCandidate": {
+      "publicEntry": "Unity Play Mode > Workshop > Weapons and Droids",
+      "setup": "Galaxy A56 2340x1080, open workshop and read the live UI layouts after changing tabs.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "-c",
+          "from pathlib import Path; import sys; s=Path('Logs/workshop-detail-check.txt').read_text(encoding='utf-8').splitlines(); assert s[0] in ('2340x1080','1920x1080'); print('\\n'.join(s)); sys.exit(bool(s[1:]))"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Increased weapon pitch and frame width, a droid description region of at least 125 UI units and purchase section at most 120, spread upper/lower cards.",
+      "observed": "2340x1080\nWeapon pitch 193\nWeapon frame width 250\nDescription height 84,80002\nPurchase block height 159\nDroid card vertical pitch 225",
+      "receiptRef": "receipt:4b8e6d4e-2535-4030-b8a0-f7c37edce11a",
+      "failureReason": "The current card pitch, panel allocation and top/bottom stage positions are fixed at the previous sizes."
+    }
+  },
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json",
+    "acceptanceCriteria": [
+      "Weapon stat cards have wider content and positive gaps between selected and neighboring opaque frame rims, and displayed titles fit inside the artwork.",
+      "The droid detail panel has a top-aligned heading, larger inset icon, taller description, centered compact stat rows, and shorter purchase block with both currency options.",
+      "The four stage cards and connector endpoints remain stable while switching models. The upper cards move up and the lower cards move down. Connectors point approximately to matching anatomy and remain hidden for absent parts."
+    ],
+    "nonGoals": [
+      "Changes to catalog availability, upgrades, costs, save data or localization keys.",
+      "Per-model card placement or connector variants."
+    ],
+    "firstSlice": {
+      "outcome": "Refine both existing workshop layout partials in one reversible presentation change.",
+      "verification": "Compare live Play Mode geometry and screenshots at 2340x1080 and 1920x1080. Exercise weapon highlights and all five droid selections."
+    },
+    "observations": [
+      {
+        "kind": "change.behavior-requested",
+        "evidenceRefs": [
+          "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json",
+          "intent:implement"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-17T09:36:36.705Z",
+  "updatedAt": "2026-11-17T09:49:07.255Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "1db5e647-9231-4b90-a700-fcedb6e81cd2",
+  "command": {
+    "executable": "node",
+    "args": [
+      "-e",
+      "const s=require('./Logs/AtlasQa/map-state.json');require('node:assert/strict').deepEqual(s,{atlas:true,dock:true,interactive:true,schedule:true})"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-18T10:22:01.481Z"
+}

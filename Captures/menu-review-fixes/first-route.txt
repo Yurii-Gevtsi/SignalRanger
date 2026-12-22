@@ -1,0 +1,6 @@
+Profile Title Panel True
+Edit Player Name True
+Cancel True
+Close Name Dialog True
+Rewards Button True
+missing Weekly Tab

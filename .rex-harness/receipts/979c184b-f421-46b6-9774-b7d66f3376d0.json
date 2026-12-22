@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "979c184b-f421-46b6-9774-b7d66f3376d0",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".utmp/verify-salvage-suite.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "9ac4b7d1510e59e5e1ef1ae006ea1970e538726149b998a024bcfea4b6588b89",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T15:24:23.238Z"
+}

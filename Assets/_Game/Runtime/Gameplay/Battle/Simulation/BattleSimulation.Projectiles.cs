@@ -66,7 +66,7 @@ namespace Game.Gameplay.Battle.Simulation
         }
 
         private void ResolveProjectileImpact(ProjectileImpact impact, bool suppressTurnAdvance = false,
-            BattleUnitState directHit = null, float pelletTerrainCraterRadius = 0f, bool hitTerrain = false)
+            BattleUnitState directHit = null, float pelletTerrainCraterRadius = 0f, bool hitTerrain = false, float shotWind = 0f)
         {
             var impactWeapon = ResolveImpactWeapon(impact);
             var impactForResolution = impact;
@@ -93,6 +93,8 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             var craterRadius = 0f;
+            _state.Raid?.Impact(impactForResolution.Point, impactForResolution.ImpactRadius,
+                impactForResolution.Damage, ResolveTeamForOwner(impact.OwnerUnitId));
             if (impactWeapon?.WeaponId is IonShotgunWeaponId or TitaniumDiscWeaponId)
             {
                 if (directHit != null)
@@ -113,7 +115,7 @@ namespace Game.Gameplay.Battle.Simulation
             }
             if (impactWeapon?.WeaponId == IncendiaryGrenadeWeaponId)
             {
-                SpawnIncendiaryPuddles(impactForResolution, impactWeapon);
+                SpawnIncendiaryPuddles(impactForResolution, impactWeapon, shotWind);
             }
             string damagedDirectTargetId = directHit != null && directHit.Health < directHealthBefore ? directHit.UnitId : null;
             ImpactResolved?.Invoke(new ImpactResolvedEvent(impact.Point, impactWeapon, craterRadius > 0f,
@@ -123,7 +125,7 @@ namespace Game.Gameplay.Battle.Simulation
                 var evolution = ResolveEvolutionFor(ResolveTeamForOwner(impact.OwnerUnitId), impactWeapon);
                 SpawnMortarFragments(impact, impactWeapon,
                     evolution.MortarCascadeCount > 0 ? evolution.MortarCascadeCount : 2,
-                    evolution.MortarCascadeCount > 0);
+                    evolution.MortarCascadeCount > 0, shotWind);
             }
             UnitsMoved?.Invoke();
 
@@ -190,7 +192,7 @@ namespace Game.Gameplay.Battle.Simulation
             public float ContactSeconds;
         }
 
-        private void SpawnMortarFragments(ProjectileImpact impact, WeaponDefinition weapon, int count, bool sequential)
+        private void SpawnMortarFragments(ProjectileImpact impact, WeaponDefinition weapon, int count, bool sequential, float shotWind)
         {
             var sequence = sequential ? new MortarSequence() : null;
             var fragmentDamage = Mathf.Max(1, Mathf.CeilToInt(impact.Damage * 0.5f));
@@ -204,7 +206,7 @@ namespace Game.Gameplay.Battle.Simulation
                 var position = impact.Point + new Vector2(side * (sequential ? 0.03f : 0.12f), 0.2f);
                 var velocity = sequential ? new Vector2(side * 0.18f, 0.6f) : new Vector2(side * 1.85f, 2.5f);
                 Spawn(new ProjectileSpawnRequest(definition, impact.OwnerUnitId, position, velocity,
-                    definition.Radius * 2f, ProjectileWeaponEffect.GetProjectileColor(weapon.Role)));
+                    definition.Radius * 2f, ProjectileWeaponEffect.GetProjectileColor(weapon.Role)), shotWind);
                 if (sequence != null)
                 {
                     var id = _nextProjectileId;
@@ -219,7 +221,8 @@ namespace Game.Gameplay.Battle.Simulation
             // Waiting shards remain physical: support is queried again after every crater.
             projectile.ReduceLifetime(deltaTime);
             var weapon = ResolveWeaponFromProjectileId(projectile.Definition.ProjectileId);
-            var velocity = projectile.Velocity + _projectileGravityPerScale * projectile.Definition.GravityScale * deltaTime;
+            var velocity = projectile.Velocity + BattleWind.FlightAcceleration(ProjectileGravity,
+                projectile.Definition.GravityScale, projectile.WindAcceleration) * deltaTime;
             var position = projectile.Position;
             if (TryFindGrounderForProjectile(projectile, weapon, position, out var attractor))
             {
@@ -414,7 +417,9 @@ namespace Game.Gameplay.Battle.Simulation
                 : 0;
         }
 
-        public void Spawn(in ProjectileSpawnRequest request)
+        public void Spawn(in ProjectileSpawnRequest request) => Spawn(request, _state.Wind?.Acceleration ?? 0f);
+
+        private void Spawn(in ProjectileSpawnRequest request, float shotWind)
         {
             if (request.Definition == null)
             {
@@ -432,7 +437,8 @@ namespace Game.Gameplay.Battle.Simulation
                 request.Position,
                 request.Velocity,
                 request.Definition.TimeoutSeconds,
-                sourceOrigin: sourceOrigin);
+                sourceOrigin: sourceOrigin,
+                windAcceleration: shotWind);
             if (spawnedWeapon?.WeaponId == BurRocketWeaponId)
             {
                 var team = ResolveTeamForOwner(request.OwnerUnitId);
@@ -626,7 +632,9 @@ namespace Game.Gameplay.Battle.Simulation
                 {
                     // Gravity also keeps acting inside terrain for the drill
                     // rocket, so its tunnels curve like in the reference.
-                    velocity += _projectileGravityPerScale * projectile.Definition.GravityScale * deltaTime;
+                    velocity += BattleWind.FlightAcceleration(ProjectileGravity,
+                        projectile.Definition.GravityScale,
+                        projectile.IsTraversingTerrain ? 0f : projectile.WindAcceleration) * deltaTime;
                 }
 
                 if (grenadeEvolution.GrenadeMagneticSeekRadius > 0f
@@ -718,6 +726,15 @@ namespace Game.Gameplay.Battle.Simulation
                     }
 
                     var ignoredUnitId = projectile.HasClearedOwner ? null : projectile.OwnerUnitId;
+                    if (_state.Raid != null && projectile.Definition.Damage > 0 &&
+                        ResolveTeamForOwner(projectile.OwnerUnitId) == BattleTeamId.Player &&
+                        _state.Raid.Plan.Mission == Game.Core.Modes.RaidMission.Hunt &&
+                        _state.Raid.ProjectileTarget(position,projectile.Definition.Radius))
+                    {
+                        _state.Raid.Impact(position, projectile.Definition.Radius, projectile.Definition.Damage, BattleTeamId.Player);
+                        ResolveProjectileAt(i,position);
+                        break;
+                    }
                     if (SalvageLarva.HasValue && projectile.Definition.Damage > 0
                         && DetonatesOnContact(projectileWeapon, projectile)
                         && HitSalvageLarva(position, projectile.Definition.Radius))
@@ -768,7 +785,7 @@ namespace Game.Gameplay.Battle.Simulation
                     }
 
                     var touchesTerrain = _terrain != null && _terrain.Grid.IsSolidWorld(position);
-                    var traversesDrillableTerrain = isDrillRocket
+                    var traversesDrillableTerrain = isDrillRocket && _state.Raid?.Blocks(position) != true
                         && IsInsideDrillableTerrain(projectile, position, velocity, touchesTerrain);
                     if (traversesDrillableTerrain)
                     {
@@ -956,6 +973,12 @@ namespace Game.Gameplay.Battle.Simulation
                     TryWreckLaserFenceNodeTouchedBy(position, radius);
                 }
 
+                if (projectile.Definition.Damage > 0 && sourceTeam == BattleTeamId.Player && _state.Raid?.ProjectileTarget(position, radius) == true)
+                {
+                    _state.Raid.Impact(position, radius, projectile.Definition.Damage, sourceTeam);
+                    ConcludeProjectileShot(projectileIndex, projectile);
+                    return;
+                }
                 var insideBody = false;
                 foreach (var team in _state.Teams)
                 {
@@ -1184,7 +1207,7 @@ namespace Game.Gameplay.Battle.Simulation
             }
 
             ResolveProjectileImpact(impact, projectile.SuppressesTurnAdvanceOnImpact, directHit,
-                hitTerrain ? projectile.Definition.Radius * 2f : 0f, hitTerrain);
+                hitTerrain ? projectile.Definition.Radius * 2f : 0f, hitTerrain, projectile.WindAcceleration);
         }
 
         private void DiscardProjectile(int projectileIndex, SimProjectile projectile)

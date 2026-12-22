@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "4b01d0cc-0a65-4642-adfc-0dd40143b242",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/resources-review-2026-12-16/run-playmode-test.mjs",
+      "Game.Tests.PlayMode.AlliedCombatExpressionTests.ForestEdgeTurningAndJumpArcs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "982b7c17aec71e8a04bb81bbf0a27810ba7356ff498606e784da002ccde21d70",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-16T16:10:01.896Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "c30123d1-3f56-44dc-901c-dfcaa5dbb5fd",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-damage-expression-only",
+  "profile": "default",
+  "request": {
+    "message": "Verify dungeon mode uses idle breathing and anger only after damage. Correct the local dungeon expression setting if needed and verify the visible result through normal Unity play.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-02T18:14:00.070Z",
+  "updatedAt": "2026-12-02T18:14:00.070Z"
+}

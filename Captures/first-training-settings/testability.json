@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:Captures/first-training-settings/testability.json",
+  "redCandidate": {
+    "publicEntry": "FirstBattleGuideState public player-observation methods and IsActive",
+    "setup": "First story training mission. Exercise both walks and jumps, pick Impulse, aim successfully, then report the opening shot.",
+    "command": {
+      "executable": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "Captures/first-training-settings/verify-opening-guide.ps1"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The opening shot ends the active lesson immediately.",
+    "observed": "After the opening shot: phase=OpponentTurn, active=True",
+    "failureReason": "The guide transitions to an opponent-turn instruction instead of ending.",
+    "receiptRef": "receipt:0253e3df-8536-4bae-a1c0-a8e5171181d6"
+  }
+}

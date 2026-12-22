@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.requirements-decision.v1",
+  "decisionRef": "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json",
+  "acceptanceCriteria": [
+    "Home > Shop > ion shotgun and standard grenade each present a smooth six-second rotating preview with an identifiable side profile.",
+    "The projector resembles the existing shop background: bright cyan emitter, soft blue falloff and sparse fine rays.",
+    "Provide one GIF from the running shop per requested weapon."
+  ],
+  "nonGoals": [
+    "Other weapon previews await player review. Purchase prices, combat, and item ownership are outside this change."
+  ],
+  "firstSlice": {
+    "outcome": "Two rotating store previews with revised common illumination.",
+    "verification": "Capture both selectable items in Play Mode through the menu and visually inspect the side angles."
+  },
+  "observations": [
+    {
+      "kind": "implementation.ready",
+      "evidenceRefs": [
+        "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json",
+        "artifact:Assets/_Game/Runtime/App/ShopScreenController.cs",
+        "artifact:Assets/_Game/Runtime/App/PlasmaSwordProjection.cs"
+      ]
+    }
+  ]
+}

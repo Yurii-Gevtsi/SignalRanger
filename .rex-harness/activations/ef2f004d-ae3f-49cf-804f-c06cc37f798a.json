@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "ef2f004d-ae3f-49cf-804f-c06cc37f798a",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "yellow-removal-155",
+  "profile": "default",
+  "request": {
+    "message": "Remove approved yellow list of 155 files and verify Unity screens and maps, update local audit",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.hardening",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "9908db33-1d32-4ff4-af13-6acf6a5127ed",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "doc:output/yellow-removal-2026-12-15/verification.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "doc:output/yellow-removal-2026-12-15/verification.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "doc:output/yellow-removal-2026-12-15/verification.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "artifact:output/yellow-removal-2026-12-15/baseline.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "bf8f6815-c37b-4adc-9402-26ac952188f3",
+      "capabilityId": "software.testing.hardening",
+      "recipeId": "software.testing.hardening.recipe",
+      "reasonCode": "behavior-preserving-hardening",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "artifact:output/yellow-removal-2026-12-15/baseline.json",
+        "receipt:5d553d2b-fce0-4685-a2d3-cf19255a3c4d"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "baseline",
+        "harden",
+        "verify-invariants"
+      ],
+      "evidence": [
+        {
+          "kind": "baseline-scenario-observed",
+          "refs": [
+            "receipt:5d553d2b-fce0-4685-a2d3-cf19255a3c4d"
+          ]
+        },
+        {
+          "kind": "hardening-diff-recorded",
+          "refs": [
+            "artifact:output/yellow-removal-2026-12-15/hashes.json"
+          ]
+        },
+        {
+          "kind": "affected-boundary-scenario-observed",
+          "refs": [
+            "receipt:803fd870-b2b7-4879-aff0-132b7a29e996"
+          ]
+        },
+        {
+          "kind": "hardening-invariants-reviewed",
+          "refs": [
+            "doc:output/yellow-removal-2026-12-15/verification.md"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "doc:output/yellow-removal-2026-12-15/verification.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "7ee9713b-e62e-4267-b8db-fa755de69010",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "artifact:output/yellow-removal-2026-12-15/review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "artifact:output/yellow-removal-2026-12-15/review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "behavior-preserving-hardening",
+      "evidenceRefs": [
+        "artifact:output/yellow-removal-2026-12-15/baseline.json",
+        "receipt:5d553d2b-fce0-4685-a2d3-cf19255a3c4d"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-preserving-hardening",
+    "decisionRef": "artifact:output/yellow-removal-2026-12-15/baseline.json",
+    "baseline": {
+      "publicEntry": "Unity MCP Resources.Load and AssetDatabase",
+      "setup": "Active Game project at 037f522d with all 155 originals before removal",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Temp/yellow-review/basis.py",
+          "before"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Load 78 map textures by key and match all yellow imports",
+      "observed": "78 resolved, 556 imports verified",
+      "receiptRef": "receipt:5d553d2b-fce0-4685-a2d3-cf19255a3c4d"
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.hardening",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-15T16:23:20.807Z",
+  "updatedAt": "2026-12-15T16:51:55.592Z"
+}

@@ -1,0 +1,12 @@
+enter laguna
+laguna Birds count=3 edges=LR duration=17.91 alpha=1 order=19 colliders=0
+laguna Birds count=2 edges=TL duration=13.31 alpha=1 order=19 colliders=0
+laguna Birds count=1 edges=TB duration=15.19 alpha=1 order=19 colliders=0
+laguna sampler pairCount=12 speedVariation=96 bent=96 of 96
+enter vines
+vines Ray count=1 edges=BR duration=15.94 alpha=1 order=19 colliders=0
+vines Ray count=1 edges=TR duration=20.99 alpha=1 order=19 colliders=0
+vines sampler pairCount=12 speedVariation=96 bent=96 of 96
+completed
+
+Terrain sort order for both arenas is -9 in PrototypeArenaLibrary. Creature sort order is 19.

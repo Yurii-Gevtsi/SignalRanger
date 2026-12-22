@@ -1,0 +1,4 @@
+Campaign Mode Tab Raid True
+Campaign Mode Tab Arena True
+Campaign Mode Tab Bosses True
+Campaign Mode Tab Portal True

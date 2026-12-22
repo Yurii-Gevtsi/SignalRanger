@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+  "diffRef": "Scoped working tree compared with the previous surface-flame-one source digest record and matching before/after camera frames",
+  "sourceDigests": {
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.cs": "C69A8511647D3A8E5540F59CB7AC48F908CB6BE2B55075B5E9B917C637C2FC1F",
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.EmberCrust.cs": "7B0D63BB3C215CF2C72C70808FA38909EF6887F041A61142B5D8477C681058D5",
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs": "5920D0B5A739C71312C3C34883CB60BB90B37AA30F85559180DE41B3C1ADAAE2",
+    "Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs": "4E80EBAF44C039D050912D026694E71EC3B996D8330BBF16C8099A86C3AD98FD",
+    "docs/architecture/weapon-behavior-reference-alignment.md": "EBB89557691840B94662C3CB93760E4112B80967A5DA89C4C4636E0EA2E15CC4"
+  },
+  "specStatus": "available",
+  "specSource": ".rex-harness/requirements/surface-fire-low-ground-wicks.json and the project fire behavior record",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "receipt:ab4bf7ae-43f4-4259-84c5-b0d216df8c13",
+    "artifact:Captures/pve-fire/verification/surface-flame-low-ground-playmode.xml",
+    "artifact:Captures/pve-fire/surface-flame/low-ground/fire-gun.webp",
+    "artifact:Captures/pve-fire/surface-flame/low-ground/incendiary-grenade.webp",
+    "artifact:Captures/pve-fire/surface-flame/low-ground/ground.png"
+  ],
+  "limits": "Desktop Unity campaign; same camera snapshots at frames 130 and 83. Fire gun 4 visible active tongues before and 9 after, 7 of 9 low. Grenade has 15 measured tongues at the PlayMode checkpoint, 9 low."
+}

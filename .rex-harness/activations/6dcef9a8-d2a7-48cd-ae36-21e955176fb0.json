@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "6dcef9a8-d2a7-48cd-ae36-21e955176fb0",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "pearl-settings-window",
+  "profile": "default",
+  "request": {
+    "message": "Apply a reversible visual redesign of the existing main and pause Settings modal using the approved pearl-silver game UI. Preserve controls, localization, save behavior, navigation, and reset confirmation. Verify via existing Unity PlayMode entry points.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-13T12:30:09.772Z",
+  "updatedAt": "2026-12-13T12:30:09.772Z"
+}

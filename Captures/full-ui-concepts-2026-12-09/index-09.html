@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макети інтерфейсу гри</title>
+<style>
+:root {color-scheme:dark; font:16px/1.55 system-ui, sans-serif; color:#edf4ff; background:#0e1523; --muted:#aebdd1; --line:#34475f; --link:#b5e2ff}
+* {box-sizing:border-box}
+body {margin:0}
+main {max-width:1600px; margin:auto; padding:clamp(20px,4vw,72px)}
+header {border-bottom:1px solid var(--line); padding-bottom:24px}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(2rem,5vw,4.8rem); line-height:1; font-weight:720; letter-spacing:-.035em; max-width:18ch}
+header p {margin-top:18px; color:var(--muted); max-width:74ch}
+nav {display:flex; flex-wrap:wrap; gap:8px; margin-top:24px}
+nav a, .ref {border:1px solid var(--line); border-radius:8px; padding:7px 12px}
+a {color:var(--link); text-decoration:none}
+a:hover {text-decoration:underline}
+a:focus-visible {outline:2px solid #6ccaf7; outline-offset:3px}
+section {margin-top:52px; scroll-margin-top:18px}
+h2 {font-size:clamp(1.45rem,3vw,2.2rem); line-height:1.15; letter-spacing:-.026em}
+section > p {color:var(--muted); margin:9px 0 17px}
+.grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+article {min-width:0; overflow:hidden; border:1px solid var(--line); background:#172334; border-radius:10px}
+.visual {display:block; background:#0a101b}
+img {display:block; width:100%; aspect-ratio:2/1; object-fit:contain}
+article footer {display:flex; gap:12px; justify-content:space-between; align-items:center; padding:12px 14px}
+h3 {font-size:1rem}
+.ref {font-size:.82rem}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body><main>
+<header>
+<h1>Макети інтерфейсу гри</h1>
+<p>48 макетів екранів і ключових станів. Макет відкривається натисканням на зображення, а референс показує екран, з якого взято композицію та ігрове наповнення.</p>
+<nav aria-label="Групи макетів">
+<a href="#g01">Магазини й торговельна палуба</a>
+<a href="#g02">Спорядження і покращення</a>
+<a href="#g03">Арена і рейди</a>
+<a href="#g04">Сектори та боси</a>
+<a href="#g05">Експедиція в підземку</a>
+<a href="#g06">Екіпаж та інвентар</a>
+<a href="#g07">Завдання та щоденні нагороди</a>
+<a href="#g08">Системні вікна</a>
+<a href="#g09">Бій та навчання</a>
+<a href="#g10">Вступ, завантаження та ресурси порталу</a>
+<a href="#g11">Режимні завдання й покупка</a>
+<a href="#g12">Додаткові ігрові діалоги</a>
+</nav></header>
+<section id="g01"><h2>Магазини й торговельна палуба</h2><p>Перлинні вивіски на торговій палубі. Картки товарів кольору слонової кістки й сталево-сині вкладки; арена має кобальтовий, підземка — фіолетовий акцент.</p><div class="grid">
+<article><a class="visual" href="01-shop-deck.png" aria-label="Торговельна палуба, повний макет"><img src="01-shop-deck.png" alt="Торговельна палуба" loading="lazy"></a><footer><h3>Торговельна палуба</h3><a class="ref" href="../../output/shop-concepts/06-deck-junction.png" aria-label="Торговельна палуба, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="01-shop-core.png" aria-label="Звичайний магазин, повний макет"><img src="01-shop-core.png" alt="Звичайний магазин" loading="lazy"></a><footer><h3>Звичайний магазин</h3><a class="ref" href="../../output/shop-showroom-final/core.png" aria-label="Звичайний магазин, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="01-shop-arena.png" aria-label="Магазин арени, повний макет"><img src="01-shop-arena.png" alt="Магазин арени" loading="lazy"></a><footer><h3>Магазин арени</h3><a class="ref" href="../../output/shop-showroom-final/arena.png" aria-label="Магазин арени, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="01-shop-dungeon.png" aria-label="Магазин підземки, повний макет"><img src="01-shop-dungeon.png" alt="Магазин підземки" loading="lazy"></a><footer><h3>Магазин підземки</h3><a class="ref" href="../../output/shop-showroom-final/dungeon.png" aria-label="Магазин підземки, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g02"><h2>Спорядження і покращення</h2><p>Кераміка майстерні, ламані секції правої картки, чотири малі ТТХ; холодніший метал у сховищах.</p><div class="grid">
+<article><a class="visual" href="02-arsenal.png" aria-label="Арсенал, повний макет"><img src="02-arsenal.png" alt="Арсенал" loading="lazy"></a><footer><h3>Арсенал</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/03-arsenal.png" aria-label="Арсенал, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="02-weapon-detail.png" aria-label="Картка зброї, повний макет"><img src="02-weapon-detail.png" alt="Картка зброї" loading="lazy"></a><footer><h3>Картка зброї</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/04-weapon-card.png" aria-label="Картка зброї, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="02-workshop.png" aria-label="Майстерня, повний макет"><img src="02-workshop.png" alt="Майстерня" loading="lazy"></a><footer><h3>Майстерня</h3><a class="ref" href="../../Captures/workshop-full-bc-2026-12-09/workshop-b-final-deck.png" aria-label="Майстерня, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="02-workshop-upgrade.png" aria-label="Підтвердження покращення, повний макет"><img src="02-workshop-upgrade.png" alt="Підтвердження покращення" loading="lazy"></a><footer><h3>Підтвердження покращення</h3><a class="ref" href="../../output/workshop-currency-confirmation/02-coins.png" aria-label="Підтвердження покращення, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g03"><h2>Арена і рейди</h2><p>Темно-синя емаль із золотим акцентом сезону, спільний принцип рядків у рейтингу, власна графітово-мідна картка рейду.</p><div class="grid">
+<article><a class="visual" href="03-arena.png" aria-label="Арена і сезон, повний макет"><img src="03-arena.png" alt="Арена і сезон" loading="lazy"></a><footer><h3>Арена і сезон</h3><a class="ref" href="../../Captures/arena-sector-implementation/sector.png" aria-label="Арена і сезон, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="03-arena-ranking.png" aria-label="Рейтинг і нагороди арени, повний макет"><img src="03-arena-ranking.png" alt="Рейтинг і нагороди арени" loading="lazy"></a><footer><h3>Рейтинг і нагороди арени</h3><a class="ref" href="../../Captures/arena-sector-implementation/ranking.png" aria-label="Рейтинг і нагороди арени, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="03-duel.png" aria-label="Пошук суперника, повний макет"><img src="03-duel.png" alt="Пошук суперника" loading="lazy"></a><footer><h3>Пошук суперника</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/22-duel.png" aria-label="Пошук суперника, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="03-raid.png" aria-label="Рейд, повний макет"><img src="03-raid.png" alt="Рейд" loading="lazy"></a><footer><h3>Рейд</h3><a class="ref" href="../../Captures/admin-test-raid/raid-menu.png" aria-label="Рейд, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g04"><h2>Сектори та боси</h2><p>Темне скло на секторах і босах, тонка світла рамка, акценти за палітрою сцени. Сфери босів і кнопки складності зберігають свої форми.</p><div class="grid">
+<article><a class="visual" href="04-sector.png" aria-label="Інший астероїдний пояс, повний макет"><img src="04-sector.png" alt="Інший астероїдний пояс" loading="lazy"></a><footer><h3>Інший астероїдний пояс</h3><a class="ref" href="../../output/sector-panel-alignment/sector-2.png" aria-label="Інший астероїдний пояс, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="04-bosses.png" aria-label="Боси, повний макет"><img src="04-bosses.png" alt="Боси" loading="lazy"></a><footer><h3>Боси</h3><a class="ref" href="../../output/star-atlas-modal-review/modal-bosses.png" aria-label="Боси, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="04-gate-active.png" aria-label="Активний сезонний портал, повний макет"><img src="04-gate-active.png" alt="Активний сезонний портал" loading="lazy"></a><footer><h3>Активний сезонний портал</h3><a class="ref" href="../../Captures/portal-boss-sectors/portal-open.png" aria-label="Активний сезонний портал, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="04-gate-closed.png" aria-label="Закритий сезонний портал, повний макет"><img src="04-gate-closed.png" alt="Закритий сезонний портал" loading="lazy"></a><footer><h3>Закритий сезонний портал</h3><a class="ref" href="../../Captures/portal-boss-sectors/portal-closed.png" aria-label="Закритий сезонний портал, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g05"><h2>Експедиція в підземку</h2><p>Фіолетова емаль і сланець для власних ресурсів порталу. Відкрите поле бою, вузький HUD.</p><div class="grid">
+<article><a class="visual" href="05-portal-gear.png" aria-label="Спорядження експедиції, повний макет"><img src="05-portal-gear.png" alt="Спорядження експедиції" loading="lazy"></a><footer><h3>Спорядження експедиції</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/18-portal-equipment.png" aria-label="Спорядження експедиції, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="05-portal-skills.png" aria-label="Здібності експедиції, повний макет"><img src="05-portal-skills.png" alt="Здібності експедиції" loading="lazy"></a><footer><h3>Здібності експедиції</h3><a class="ref" href="../../Captures/portal-skills-grid/catalog.png" aria-label="Здібності експедиції, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="05-dungeon-run.png" aria-label="Забіг у підземці, повний макет"><img src="05-dungeon-run.png" alt="Забіг у підземці" loading="lazy"></a><footer><h3>Забіг у підземці</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/26-dungeon.png" aria-label="Забіг у підземці, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="05-dungeon-camp.png" aria-label="Табір підземки, повний макет"><img src="05-dungeon-camp.png" alt="Табір підземки" loading="lazy"></a><footer><h3>Табір підземки</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/27-camp.png" aria-label="Табір підземки, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g06"><h2>Екіпаж та інвентар</h2><p>Світлий сатиновий метал поряд із теплим освітленням кают, холодніша панель ТТХ і читабельні слоти.</p><div class="grid">
+<article><a class="visual" href="06-crew-lounge.png" aria-label="Зала екіпажу, повний макет"><img src="06-crew-lounge.png" alt="Зала екіпажу" loading="lazy"></a><footer><h3>Зала екіпажу</h3><a class="ref" href="../../Captures/alien-approved/lounge.png" aria-label="Зала екіпажу, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="06-recruitment.png" aria-label="Зал найму, повний макет"><img src="06-recruitment.png" alt="Зал найму" loading="lazy"></a><footer><h3>Зал найму</h3><a class="ref" href="../../Captures/menu-review-2026-11-30/recruits.png" aria-label="Зал найму, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="06-crew-profile.png" aria-label="Профіль бійця, повний макет"><img src="06-crew-profile.png" alt="Профіль бійця" loading="lazy"></a><footer><h3>Профіль бійця</h3><a class="ref" href="../../Captures/menu-review-2026-11-30/robot-profile.png" aria-label="Профіль бійця, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="06-inventory.png" aria-label="Інвентар екіпажу, повний макет"><img src="06-inventory.png" alt="Інвентар екіпажу" loading="lazy"></a><footer><h3>Інвентар екіпажу</h3><a class="ref" href="../../Captures/menu-review-2026-11-30/inventory.png" aria-label="Інвентар екіпажу, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g07"><h2>Завдання та щоденні нагороди</h2><p>Підкладка й рядки завдань зі срібно-синього металу. Ілюстрації призів і сітка семи днів збережені в концепті.</p><div class="grid">
+<article><a class="visual" href="07-daily-tasks.png" aria-label="Щоденні завдання, повний макет"><img src="07-daily-tasks.png" alt="Щоденні завдання" loading="lazy"></a><footer><h3>Щоденні завдання</h3><a class="ref" href="../../output/tasks-hub-tab-tints/tasks-01-daily.png" aria-label="Щоденні завдання, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="07-weekly-tasks.png" aria-label="Щотижневі завдання, повний макет"><img src="07-weekly-tasks.png" alt="Щотижневі завдання" loading="lazy"></a><footer><h3>Щотижневі завдання</h3><a class="ref" href="../../output/tasks-hub-tab-tints/tasks-02-weekly.png" aria-label="Щотижневі завдання, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="07-reward-detail.png" aria-label="Вміст нагороди, повний макет"><img src="07-reward-detail.png" alt="Вміст нагороди" loading="lazy"></a><footer><h3>Вміст нагороди</h3><a class="ref" href="../../output/tasks-hub-tab-tints/tasks-02-reward-info.png" aria-label="Вміст нагороди, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="07-daily-login.png" aria-label="Щоденна нагорода за вхід, повний макет"><img src="07-daily-login.png" alt="Щоденна нагорода за вхід" loading="lazy"></a><footer><h3>Щоденна нагорода за вхід</h3><a class="ref" href="../../Captures/daily-login-terminal/03a-day-three-chest.png" aria-label="Щоденна нагорода за вхід, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g08"><h2>Системні вікна</h2><p>Типова світла модалка з ламаними розділювачами, повноцінним списком і кнопками в окремому нижньому ряду.</p><div class="grid">
+<article><a class="visual" href="08-settings.png" aria-label="Налаштування, повний макет"><img src="08-settings.png" alt="Налаштування" loading="lazy"></a><footer><h3>Налаштування</h3><a class="ref" href="../../output/ui-design-preview/workshop-ring/modals-final-settings.png" aria-label="Налаштування, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="08-languages.png" aria-label="Вибір мови, повний макет"><img src="08-languages.png" alt="Вибір мови" loading="lazy"></a><footer><h3>Вибір мови</h3><a class="ref" href="../../output/ui-design-preview/workshop-ring/modals-final-language.png" aria-label="Вибір мови, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="08-profile.png" aria-label="Зміна імені гравця, повний макет"><img src="08-profile.png" alt="Зміна імені гравця" loading="lazy"></a><footer><h3>Зміна імені гравця</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/10-profile.png" aria-label="Зміна імені гравця, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="08-wallet.png" aria-label="Чіпи зброї, повний макет"><img src="08-wallet.png" alt="Чіпи зброї" loading="lazy"></a><footer><h3>Чіпи зброї</h3><a class="ref" href="../../output/ui-design-preview/workshop-ring/modals-final-resource.png" aria-label="Чіпи зброї, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g09"><h2>Бій та навчання</h2><p>Компактний HUD і таймер, вузька підказка навчання, велика панель бойового арсеналу зі скролом.</p><div class="grid">
+<article><a class="visual" href="09-battle.png" aria-label="Бойовий HUD, повний макет"><img src="09-battle.png" alt="Бойовий HUD" loading="lazy"></a><footer><h3>Бойовий HUD</h3><a class="ref" href="../../Captures/menu-review-2026-11-30/battle-rest.png" aria-label="Бойовий HUD, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="09-training.png" aria-label="Перше навчання, повний макет"><img src="09-training.png" alt="Перше навчання" loading="lazy"></a><footer><h3>Перше навчання</h3><a class="ref" href="../../Captures/first-training-settings/training-opening.png" aria-label="Перше навчання, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="09-battle-arsenal.png" aria-label="Бойовий арсенал, повний макет"><img src="09-battle-arsenal.png" alt="Бойовий арсенал" loading="lazy"></a><footer><h3>Бойовий арсенал</h3><a class="ref" href="../../Captures/menu-review-2026-11-30/battle-arsenal.png" aria-label="Бойовий арсенал, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="09-result.png" aria-label="Підсумок бою, повний макет"><img src="09-result.png" alt="Підсумок бою" loading="lazy"></a><footer><h3>Підсумок бою</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/32-result.png" aria-label="Підсумок бою, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g10"><h2>Вступ, завантаження та ресурси порталу</h2><p>Ім’я гравця й завантаження з мінімумом інтерфейсу. Рюкзак і крамниця використовують власну палітру експедиції.</p><div class="grid">
+<article><a class="visual" href="10-intro.png" aria-label="Вступ і введення імені, повний макет"><img src="10-intro.png" alt="Вступ і введення імені" loading="lazy"></a><footer><h3>Вступ і введення імені</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/00-intro.png" aria-label="Вступ і введення імені, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="10-loading.png" aria-label="Завантаження, повний макет"><img src="10-loading.png" alt="Завантаження" loading="lazy"></a><footer><h3>Завантаження</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/21a-loading.png" aria-label="Завантаження, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="10-portal-inventory.png" aria-label="Рюкзак експедиції, повний макет"><img src="10-portal-inventory.png" alt="Рюкзак експедиції" loading="lazy"></a><footer><h3>Рюкзак експедиції</h3><a class="ref" href="../../Captures/portal-gear/inventory.png" aria-label="Рюкзак експедиції, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="10-portal-shop.png" aria-label="Крамниця порталу, повний макет"><img src="10-portal-shop.png" alt="Крамниця порталу" loading="lazy"></a><footer><h3>Крамниця порталу</h3><a class="ref" href="../../Captures/portal-gear/shop.png" aria-label="Крамниця порталу, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g11"><h2>Режимні завдання й покупка</h2><p>Одна структура завдань, колір активної вкладки залежить від режиму. Підтвердження покупки успадковує компактну модальну картку.</p><div class="grid">
+<article><a class="visual" href="11-arena-tasks.png" aria-label="Завдання арени, повний макет"><img src="11-arena-tasks.png" alt="Завдання арени" loading="lazy"></a><footer><h3>Завдання арени</h3><a class="ref" href="../../output/tasks-hub-tab-tints/tasks-05-arena.png" aria-label="Завдання арени, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="11-boss-tasks.png" aria-label="Завдання босів, повний макет"><img src="11-boss-tasks.png" alt="Завдання босів" loading="lazy"></a><footer><h3>Завдання босів</h3><a class="ref" href="../../output/tasks-hub-tab-tints/tasks-04-bosses.png" aria-label="Завдання босів, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="11-dungeon-tasks.png" aria-label="Завдання підземки, повний макет"><img src="11-dungeon-tasks.png" alt="Завдання підземки" loading="lazy"></a><footer><h3>Завдання підземки</h3><a class="ref" href="../../output/tasks-hub-tab-tints/tasks-06-dungeons.png" aria-label="Завдання підземки, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="11-shop-purchase.png" aria-label="Підтвердження покупки, повний макет"><img src="11-shop-purchase.png" alt="Підтвердження покупки" loading="lazy"></a><footer><h3>Підтвердження покупки</h3><a class="ref" href="../../output/unified-shop-catalog/03-confirm-crystals.png" aria-label="Підтвердження покупки, вихідний референс">Референс</a></footer></article>
+</div></section>
+<section id="g12"><h2>Додаткові ігрові діалоги</h2><p>Єдина геометрія рамок для вибору еволюції, відсутніх ресурсів, перенесення екіпірування й налаштувань у бою.</p><div class="grid">
+<article><a class="visual" href="12-evolution.png" aria-label="Вибір еволюції, повний макет"><img src="12-evolution.png" alt="Вибір еволюції" loading="lazy"></a><footer><h3>Вибір еволюції</h3><a class="ref" href="../../output/ui-design-preview/workshop-ring/modals-final-evolution.png" aria-label="Вибір еволюції, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="12-requirements.png" aria-label="Заблокована гілка покращення, повний макет"><img src="12-requirements.png" alt="Заблокована гілка покращення" loading="lazy"></a><footer><h3>Заблокована гілка покращення</h3><a class="ref" href="../../output/ui-design-preview/workshop-ring/modals-final-locked.png" aria-label="Заблокована гілка покращення, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="12-gear-transfer.png" aria-label="Перенесення екіпірування, повний макет"><img src="12-gear-transfer.png" alt="Перенесення екіпірування" loading="lazy"></a><footer><h3>Перенесення екіпірування</h3><a class="ref" href="../../Captures/crew-equipment-75/transfer-comparison.png" aria-label="Перенесення екіпірування, вихідний референс">Референс</a></footer></article>
+<article><a class="visual" href="12-battle-settings.png" aria-label="Налаштування в бою, повний макет"><img src="12-battle-settings.png" alt="Налаштування в бою" loading="lazy"></a><footer><h3>Налаштування в бою</h3><a class="ref" href="../../Captures/menu-review-2026-11-21/25-battle-settings.png" aria-label="Налаштування в бою, вихідний референс">Референс</a></footer></article>
+</div></section>
+</main></body></html>

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d45cfabe-f70b-489a-8672-db1480526a3f",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from PIL import Image; from statistics import mean; f=Image.open(Captures/mobile-apk-ui/shop-profile-follow-up/buy/shop-catalog.png).convert(RGB); points=[(1121,548),(1406,550)]; rgb=[tuple(mean(f.getpixel((x+dx,y+dy))[i] for dx in range(-3,4) for dy in range(-3,4)) for i in range(3)) for x,y in points]; s=[(max(c)-min(c))/max(c) for c in rgb]; print(s); assert min(s) >= 0.24, Both",
+      "payment",
+      "faces",
+      "must",
+      "have",
+      "at",
+      "least",
+      "24",
+      "percent",
+      "saturation",
+      "at",
+      "their",
+      "interior",
+      "sample"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "12f6204a3a926766e5b7d6c9edd3c5a2bc509177d64e2fc87b92bdbcdfff1de4",
+  "observedAt": "2026-12-15T11:31:28.276Z"
+}

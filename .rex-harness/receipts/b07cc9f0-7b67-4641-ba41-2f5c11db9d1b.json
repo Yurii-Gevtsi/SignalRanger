@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "b07cc9f0-7b67-4641-ba41-2f5c11db9d1b",
+  "command": {
+    "executable": "node",
+    "args": [
+      "Logs/check-dungeon-live.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "9856d63ce7332a693986de71b5071bc51166ab55f2c17334a496e7324e93f214",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T15:40:45.896Z"
+}

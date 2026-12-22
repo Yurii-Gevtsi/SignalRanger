@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "bdccb732-4aa9-4fc7-b410-d4b2040eda5c",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-enemy-natural-strikes",
+  "profile": "default",
+  "request": {
+    "message": "Guarded adjustment of existing dungeon enemy strike animations and two-handed pike preview",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-19T14:03:45.330Z",
+  "updatedAt": "2026-11-19T14:03:45.330Z"
+}

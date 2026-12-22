@@ -1,0 +1,17 @@
+0	rocket x=-6,300; ledge top=2,146; target=(-6.180, 2.623); body half-size=0,340,0,475
+6	pose facing=-1 artwork=sky_hook angle=0 renderer=True
+13	pose facing=1 artwork=sky_hook angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.30, -0.07) artwork=sky_hook type=projectile.weapon.sky-hook
+18	shot weapon.sky-hook
+19	after trigger held=none
+63	rocket (-6.300, -0.069); target (-6.180, 2.623); carried=
+65	rocket (-6.300, 1.131); target (-6.180, 2.623); carried=
+66	rocket carrying opponent.archetype.striker.01
+66	rocket (-6.300, 2.331); target (-6.180, 3.189); carried=opponent.archetype.striker.01
+68	rocket (-6.300, 3.531); target (-6.180, 4.389); carried=opponent.archetype.striker.01
+83	exploded 1
+83	damage opponent.archetype.striker.01 20 projectile.weapon.sky-hook
+83	impact (-6.30, 15.43)
+147	damage opponent.archetype.striker.01 100 fall.out-of-bounds
+160	final player=(-6.30, -0.50) enemy=(-6.18, 2.62) projectiles=0

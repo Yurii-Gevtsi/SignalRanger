@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "1fd8dfb6-2601-4203-9b99-29f99b508e3e",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "species-a2-jump",
+  "profile": "default",
+  "request": {
+    "message": "Apply approved robot four jets, unchanged body colour and subtle natural startled alien face during wall falls; verify both in Unity admin Raid with GIFs",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-22T10:25:07.264Z",
+  "updatedAt": "2026-12-22T10:25:07.264Z"
+}

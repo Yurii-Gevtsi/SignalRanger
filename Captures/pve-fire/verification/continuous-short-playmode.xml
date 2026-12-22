@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53,199821">
+  <test-suite type="TestSuite" id="1136" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="104" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53.199821" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1129" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/.utmp/pve-bot-rope-review/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="104" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53.186220" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23620" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1130" name="Game" fullname="Game" runstate="Runnable" testcasecount="104" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53.183188" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1131" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="104" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53.180796" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1132" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="104" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53.178373" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1060" name="StarterWeaponsBattleSmokeTests" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53.174626" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1069" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:39Z" duration="53.165814" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="1064" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,SurfaceFlame)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,SurfaceFlame)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="377621000" result="Passed" start-time="2026-11-20 19:32:46Z" end-time="2026-11-20 19:33:16Z" duration="29.731374" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[Multiplayer] Duel matchmaking and transport attached.
+[UGS] Online services attached. Provider: Anonymous. PlayerId: bxuaJBxMvncfLyCLHzlF6uNvWwHT
+Ground fire: 469/469 lit edge pixels, tallest visible tip 0,102 world units.
+Smoke above hot ground at frame 130: 67 pixels.
+Ground fire: 465/466 lit edge pixels, tallest visible tip 0,109 world units.
+]]></output>
+                </test-case>
+                <test-case id="1068" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,SurfaceFlame)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,SurfaceFlame)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="64099537" result="Passed" start-time="2026-11-20 19:33:16Z" end-time="2026-11-20 19:33:39Z" duration="23.414083" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Ground fire: 469/469 lit edge pixels, tallest visible tip 0,092 world units.
+Smoke above hot ground at frame 65: 1 pixels.
+Ground fire: 600/601 lit edge pixels, tallest visible tip 0,093 world units.
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

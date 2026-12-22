@@ -1,0 +1,60 @@
+{
+  "scope": "Dungeon approach and matching route HUD targets. Preserve existing attack, camp, facing, stats and timers.",
+  "oracle": "A small positive horizontal gap in front of the resting skins; actual blade pixels meet the first enemy during the swing, and the enemy registers damage. All six opponents and a shielded player retain the breathing room.",
+  "seam": "Enter from menu and portal, click route action. Observe standing body outlines, fresh equipped starter sword and enemy hurt feedback.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/dungeon-approach-gap.json",
+  "redCandidate": {
+    "receiptRef": "receipt:c8a80185-ab45-4ec2-81da-2a399a0438f6",
+    "publicEntry": "Open the portal from the main menu, start the dungeon and run up to the first opponent.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game/Logs/DungeonSpacingQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.DungeonSpacingRecording.FirstApproach",
+        "-testResults",
+        "C:/Projects/Game/Logs/dungeon-spacing.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/dungeon-spacing.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "setup": "Default starter gear; sample stopped hero and enemy, blade pixel contact and damage.",
+    "failureReason": "The center-to-center formula does not account for either silhouette width.",
+    "observed": "  Small gap between standing skins\n  Expected: in range (0,035,0,18)\n  But was:  -0.294114172f\n",
+    "expected": "The standing skins should have a narrow positive gap and the equipped blade visibly hits the opponent."
+  },
+  "greenCommand": {
+    "activationId": "51b93d14-d7cd-4198-85e1-fdda07bccc3d",
+    "commandToken": "f997ee95-10ee-46ad-8cd5-cfdfaf5911b8",
+    "capabilityId": "software.testing.tdd",
+    "providerKind": "skill",
+    "providerId": "rex-tdd",
+    "instructionsRef": "skill-sources/rex-tdd/SKILL.md",
+    "stageId": "green",
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ]
+  },
+  "implementation": "Derive each approach destination from the standing and equipped skin widths plus a small clearance. Share the same position with the route HUD.",
+  "review": "Starter loadout measured at the first stop. Shielded approach distances are checked on the route.",
+  "artifact": "Captures/dungeon-approach-spacing.gif",
+  "status": "completed",
+  "verified": {
+    "firstEncounterBeforeGapHeight": -0.2941,
+    "firstEncounterAfterGapHeight": 0.055,
+    "equippedSwordContactFrames": 3,
+    "shieldedRoutePassedEncounters": 6,
+    "liveCaptureReceipt": "32109205-cea5-461d-aa68-06ba207aba57"
+  }
+}

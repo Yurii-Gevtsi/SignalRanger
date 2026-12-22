@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "aba5a35b-a756-40bc-9fba-65e4245acf32",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "resources-image-audit",
+  "profile": "default",
+  "request": {
+    "message": "Audit 100 Resources assets and produce a preview catalog of remaining artwork with dependency evidence",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-16T09:56:39.277Z",
+  "updatedAt": "2026-12-16T09:56:39.277Z"
+}

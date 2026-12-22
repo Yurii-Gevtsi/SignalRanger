@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "584d918d-2f3b-4da0-9c0e-3db3389ceebf",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-job-worker-count",
+      "4",
+      "-projectPath",
+      "C:/Projects/Game/Logs/AngularStickQA",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordDirectAngles;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordDungeonGrip;Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt;Game.Tests.PlayMode.DungeonCombatPreviewTests.Route_PreviewsAllSixEnemies_HeroOnlyPlasmaAndTwoSecondFalls",
+      "-testResults",
+      "C:/Projects/Game/Logs/angular-stick.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/angular-stick.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-21T12:31:01.140Z"
+}

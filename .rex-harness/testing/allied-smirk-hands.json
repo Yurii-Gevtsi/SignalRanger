@@ -1,0 +1,76 @@
+{
+  "decisionRef": "file:.rex-harness/testing/allied-smirk-hands.json",
+  "scope": "Five allied combat bodies. Ease into one three-quarter smirk, hold a single expression for one second, rub touching fingertips at an acute angle and release, give free hands subtle motion driven by breathing.",
+  "nonGoals": "No changes to the other expressions, body proportions, movement, weapon mechanics or progression.",
+  "oracle": "Use Play -> Raid -> Test for each selected ally. Observe the consecutive face sprite order, duration at peak, changing relative palm positions while touching and planted feet. Verify returning to normal artwork, idle wrist motion, dungeon sword hand-off and combat interruption in campaign and dungeon.",
+  "seam": "AdminRaidTests.FaceFramesStayRegisteredInTheRaid and AlliedCombatExpressionTests launch through the existing menu and observe the live renditions at 24/16 fps. Save actual consecutive camera frames.",
+  "state": "Final 27/27 Unity PlayMode cases passed through the lobby. Five native styles, one equipped glove set, normal campaign and dungeon including headgear; 120 atlas cells and 75 same-frame live render pairs passed. A whole-sprite transform preserves the authored curl of the thumb and glove.",
+  "kind": "behavior-delta",
+  "redCandidate": {
+    "publicEntry": "Play / Raid / Test",
+    "setup": "Each of the five allied species is selected from a temporary profile and enters the admin raid through its lobby.",
+    "expected": "One uninterrupted smirk, 23 to 27 consecutive peak frames at 24 fps.",
+    "observed": "All five live tests reported a maximum of 5 frames.",
+    "failureReason": "The original chuckle has two rapid peaks.",
+    "command": {
+      "executable": "python",
+      "args": [
+        ".rex-harness/testing/check-smirk-run.py",
+        "Logs/smirk-red.xml"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:56eefdbb-2c67-4722-82a6-43676ca4cc1e",
+    "archive": "Logs/smirk-baseline.xml",
+    "archiveSha256": "cdc26f81c15fea5748b073946daba0af5bdc5c2ff12da4cae559a0a4874ad8a3"
+  },
+  "decision": "The author requested a preview using existing species paws and inventory art. Both renderers reuse the resting sprites. Digit/wrist motion uses a shared transform for bare hands and the original equipped glove with its stock orientation; no item-specific art or animation.",
+  "implementation": [
+    "Assets/_Game/Runtime/Core/CombatFaceMotion.cs",
+    "Assets/_Game/Runtime/Core/CombatPalmMotion.cs",
+    "Assets/_Game/Runtime/Core/RoundFighterRig.cs",
+    "tools/art/bake_combat_faces.py",
+    "Assets/_Game/Content/Resources/Visuals/Species/*/combat_faces.png"
+  ],
+  "testReview": "The test inspects the actual two rendered sprites in a raid, samples their finger pad positions and wrist angle over a full gesture and checks release on weapon selection. It also checks the full face sequence, hold duration, free-wrist sway and body proportions. In dungeons it observes the sword before and after the gesture.",
+  "scenarioResultPath": "The originally bound scenario writes Logs/smirk-red.xml on every run. The pre-change XML is archived byte-for-byte at redCandidate.archive. Logs/smirk-final.xml contains the full 27-case run.",
+  "liveChecks": {
+    "unity": "Logs/smirk-final.xml",
+    "fullRunReceipt": "receipt:90542d30-e739-4b32-977e-768c69753965",
+    "pixelReport": "Captures\\admin-test-raid\\smirk-pixel-report.json",
+    "clips": {
+      "smirk-hands": {
+        "frames": 88,
+        "ms": 3670,
+        "path": "Captures/admin-test-raid/smirk-hands.gif"
+      },
+      "smirk-fingers-close": {
+        "frames": 57,
+        "ms": 2380,
+        "path": "Captures/admin-test-raid/smirk-fingers-close.gif"
+      },
+      "smirk-dungeon": {
+        "frames": 48,
+        "ms": 3000,
+        "path": "Captures/admin-test-raid/smirk-dungeon.gif"
+      }
+    },
+    "total": 27
+  },
+  "review": {
+    "baseline": "Working tree including task-specific untracked files against ca6417af3d80ab98f09088ffdf028e5d2e874cbc and the preserved pre-change raid baseline.",
+    "files": {
+      "Assets/_Game/Runtime/Core/CombatFaceMotion.cs": "7688734cf6ad81f2ce45417095506540f188b226ab0ac2c3239d2112ed334711",
+      "Assets/_Game/Runtime/Core/CombatPalmMotion.cs": "2ea1bc48f9eb77f949eb6123b33af932a9c8a494b725da595003c73ce748cf12",
+      "Assets/_Game/Runtime/Core/RoundFighterRig.cs": "347e309eefdcabd5101e83257dfb3a15b2f13bbeddf749a87ebbbef7b2355a33",
+      "Assets/_Game/Tests/PlayMode/AdminRaidTests.cs": "f4282baf37cfe410a62aa28c8aba27f016445285bbceb2fc3e6f137325cd8fcd",
+      "Assets/_Game/Tests/PlayMode/AlliedCombatExpressionTests.cs": "046f1525fbcbf01e7aeadbea0d6f40792ebbbd41d403be81b1287cb01da78c01",
+      "tools/art/bake_combat_faces.py": "e02fecee48595479683ddda98b796da74ac5ccb07583da216a268baa20feff85",
+      "tools/art/check_combat_face_registration.py": "450052f3b183b468a181fd5dfa0ae7d9664dd3178ec2018a0b87626cef7115de"
+    },
+    "standards": "One shared gesture renders the existing idle or equipped sprite pair. No inventory-specific texture or timeline was added. Reset restores resting hands and items. No player-facing strings changed. Review used PlayMode recordings and validated registration and UTF-8.",
+    "spec": "The full raid recording shows the five original hand styles and the same robot with its fitted gloves. Hands approach, meet and rub at the held expression. The two wrists stay apart and below the sampled contact points. When aiming starts both gesture sprites yield. The silver and armoured fingers retain their painted curl; independent articulation is outside this requested stock-sprite preview.",
+    "limitations": "Actual inventory footage covers the crusader glove. Individual fit for the other glove silhouettes was not filmed.",
+    "verdict": "Pass for the requested stock-hand preview."
+  }
+}

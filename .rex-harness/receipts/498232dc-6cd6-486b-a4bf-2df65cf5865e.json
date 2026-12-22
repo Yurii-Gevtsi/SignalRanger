@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "498232dc-6cd6-486b-a4bf-2df65cf5865e",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/battle-ui-revision/verify-capture.py",
+      "C:/Users/Yurii/.codex/visualizations/2026/12/07/01a25062-b74c-7fe1-a41c-476abf6e70e8/battle-hud-v4"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e6d740cbd3b93fab3b7ddbef682f738b25c68ef9f811ba64178bc0c9cf8acbc4",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T15:12:44.249Z"
+}

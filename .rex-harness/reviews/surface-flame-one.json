@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus the scoped working tree",
+  "diffRef": "Scoped working-tree files in sourceDigests including untracked render and test files, compared to the preceding crust look and chosen art",
+  "sourceDigests": {
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.cs": "C82E8B9787C7E53F77CEC5910E36A81E53C28F52446685359DA21DDB693F4594",
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.EmberCrust.cs": "27AD765BEA8082066B2635CB4E365D4620649AC6ABAF142E5CD5B65CCA474CF0",
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs": "5CDD987494FC3C552BC551BE697F0DC9FA9865A3524823148DA7D5DA3F5EFBAC",
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs.meta": "CA49170F090CDAFAE69F6470E41F4D2523B43362DD3F82F6516F66AEEE12B728",
+    "Assets/_Game/Content/Resources/Visuals/MoltenFlow.shader": "524B3FC36774012909B1C3055F12AE36B8455541394A0D93FC87BF94DDDB70F0",
+    "Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs": "508040A015C21485308BBBB8EF8DC9665FB138E534A198C2BCFB02F42D77E4EB",
+    "docs/architecture/weapon-behavior-reference-alignment.md": "3667D10489E6023623C6A8BA4A7BBC9BF9A13E30B7E486F3C7C11A8BE1366AEE"
+  },
+  "specStatus": "available",
+  "specSource": "Captures/pve-fire/material-concepts/01-surface-flame.png and docs/architecture/weapon-behavior-reference-alignment.md",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "receipt:181b054d-11b7-4bc3-b9f1-c21fc0e431a5",
+    "file:Captures/pve-fire/verification/surface-flame-playmode.xml",
+    "file:Captures/pve-fire/surface-flame/fire-gun.webp",
+    "file:Captures/pve-fire/surface-flame/incendiary-grenade.webp",
+    "file:Captures/pve-fire/surface-flame/ground.png"
+  ],
+  "limits": "Both campaign shots, contact, thermal palette, erosion, turn boundary and expiry or support loss verified in desktop PlayMode. Device performance not measured."
+}

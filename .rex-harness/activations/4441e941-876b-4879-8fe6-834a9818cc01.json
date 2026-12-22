@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "4441e941-876b-4879-8fe6-834a9818cc01",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "sector-palette-and-four-wallets",
+  "profile": "default",
+  "request": {
+    "message": "Implement the requested sector-specific planet card and a standard set of four currency panels on the shared Unity menu header. Reuse existing recorded currencies and verify the Pioneer Belt, home and atlas in Play Mode.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "8f1cd0d5-4488-475a-934d-965884808fcf",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/campaign-map-mission-route-ui.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/campaign-map-mission-route-ui.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/campaign-map-mission-route-ui.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:output/sector-palette-wallets/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "1eb2bbe9-9254-4be6-bc53-93d2e0957e79",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:output/sector-palette-wallets/testability.json",
+        "receipt:6a0714eb-5b83-4884-8738-9b481e9dce85"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:6a0714eb-5b83-4884-8738-9b481e9dce85"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:output/sector-palette-wallets/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:65e6cc92-607d-47e4-bc33-0a94a2c302e6"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/GlassMenuHeader.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:76479f7f-d98f-4654-bd34-5e964d11e03f"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:output/sector-palette-wallets/check-shared-row.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "77b5e3d9-3f8f-45fe-bfb0-bb074e26e708",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:output/sector-palette-wallets/review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:output/sector-palette-wallets/review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:output/sector-palette-wallets/testability.json",
+        "receipt:6a0714eb-5b83-4884-8738-9b481e9dce85"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:output/sector-palette-wallets/testability.json",
+    "redCandidate": {
+      "publicEntry": "Pioneer Belt entered with the Home and Atlas buttons in Unity",
+      "setup": "Inspected the actual running sector, with the original user profile untouched.",
+      "command": {
+        "executable": "node",
+        "args": [
+          "output/sector-palette-wallets/check-live.mjs"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Four live balances and the sector-specific right panel, with the existing sky and top pill.",
+      "observed": "The original screen shows two balances and the shared light panel.",
+      "receiptRef": "receipt:6a0714eb-5b83-4884-8738-9b481e9dce85",
+      "failureReason": "The standard header creates only coins and crystals and the Pioneer detail inherits the generic large panel."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-09T18:04:23.537Z",
+  "updatedAt": "2026-12-09T18:34:13.394Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "2bea5026-8c3c-4d22-9021-90467d810945",
+  "command": {
+    "executable": "node",
+    "args": [
+      "tools/run-unity-mcp-editmode-test.mjs",
+      "Game.Tests.EditMode.Gameplay.BattleSimulationTests.FrostFront_SharedA4OverlayIsOpaqueWithClearMargins"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "05e75c5972d43c59a2d4555a63f32bc63d206eba9abec1f6754f4b94ad33375c",
+  "observedAt": "2026-12-20T16:15:06.327Z"
+}

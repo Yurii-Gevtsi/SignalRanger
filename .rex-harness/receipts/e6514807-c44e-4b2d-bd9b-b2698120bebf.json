@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "e6514807-c44e-4b2d-bd9b-b2698120bebf",
+  "command": {
+    "executable": "node",
+    "args": [
+      ".rex-harness/testing/unity-tasks-playmode.mjs",
+      "Game.Tests.PlayMode.RewardsScreenTests.TasksAndLoginRewardsAreUsableThroughTheMenu"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "40ef66dc9959ae0e7435f4aefc47bbb918cfffc37384c967861cad87bd42b606",
+  "observedAt": "2026-12-02T19:51:58.723Z"
+}

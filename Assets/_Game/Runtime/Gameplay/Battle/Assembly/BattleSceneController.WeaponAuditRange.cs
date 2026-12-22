@@ -52,9 +52,17 @@ namespace Game.Gameplay.Battle.Assembly
         {
             var point = ResolveUnitLandingPosition(player.Position + Vector2.left * 3f, BattleTeamId.Player);
             // The allied slot gives the turn-transfer tool a valid recipient in the test raid.
-            string species = _adminTestBattle ? (player.Species == "robot" ? "raccoon" : "robot") : null;
-            var ally = new BattleUnitState("player.range.ally", BattleTeamId.Player, point, player.MaxHealth, species: species);
+            var ally = new BattleUnitState("player.range.ally", BattleTeamId.Player, point, _playerArchetype.MaxHealth,
+                species: GameSessionContext.AdminRaidPartner, healthOverride: player.MaxHealth);
             ally.EnableRangeRecovery();
+            if (_adminTestBattle && player.Species is not ("alien" or "robot"))
+            {
+                var spawn = ResolveUnitLandingPosition(player.Position + Vector2.right * 3f, BattleTeamId.Player);
+                var alien = new BattleUnitState("player.range.alien", BattleTeamId.Player, spawn, _playerArchetype.MaxHealth,
+                    species: "alien", healthOverride: player.MaxHealth);
+                alien.EnableRangeRecovery();
+                return new[] { player, ally, alien };
+            }
             return new[] { player, ally };
         }
 

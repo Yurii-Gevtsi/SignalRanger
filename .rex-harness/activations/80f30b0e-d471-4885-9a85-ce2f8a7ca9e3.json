@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "80f30b0e-d471-4885-9a85-ce2f8a7ca9e3",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "fighter-sword-arc-menu",
+  "profile": "default",
+  "request": {
+    "message": "Correct resting sword grip and semicircular slash with moving hand in artillery and dungeon and remove caption in menu",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-21T12:11:06.012Z",
+  "updatedAt": "2026-11-21T12:11:06.012Z"
+}

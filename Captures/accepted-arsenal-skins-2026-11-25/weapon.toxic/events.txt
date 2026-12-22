@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=toxic angle=170,6689 renderer=True
+13	pose facing=1 artwork=toxic angle=9,33114 renderer=True
+18	fire input
+18	projectile 1 (-5.83, -0.62) artwork=toxic_shot type=projectile.weapon.toxic
+18	shot weapon.toxic
+19	after trigger held=toxic Battle Mount
+22	exploded 1
+22	damage opponent.archetype.striker.01 24 projectile.weapon.toxic
+22	impact (-2.72, -0.53)
+108	final player=(-6.30, -0.50) enemy=(-2.65, -0.79) projectiles=0

@@ -53,6 +53,7 @@ namespace Game.Core
         private const float LandingPlantSeconds = .12f;
         private FindGroundBelow _battleGround;
         private SpriteRenderer _nearSole, _farSole;
+        private SpriteRenderer _nearPalm, _farPalm;
         private Quaternion _nearSoleRest, _farSoleRest;
         private Vector3 _battleRigRest;
         private bool _hasBattleFooting;
@@ -88,6 +89,21 @@ namespace Game.Core
         }
 
         public Vector3 NearHandPosition => nearHand ? nearHand.position : transform.position;
+
+        // Follow equipped gloves, boots and alternate grips using their final world bounds.
+        public Vector2 ImpulseOutlet(bool hand, bool near)
+        {
+            var part = near ? _nearSole : _farSole;
+            if (hand)
+            {
+                part = near ? _nearPalm : _farPalm;
+                if (!part || !part.gameObject.activeInHierarchy)
+                    part = near ? palm : supportPalm && supportPalm.enabled ? supportPalm : tips;
+            }
+            if (!part) return transform.position;
+            var bounds = part.bounds;
+            return new Vector2(bounds.center.x, bounds.min.y + bounds.size.y * .055f);
+        }
         public Vector3 EquipmentOutlet => rearEquipment
             ? rearEquipment.transform.TransformPoint(Vector3.down * rearEquipment.sprite.bounds.extents.y * .82f)
             : transform.position;
@@ -541,7 +557,7 @@ namespace Game.Core
             var farSize = anchors.farSize > 0f ? anchors.farSize : .15f;
             var farAngle = anchors.farAngle > 0f ? anchors.farAngle : 177f;
             PlaceGrip(anchors.farPalm ? supportPalm : tips, gun, bounds,
-                anchors.far.x, anchors.far.y, handUnit * farSize, farAngle, 1);
+                anchors.far.x, anchors.far.y, handUnit * farSize, farAngle, anchors.farPalm ? 1 : -1);
         }
         private static SpriteRenderer NewGrip(SpriteRenderer weapon, Part part)
         {
@@ -587,6 +603,8 @@ namespace Game.Core
             _battleRigRest = transform.localPosition;
             _nearSole = nearFoot.GetComponent<SpriteRenderer>();
             _farSole = farFoot.GetComponent<SpriteRenderer>();
+            _nearPalm = nearHand ? nearHand.GetComponent<SpriteRenderer>() : swordHand;
+            _farPalm = farHand.GetComponent<SpriteRenderer>();
             _nearSoleRest = nearFoot.localRotation;
             _farSoleRest = farFoot.localRotation;
         }
@@ -687,6 +705,42 @@ namespace Game.Core
             if (combatPalms != null)
                 combatPalms.Sample(defeated || aimingWeapon ? -1f : combatFace.SmirkTime, wornGlove,
                     wornGloveInwardThumb, swordRenderer, idleShield, idleArtifact);
+            if (!defeated && !aimingWeapon) ApplyWallPose();
+        }
+
+        public float WallSeconds { get; set; } = -1;
+        public bool WallFall { get; set; }
+        public const float WallClearance = .19f;
+
+        private void ApplyWallPose()
+        {
+            if (WallSeconds < 0 && !WallFall) return;
+            // Foot planting restores the rest transform each frame. Apply the wall
+            // clearance here, after planting, so the torso, helmet and palms stay together.
+            transform.localPosition = _battleRigRest - Vector3.right *
+                (Mathf.Sign(transform.localScale.x) * Height * WallClearance);
+            if (WallSeconds >= 0)
+            {
+                // Local artwork pixels. Mirroring the whole rig also mirrors the wall.
+                float phase = WallSeconds * 12f;
+                float reach = Mathf.Cos(phase);
+                float lift = Mathf.Sin(phase);
+                nearHand.localPosition = new Vector3(195 - 25 * Mathf.Max(0, lift), 264 + 58 * reach);
+                farHand.localPosition = new Vector3(215 + 20 * Mathf.Min(0, lift), 267 - 58 * reach);
+                nearHand.localRotation = Quaternion.Euler(0, 0, 52 + 10 * reach);
+                farHand.localRotation = Quaternion.Euler(0, 0, 68 - 10 * reach);
+                nearFoot.localPosition = new Vector3(193 + 40 * Mathf.Min(0, lift), 79 - 38 * reach);
+                farFoot.localPosition = new Vector3(210 - 36 * Mathf.Max(0, lift), 78 + 38 * reach);
+                nearFoot.localRotation = Quaternion.Euler(0, 0, 64 - 13 * reach);
+                farFoot.localRotation = Quaternion.Euler(0, 0, 78 + 11 * reach);
+            }
+            else if (WallFall)
+            {
+                nearHand.localPosition = new Vector3(-96, 239);
+                farHand.localPosition = new Vector3(195, 244);
+                nearHand.localRotation = Quaternion.Euler(0, 0, -40);
+                farHand.localRotation = Quaternion.Euler(0, 0, 40);
+            }
         }
 
         private const float JumpArmReturnSeconds = .13f;

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "8f6c9e66-e9e8-4be2-80fb-4d93b8a227d3",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "settings-inset-wrap-footer",
+  "profile": "default",
+  "request": {
+    "message": "Extend the existing settings inset down so it encloses the footer buttons in the ship and the battle pause, preserving corner proportions. Verify in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-13T14:34:22.008Z",
+  "updatedAt": "2026-12-13T14:34:22.008Z"
+}

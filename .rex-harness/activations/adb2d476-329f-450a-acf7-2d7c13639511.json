@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "adb2d476-329f-450a-acf7-2d7c13639511",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "portal-melee-hilt",
+  "profile": "default",
+  "request": {
+    "message": "Fix portal melee grip: palm over the handle between pommel and guard, fingers down, moves with the sword, same grip in menu and live dungeon. Keep approved sword motion and spacing. Check starter sword and mixed gloves.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "ef563c66-8822-44b6-99a4-b68ce909184b",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "2ddb1d8e-92aa-4a65-af68-aad5d6a1c38d",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/portal-melee-hilt.json",
+        "receipt:24dea5f2-d3fa-434c-b422-e0cd45f8115e"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:24dea5f2-d3fa-434c-b422-e0cd45f8115e"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:ffc70da7-2781-41d0-b344-07199ebcb2d3"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:ffc70da7-2781-41d0-b344-07199ebcb2d3"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "23761bc9-01bd-49f9-8180-d7d293dbb67a",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/portal-melee-hilt.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/portal-melee-hilt.json",
+        "receipt:24dea5f2-d3fa-434c-b422-e0cd45f8115e"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/portal-melee-hilt.json",
+    "redCandidate": {
+      "publicEntry": "Open the portal from the main menu, start the dungeon and run up to the first opponent.",
+      "setup": "Default starter gear; sample stopped hero and enemy, blade pixel contact and damage.",
+      "command": {
+        "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+        "args": [
+          "-batchmode",
+          "-job-worker-count",
+          "4",
+          "-projectPath",
+          "C:/Projects/Game/Logs/SwordHiltQA",
+          "-runTests",
+          "-testPlatform",
+          "PlayMode",
+          "-testFilter",
+          "Game.Tests.PlayMode.SwordHiltRecording.StarterSwing",
+          "-testResults",
+          "C:/Projects/Game/Logs/sword-hilt.xml",
+          "-logFile",
+          "C:/Projects/Game/Logs/sword-hilt.log"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The palm covers the central wrap between pommel and guard and the fingers point down when idle.",
+      "observed": "Expected: less than 6\n  But was:  27.2030048f",
+      "receiptRef": "receipt:24dea5f2-d3fa-434c-b422-e0cd45f8115e",
+      "failureReason": "The glove uses the unrotated layout box and a fixed page position independent of the artwork handle."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-21T18:27:20.494Z",
+  "updatedAt": "2026-11-21T18:45:16.791Z"
+}

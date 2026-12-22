@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "74c1d3f4-c8a9-45db-8412-122115d12466",
+  "command": {
+    "executable": "node",
+    "args": [
+      ".utmp/ship-ui-bridge-20261218-check.cjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "d3cacc57f0bf97c3a786c128d3bfcaa2d27840e32012c44b1a268726d8c435b9",
+  "stderrSha256": "a4dc19e6bf83bb016af25c86e36313033100f280d0b9eb44e0edc4b82ec5fa9d",
+  "observedAt": "2026-12-18T08:56:59.189Z"
+}

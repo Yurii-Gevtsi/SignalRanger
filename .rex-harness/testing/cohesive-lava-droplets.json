@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/cohesive-lava-droplets.json",
+  "redCandidate": {
+    "publicEntry": "Fire-gun crater events from the archived Unity bot shot, from BattleSimulation.TerrainCraterApplied.",
+    "setup": "Read all crater radii of the previous flame stream from its real fixed-step recording.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import json,pathlib; p=pathlib.Path('.utmp/pve-bot-rope-review/bot-fire-release/fire-gun.json'); d=json.loads(p.read_text()); maximum=max(m['radius'] for f in d['frames'] for m in f['marks'] if m['kind']=='crater'); print(maximum); assert maximum<=0.31, maximum"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The radius of each surface-fire stamp is at most 0.31 units.",
+    "observed": "The recorded stream uses a 0.46-unit crater stamp.",
+    "failureReason": "The previous implementation used a single broad circular stamp for both types.",
+    "receiptRef": "receipt:d76378f4-0502-48fc-80f4-737233a64e9d"
+  }
+}

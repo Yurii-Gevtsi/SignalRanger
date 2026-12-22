@@ -29,12 +29,12 @@ Shader "Game/Fighter Exposure"
                 if (_Exposure.x > 0)
                 {
                     // Staggered bubbles rise beside the silhouette, with a dark lip and a wet highlight.
-                    for (int n=0; n<6; n++)
+                    for (int n=0; n<5; n++)
                     {
                         float rise = frac(_Exposure.w * (0.78 + 0.04*n) + n*0.382);
                         float side = (n%2 == 0) ? -1 : 1;
-                        float2 at = float2(side*(0.52+0.19*sin(rise*2.6+n)), -0.64+1.32*rise);
-                        float radius = (0.047+0.027*frac(n*0.67+0.2)) * (0.75+0.45*rise);
+                        float2 at = float2(side*(0.68+0.13*sin(rise*2.6+n)), -0.64+1.32*rise);
+                        float radius = (0.067+0.024*frac(n*0.67+0.2)) * (0.85+0.32*rise);
                         float2 q = (p-at)/radius;
                         float d = length(q);
                         float opacity = (1-smoothstep(0.80,1.08,d)) * smoothstep(0,0.14,rise)

@@ -1,0 +1,62 @@
+{
+  "scope": "Fourth Test tier in offline raid setup, available to admin profiles even before clearing a planet.",
+  "outcome": "All battle weapons with unlimited stock, same unlimited player turn, immobile passive target, 10M HP each with range recovery, blink, anger and chuckle with 2.5 seconds of breathing in between.",
+  "reuse": "Reuse the existing maps, raid menu, weapon audit ammo and simulation turn resolution, health and damage labels, range recovery and painted clips. Separate the admin flag from the editor audit entry point. No new scene, dependencies, map assets or online modes.",
+  "nonGoals": "No rewards or activity progress, no enemy turns, no manual turn-pass button.",
+  "oracle": "Live raid lobby shows Test only for admin, launching uses an existing arena; two shots damage a stationary target in the same turn. Record the idle cycle and real damage numbers from the live scene.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/admin-test-raid.json",
+  "redCandidate": {
+    "publicEntry": "Play -> Raid difficulty lobby",
+    "setup": "Load the menu first with admin off, then with admin enabled on a temporary save.",
+    "expected": "Normal is present for all and the fourth Test option appears with admin mode enabled.",
+    "observed": "The live Raid lobby was reached for both profiles. Raid Test was missing with admin mode enabled.",
+    "failureReason": "Only the three normal difficulty cards are built.",
+    "command": {
+      "executable": "python",
+      "args": [
+        ".rex-harness/testing/check-admin-raid.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:08134550-b9ab-442a-b2ea-0a1e4d41a733"
+  },
+  "state": "Live admin raid test passed. The fourth card is hidden with admin off and prepared admin setups are rejected after revocation. Two real shots reduced target HP from 10000000 to 9999974 to 9999948 in one turn without changing its position or ammunition. Blink, anger and chuckle repeated with full 2.5 second gaps.",
+  "testReview": "The same live menu entry and all earlier assertions were retained. The fixture aims at the body so a crater from the first shot cannot cause a second-shot miss. Enemy pass, privilege revocation and unlimited turn timing are independently checked.",
+  "additionalCheck": "The campaign Sigma tier appearance test passed. A separate RaidSigmaCombatTests grip-layer assertion failed (far hand order 25, weapon order 24); that rendering path is outside the test-raid changes and was not repaired.",
+  "evidence": [
+    "Logs/admin-raid.xml",
+    "Logs/admin-raid-first-live.xml",
+    "Captures/admin-test-raid/raid-menu.png",
+    "Captures/admin-test-raid/face.gif",
+    "Captures/admin-test-raid/fire.gif"
+  ],
+  "review": {
+    "schemaVersion": 1,
+    "kind": "rex.standards-spec-review.v1",
+    "baseline": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+    "diffRef": "Scoped worktree changes; the existing Raid menu and audit range were examined before edits.",
+    "specRef": "docs/design/raid-and-pvp-battle-modes.md#тимчасовий-тестовий-рейд",
+    "standardsFindings": [],
+    "specFindings": [],
+    "verdict": "pass",
+    "evidenceRefs": [
+      "Logs/admin-raid.xml",
+      "Logs/admin-raid-first-live.xml",
+      "Captures/admin-test-raid/raid-menu.png",
+      "Captures/admin-test-raid/face.gif",
+      "Captures/admin-test-raid/fire.gif"
+    ],
+    "sha256": {
+      "Assets/_Game/Runtime/App/MenuSceneController.Raid.cs": "69116de4d5c0c9f16b2dfea7c4295848c898a41115ca206f32d927fee11fd2ae",
+      "Assets/_Game/Runtime/App/GameSessionService.cs": "9ee1c8eae0b0dd5b45c37ee6387a0a17557f99b4ae1740975bd483e8e81cb19b",
+      "Assets/_Game/Runtime/Core/GameSessionContext.cs": "506ed776a7a11c00a9156a561310d9469e3870671b2c0b1ae83c8e262fafc102",
+      "Assets/_Game/Runtime/Core/CombatFaceMotion.cs": "d8c04ed4b7fcb416475ff9f6c5d1f745d34fd06e6eaa5de035a584314db8ea12",
+      "Assets/_Game/Runtime/Gameplay/Battle/Simulation/BattleSimulation.Turns.cs": "279bb5d5e0f9ef8526281397f5f8039e64decf2be47a18fdd025897958f2677b",
+      "Assets/_Game/Runtime/Gameplay/Battle/Simulation/BattleSimulation.Motion.cs": "449b959bcde59014e49bcfc255e887d2eecef6619ad8b245ad5b06a538aaf149",
+      "Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.WeaponAuditRange.cs": "3dcd9250729e11e5ed30ae123cc07eabb6a7b9e235d43e337385ba3d99466b47",
+      "Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.SimulationEvents.cs": "01b8e6a02a0d3dca1a3b35ad3377ad74db8789464156d2c0bb48e1ee525c04e7",
+      "Assets/_Game/Tests/PlayMode/AdminRaidTests.cs": "65488bb2bcd477411be3fc8cd252e5af424406123178f79a38f32a92f84d2e2e"
+    }
+  }
+}

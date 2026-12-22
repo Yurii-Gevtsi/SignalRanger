@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "94e06d1a-eff0-4775-832a-d028ea4b4ee4",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "EasyBotDoesNotDrillEmptyAirBeyondReach",
+      "-testResults",
+      "C:/Projects/Game/Temp/bot-baseline.xml",
+      "-logFile",
+      "C:/Projects/Game/Temp/bot-baseline.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "678ceb5948483b6ba81072094ca82ab0e07614b6b4d9fee48fdc102406095140",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T09:49:35.191Z"
+}

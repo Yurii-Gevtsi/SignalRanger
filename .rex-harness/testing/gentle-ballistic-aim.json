@@ -1,0 +1,66 @@
+{
+  "scope": "Weak ballistic touch steering, power and preview. Retain strong pulls and direct aiming.",
+  "seam": "Normal campaign entry, touch input, committed aim and live projectile.",
+  "oracle": "A small transverse stroke after reducing power keeps the direction within 4 degrees, visible dots form a rising and falling arc, actual muzzle speed <2 and apex <0.2 world units.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/gentle-ballistic-aim.json",
+  "redCandidate": {
+    "setup": "Campaign HUD, direct and arcing weapons, touchscreen",
+    "failureReason": "Raw bearing grows unstable as pull length approaches zero, minimum launch speed makes a high arc",
+    "expected": "Small sideways corrections and a tiny lob by the firing unit",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game/Logs/ShortArcQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordShortArc;Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt",
+        "-testResults",
+        "C:/Projects/Game/Logs/short-arc.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/short-arc.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "observed": "  near-center steering\n  Expected: in range (0,1,4)\n  But was:  43.8542938f\n",
+    "receiptRef": "receipt:cbf30988-b71d-409e-8ae0-24d529a818d7",
+    "publicEntry": "Pull, retract to minimum, nudge sideways, release and fire"
+  },
+  "greenCommand": {
+    "activationId": "3a3fa906-2bbd-4329-8339-5dd1b76a4470",
+    "commandToken": "ecbfc99e-3205-48b4-96dc-e3b11ed7c2fa",
+    "capabilityId": "software.testing.tdd",
+    "providerKind": "skill",
+    "providerId": "rex-tdd",
+    "instructionsRef": "skill-sources/rex-tdd/SKILL.md",
+    "stageId": "green",
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ]
+  },
+  "implementation": "Scale angular input by transverse displacement near the anchor, use a lower ballistic launch floor and fit the weak arc dots.",
+  "review": "Verified weak pull through real touch input, actual launch velocity and height, ascending and descending dots, and direct/ballistic release.",
+  "artifact": "Captures/short-ballistic-and-direct-aim.gif",
+  "status": "completed",
+  "measurements": {
+    "after": "Logs/short-arc.xml",
+    "unit": "Logs/short-arc-math.xml",
+    "beforeDeg": 43.854,
+    "launchSpeed": 1.6,
+    "input": "Transverse excursion 0.009 of viewport short edge at pull radius 0.009",
+    "captureScenario": "Logs/RecordShortArc.cs",
+    "previewRise": 0.111,
+    "beforeRise": 2.109,
+    "afterDeg": 2.844,
+    "before": "Logs/short-arc-before.xml",
+    "afterRise": 0.105
+  }
+}

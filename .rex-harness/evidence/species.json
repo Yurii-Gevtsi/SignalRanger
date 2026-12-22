@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/species.json",
+  "redCandidate": {
+    "publicEntry": "Game.Core.GameSessionContext.ConfigureRaid",
+    "setup": "Select robot and compare regular vs admin raid partner",
+    "command": {
+      "executable": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        ".rex-harness/evidence/species-route.ps1"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Alien partner only in admin raid",
+    "observed": "Robot lacks alien partner in admin raid",
+    "receiptRef": "receipt:6f1692ba-8566-4034-852f-54ca289368fd",
+    "failureReason": "Test raid has no alien partner selection for robot"
+  }
+}

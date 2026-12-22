@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "3ec8f65c-3ece-4e68-a11d-6ca42e53370e",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game/Logs/PortalGearVerification",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.PortalLobbyTests.PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange",
+      "-testResults",
+      "C:/Projects/Game/Logs/skill-card-red.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/skill-card-red-escalated.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 2,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-22T16:00:11.686Z"
+}

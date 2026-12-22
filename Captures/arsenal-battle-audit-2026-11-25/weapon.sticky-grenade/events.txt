@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=sticky_grenade angle=0 renderer=True
+13	pose facing=1 artwork=sticky_grenade angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.51, -0.82) artwork=sticky_grenade type=projectile.weapon.sticky-grenade
+18	shot weapon.sticky-grenade
+19	after trigger held=none
+49	exploded 1
+49	damage opponent.archetype.striker.01 20 projectile.weapon.sticky-grenade
+49	impact (-2.82, -1.03)
+115	final player=(-6.30, -0.50) enemy=(-2.70, -1.43) projectiles=0

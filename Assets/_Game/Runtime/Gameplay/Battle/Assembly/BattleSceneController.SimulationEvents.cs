@@ -68,6 +68,7 @@ namespace Game.Gameplay.Battle.Assembly
             simulation.FireBlobSpawned += OnSimulationFireBlobSpawned;
             simulation.SwordSwingStarted += OnSimulationSwordSwingStarted;
             simulation.UnitsMoved += OnSimulationUnitsMoved;
+            simulation.RobotDischarged += OnRobotDischarged;
         }
 
         private void OnSimulationProjectileSpawned(SimProjectile projectile)
@@ -777,7 +778,7 @@ namespace Game.Gameplay.Battle.Assembly
             if (team == BattleTeamId.Player)
             {
                 _firstBattleGuide?.ObservePlayerShotFired();
-                if (!_weaponAuditRange) BattleActivityBridge.ReportShotFired(weapon?.WeaponId);
+                if (!_weaponAuditRange && !GameSessionContext.IsRaidExercise) BattleActivityBridge.ReportShotFired(weapon?.WeaponId);
                 if (weapon?.WeaponId == "weapon.electric-harpoon" && _simulation.HasPlayerElectricHarpoon)
                 {
                     var wielder = GetPresenter(team);
@@ -889,7 +890,7 @@ namespace Game.Gameplay.Battle.Assembly
                 && damage.TargetTeam == BattleTeamId.Opponent
                 && damage.Damage > 0)
             {
-                if (!_weaponAuditRange) BattleActivityBridge.ReportPlayerDamageDealt(damage.Damage);
+                if (!_weaponAuditRange && !GameSessionContext.IsRaidExercise) BattleActivityBridge.ReportPlayerDamageDealt(damage.Damage);
             }
         }
 
@@ -899,7 +900,7 @@ namespace Game.Gameplay.Battle.Assembly
 
             if (sourceTeam == BattleTeamId.Player)
             {
-                if (!_weaponAuditRange) BattleActivityBridge.ReportTerrainDestroyed(cells);
+                if (!_weaponAuditRange && !GameSessionContext.IsRaidExercise) BattleActivityBridge.ReportTerrainDestroyed(cells);
             }
         }
 
@@ -964,7 +965,7 @@ namespace Game.Gameplay.Battle.Assembly
         private void OnSimulationBattleFinished(BattleResult result, BattleFinishReason reason)
         {
             RecordFinishedBattleActivity(result);
-            ReportObjectiveFacts(result);
+            if (!GameSessionContext.IsRaidExercise) ReportObjectiveFacts(result);
             _arenaReward = GrantArenaReward(result);
             _resultScreenState = CreateResultScreenState(result, _battleState.Turn.TurnNumber, _arenaReward);
             _status = GameText.ResultPrompt(_resultScreenState.Title);

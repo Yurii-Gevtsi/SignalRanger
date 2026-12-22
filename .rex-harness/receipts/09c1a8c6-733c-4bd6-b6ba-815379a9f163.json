@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "09c1a8c6-733c-4bd6-b6ba-815379a9f163",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json; from pathlib import Path; d=json.loads(Path('Logs/raid-sigma-rig-live.json').read_text(encoding='utf-8')); assert (d['Scene'],d['Mode'],d['Tier'])==('BattleScene','Raid',2), d; assert d['Controller']=='RaidSigmaHeavy' and d['Cradle'],d"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "428af19a58ee696b62b6da48816bac56344719a6f0097bce9817df9aa07031da",
+  "observedAt": "2026-11-17T14:14:46.685Z"
+}

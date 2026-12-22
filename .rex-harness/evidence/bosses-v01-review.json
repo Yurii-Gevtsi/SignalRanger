@@ -1,0 +1,30 @@
+{
+  "kind": "rex.standards-spec-review.v1",
+  "fixedPoint": "7e186c533443a0f2d090458487b8e35469b77206",
+  "diffRef": "git diff HEAD -- Assets/_Game/Runtime/App/MenuSceneController.Bosses.cs Assets/_Game/Runtime/Core/GameSessionContext.cs Assets/_Game/Runtime/App/GameSessionService.cs Assets/_Game/Tests/PlayMode/BossesLobbyTests.cs",
+  "scope": "Boss v01 working tree including BossDetails, BossSelectionMark, boss tests, shared atlas gate, shader and bossLobby translations. Prior atlas and other unrelated pending changes excluded.",
+  "specSource": "docs/design/bosses-lobby-map-ui.md",
+  "standards": {
+    "source": [
+      "AGENTS.md",
+      "docs/design/ui-visual-standard.md"
+    ],
+    "checks": "Checked names, duplication, ownership, data grouping, primitives, switches, change locality, responsibility, unnecessary generality, chains, delegation and inheritance. Checked localization integrity, removal of superseded art, card reuse, save and battle configuration.",
+    "findings": []
+  },
+  "spec": {
+    "checks": "Compared three approved states with Unity captures. Checked previously combined text, level and predecessor independently, non-playable statuses, two pages, marker mesh, 13 languages, Hunter launch, result, save and deduplication. Eight targeted Play Mode tests passed.",
+    "findings": []
+  },
+  "limitations": [
+    "Live values reflect existing stats. Only Hunter has an implemented first-win trophy. Earlier wins are not migrated. No mobile size measurement.",
+    "Existing it:portalSkill.rarity.1 strict audit exception is unchanged."
+  ],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "receipt:872ba985-9d36-4128-9c78-489f3b55ce65",
+    "receipt:5afef774-bbe6-44a5-bcc3-681cd0786020",
+    "file:Captures/bosses-v01/selection.gif",
+    "file:Captures/bosses-v01/hunter-battle.png"
+  ]
+}

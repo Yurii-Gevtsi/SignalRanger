@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=teleport angle=0 renderer=True
+13	pose facing=1 artwork=teleport angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.51, -0.82) artwork=teleport type=projectile.weapon.teleport
+18	shot weapon.teleport
+19	after trigger held=none
+39	exploded 1
+39	repositioned player.archetype.striker.01
+39	impact (-2.33, -1.01)
+160	final player=(-2.33, -0.54) enemy=(-2.50, -0.36) projectiles=0

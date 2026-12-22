@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "c0c8cfa6-e974-4d71-bc2b-987819aaa411",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "quarry-ledge-layout",
+  "profile": "default",
+  "request": {
+    "message": "Restore the approved compact freight mine and prototype tactical forks, dead ends and measured jumping ledges on a proportional collision plan. Verify real jump physics and battle.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-24T19:10:27.380Z",
+  "updatedAt": "2026-11-24T19:10:27.380Z"
+}

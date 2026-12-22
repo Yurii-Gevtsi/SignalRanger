@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "b1538538-e9a1-4021-840e-69a7ec6a331b",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/evidence/ice-a4-check.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "d3d2a24e4243554d360ef98988b72fabcbe2641bbd4acc439c01bd394ef1ef07",
+  "observedAt": "2026-12-20T16:17:36.658Z"
+}

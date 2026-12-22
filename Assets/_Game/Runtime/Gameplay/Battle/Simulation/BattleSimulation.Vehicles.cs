@@ -289,6 +289,8 @@ namespace Game.Gameplay.Battle.Simulation
         }
 
         /// <summary>Every fire press lets one bomb fall from the copter; there is no delay between bombs.</summary>
+        private const float BombDropOffset = 0.35f;
+
         private BattleFireResult DropBomberBomb()
         {
             var session = _copter;
@@ -305,7 +307,7 @@ namespace Game.Gameplay.Battle.Simulation
             Spawn(new ProjectileSpawnRequest(
                 bomb,
                 session.OwnerUnitId,
-                copter.Position + Vector2.down * 0.35f,
+                copter.Position + Vector2.down * BombDropOffset,
                 Vector2.zero,
                 0.2f,
                 ProjectileWeaponEffect.GetProjectileColor(weapon.Role)));

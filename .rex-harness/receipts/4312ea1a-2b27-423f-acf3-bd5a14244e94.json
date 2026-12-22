@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "4312ea1a-2b27-423f-acf3-bd5a14244e94",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-job-worker-count",
+      "4",
+      "-projectPath",
+      "C:/Projects/Game/Logs/FloatingAimQA",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "Game.Tests.EditMode.Gameplay.AimCalculatorTests",
+      "-testResults",
+      "C:/Projects/Game/Logs/floating-aim-math.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/floating-aim-math.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-21T09:08:36.409Z"
+}

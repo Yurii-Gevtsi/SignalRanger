@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "da73fe9b-2954-4493-aad8-aff313d673ea",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "fix-harpoon-hunter",
+  "profile": "default",
+  "request": {
+    "message": "Fix verified electric harpoon and Hunter movement failures, verify in Unity, commit authorized cleanup",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "278a13e8-ba75-48ff-9a7d-3ace40e56de3",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/testability-fix.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "383a87f0-5195-41b8-8983-b028b4dfda31",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "artifact:output/resources-review-2026-12-16/testability-fix.json",
+        "receipt:d94eb784-08de-42d3-9585-31fb2496c539"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:f4a14fd9-c53c-44fe-8e44-64ce54cadb6c"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:e53f4bf4-5408-42a1-80b2-49fce96ee168"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:bdcad659-18b9-464a-a091-750e24a7feab"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "f3b963d1-4057-4517-9b4f-8f19064a8de9",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "artifact:output/resources-review-2026-12-16/testability-fix.json",
+        "receipt:d94eb784-08de-42d3-9585-31fb2496c539"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "artifact:output/resources-review-2026-12-16/testability-fix.json",
+    "redCandidate": {
+      "publicEntry": "Unity MCP PlayMode runner, production Battle scene",
+      "setup": "Run the Hunter arena route in Unity PlayMode with the current audited assets removed.",
+      "command": {
+        "executable": "node",
+        "args": [
+          "output/resources-review-2026-12-16/run-playmode-test.mjs",
+          "Game.Tests.PlayMode.HunterArenaTests.HunterLoadsSevenSurfacesAndTheDroidCanClimbToTheSatellite"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The droid can reach the Hunter satellite.",
+      "observed": "Unity PlayMode reported that the route stopped at core_basin stage 1.",
+      "receiptRef": "receipt:d94eb784-08de-42d3-9585-31fb2496c539",
+      "failureReason": "The actual scene test failed its reachable route assertion."
+    }
+  },
+  "requirementsDecision": null,
+  "recoveryHistory": [
+    {
+      "schemaVersion": 1,
+      "kind": "rex.workflow-scenario-replan.v1",
+      "reason": "The baseline receipt read a saved result; replace it with a receipt that invokes the live Unity MCP test.",
+      "evidenceRefs": [
+        "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+      ],
+      "at": "2026-12-16T12:06:33.949Z",
+      "previousWorkflow": {
+        "schemaVersion": 1,
+        "kind": "rex.software-workflow-activation.v1",
+        "workflowActivationId": "da73fe9b-2954-4493-aad8-aff313d673ea",
+        "workflowId": "adaptive-software-delivery",
+        "workItemKey": "fix-harpoon-hunter",
+        "profile": "default",
+        "request": {
+          "message": "Fix verified electric harpoon and Hunter movement failures, verify in Unity, commit authorized cleanup",
+          "explicitIntent": null,
+          "observations": []
+        },
+        "status": "active",
+        "stepIndex": 1,
+        "phaseId": "delivery",
+        "currentCapabilityId": "software.testing.tdd",
+        "completedCapabilities": [
+          "software.testing.design"
+        ],
+        "activationHistory": [
+          {
+            "schemaVersion": 1,
+            "activationId": "d19efaf3-dc5e-44f3-ba10-930b8b27184e",
+            "capabilityId": "software.testing.design",
+            "recipeId": "software.testing.design.recipe",
+            "reasonCode": "behavior-change",
+            "triggerEvidenceRefs": [
+              "request:current"
+            ],
+            "status": "completed",
+            "stageIndex": 2,
+            "stageId": "",
+            "completedStages": [
+              "design-tests",
+              "decide-testability"
+            ],
+            "evidence": [
+              {
+                "kind": "test-scope-contract-recorded",
+                "refs": [
+                  "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+                ]
+              },
+              {
+                "kind": "acceptance-test-mapping-recorded",
+                "refs": [
+                  "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+                ]
+              },
+              {
+                "kind": "test-seam-recorded",
+                "refs": [
+                  "artifact:output/resources-review-2026-12-16/cleanup-plan.md"
+                ]
+              },
+              {
+                "kind": "testability-decision-recorded",
+                "refs": [
+                  "artifact:output/resources-review-2026-12-16/testability-fix.json"
+                ]
+              }
+            ]
+          }
+        ],
+        "currentActivation": {
+          "schemaVersion": 1,
+          "activationId": "e56e4a75-dffa-4db0-b712-c6880e2ef7fc",
+          "capabilityId": "software.testing.tdd",
+          "recipeId": "software.testing.tdd.recipe",
+          "reasonCode": "honest-red-candidate",
+          "triggerEvidenceRefs": [
+            "request:current",
+            "activation:software.testing.design:completed",
+            "artifact:output/resources-review-2026-12-16/testability-fix.json",
+            "receipt:39b5c06a-c439-483b-a56b-a5fef43d388b"
+          ],
+          "status": "active",
+          "stageIndex": 0,
+          "stageId": "red",
+          "completedStages": [],
+          "evidence": []
+        },
+        "currentCommand": {
+          "schemaVersion": 1,
+          "type": "provider.invoke",
+          "activationId": "e56e4a75-dffa-4db0-b712-c6880e2ef7fc",
+          "capabilityId": "software.testing.tdd",
+          "recipeId": "software.testing.tdd.recipe",
+          "stageId": "red",
+          "reasonCode": "honest-red-candidate",
+          "triggerEvidenceRefs": [
+            "request:current",
+            "activation:software.testing.design:completed",
+            "artifact:output/resources-review-2026-12-16/testability-fix.json",
+            "receipt:39b5c06a-c439-483b-a56b-a5fef43d388b"
+          ],
+          "provider": {
+            "kind": "skill",
+            "id": "rex-tdd",
+            "source": "bundled",
+            "instructionsRef": "skill-sources/rex-tdd/SKILL.md"
+          },
+          "objective": "运行映射到已确认测试范围的失败测试，并记录与目标行为一致的失败原因。",
+          "expectedEvidence": [
+            "failing-test-observed",
+            "red-failure-reason-recorded"
+          ],
+          "executionToken": "4c2e404c-e535-4761-895f-cc2fd46e4a5f"
+        },
+        "facts": [
+          {
+            "kind": "behavior-change",
+            "evidenceRefs": [
+              "request:current"
+            ]
+          },
+          {
+            "kind": "test-scope-confirmed",
+            "evidenceRefs": [
+              "activation:software.testing.design:completed"
+            ]
+          },
+          {
+            "kind": "honest-red-candidate",
+            "evidenceRefs": [
+              "artifact:output/resources-review-2026-12-16/testability-fix.json",
+              "receipt:39b5c06a-c439-483b-a56b-a5fef43d388b"
+            ]
+          }
+        ],
+        "promotion": null,
+        "blockedReason": "",
+        "testabilityDecision": {
+          "kind": "behavior-delta",
+          "decisionRef": "artifact:output/resources-review-2026-12-16/testability-fix.json",
+          "redCandidate": {
+            "publicEntry": "Unity MCP PlayMode runner, production Battle scene",
+            "setup": "Run the base and purchased electric harpoon cases and Hunter arena route with the current audited assets removed.",
+            "command": {
+              "executable": "python",
+              "args": [
+                "output/resources-review-2026-12-16/check-unity-result.py",
+                "output/resources-review-2026-12-16/unity-baseline-4788.json"
+              ],
+              "cwd": "C:\\Projects\\Game"
+            },
+            "expected": "Purchased harpoon body matches the selected evolution and the droid can reach the Hunter satellite.",
+            "observed": "Unity job 4788eabd5feb4267b4f313deea8e12bd: base harpoon passed; purchased body stayed base and Hunter route stopped at core_basin.",
+            "receiptRef": "receipt:39b5c06a-c439-483b-a56b-a5fef43d388b",
+            "failureReason": "Two real PlayMode assertions failed, with the reported expected and actual values recorded in the Unity MCP result JSON. The receipt reads that saved result, rather than launching Unity itself."
+          }
+        },
+        "requirementsDecision": null,
+        "executionProfile": {
+          "label": "balanced",
+          "capabilityIds": [
+            "software.testing.design",
+            "software.testing.tdd"
+          ]
+        },
+        "createdAt": "2026-12-16T11:58:27.947Z",
+        "updatedAt": "2026-12-16T12:02:53.251Z"
+      }
+    }
+  ],
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-16T11:58:27.947Z",
+  "updatedAt": "2026-12-16T16:12:51.260Z"
+}

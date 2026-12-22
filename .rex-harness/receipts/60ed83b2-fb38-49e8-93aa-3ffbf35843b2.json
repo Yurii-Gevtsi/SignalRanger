@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "60ed83b2-fb38-49e8-93aa-3ffbf35843b2",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/daily-login-visual-fit.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "029620ea1cec0f32c5338002b6a9f5fadbea823a43434170657d480cfcc4b709",
+  "stderrSha256": "ea6a83757e0a8f3e6e5d58edf1ca5e56c1c2544c1d45b330a1bbbddbfca79daf",
+  "observedAt": "2026-12-01T17:20:14.653Z"
+}

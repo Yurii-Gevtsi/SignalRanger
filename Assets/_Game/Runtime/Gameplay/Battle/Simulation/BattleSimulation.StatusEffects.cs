@@ -37,6 +37,7 @@ namespace Game.Gameplay.Battle.Simulation
                 existing.ArmorWeakenTurnsRemaining = Mathf.Max(existing.ArmorWeakenTurnsRemaining, evolution.ToxicArmorWeakenTurns);
                 // A new hit replaces the movement poison of the old one instead of stacking it.
                 existing.MovementDamagePerSecond = movementDamagePerSecond;
+                _poisonLastPositions[unit.UnitId] = unit.Position;
                 return;
             }
 
@@ -55,7 +56,7 @@ namespace Game.Gameplay.Battle.Simulation
         private int ResolvePoisonRepeatBonus(bool applies, BattleUnitState unit, int amount, float bonusPercent)
         {
             if (!applies || unit == null || amount <= 0
-                || !_poisonEffects.TryGetValue(unit.UnitId, out var poison) || poison.TurnsRemaining <= 0)
+                || !_poisonEffects.TryGetValue(unit.UnitId, out var poison) || (poison.TurnsRemaining <= 0 && poison.RainTurns <= 0))
             {
                 return amount;
             }
@@ -201,58 +202,44 @@ namespace Game.Gameplay.Battle.Simulation
             public float HitOffsetX { get; set; }
         }
 
-        private void ProcessPoisonForEndingActiveTurn()
+        private static int RainDose(BattleUnitState unit) => (unit.MaxHealth * 3 + 99) / 100;
+
+        private void ApplyRainPoison(BattleUnitState unit)
         {
-            if (_poisonEffects.Count == 0)
+            if (!_poisonEffects.TryGetValue(unit.UnitId, out var effect))
             {
-                return;
+                effect = new ActivePoisonEffect(unit.UnitId, BattleTeamId.None, 0, 0, 0, 0, 0);
+                _poisonEffects.Add(unit.UnitId, effect);
             }
+            effect.RainTurns = 3;
+        }
 
-            var activeTeam = _state.Turn.ActiveTeam;
-            var completed = new List<string>();
-            foreach (var pair in _poisonEffects)
+        private void ProcessPoisonForEndingActiveTurn() => ProcessPoisonForUnit(GetActiveUnitOrNull());
+
+        private void ProcessPoisonForUnit(BattleUnitState unit)
+        {
+            if (unit == null || !_poisonEffects.TryGetValue(unit.UnitId, out var effect)) return;
+            // The stronger dose wins this tick. Weapon perks expire on their own clock.
+            int weapon = effect.TurnsRemaining > 0 ? effect.DamagePerTurn : 0;
+            int rain = effect.RainTurns > 0 ? RainDose(unit) : 0;
+            if (rain > weapon)
+                ApplyDamage(unit, rain, PoisonDamageSourceId, BattleTeamId.None, false);
+            else if (weapon > 0)
+                ApplyDamage(unit, weapon, PoisonDamageSourceId, effect.SourceTeam);
+
+            if (effect.TurnsRemaining > 0 && --effect.TurnsRemaining == 0)
+                effect.MovementDamagePerSecond = 0;
+            if (effect.ArmorWeakenTurnsRemaining > 0) effect.ArmorWeakenTurnsRemaining--;
+            if (effect.RainTurns > 0)
             {
-                var effect = pair.Value;
-                var unit = FindUnit(effect.UnitId);
-                if (unit == null || unit.IsDefeated)
-                {
-                    completed.Add(pair.Key);
-                    continue;
-                }
-
-                if (unit.TeamId != activeTeam || unit.UnitId != _state.Turn.ActiveUnitId)
-                {
-                    continue;
-                }
-
-                if (effect.TurnsRemaining > 0)
-                {
-                    if (effect.DamagePerTurn > 0)
-                    {
-                        ApplyDamage(unit, effect.DamagePerTurn, PoisonDamageSourceId, effect.SourceTeam);
-                    }
-
-                    effect.TurnsRemaining--;
-                    if (effect.TurnsRemaining <= 0)
-                    {
-                        effect.MovementDamagePerSecond = 0f;
-                    }
-                }
-
-                if (effect.ArmorWeakenTurnsRemaining > 0)
-                {
-                    effect.ArmorWeakenTurnsRemaining--;
-                }
-
-                if (effect.TurnsRemaining <= 0 && effect.ArmorWeakenTurnsRemaining <= 0)
-                {
-                    completed.Add(pair.Key);
-                }
+                Rain?.Refresh();
+                if (Rain is { Toxic: true, Warning: false } && OnRain(unit.UnitId)) effect.RainTurns = 3;
+                else effect.RainTurns--;
             }
-
-            foreach (var unitId in completed)
+            if (unit.IsDefeated || (effect.TurnsRemaining == 0 && effect.ArmorWeakenTurnsRemaining == 0 && effect.RainTurns == 0))
             {
-                _poisonEffects.Remove(unitId);
+                _poisonEffects.Remove(unit.UnitId);
+                _poisonLastPositions.Remove(unit.UnitId);
             }
         }
 
@@ -425,6 +412,9 @@ namespace Game.Gameplay.Battle.Simulation
         /// <summary>Whether the active unit may use this weapon now: an aim jam leaves only weapons without aiming.</summary>
         public bool CanActiveUnitUseWeapon(WeaponDefinition weapon)
         {
+            if (weapon != null && IsActiveUnitFrozen() &&
+                weapon.WeaponId is RopeWeaponId or BoostWeaponId or TeleportWeaponId or SwapJumpWeaponId)
+                return false;
             return weapon == null || !RequiresAim(weapon) || !IsUnitAimJammed(_state.Turn.ActiveUnitId);
         }
 
@@ -474,6 +464,7 @@ namespace Game.Gameplay.Battle.Simulation
         /// <summary>Own walking is halved by the shared cold and fire statuses.</summary>
         private float ResolveManualMovementFactor(string unitId)
         {
+            if (Front != null && !Front.Warning && OnFront(unitId)) return FrostFront.WalkFactor;
             return !string.IsNullOrWhiteSpace(unitId)
                 && (_chillEffects.ContainsKey(unitId) || _fireEffects.ContainsKey(unitId))
                 ? ElementalSlowMovementFactor
@@ -491,7 +482,7 @@ namespace Game.Gameplay.Battle.Simulation
         {
             return !string.IsNullOrWhiteSpace(unitId)
                 && _poisonEffects.TryGetValue(unitId, out var effect)
-                && (effect.TurnsRemaining > 0 || effect.ArmorWeakenTurnsRemaining > 0);
+                && (effect.TurnsRemaining > 0 || effect.RainTurns > 0 || effect.ArmorWeakenTurnsRemaining > 0);
         }
 
         public bool IsUnitLavaBurning(string unitId) => !string.IsNullOrWhiteSpace(unitId)
@@ -1110,6 +1101,7 @@ namespace Game.Gameplay.Battle.Simulation
             public int DamagePerTurn { get; set; }
             public int TurnsRemaining { get; set; }
             public int ArmorWeakenPercent { get; set; }
+            public int RainTurns { get; set; }
             public int ArmorWeakenTurnsRemaining { get; set; }
             public float MovementDamagePerSecond { get; set; }
             public float MovementSecondsAccumulator { get; set; }

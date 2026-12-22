@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "b7e5fbbc-f3cd-4558-9247-afb69982114c",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/portal_cards_runtime_contract.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "f3da3eb0988050f84f556c487826d9bea0d4a96d1b1ef0b4a9c07a39a90e3a75",
+  "observedAt": "2026-11-22T05:38:14.171Z"
+}

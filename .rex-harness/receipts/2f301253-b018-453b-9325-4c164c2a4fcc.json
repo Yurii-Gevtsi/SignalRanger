@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "2f301253-b018-453b-9325-4c164c2a4fcc",
+  "command": {
+    "executable": "node",
+    "args": [
+      ".rex-harness/testing/unified-shop-catalog.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 2,
+  "stdoutSha256": "cb86bda89700d244f12dadab3aa9c6b8df3805589e48ca6118222332afb33087",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-25T15:31:35.027Z"
+}

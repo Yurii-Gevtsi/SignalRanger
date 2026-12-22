@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "70b23a00-8553-4067-a5b4-2ddba880c422",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "hunter-arena-six-pieces",
+  "profile": "default",
+  "request": {
+    "message": "Prepare approved hunter boss arena as six visual/mask pairs and seven placements in Unity with verified jump route; no boss AI or lobby UX changes",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-19T16:25:37.306Z",
+  "updatedAt": "2026-11-19T16:25:37.306Z"
+}

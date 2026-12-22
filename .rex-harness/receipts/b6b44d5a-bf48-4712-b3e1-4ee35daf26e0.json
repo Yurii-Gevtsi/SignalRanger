@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "b6b44d5a-bf48-4712-b3e1-4ee35daf26e0",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-dungeon-heavy-sword.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "a5818109324752b48bb18bd6cdcc43633a08eac71d511a75e725e84d613594bd",
+  "stderrSha256": "7c63518c0d8a79f7d974441ceb45c796d3f58fd5e9462fe02f425a237abd3a29",
+  "observedAt": "2026-11-19T14:43:49.562Z"
+}

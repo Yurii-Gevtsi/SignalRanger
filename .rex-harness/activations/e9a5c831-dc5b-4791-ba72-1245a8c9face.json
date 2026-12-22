@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "e9a5c831-dc5b-4791-ba72-1245a8c9face",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "extend-silver-to-legacy-ui",
+  "profile": "default",
+  "request": {
+    "message": "Replace remaining legacy shared card and details surfaces on all active game screens with the existing approved silver sprites. Reuse current assets and preserve labels contrast.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-14T17:02:23.372Z",
+  "updatedAt": "2026-12-14T17:02:23.372Z"
+}

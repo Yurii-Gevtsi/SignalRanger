@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "cd4a02b4-ace1-47f9-ae4d-6e31a804e827",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-force-d3d11",
+      "-projectPath",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "Game.Tests.EditMode.Gameplay.BattleSimulationTests;Game.Tests.EditMode.Gameplay.BotTurnControllerTests",
+      "-testResults",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review/cohesive-behavior.xml",
+      "-logFile",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review/cohesive-behavior.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T14:22:12.327Z"
+}

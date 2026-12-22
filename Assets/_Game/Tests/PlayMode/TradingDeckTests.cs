@@ -117,6 +117,7 @@ namespace Game.Tests.PlayMode
             }
             Click("Shop Button");
             yield return null;
+            yield return null; // Measure after LateUpdate has applied the scaled canvas bounds.
             var shop = Object.FindAnyObjectByType<ShopScreenController>();
             try
             {
@@ -148,7 +149,7 @@ namespace Game.Tests.PlayMode
                     })
                     {
                         var door = doorFrame.Find("Shop Door " + store);
-                        Assert.That(DoorAt(point), Is.SameAs(door.gameObject));
+                        AssertDoorPoint(door, point);
                         foreach (var child in new[] { "Door Title", "Door Emblem" })
                         {
                             var control = (RectTransform)door.Find(child);
@@ -158,6 +159,7 @@ namespace Game.Tests.PlayMode
                             Assert.That(min.y, Is.GreaterThanOrEqualTo(safe.rect.yMin - .01f));
                             Assert.That(max.x, Is.LessThanOrEqualTo(safe.rect.xMax + .01f));
                             Assert.That(max.y, Is.LessThanOrEqualTo(safe.rect.yMax + .01f));
+                            AssertDoorControl(door, control);
                         }
                     }
                     var clip = safe.GetComponent<RectMask2D>();
@@ -176,28 +178,52 @@ namespace Game.Tests.PlayMode
         [UnityTest]
         public IEnumerator EachDoorRoutesItsEmblemSignAndWholeOpeningToTheSameShop()
         {
-            MenuSceneController.EnsureCreated();
+            AppServices.Initialize();
+            var previousSave = AppServices.SaveService;
+            var previousEconomy = AppServices.Economy;
+            var previousInventory = AppServices.Inventory;
+            var previousLevelOverride = Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel;
+            var fixture = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath,
+                "deck-doors-" + System.Guid.NewGuid() + ".json"));
+            var save = fixture.LoadOrCreate().Data;
+            save.settings.hasSelectedLanguage = true;
+            fixture.Save(save);
             try
             {
+                typeof(AppServices).GetProperty(nameof(AppServices.SaveService)).SetValue(null, fixture);
+                typeof(AppServices).GetProperty(nameof(AppServices.Inventory)).SetValue(null, new InventoryService(save));
+                typeof(AppServices).GetProperty(nameof(AppServices.Economy)).SetValue(null, new EconomyService(save));
+                Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel = false;
+                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Game.Core.GameSceneNames.Menu);
                 yield return null;
+                foreach (var back in new[] { "Daily Login Close", "Rewards Back", "Arsenal Back" })
+                    if (GameObject.Find(back)) { Click(back); yield return null; }
                 Click("Shop Button");
                 yield return null;
+                yield return null; // The CanvasScaler and deck cover layout need a complete frame.
                 foreach (var (store, exemplar, points) in new[] {
                     ("Arena", "weapon.emp", new[] { new Vector2(338, 194), new(337, 280), new(119, 444), new(207, 409), new(479, 496), new(336, 594) }),
                     ("Core", "weapon.plasma-sword", new[] { new Vector2(924, 194), new(923, 280), new(715, 444), new(795, 420), new(1053, 490), new(924, 567) }),
                     ("Dungeon", "weapon.spider-mine", new[] { new Vector2(1518, 194), new(1518, 280), new(1725, 454), new(1370, 433), new(1648, 495), new(1501, 581) })
                 })
                 {
+                    var door = GameObject.Find("Shop Door " + store).transform;
                     foreach (var point in points)
-                        Assert.That(DoorAt(point)?.name, Is.EqualTo("Shop Door " + store), point.ToString());
-
-                    var chosen = DoorAt(points[3]);
+                        AssertDoorPoint(door, point);
+                    AssertDoorControl(door, (RectTransform)door.Find("Door Title"));
+                    AssertDoorControl(door, (RectTransform)door.Find("Door Emblem"));
+                    var chosen = DoorAtScreen(RectTransformUtility.WorldToScreenPoint(null,
+                        door.Find("Door Emblem").position));
+                    var capture = System.Environment.GetEnvironmentVariable("GAME_SHOP_MODALS_CAPTURE_DIR");
+                    if (!string.IsNullOrEmpty(capture))
+                        CrewLoungeTests.Capture("door-" + store, capture, "Shop Canvas", Screen.width, Screen.height);
                     ExecuteEvents.Execute(chosen, new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left },
                         ExecuteEvents.pointerClickHandler);
                     yield return null;
                     Assert.That(GameObject.Find("Trading Deck"), Is.Not.Null);
                     Assert.That(GameObject.Find("Shop Deck Header"), Is.Not.Null);
-                    Assert.That(DoorAt(points[3]), Is.Null, "The modal intercepts input to the deck.");
+                    Assert.That(DoorAtScreen(RectTransformUtility.WorldToScreenPoint(null,
+                        door.Find("Door Emblem").position)), Is.Null, "The modal intercepts input to the deck.");
                     Assert.That(GameObject.Find("Shop Item " + exemplar), Is.Not.Null, store);
                     Assert.That(GameObject.Find("Shop Title"), Is.Null);
                     var illustration = GameObject.Find("Shop Mode Artwork").GetComponent<Image>();
@@ -205,7 +231,7 @@ namespace Game.Tests.PlayMode
                     var modal = (RectTransform)GameObject.Find("Shop Catalog Modal").transform;
                     Assert.That(modal.GetComponent<Image>().sprite.name, Is.EqualTo("shop_preview_mask"));
                     var modalRim = GameObject.Find("Shop Outer Rim").GetComponent<Image>();
-                    Assert.That(modalRim.sprite.name, Is.EqualTo("shop_preview_rim"));
+                    Assert.That(modalRim.sprite.texture.name, Is.EqualTo("catalog-rim"));
                     Assert.That(modalRim.fillCenter, Is.False);
                     var safe = (RectTransform)modal.parent;
                     var headerTitle = GameObject.Find("Shop Deck Title").GetComponent<TMP_Text>().rectTransform;
@@ -218,15 +244,22 @@ namespace Game.Tests.PlayMode
                     var grid = scroll.content.GetComponent<GridLayoutGroup>();
                     float occupied = 4f * grid.cellSize.x + 3f * grid.spacing.x + grid.padding.horizontal;
                     Assert.That(occupied, Is.EqualTo(scroll.viewport.rect.width).Within(1f));
-                    Assert.That(GameObject.Find("Shop Mode Panel").GetComponent<Image>(), Is.Null);
+                    var sidebar = GameObject.Find("Shop Mode Panel").GetComponent<Image>();
+                    Assert.That(sidebar.sprite.texture.name, Is.EqualTo("detail"));
                     Assert.That(GameObject.Find("Item Description").GetComponent<TMP_Text>().alignment,
-                        Is.EqualTo(TextAlignmentOptions.Center));
+                        Is.EqualTo(TextAlignmentOptions.TopLeft));
                     var descriptionPlate = (RectTransform)GameObject.Find("Description Plate").transform;
-                    Assert.That(TopEdge(descriptionPlate), Is.EqualTo(TopEdge(GameObject.Find("Weapon Type All").transform)).Within(.01f));
-                    var catalogLock = (RectTransform)GameObject.Find("Shop Item " + exemplar).transform.Find("Catalog Lock");
-                    Assert.That(catalogLock.gameObject.activeSelf, Is.True);
-                    Assert.That(catalogLock.anchorMin.x, Is.GreaterThan(.75f));
-                    Assert.That(catalogLock.anchorMin.y, Is.GreaterThan(.75f));
+                    var filters = (RectTransform)GameObject.Find("Weapon Types").transform;
+                    Assert.That(TopEdge(sidebar.transform), Is.EqualTo(filters.TransformPoint(filters.rect.min).y).Within(.01f));
+                    Assert.That(TopEdge(descriptionPlate), Is.LessThan(TopEdge(sidebar.transform)));
+                    var badge = (RectTransform)GameObject.Find("Shop Item " + exemplar).transform.Find("Catalog Level Badge");
+                    Assert.That(badge.gameObject.activeInHierarchy, Is.True, exemplar);
+                    Assert.That(badge.anchorMin.x, Is.GreaterThan(.70f));
+                    Assert.That(badge.anchorMax.y, Is.LessThan(.30f));
+                    var catalogLock = badge.Find("Catalog Lock").GetComponent<Image>();
+                    Assert.That(catalogLock.sprite.texture.name, Is.EqualTo("planet-lock"));
+                    Assert.That(badge.Find("Level").GetComponent<RectTransform>().anchorMax.x,
+                        Is.LessThan(catalogLock.rectTransform.anchorMin.x));
                     Assert.That(GameObject.Find("Shop Tab Weapons").transform.Find("Tab Icon"), Is.Null);
                     Assert.That(GameObject.Find("Shop Tab Equipment").transform.Find("Tab Icon"), Is.Null);
                     Capture(store.ToLowerInvariant());
@@ -239,7 +272,8 @@ namespace Game.Tests.PlayMode
                     }
                     if (store == "Core")
                     {
-                        Assert.That(GameObject.Find("Item Owned Plate"), Is.Not.Null);
+                        Assert.That(GameObject.Find("Owned Check").GetComponent<Image>().sprite.texture.name, Is.EqualTo("check"));
+                        Assert.That(GameObject.Find("Item Owned Plate"), Is.Null);
                         Assert.That(GameObject.Find("Purchase Primary"), Is.Null);
                         Click("Weapon Type Engineering");
                         Assert.That(GameObject.Find("Shop Item weapon.heal"), Is.Not.Null);
@@ -277,13 +311,13 @@ namespace Game.Tests.PlayMode
                         Assert.That(player.clip.length, Is.InRange(3d, 5d));
                         Assert.That(player.clip.height, Is.EqualTo(720));
                         Assert.That(GameObject.Find("Shop Tabs"), Is.Null);
+                        bool looped = false;
+                        player.loopPointReached += OnLoop;
                         float deadline = Time.realtimeSinceStartup + 8f;
                         while (player.time < 1.37d && Time.realtimeSinceStartup < deadline)
                             yield return null;
                         Assert.That(player.time, Is.GreaterThanOrEqualTo(1.37d), "The embedded video must play in the shop.");
                         Capture("details");
-                        bool looped = false;
-                        player.loopPointReached += OnLoop;
                         while (!looped && Time.realtimeSinceStartup < deadline)
                             yield return null;
                         player.loopPointReached -= OnLoop;
@@ -304,7 +338,8 @@ namespace Game.Tests.PlayMode
                         Assert.That(GameObject.Find("Equipment Types").transform.childCount, Is.EqualTo(6));
                         Assert.That(GameObject.Find("Weapon Types"), Is.Null);
                         yield return null;
-                        Assert.That(TopEdge(descriptionPlate), Is.EqualTo(TopEdge(GameObject.Find("Equipment Type -1").transform)).Within(.01f));
+                        var equipment = (RectTransform)GameObject.Find("Equipment Types").transform;
+                        Assert.That(TopEdge(sidebar.transform), Is.EqualTo(equipment.TransformPoint(equipment.rect.min).y).Within(.01f));
                         Capture("dungeon-artifacts");
                     }
                     Click("Back Button");
@@ -317,6 +352,11 @@ namespace Game.Tests.PlayMode
             }
             finally
             {
+                typeof(AppServices).GetProperty(nameof(AppServices.SaveService)).SetValue(null, previousSave);
+                typeof(AppServices).GetProperty(nameof(AppServices.Inventory)).SetValue(null, previousInventory);
+                typeof(AppServices).GetProperty(nameof(AppServices.Economy)).SetValue(null, previousEconomy);
+                Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel = previousLevelOverride;
+                fixture.Delete();
                 var shop = Object.FindAnyObjectByType<ShopScreenController>();
                 if (shop != null) Object.DestroyImmediate(shop.gameObject);
                 var menu = Object.FindAnyObjectByType<MenuSceneController>();
@@ -457,15 +497,37 @@ namespace Game.Tests.PlayMode
                 CrewLoungeTests.Capture(name, directory, "Shop Canvas");
         }
 
-        private static GameObject DoorAt(Vector2 point)
+        private static void AssertDoorControl(Transform door, RectTransform control)
+        {
+            var center = RectTransformUtility.WorldToScreenPoint(null, control.TransformPoint(control.rect.center));
+            Assert.That(DoorAtScreen(center), Is.SameAs(door.gameObject), door.name + " / " + control.name);
+        }
+
+        private static void AssertDoorPoint(Transform door, Vector2 point)
+        {
+            var screen = DeckPoint(point);
+            var safe = (RectTransform)door.parent.parent;
+            // A cover-scaled illustration can extend beyond the viewport on tablets.
+            var filter = (ICanvasRaycastFilter)door.GetComponent("ShopDoorHitArea");
+            Assert.That(filter.IsRaycastLocationValid(screen, null), Is.True, point.ToString());
+            var expected = RectTransformUtility.RectangleContainsScreenPoint(safe, screen) ? door.gameObject : null;
+            Assert.That(DoorAtScreen(screen), Is.SameAs(expected), point.ToString());
+        }
+
+        private static GameObject DoorAt(Vector2 point) => DoorAtScreen(DeckPoint(point));
+
+        private static Vector2 DeckPoint(Vector2 point)
         {
             Canvas.ForceUpdateCanvases();
             var art = (RectTransform)GameObject.Find("Trading Deck Background").transform;
             var rect = art.rect;
             var local = new Vector2(rect.xMin + point.x / 1846f * rect.width, rect.yMax - point.y / 852f * rect.height);
-            var pointer = new PointerEventData(EventSystem.current) {
-                position = RectTransformUtility.WorldToScreenPoint(null, art.TransformPoint(local))
-            };
+            return RectTransformUtility.WorldToScreenPoint(null, art.TransformPoint(local));
+        }
+
+        private static GameObject DoorAtScreen(Vector2 screen)
+        {
+            var pointer = new PointerEventData(EventSystem.current) { position = screen };
             var results = new List<RaycastResult>();
             EventSystem.current.RaycastAll(pointer, results);
             return results.Count > 0 && results[0].gameObject.name.StartsWith("Shop Door ")

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "95abee19-3356-49e4-b146-371011dbeb2b",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-X",
+      "utf8",
+      "output/unity19-2026-12-16/triage/final.py",
+      "edit2",
+      "play1",
+      "soloMenu",
+      "soloFinal"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "082e8abcf50fa03787c244686e23c9b0f82f0b30d1d6be8252a62f43d042b1b4",
+  "stderrSha256": "442bc7287154434aff51b5ec01f3d5b65b22f778cba121e77a6ffb6920955e9f",
+  "observedAt": "2026-12-16T09:14:02.805Z"
+}

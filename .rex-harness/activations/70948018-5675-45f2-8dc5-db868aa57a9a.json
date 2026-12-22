@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "70948018-5675-45f2-8dc5-db868aa57a9a",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "portal-boss-sectors-art",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved boss territories, overlay portal card and ship outfitting backdrop",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "active",
+  "stepIndex": 0,
+  "phaseId": "delivery",
+  "currentCapabilityId": "software.testing.design",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": {
+    "schemaVersion": 1,
+    "activationId": "70bd65db-5ace-4ca1-adec-32485b8fd427",
+    "capabilityId": "software.testing.design",
+    "recipeId": "software.testing.design.recipe",
+    "reasonCode": "behavior-change",
+    "triggerEvidenceRefs": [
+      "request:current"
+    ],
+    "status": "active",
+    "stageIndex": 0,
+    "stageId": "design-tests",
+    "completedStages": [],
+    "evidence": []
+  },
+  "currentCommand": {
+    "schemaVersion": 1,
+    "type": "provider.invoke",
+    "activationId": "70bd65db-5ace-4ca1-adec-32485b8fd427",
+    "capabilityId": "software.testing.design",
+    "recipeId": "software.testing.design.recipe",
+    "stageId": "design-tests",
+    "reasonCode": "behavior-change",
+    "triggerEvidenceRefs": [
+      "request:current"
+    ],
+    "provider": {
+      "kind": "skill",
+      "id": "rex-test-design",
+      "source": "bundled",
+      "instructionsRef": "skill-sources/rex-test-design/SKILL.md"
+    },
+    "objective": "确认用户目标、非目标和测试边界，把验收行为映射到公共测试缝。",
+    "expectedEvidence": [
+      "test-scope-contract-recorded",
+      "acceptance-test-mapping-recorded",
+      "test-seam-recorded"
+    ],
+    "executionToken": "dba524c2-dba4-4202-a87e-b99d05b666e5"
+  },
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design"
+    ]
+  },
+  "createdAt": "2026-12-07T18:26:29.891Z",
+  "updatedAt": "2026-12-07T18:26:29.891Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d63e8def-6a29-4ab0-bd8f-9813aab260c4",
+  "command": {
+    "executable": "node",
+    "args": [
+      "-e",
+      "const a=require('./Assets/_Game/Content/Resources/Visuals/Species/dragon/rig.json');for(const p of a.idle_run.filter(p=>p.hinge))require('node:assert').ok(p.flightSrc && require('fs').existsSync('Assets/_Game/Content/Resources/Visuals/Species/'+p.flightSrc),'missing deployed wing')"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "59e6dcd93db9e543f7b28f904ccf4556b3aa53339466417ba830e5076809fb45",
+  "observedAt": "2026-11-30T10:40:02.269Z"
+}

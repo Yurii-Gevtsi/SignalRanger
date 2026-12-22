@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/workshop-rails-testability.json",
+  "redCandidate": {
+    "publicEntry": "Play Mode > Workshop > Weapons and Droids",
+    "setup": "2340x1080 Galaxy A56 Game view. The live probe measures alpha-defined sprite edges, exercises both weapon arrows and inspects all five droid thumbnail frames.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "from pathlib import Path; import sys; s=Path('Logs/workshop-rails-check.txt').read_text(encoding='utf-8').splitlines(); assert s[0] in ('2340x1080','1920x1080'); print('\\n'.join(s)); sys.exit(bool(s[1:]))"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The six external edges match Back/Settings, paging works, and droid center/enlargement/thumbnails pass.",
+    "observed": "2340x1080\nWeapon left panel delta 65,27502\nWeapon right panel delta -77,85693\nWeapon left arrow delta 41,70789\nWeapon right arrow delta -54,57739\nDroid left panel delta 65,27502\nDroid right panel delta -79,3291\nDroid center delta 49,67871\nDroid preview not enlarged\nThumbnail outside frame: 0\nThumbnail outside frame: 1\nThumbnail outside frame: 2\nThumbnail outside frame: 3\nThumbnail outside frame: 4",
+    "receiptRef": "receipt:d1291a57-cc54-4dd4-a565-1a2171b62af2",
+    "failureReason": "Side panels and arrows use unrelated hard-coded positions, and thumbnail rectangles extend outside visible frames."
+  }
+}

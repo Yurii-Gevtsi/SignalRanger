@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d8142249-b0fe-42c1-97f7-35cb42d7ea8e",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import sys; lines=Path(sys.argv[1]).read_text(encoding='utf-8').splitlines(); print(chr(10).join(lines)); sys.exit(0 if len(lines)==3 and all(line.endswith('=ready') for line in lines) else 1)",
+      ".rex-harness/evidence/battle-droid-locomotion-green.txt"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "8cb58da35d1d8945048b9a2a92e96dfb503f7d9a911b1c00bc07a761ee2261d6",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T11:30:04.436Z"
+}

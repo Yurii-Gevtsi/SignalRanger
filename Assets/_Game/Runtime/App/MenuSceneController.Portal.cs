@@ -12,11 +12,7 @@ namespace Game.App
     public sealed partial class MenuSceneController
     {
         private const string PortalArt = "UI/Generated/Portal/";
-        private const string PortalStartKey = "portal_event_start_utc";
-        private const string PortalEndKey = "portal_event_end_utc";
         private const string PortalMissingValue = "\u2014";
-        // Temporary project-wide availability while the game is in development.
-        private static readonly bool PortalAlwaysOpenDuringDevelopment = true;
         private GameObject _portalPage;
         private static bool _returnToPortal;
 
@@ -41,9 +37,7 @@ namespace Game.App
         private static bool IsPortalOpen()
         {
             var now = AppServices.ServerTime?.UtcNow ?? DateTime.UtcNow;
-            return TryReadPortalEventWindow(now, out var starts, out var ends)
-                ? starts <= now && now < ends
-                : PortalAlwaysOpenDuringDevelopment;
+            return PortalWindow(now).Contains(now);
         }
 
         private void StartDungeonRun()
@@ -63,8 +57,8 @@ namespace Game.App
         private void BuildPortalModeContent(Transform parent)
         {
             var now = AppServices.ServerTime?.UtcNow ?? DateTime.UtcNow;
-            bool scheduled = TryReadPortalEventWindow(now, out var starts, out var ends);
-            bool open = scheduled ? starts <= now && now < ends : PortalAlwaysOpenDuringDevelopment;
+            var window = PortalWindow(now);
+            bool open = window.Contains(now);
             const float width = 485f;
             const float height = 575f;
             var card = CreateLobbyImage(parent, "Portal Gate", PortalArt + (open ? "atlas_card_open" : "atlas_card_closed"),
@@ -76,11 +70,8 @@ namespace Game.App
             status.overflowMode = TextOverflowModes.Truncate;
 
             var culture = CultureInfo.GetCultureInfo(AppServices.Localization.LanguageCode);
-            string schedule = open && scheduled
-                ? PortalText("portalLobby.closesAt", new LocalizationArgument("date", ends.ToLocalTime().ToString("g", culture)))
-                : !open && scheduled && now < starts
-                    ? PortalText("portalLobby.opensAt", new LocalizationArgument("date", starts.ToLocalTime().ToString("g", culture)))
-                    : PortalText("portalLobby.scheduleUnknown");
+            string schedule = PortalText(open ? "portalLobby.closesAt" : "portalLobby.opensAt",
+                new LocalizationArgument("date", (open ? window.EndUtc : window.StartUtc).ToLocalTime().ToString("g", culture)));
             ArenaText(card, "Portal Schedule", schedule, 22, 424, width - 44, 42, 28, false, TextAlignmentOptions.Center);
             if (open)
             {
@@ -135,17 +126,15 @@ namespace Game.App
             }
         }
 
-        private static bool TryReadPortalEventWindow(DateTime now, out DateTime starts, out DateTime ends)
+        private static AtlasEventWindow PortalWindow(DateTime now)
         {
 #if UNITY_EDITOR
-            if (TryReadPortalPlaytestWindow(now, out starts, out ends))
-                return true;
+            if (TryReadPortalPlaytestWindow(now, out var starts, out var ends))
+                return new AtlasEventWindow(starts, ends);
 #endif
-            var config = AppServices.RemoteConfig;
-            const DateTimeStyles utc = DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
-            var hasStart = DateTime.TryParse(config?.GetString(PortalStartKey, string.Empty), CultureInfo.InvariantCulture, utc, out starts);
-            var hasEnd = DateTime.TryParse(config?.GetString(PortalEndKey, string.Empty), CultureInfo.InvariantCulture, utc, out ends);
-            return hasStart && hasEnd && starts < ends;
+            if (AtlasEventWindow.TryRead(AppServices.RemoteConfig, "portal_event", out var window) && now < window.EndUtc)
+                return window;
+            return AtlasEventWindow.WeeklyPortal(now);
         }
 
 #if UNITY_EDITOR

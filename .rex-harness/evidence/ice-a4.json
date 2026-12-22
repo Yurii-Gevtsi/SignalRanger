@@ -1,0 +1,19 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/ice-a4.json",
+  "redCandidate": {
+    "publicEntry": "Shared frozen fighter A4 overlay resource used in battle at Visuals/frozen_feet",
+    "setup": "Check packaged image dimensions and opacity in the Unity Resources tree independent of a running scene. Play Mode must separately verify the actual effect.",
+    "command": {
+      "executable": "python",
+      "args": [
+        ".rex-harness/evidence/ice-a4-check.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "A4 overlay with an opaque center and fully clear outer margins is available for the frozen fighter.",
+    "observed": "The project has only the skin frost shader, with no shared A4 overlay in Resources.",
+    "receiptRef": "receipt:b1538538-e9a1-4021-840e-69a7ec6a331b",
+    "failureReason": "Missing Resources/Visuals/frozen_feet.png"
+  }
+}

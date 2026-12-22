@@ -1,0 +1,8 @@
+{
+ "verdict":"pass",
+ "fixedPoint":"ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus the pre-edit working tree; reviewed only dragon changes",
+ "diffRef":"Assets/_Game/Runtime/Core/RoundFighterRig.cs",
+ "standards":{"findings":[],"observed":"Both poses resolve their independent alpha sprites. The hinge is expressed in source-sprite coordinates; normal gameplay drives the animation. The public UI path has been exercised with an isolated save."},
+ "spec":{"findings":[],"source":"docs/design/starting-character-species.md","observed":"The approved clean cheek and graphite/red silhouette are visible in the crew profile and in battle. Both wings exceed 45 degrees of travel during the held jump and settle at neutral on landing."},
+ "evidence":["Captures/dragon-wing-flight/crew.png","Captures/dragon-wing-flight/dragon-flight.gif","Captures/dragon-wing-flight/playmode.xml"]
+}

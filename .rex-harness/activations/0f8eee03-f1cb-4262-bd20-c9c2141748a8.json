@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "0f8eee03-f1cb-4262-bd20-c9c2141748a8",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "unity-tasks-round-emblems",
+  "profile": "default",
+  "request": {
+    "message": "Implement the approved bounded Unity Tasks UI combination: restore the existing light window shown in the accepted reference and use the selected round emblem tabs. Preserve all task behavior and row styling.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "ff8597c5-57f0-427d-a00c-d257a201166f",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.py"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "bb3a5c3c-d80e-48b0-a948-dae490478d69",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/unity-tasks-round-emblems.md",
+        "receipt:a4220d94-dccc-47b2-84d0-bf9be1fa1389"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:a4220d94-dccc-47b2-84d0-bf9be1fa1389"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.md"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:d19bb328-911d-4a17-93cb-ced9f14e4669"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/RewardsScreenArt.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:4d2364ea-4f5f-40f6-9c71-d32c0db5b7c4"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "0a4ae5c1-616f-401f-90d5-804292be2bc8",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.md#standards"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-round-emblems.md#spec"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/unity-tasks-round-emblems.md",
+        "receipt:a4220d94-dccc-47b2-84d0-bf9be1fa1389"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/unity-tasks-round-emblems.md",
+    "redCandidate": {
+      "publicEntry": "Actual Unity PlayMode Tasks menu capture with daily reward claimed.",
+      "setup": "Compare the rendered title area of the latest dark Unity capture to the user-selected light Unity frame.",
+      "command": {
+        "executable": "python",
+        "args": [
+          ".rex-harness/testing/unity-tasks-round-emblems.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The title-area pixels match the selected light frame.",
+      "observed": "The rendered dark panel title-area pixels differ from the selected light frame.",
+      "receiptRef": "receipt:a4220d94-dccc-47b2-84d0-bf9be1fa1389",
+      "failureReason": "The latest game UI still uses dark panel art."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-03T16:39:12.130Z",
+  "updatedAt": "2026-12-03T16:48:08.036Z"
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.requirements-decision.v1",
+  "decisionRef": "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json",
+  "acceptanceCriteria": [
+    "Weapon stat cards have wider content and positive gaps between selected and neighboring opaque frame rims, and displayed titles fit inside the artwork.",
+    "The droid detail panel has a top-aligned heading, larger inset icon, taller description, centered compact stat rows, and shorter purchase block with both currency options.",
+    "The four stage cards and connector endpoints remain stable while switching models. The upper cards move up and the lower cards move down. Connectors point approximately to matching anatomy and remain hidden for absent parts."
+  ],
+  "nonGoals": [
+    "Changes to catalog availability, upgrades, costs, save data or localization keys.",
+    "Per-model card placement or connector variants."
+  ],
+  "firstSlice": {
+    "outcome": "Refine both existing workshop layout partials in one reversible presentation change.",
+    "verification": "Compare live Play Mode geometry and screenshots at 2340x1080 and 1920x1080. Exercise weapon highlights and all five droid selections."
+  },
+  "observations": [
+    {
+      "kind": "change.behavior-requested",
+      "evidenceRefs": [
+        "artifact:.rex-harness/evidence/workshop-detail-polish-requirements.json",
+        "intent:implement"
+      ]
+    }
+  ]
+}

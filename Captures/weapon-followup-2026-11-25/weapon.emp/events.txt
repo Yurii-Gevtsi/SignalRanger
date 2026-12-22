@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=emp angle=181,6689 renderer=True
+13	pose facing=1 artwork=emp angle=358,3311 renderer=True
+18	fire input
+18	projectile 1 (-5.99, -0.68) artwork=emp_shot type=projectile.weapon.emp
+18	shot weapon.emp
+19	after trigger held=emp Battle Mount
+23	exploded 1
+23	damage opponent.archetype.striker.01 31 projectile.weapon.emp
+23	impact (-2.72, -0.57)
+145	final player=(-6.30, -0.50) enemy=(-2.65, -1.00) projectiles=0

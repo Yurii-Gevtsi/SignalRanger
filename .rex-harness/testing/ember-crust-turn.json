@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/ember-crust-turn.json",
+  "redCandidate": {
+    "publicEntry": "Campaign menu, first mission, both weapons fired through battle controls",
+    "setup": "Run the surface-fire PlayMode tests, then validate the actual Unity XML for all six cases",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import sys,xml.etree.ElementTree as E; cases=E.parse('.utmp/pve-bot-rope-review/ember-crust-before.xml').findall('.//test-case'); errors=[(c.get('name'),c.findtext('failure/message')) for c in cases if c.get('result')!='Passed']; print(errors); sys.exit(0 if len(cases)==6 and not errors else 1)"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Crust remains on supported terrain for the following turn.",
+    "observed": "Four historical looks pass. Both new cases fail with zero rendered vertices during the next turn.",
+    "failureReason": "Surface mesh clears when the last physical fire expires.",
+    "receiptRef": "receipt:ab017536-3fa8-489e-822f-4d35091b149e"
+  }
+}

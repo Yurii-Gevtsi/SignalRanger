@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "bb0432d7-c2a5-47bc-959c-41aaf327f464",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-projectPath",
+      "C:/Projects/Game/Logs/ArenaDuelVerification",
+      "-screen-width",
+      "2340",
+      "-screen-height",
+      "1080",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.ArenaLobbyTests",
+      "-testResults",
+      "C:/Projects/Game/Logs/arena-duel-retest.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/arena-duel-retest.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-19T17:27:58.393Z"
+}

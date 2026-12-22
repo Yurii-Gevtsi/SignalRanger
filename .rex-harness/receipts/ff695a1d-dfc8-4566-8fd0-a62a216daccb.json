@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "ff695a1d-dfc8-4566-8fd0-a62a216daccb",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-force-d3d11",
+      "-projectPath",
+      "C:/Projects/Game/Logs/SigmaRoundUnityVerification",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.BossesLobbyTests.MinerSlot.*",
+      "-testResults",
+      "C:/Projects/Game/Logs/quarry-miner-playmode.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/quarry-miner-playmode.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 2,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-24T16:54:25.844Z"
+}

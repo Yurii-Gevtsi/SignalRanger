@@ -10,6 +10,61 @@ namespace Game.Tests.EditMode.App
 {
     public sealed class GameSessionServiceTests
     {
+        [Test]
+        public void Raid_OnlyDrawsWindAfterStormFrontierVictory()
+        {
+            var content = DefaultGameContentCatalog.Create();
+            var save = SaveData.CreateNew();
+            save.EnsureDefaults();
+            var session = new GameSessionService(save, new CampaignProgressionService(save, content.Missions), content);
+            try
+            {
+                for (int i = 0; i < 12; i++) save.campaign.completedMissionIds.Add(content.Missions[i].MissionId);
+                bool calm = false, windy = false;
+                for (int i = 0; i < 32; i++)
+                {
+                    var raid = session.PrepareRaid(Game.Progression.Modes.RaidDifficulty.Hard, "weather-" + i);
+                    Assert.IsTrue(session.SelectRaid(raid));
+                    Assert.IsFalse(GameSessionContext.WindEnabled);
+                    save.campaign.completedMissionIds.Add(content.Missions[12].MissionId);
+                    Assert.IsTrue(session.SelectRaid(raid));
+                    windy |= GameSessionContext.WindEnabled;
+                    calm |= !GameSessionContext.WindEnabled;
+                    var seed = GameSessionContext.WindSeed;
+                    Assert.IsTrue(session.SelectRaid(raid));
+                    Assert.AreEqual(seed, GameSessionContext.WindSeed);
+                    save.campaign.completedMissionIds.Remove(content.Missions[12].MissionId);
+                }
+                Assert.That(calm && windy, Is.True);
+                session.SelectHunterBoss();
+                Assert.IsFalse(GameSessionContext.WindEnabled);
+            }
+            finally { session.SelectMission(0); }
+        }
+
+        [Test]
+        public void StormFrontier_PublishesWindOnlyForSecondSector()
+        {
+            var content = DefaultGameContentCatalog.Create();
+            var save = SaveData.CreateNew();
+            var session = new GameSessionService(save, new CampaignProgressionService(save, content.Missions), content);
+            try
+            {
+                session.SelectMission(12);
+                Assert.That(GameSessionContext.SelectedMissionId, Is.EqualTo("mission.training.13"));
+                Assert.That(GameSessionContext.WindEnabled, Is.True, "First Atolia battle must start with wind.");
+                Assert.That(GameSessionContext.SteadyWind, Is.True);
+                session.SelectMission(8);
+                Assert.That(GameSessionContext.WindEnabled, Is.False);
+                session.SelectMission(15);
+                Assert.That(GameSessionContext.WindEnabled, Is.True);
+                Assert.That(GameSessionContext.SteadyWind, Is.False);
+                session.SelectTrainingSkirmish();
+                Assert.That(GameSessionContext.WindEnabled, Is.False);
+            }
+            finally { session.SelectMission(0); }
+        }
+
         [TestCase(BattleMode.Story)]
         [TestCase(BattleMode.Training)]
         [TestCase(BattleMode.Raid)]

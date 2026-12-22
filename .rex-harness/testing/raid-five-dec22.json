@@ -1,0 +1,41 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/raid-five-dec22.json",
+  "redCandidate": {
+    "publicEntry": "RaidSetupService.CreateSetup",
+    "setup": "Unity EditMode plan across 128 seeds with first sector unlocked",
+    "command": {
+      "executable": "node",
+      "args": [
+        "tools/run-unity-mcp-editmode-test.mjs",
+        "Game.Tests.EditMode.Modes.RaidSetupServiceTests.RaidPlanDrawsAllMissionsWithoutRepeatingPreviousOrChangingPreview"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Intercept, Sabotage, Cargo, Hunt, Clear",
+    "observed": "Cargo, Clear, Intercept, Disrupt, Sabotage",
+    "failureReason": "Live raid selector produces the retired Disrupt objective instead of flying drone patrols.",
+    "receiptRef": "receipt:44a872e3-8534-49cb-84b8-562b97b1db88"
+  },
+  "green": {
+    "command": {
+      "executable": "node",
+      "args": [
+        "tools/run-unity-mcp-editmode-test.mjs",
+        "Game.Tests.EditMode.Modes.RaidSetupServiceTests.RaidPlanDrawsAllMissionsWithoutRepeatingPreviousOrChangingPreview"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:fdf6e574-ad6a-40d3-a148-aaee79a01b20",
+    "exitCode": 0,
+    "observed": "Same 128 seeds return all five approved objectives, with the previous draw excluded."
+  },
+  "review": {
+    "scope": "Raid selection, objective rules, turn resolution, live scene, localization. No reward or campaign progression changes.",
+    "testDiff": "The objective set is asserted by name, not just cardinality. Turn transfer and teleport preserve the team action. An actual subsequent shot consumes the action. Clear requires multiple live opponents in the hard test scene and a win on loss of the last hostile in simulation. The hunt must be present in the scene and move on round transition. Sabotage and download use controlled starting positions at the interaction sites.",
+    "editMode": "32/32 Unity EditMode checks, including the last shot against an airborne target and the missing ground under a previously announced drop. receipt:5dfd76e0-aca6-43c6-bfb4-353e105fece2",
+    "playMode": "15/15 Unity PlayMode tests, including a live comparison of assigned vs. equipped weapons on the Sigma turn. receipt:b461a607-1b17-4c88-b1c6-5e79c4b76f65",
+    "repeat": "Same focused command as RED, passed after final changes. receipt:2cdcec25-8ca6-4ed6-9aa9-cbef87c2b34f"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "oracle": "Capture two real campaign drags with close framing. The chassis occludes the far-side weapon base, the near-side weapon is on top, and the barrel follows aim.",
+  "scope": "Depth of held weapon on reversal and on return. Preserve grip X, trajectory, controls, authored artwork.",
+  "seam": "Weapon and rendered hull in BattlePlaytestRegressionTests.ReversingAim_KeepsTheWeaponPivotOnTheDroid and in the captured campaign battle.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/aim-far-side.json",
+  "redCandidate": {
+    "publicEntry": "Aim reversal in campaign",
+    "setup": "Select weapon and sweep aim across vertical",
+    "expected": "Far grip occluded by hull",
+    "failureReason": "Front sorting order hardcoded when weapon mount is created",
+    "observed": "Renderer stays in front at 24 with hull at 19. Baseline frames and failed regression.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "3",
+        "-projectPath",
+        "C:/Projects/Game/Logs/AimFarSideQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.BattlePlaytestRegressionTests.ReversingAim_KeepsTheWeaponPivotOnTheDroid;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordAimReversals",
+        "-testResults",
+        "C:/Projects/Game/Logs/aim-depth.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/aim-depth.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:1c65ff36-a355-4f7a-b123-ea1cc76fe518"
+  },
+  "implementation": "The view positions the weapon using its mount side and draws it in front of the hull when the sides match, behind the hull when they differ. All rigs use the same local sorting group. Position, muzzle, aim and authored art are unchanged by this patch.",
+  "review": "Existing reversal test retains angle and grip assertions and checks near/far and carry depth. Same campaign shot sequence before and after, 214 frames each; validated visible muzzle and hull overlap in the side-by-side GIF, with both trajectory types. No additional skin assets.",
+  "outcome": "Logs/aim-depth-before.xml (missing far-side occlusion) and Logs/aim-depth.xml (2/2 passed); Captures/aim-far-side-turn.gif, 8.56 seconds."
+}

@@ -30,6 +30,12 @@ namespace Game.Core.Battle
         event Action TutorialSkipRequested;
 
         void Render(in BattleHudState state);
+        void RenderFrost(int? remaining, bool warning, Action stepRange);
+        void RenderRain(int? remaining, bool warning, Action stepRange);
+        void RenderToxicRain(int? remaining, bool warning, Action stepRange);
+        void RenderMeteors(int? remaining, bool warning, float tilt, Action stepRange);
+        void RenderGravity(int? level, Action stepRange);
+        void RenderRangeFighter(string species, int index, bool active, Action select);
         void SetAimTouchPosition(Vector2? screenPosition);
     }
 }

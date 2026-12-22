@@ -1,0 +1,60 @@
+{
+  "jump": {
+    "status": "succeeded",
+    "summary": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 7.1670084,
+      "resultState": "Passed"
+    },
+    "progress": {
+      "completed": 2,
+      "total": 2,
+      "failures": []
+    },
+    "tests": [
+      {
+        "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles(\"04\")",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles(\"01\")",
+        "state": "Passed",
+        "message": null
+      }
+    ]
+  },
+  "walk": {
+    "status": "succeeded",
+    "summary": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 5.3568856,
+      "resultState": "Passed"
+    },
+    "progress": {
+      "complete": 1,
+      "failures": []
+    },
+    "tests": [
+      {
+        "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle(\"04\")",
+        "state": "Passed",
+        "message": null
+      }
+    ]
+  },
+  "clipSampling": "Both nozzle positions sampled against all seven matching sprites; upper assembly stayed put.",
+  "workshop": "Updated preview and both booster icons shown in the workshop.",
+  "art": [
+    "Both emitters have separate positions in all seven poses.",
+    "The stationary upper PNG equals the approved pre-booster upper, byte for byte.",
+    "Original opaque leg pixels were preserved in all seven poses.",
+    "Unity and Desktop PNG copies were compared to the validated outputs."
+  ]
+}

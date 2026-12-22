@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "0110cec8-050f-4ee4-83b1-5ba14c373aab",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shared-glass-game-ui",
+  "profile": "default",
+  "request": {
+    "message": "Autonomously migrate remaining reachable Unity screens to the approved reusable glass visual system. Centralize top chrome sizing including game-specific balances, preserve actions and validate in Play Mode.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-24T18:30:33.787Z",
+  "updatedAt": "2026-11-24T18:30:33.787Z"
+}

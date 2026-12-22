@@ -1,0 +1,9 @@
+Shop Tab Arena True
+Shop Tab Dungeon True
+Shop Tab Equipment True
+Back Button True
+Play Button True
+Campaign Mode Tab Raid True
+Campaign Mode Tab Arena True
+Campaign Mode Tab Bosses True
+Campaign Mode Tab Map True

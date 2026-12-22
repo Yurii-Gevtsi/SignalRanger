@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "dfe789c9-3689-4c93-9387-43c8ba4c364b",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-wrist-sway.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "2ada973b80e4d2d817a11a690026a9a0a35a1666e2b28d0df69d8f5e238fc2c9",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-02T20:04:29.225Z"
+}

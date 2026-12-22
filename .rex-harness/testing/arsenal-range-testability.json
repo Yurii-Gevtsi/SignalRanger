@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/arsenal-range-testability.json",
+  "redCandidate": {
+    "publicEntry": "Tools/Game/Weapon Audit Range via Unity Editor menu",
+    "setup": "Connected Unity Editor in edit mode on MenuScene, query 454 registered menu items and execute requested range entry",
+    "command": {
+      "executable": "node",
+      "args": [
+        ".rex-harness/testing/arsenal-range-entry.mjs"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Open repeatable player-controlled weapon audit range from the developer menu.",
+    "observed": "Editor has no Tools/Game/Weapon Audit Range menu item; executing it returns failure.",
+    "failureReason": "The requested interactive range does not have an entry point.",
+    "receiptRef": "receipt:dbe8760d-a018-4eac-a4e9-dce2665fae4d"
+  }
+}

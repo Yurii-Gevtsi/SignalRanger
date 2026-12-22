@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/map-mission-route-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode Menu → Play → Map.",
+    "setup": "Reloaded real MenuScene, opened campaign selector through production entry and clicked Map. Read active graphics on reachable planet with a mission in Logs/map-route-live.json.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import json; from pathlib import Path; d=json.loads(Path('Logs/map-route-live.json').read_text(encoding='utf-8')); assert d['Play'] and d['Map'] and d['Details'] and d['Mission'],d; assert d['Glow']==1 and d['Nodes']>=1,d"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Selected planet has exactly one active halo and at least one mission route node.",
+    "observed": "Active map, details and mission card; zero halos and zero route nodes.",
+    "receiptRef": "receipt:db39628b-36d5-4d10-8932-8ef0d7e126c3",
+    "failureReason": "Old presentation only scales selected planet and draws independent silver cards."
+  }
+}

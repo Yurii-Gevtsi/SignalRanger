@@ -243,7 +243,8 @@ namespace Game.Gameplay.Battle.Simulation
         private readonly WeaponInventoryRuntime _playerInventory;
         private readonly WeaponInventoryRuntime _opponentInventory;
         private readonly WeaponExecutor _weaponExecutor;
-        private readonly Vector2 _projectileGravityPerScale;
+        private readonly Vector2 _baseProjectileGravity;
+        public Vector2 ProjectileGravity => _baseProjectileGravity * _state.Gravity.Scale;
         private readonly BattleSimulationSettings _settings;
         private readonly IReadOnlyDictionary<string, WeaponDefinition> _weaponsById;
         private readonly BattleWeaponProgression _playerProgression;
@@ -385,13 +386,21 @@ namespace Game.Gameplay.Battle.Simulation
             BattleWeaponProgression opponentProgression = null)
         {
             _state = state;
+            if (state.Raid != null)
+            {
+                state.Raid.RadiationDamage = (unit, damage) => ApplyDamage(unit,damage,"raid.radiation",BattleTeamId.None,false);
+                state.Raid.Detonated += OnRaidDetonation;
+            }
             _turnService = turnService;
             _terrain = terrain;
             _motors = motors;
+            if (motors != null)
+                foreach (var motor in motors.Values)
+                    if (motor != null) motor.EnvironmentGravity = state.Gravity;
             _playerInventory = playerInventory;
             _opponentInventory = opponentInventory;
             _weaponExecutor = weaponExecutor;
-            _projectileGravityPerScale = projectileGravityPerScale;
+            _baseProjectileGravity = projectileGravityPerScale;
             _settings = settings;
             _weaponsById = weaponsById;
             _playerProgression = playerProgression ?? BattleWeaponProgression.Empty;
@@ -401,6 +410,7 @@ namespace Game.Gameplay.Battle.Simulation
             _playerMovement = new TurnMovementState(settings.PlayerTurnDurationSeconds);
             CapMineStock(_playerInventory);
             CapMineStock(_opponentInventory);
+            SeedRobotContacts();
         }
 
         private static void CapMineStock(WeaponInventoryRuntime inventory)
@@ -466,7 +476,8 @@ namespace Game.Gameplay.Battle.Simulation
         public IReadOnlyList<SimProjectile> Projectiles => _projectiles;
         public int ProjectilesInFlight => _projectiles.Count;
         public bool HasProjectilesInFlight => _projectiles.Count > 0;
-        public bool HasActiveWeaponEffect => _activeTimedEffects.Count > 0
+        public bool HasActiveWeaponEffect => ResolvingEnvironment || HasUnsettledWeapon;
+        private bool HasUnsettledWeapon => _activeTimedEffects.Count > 0
             || _activeMines.Exists(mine => mine.IsGuardian && mine.Triggered)
             || _activeMines.Exists(mine => mine.IsSpider && mine.OwnerUnitId == _state.Turn.ActiveUnitId)
             || _scheduledProjectileSpawns.Count > 0
@@ -635,12 +646,18 @@ namespace Game.Gameplay.Battle.Simulation
                 StepCharges(_settings.SimulationTickSeconds);
                 StepSpeciesMotion(_settings.SimulationTickSeconds);
                 StepUnits();
+                _state.Raid?.Observe(false);
                 StepElementalGround();
+                Front?.CheckSupport();
+                if (Rain != null && !Result.IsFinished) StepRain(_settings.SimulationTickSeconds);
                 StepSpeciesContacts(_settings.SimulationTickSeconds);
+                SettleShock();
                 StepSalvageLarva();
                 StepLaserFenceLinks();
                 StepCarryablePickups();
                 StepPoisonMovementDamage(_settings.SimulationTickSeconds);
+                if (Meteors != null && !Result.IsFinished) StepMeteors(_settings.SimulationTickSeconds);
+                if (_pendingGravityTurn.HasValue && !Result.IsFinished) FinishGravityLanding();
             }
 
             UnitsMoved?.Invoke();
@@ -650,6 +667,8 @@ namespace Game.Gameplay.Battle.Simulation
                 return;
             }
 
+            _state.Raid?.SettlePods();
+            _state.Raid?.Observe(_walkIntentDirection == 0);
             ResolveBattleAfterMotion();
         }
 

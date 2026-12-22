@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/molten-smoke-decision.json",
+  "redCandidate": {
+    "publicEntry": "Actual GPU output in campaign battle after firing from the HUD.",
+    "setup": "Four cases using the last approved material, same shots and camera.",
+    "command": {
+      "executable": "python",
+      "args": [
+        ".rex-harness/testing/check-ground-smoke.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Soft neutral smoke above hot ground, absent during initial flight.",
+    "observed": "All four previous-material renders had 0 smoke pixels above the hot surface and the assertions failed.",
+    "failureReason": "Only the liquid mesh is rendered.",
+    "receiptRef": "receipt:f6570b15-46a5-4ccd-b1cb-25017bafa885"
+  }
+}

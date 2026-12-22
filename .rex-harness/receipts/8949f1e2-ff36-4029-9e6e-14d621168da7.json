@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "8949f1e2-ff36-4029-9e6e-14d621168da7",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json; from pathlib import Path; d=json.loads(Path('Logs/arena-pvp-lobby-red-live.json').read_text(encoding='utf-8')); assert d['PlayMode'] and d['OnArenaTab']; found=[(c['Present'],c['Clickable']) for c in d['Cards']]; assert found == [(True,True)]*3+[(True,False),(True,True)], found"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T10:27:32.553Z"
+}

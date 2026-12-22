@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "72dbc324-1ebc-4f7d-a26c-4618129d62f9",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/battle-presentation/campaign-damage-baseline.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "c17d8ea7427b289ecb6bc182016f95d4eb9776e1ace68d601e148c010341f274",
+  "observedAt": "2026-12-13T12:58:06.975Z"
+}

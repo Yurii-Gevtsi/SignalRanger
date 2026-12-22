@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.requirements-decision.v1",
+  "decisionRef": "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json",
+  "acceptanceCriteria": [
+    "Flight contains liquid only for stream and scattered grenade fuel.",
+    "On a continuous burning surface the flame count is approximately doubled against the preceding camera recording; most tongues are low, with variable heights and silhouettes.",
+    "Record both weapons through the normal campaign and retain next-turn smoke."
+  ],
+  "nonGoals": [
+    "No change to combat, erosion, damage, radius, turn rules or smolder density."
+  ],
+  "firstSlice": {
+    "verification": "Native campaign shot in flight, grounded and smoldering; compare former and current game frames.",
+    "outcome": "Use the shared surface fire renderer for both weapons."
+  },
+  "observations": [
+    {
+      "kind": "implementation.ready",
+      "evidenceRefs": [
+        "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json",
+        "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs",
+        "artifact:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+      ]
+    }
+  ]
+}
+

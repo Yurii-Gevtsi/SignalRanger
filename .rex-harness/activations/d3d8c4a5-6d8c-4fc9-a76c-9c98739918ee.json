@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "d3d8c4a5-6d8c-4fc9-a76c-9c98739918ee",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shop-confirmation-sections",
+  "profile": "default",
+  "request": {
+    "message": "Refine the existing shop purchase confirmation into a header, item summary, and currency action, verified in Unity MCP.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "13b9d41f-60af-4583-8ff9-48b1092f8bb4",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "file:docs/design/weapon-acquisition-and-mode-shops.md"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "file:docs/design/weapon-acquisition-and-mode-shops.md"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "file:docs/design/weapon-acquisition-and-mode-shops.md"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:Temp/shop-confirmation-review/sections-requirements.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "48e83897-aba8-47d7-a392-c654305ed61b",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "artifact:Temp/shop-confirmation-review/sections-requirements.json"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/weapon-acquisition-and-mode-shops.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/weapon-acquisition-and-mode-shops.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/weapon-acquisition-and-mode-shops.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Temp/shop-confirmation-review/sections-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "17ae3462-05c8-4b45-a3e6-a874fa336082",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "artifact:Temp/shop-confirmation-review/sections-requirements.json",
+        "activation:software.testing.design:completed",
+        "file:Temp/shop-confirmation-review/sections-testability.json",
+        "receipt:1caabcb7-ecc8-4a4c-b3c4-d52875c39a6c"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:1caabcb7-ecc8-4a4c-b3c4-d52875c39a6c"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Temp/shop-confirmation-review/sections-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:b639e34a-717c-463a-95eb-5bb833a656f6"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "diff:Assets/_Game/Runtime/App/ShopScreenController.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:701ee8f2-f63c-487d-87fc-d8f2e7cdb86d"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Temp/shop-confirmation-review/sections-review.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "ac18e862-cb18-415f-ad6e-f018e485a40d",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:Temp/shop-confirmation-review/sections-review.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Temp/shop-confirmation-review/sections-review.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "artifact:Temp/shop-confirmation-review/sections-requirements.json"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:Temp/shop-confirmation-review/sections-requirements.json"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Temp/shop-confirmation-review/sections-testability.json",
+        "receipt:1caabcb7-ecc8-4a4c-b3c4-d52875c39a6c"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Temp/shop-confirmation-review/sections-testability.json",
+    "redCandidate": {
+      "publicEntry": "Core shop > Titanium Barrier > Buy with coins",
+      "setup": "Unity MCP ran the existing isolated shop test with the separate heading, item label, and currency checks enabled.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Temp/shop-confirmation-review/assert_sections_result.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "A separate confirmation heading appears above the label, item and price.",
+      "observed": "There was only the combined confirmation question.",
+      "receiptRef": "receipt:1caabcb7-ecc8-4a4c-b3c4-d52875c39a6c",
+      "failureReason": "The current dialog does not contain a separate visible confirmation heading."
+    }
+  },
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:Temp/shop-confirmation-review/sections-requirements.json",
+    "acceptanceCriteria": [
+      "The live shop confirmation shows a heading, a separate localized purchase label and item name, and a bottom buy button displaying the icon and price of the chosen currency."
+    ],
+    "nonGoals": [
+      "Scope is the confirmation dialog layout and its regression test. Catalog behavior, pricing, eligibility, and transaction rules stay outside the change."
+    ],
+    "firstSlice": {
+      "outcome": "Open Titanium Barrier confirmation through the core shop in coins and crystals.",
+      "verification": "Verify ordering, translated text, exact currency and price, cancel, and purchase on the existing isolated Unity Play Mode fixture."
+    },
+    "observations": [
+      {
+        "kind": "change.behavior-requested",
+        "evidenceRefs": [
+          "artifact:Temp/shop-confirmation-review/sections-requirements.json"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-14T15:28:41.742Z",
+  "updatedAt": "2026-12-14T15:39:37.058Z"
+}

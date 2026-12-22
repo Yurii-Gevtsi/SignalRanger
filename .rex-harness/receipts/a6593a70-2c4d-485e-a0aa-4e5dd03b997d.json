@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "a6593a70-2c4d-485e-a0aa-4e5dd03b997d",
+  "command": {
+    "executable": "node",
+    "args": [
+      "Logs/check-dungeon-equipment.mjs",
+      "Logs/dungeon-equipment-red.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "2e36fcab9dfa4a2080a86ce8fbc4090ec684efe4dbef661e2990c2fe0e0f0d1c",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-18T13:49:56.551Z"
+}

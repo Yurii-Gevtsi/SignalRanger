@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "81c4ce34-6cdb-474d-90d4-1680b9a76662",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "workshop-pearl-v01",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved Workshop A cards and confirmation in Unity reusing pearl UI, verify PlayMode",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "f8c265c3-8073-4d07-8e66-d37e3f688e9b",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/workshop-glass-redesign-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/workshop-glass-redesign-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/workshop-glass-redesign-work-item.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/workshop-pearl.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "3be46e05-140a-4b3d-8e5a-619d885b2bf5",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/workshop-pearl.json",
+        "receipt:31066f63-0ba2-41b6-a674-4798c30287e0"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:31066f63-0ba2-41b6-a674-4798c30287e0"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/workshop-pearl.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:8ad41045-fc9f-49a0-948d-1024db233ada"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/ArchitectScreenController.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:da229ab9-bcc0-4412-aec4-d3a84879e61d"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/workshop-glass-redesign-work-item.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "e06917fe-893c-4ca4-bf76-bcbd9818ed1e",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:docs/design/workshop-glass-redesign-work-item.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:docs/design/workshop-glass-redesign-work-item.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/workshop-pearl.json",
+        "receipt:31066f63-0ba2-41b6-a674-4798c30287e0"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/workshop-pearl.json",
+    "redCandidate": {
+      "publicEntry": "Menu > Architect Button > upgrade coins",
+      "setup": "Unity PlayMode WorkshopProjectionTests opens the mortar upgrade confirmation in a temporary profile.",
+      "command": {
+        "executable": "python",
+        "args": [
+          ".rex-harness/testing/workshop-result.py",
+          "C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger/TestResults.xml"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Required chip count is visible together with the coin price",
+      "observed": "7 passed, WorkshopProjectsTheSelectedWeaponAndReusesTheCatalogArtwork failed: Architect Confirm Chips expected not null but was null",
+      "receiptRef": "receipt:31066f63-0ba2-41b6-a674-4798c30287e0",
+      "failureReason": "Confirmation contains only currency price."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-18T11:52:50.609Z",
+  "updatedAt": "2026-12-20T09:49:32.625Z"
+}

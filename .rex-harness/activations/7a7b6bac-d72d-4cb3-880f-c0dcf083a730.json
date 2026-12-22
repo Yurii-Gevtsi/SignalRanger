@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "7a7b6bac-d72d-4cb3-880f-c0dcf083a730",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "surface-fire-low-ground-wicks",
+  "profile": "default",
+  "request": {
+    "message": "Refine surface fire for both battle weapons: smooth liquid in flight, roughly double the grounded active flames, predominantly low with varied silhouettes, preserve smoke and combat.",
+    "explicitIntent": "implement",
+    "observations": [
+      {
+        "kind": "implementation.ready",
+        "evidenceRefs": [
+          "file:Captures/pve-fire/material-concepts/01-surface-flame.png",
+          "file:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.cs",
+          "file:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+        ]
+      }
+    ]
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.implementation.execute",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "35fe7d86-b6d3-4677-b2da-09c279c271e0",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "01cff862-84ec-4747-8f29-d0dbe8f4fe6c",
+      "capabilityId": "software.implementation.execute",
+      "recipeId": "software.implementation.execute.recipe",
+      "reasonCode": "implementation-ready",
+      "triggerEvidenceRefs": [
+        "file:Captures/pve-fire/material-concepts/01-surface-flame.png",
+        "file:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.cs",
+        "file:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs",
+        "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json",
+        "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs",
+        "artifact:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "implement"
+      ],
+      "evidence": [
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs"
+          ]
+        },
+        {
+          "kind": "focused-tests-pass",
+          "refs": [
+            "receipt:ab4bf7ae-43f4-4259-84c5-b0d216df8c13"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "ef7ba5b7-7af4-4d28-b0cd-ef9ec285c1d6",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "artifact:.rex-harness/reviews/surface-fire-low-ground-wicks.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "artifact:.rex-harness/reviews/surface-fire-low-ground-wicks.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "implementation-ready",
+      "evidenceRefs": [
+        "file:Captures/pve-fire/material-concepts/01-surface-flame.png",
+        "file:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.cs",
+        "file:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs",
+        "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json",
+        "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs",
+        "artifact:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json"
+      ]
+    },
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json",
+    "acceptanceCriteria": [
+      "Flight contains liquid only for stream and scattered grenade fuel.",
+      "On a continuous burning surface the flame count is approximately doubled against the preceding camera recording; most tongues are low, with variable heights and silhouettes.",
+      "Record both weapons through the normal campaign and retain next-turn smoke."
+    ],
+    "nonGoals": [
+      "No change to combat, erosion, damage, radius, turn rules or smolder density."
+    ],
+    "firstSlice": {
+      "outcome": "Use the shared surface fire renderer for both weapons.",
+      "verification": "Native campaign shot in flight, grounded and smoldering; compare former and current game frames."
+    },
+    "observations": [
+      {
+        "kind": "implementation.ready",
+        "evidenceRefs": [
+          "artifact:.rex-harness/requirements/surface-fire-low-ground-wicks.json",
+          "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs",
+          "artifact:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.implementation.execute",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-20T19:12:08.978Z",
+  "updatedAt": "2026-11-20T19:17:55.242Z"
+}

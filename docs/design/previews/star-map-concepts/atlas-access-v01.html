@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зоряна мапа · Доступність режимів</title>
+<style>
+@font-face{font-family:Exo;src:url('../../../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf')}
+*{box-sizing:border-box}
+body{margin:0;background:#051830;color:#daeafd;font:16px Exo,Arial,sans-serif}
+header,footer{max-width:1480px;margin:0 auto;padding:18px 22px;display:flex;align-items:center;flex-wrap:wrap;gap:14px 25px}
+header strong{color:white;font-size:19px;margin-right:auto}
+footer{color:#a2b8d1;line-height:1.5}
+label{display:flex;gap:9px;align-items:center}
+input{accent-color:#4dd9f1}
+input[type=number],select{border:1px solid #6999c4;border-radius:8px;background:#102c4a;color:#fff;font:inherit;padding:5px}
+input[type=number]{width:62px}
+input[type=checkbox]{width:18px;height:18px}
+button{border:1px solid #5599cc;border-radius:18px;background:#16416b;color:white;font:inherit;padding:6px 15px;cursor:pointer}
+#frame{position:relative;width:100%;aspect-ratio:1846/852;overflow:hidden;margin:0 auto}
+#atlas{width:1846px;height:852px;position:absolute;transform-origin:0 0;background:url(atlas-redesign-v01.png);isolation:isolate;color:#071e45}
+#level{position:absolute;left:314px;top:22px;width:199px;height:67px;display:grid;place-items:center;font-size:34px;font-weight:750;color:#112951;border:2px solid #a7bfe7;border-radius:36px;box-shadow:inset 0 2px 2px white,inset 0 -4px 3px #5bc9ff,inset -10px -5px 10px #ffc980;background:linear-gradient(#eef4ff,#a3b8de 58%,#c1dafa)}
+#atlas>div[hidden]{display:none}
+.mode{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
+.dim{position:absolute;inset:0;background:url(atlas-redesign-v01.png) calc(0px - var(--x)) calc(0px - var(--y));filter:url(#mute);mask-image:linear-gradient(90deg,transparent,black 9%,black 91%,transparent),linear-gradient(transparent,black 9%,black 87%,transparent);mask-composite:intersect}
+.plate{display:flex;align-items:center;position:absolute;top:var(--label);left:50%;transform:translateX(-50%);width:286px;height:78px;padding:4px 12px 5px 8px;gap:11px;white-space:nowrap;border-radius:42px;border:2px solid #96b0d0;box-shadow:inset 0 2px 1px #f6fbff,inset 0 -3px 4px #6888b7,0 6px 10px #0006;background:linear-gradient(175deg,#e0ebfa,#afc1de 65%,#c5d6ec)}
+.seal{height:56px;width:56px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:0 1px 1px white,inset 0 2px 4px #07132b;background:linear-gradient(#29486e,#112744);color:#f7fcff}
+svg{width:34px;height:34px;display:block}
+.copy{display:grid;flex:1;justify-items:center;gap:4px;padding-right:7px}
+.copy strong{font-size:29px;font-weight:760;line-height:1.02}
+.copy span{font-size:21px;line-height:1.08;font-weight:620;color:#243953}
+#raid{--x:65px;--y:121px;--w:333px;--h:307px;--label:248px}
+#boss{--x:82px;--y:451px;--w:300px;--h:293px;--label:222px}
+#arena{--x:1456px;--y:95px;--w:319px;--h:242px;--label:169px}
+#arena .plate{height:76px}
+#portal{--x:1456px;--y:504px;--w:320px;--h:306px;--label:176px}
+#portal .plate{width:342px;height:87px}
+#portal .copy span{font-size:21px;font-variant-numeric:tabular-nums}
+#shutter{position:absolute;inset:0 0 120px;background:radial-gradient(ellipse 64% 82% at 50% 62%,#14234a 5%,#072247 75%,transparent 100%);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 92%,transparent),linear-gradient(transparent,black 7%,black 95%,transparent);mask-composite:intersect}
+#shutter img{position:absolute;width:294px;left:13px;bottom:-4px;filter:saturate(.72)}
+.open .plate{background:linear-gradient(175deg,#f0f8ff,#c5dcff 75%,#6bdffa);border-color:#7ddffe;box-shadow:inset 0 2px 2px #fff,inset 0 -3px 4px #50c4ff,0 0 16px #26ceff61}
+.open .seal{color:#51faff}
+.open .copy span{color:#063f69}
+#portal.open #shutter, #portal.open #calendar, #portal:not(.open) #clock{display:none}
+#atlas>.legend{width:0;height:0;position:absolute}
+.still header,.still footer{display:none}
+#dock{--x:1456px;--y:342px;--w:330px;--h:165px;--label:104px;margin:0;padding:0;border:0;border-radius:25px;background:transparent;color:inherit}
+#dock .plate{height:61px;width:304px;gap:5px;padding:3px 7px;background:linear-gradient(#edf5ff,#adc4e4 75%,#92d6fa);border-color:#acd2fd}
+#dock .seal{width:44px;height:44px;color:#ffce70}
+#dock svg{width:28px;height:28px}
+#dock .copy{gap:2px}
+#dock strong{font-size:25px}
+#dock .copy span{font-size:20px}
+#dock .dim{bottom:52px;filter:saturate(.72) brightness(.94)}
+#dock:hover .plate,#dock:focus-visible .plate{box-shadow:inset 0 2px 2px white,0 0 20px #81e7ffc4}
+#dock:active .plate{transform:translateX(-50%) scale(.97)}
+#dock.event .dim{background:radial-gradient(ellipse at 50% 55%,#073665,#032653 69%,transparent 85%);filter:none;inset:-11px 0 0;mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent),linear-gradient(transparent,black 7%,black 95%,transparent)}
+#dock img{position:absolute;width:222px;left:54px;top:0px;display:none}
+#dock.event img{display:block}
+#dock.event .plate{background:linear-gradient(#edfbff,#b1f0ff 70%,#4bcfff);border-color:#b7ffff;box-shadow:inset 0 2px 3px white,0 0 13px #1fe5ff65}
+#dock.event .seal{color:#85faff}
+#dock.event .waiting,#dock:not(.event) .arrow{display:none}
+#dockDialog{font-size:min(1.65vw,3.55vh);width:21em;max-width:94vw;border:.09em solid #abc7eb;overflow:visible;border-radius:1.1em;background:linear-gradient(#f2f9ff,#d3e2f8 55%,#b1c8e8);box-shadow:inset 0 .1em .12em white,inset 0 -.18em .23em #75c9ee,0 .45em 2em #010a21a8;text-align:center;color:#132849;padding:1.15em 1.5em 1.05em}
+#dockDialog::backdrop{background:#010c24a8;backdrop-filter:blur(4px)}
+#dockDialog h2{font-size:1.32em;line-height:1.1;margin:.36em 0 .38em}
+#dockDialog p{margin:0 auto .95em;line-height:1.35;font-size:.92em;text-wrap:balance}
+#dockDialog button{font:700 1em Exo,Arial,sans-serif;color:#06203d;padding:.35em 1.75em .43em;border-radius:2em;background:linear-gradient(#9cf8ff,#49cfff 55%,#299be6);border:.06em solid #1c78b6;box-shadow:inset 0 .1em .1em #e3ffff,0 .12em .14em #254d7e66}
+#dockDialog button:hover{filter:brightness(1.08)}
+#dockDialog button:focus-visible{outline:.08em solid #0854a3;outline-offset:.12em}
+.beacon{width:2.85em;height:2.85em;margin:-2.4em auto 0;display:grid;place-items:center;border-radius:50%;border:.11em solid #dfedff;background:linear-gradient(#214577,#071f48);box-shadow:0 .1em .32em #17335455; color:#71eaff}
+.beacon svg{width:1.75em;height:1.75em}
+#dockDialog.event{width:27em;padding-top:1em;background:radial-gradient(ellipse at 50% 32%,#126394,#092b55 62%,#031733);color:white;border-color:#67d3f1}
+#dockDialog.event h2{font-size:1.55em}
+#dockDialog img{width:15em;display:none;margin:auto}
+#dockDialog.event img{display:block}
+#dockDialog.event .beacon{display:none}
+</style>
+<header><strong>Зоряна мапа · Перевірка станів</strong>
+<label>Рівень <input id="lv" type="number" min="1" max="60" value="1"></label>
+<label><input type="checkbox" id="done">Сектор 01 пройдено</label>
+<label>Портал <select id="scenario"><option value="live">За календарем</option><option value="closed">До відкриття</option><option value="open">Під час події</option></select></label>
+<label><input type="checkbox" id="eventActive">Подія в доку</label>
+<button id="reset">На початок</button></header>
+<div id="frame"><main id="atlas">
+<svg class="legend" xmlns="http://www.w3.org/2000/svg"><defs><filter id="mute" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.26 0.32 0.06 0 -0.05  0.12 0.49 0.06 0 0.033  0.12 0.39 0.20 0 0.13  0 0 0 1 0"/></filter></defs><symbol id="padlock" viewBox="0 0 32 32"><path d="M9 14V9a7 7 0 0 1 14 0v5" stroke="currentColor" stroke-width="3.5" fill="none"/><rect fill="currentColor" x="5" y="12" width="22" height="18" rx="4"/><circle cx="16" cy="19" r="3" fill="#193057"/><path stroke="#193057" stroke-width="3" d="M16 19v6"/></symbol></svg>
+<div id="level"></div>
+<div class="mode" id="raid"><div class="dim"></div><div class="plate"><div class="seal"><svg viewBox="0 0 32 32"><use href="#padlock"/></svg></div><div class="copy"><strong>Рейд</strong><span></span></div></div></div>
+<div class="mode" id="boss"><div class="dim"></div><div class="plate"><div class="seal"><svg viewBox="0 0 32 32"><use href="#padlock"/></svg></div><div class="copy"><strong>Боси</strong><span></span></div></div></div>
+<div class="mode" id="arena"><div class="dim"></div><div class="plate"><div class="seal"><svg viewBox="0 0 32 32"><use href="#padlock"/></svg></div><div class="copy"><strong>Арена</strong><span></span></div></div></div>
+<button class="mode" id="dock" type="button" aria-haspopup="dialog">
+<span class="dim"></span><img src="atlas-dock-ice-v01.png" alt="">
+<span class="plate"><span class="seal">
+<svg class="waiting" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M8 4h16M8 28h16M10 4v4q0 4 6 8-6 4-6 8v4M22 4v4q0 4-6 8 6 4 6 8v4"/><path d="M13 10h6l-3 4zM12 25l4-4 4 4z" fill="currentColor" stroke="none"/></svg>
+<svg class="arrow" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16h20M17 7l9 9-9 9"/></svg>
+</span><span class="copy"><strong id="dockName"></strong><span id="dockState"></span></span></span></button>
+<div class="mode" id="portal">
+<div id="shutter"><img alt="" src="atlas-gate-closed-v01.png"></div>
+<div class="plate"><div class="seal">
+<svg id="calendar" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><rect x="3" y="6" width="26" height="23" rx="4"/><path d="M10 3v6M22 3v6M4 13h24M10 19h1m5 0h1m5 0h1M10 24h1m5 0h1"/></svg>
+<svg id="clock" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><circle cx="16" cy="16" r="13"/><path d="M16 8v8l6 3"/></svg>
+</div><div class="copy"><strong>Портал</strong><span id="time"></span></div></div></div>
+</main></div>
+<footer>Пороги з економіки <label>Арена з рівня <input id="arenaMin" type="number" min="2" max="60" value="5"></label><label>Боси з рівня <input id="bossMin" type="number" min="2" max="60" value="6"></label><span>Щоп’ятниці о 18:00 за Києвом на 48 годин. Мапа й баланси зафіксовані.</span></footer>
+<dialog id="dockDialog" aria-labelledby="dialogName" aria-describedby="dockInfo">
+<div class="beacon"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 37h20M24 29v8M17 37l4-8M31 37l-4-8M10 12l24 15A16 16 0 0 1 10 12ZM22 19l6-9M35 10q3 2 3 6M36 4q8 4 8 12"/><circle cx="28" cy="10" r="2"/></svg></div>
+<img alt="" src="atlas-dock-ice-v01.png"><h2 id="dialogName"></h2><p id="dockInfo"></p>
+<form method="dialog"><button id="dismiss"></button></form>
+</dialog>
+<script>
+const el=id=>document.getElementById(id), query=new URLSearchParams(location.search);
+const still=query.has('shot');
+document.body.classList.toggle('still',still);
+function fit(){el('atlas').style.transform='scale('+(el('frame').clientWidth/1846)+')'}
+
+// Preview dictionary only. Thresholds come from the balance inputs.
+const uk={
+ dock:'Сезонний док', waiting:'Очікуємо на подію', event:'Крижаний сигнал',
+ idleInfo:'Наступна подія ще не почалася. Дату відкриття поки не оголошено.',
+ close:'Закрити', back:'До мапи',
+ level:'Рівень: {level}', required:'Потрібен рівень {level}', raid:'Пройди сектор {sector}',
+ opening:'Відкриття {date} о {time}', closing:'До закриття {duration}'
+};
+function text(key,args){return uk[key].replace(/\{(\w+)\}/g,(_,name)=>args[name])}
+const kyiv=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const local=ms=>Object.fromEntries(kyiv.formatToParts(ms).map(p=>[p.type,p.value]));
+const hour=3600000, day=24*hour;
+function friday(date){
+ // Resolve 18:00 on this specific Friday using its own Kyiv offset.
+ const probe=date+18*hour;
+ return probe+(18-Number(local(probe).hour))*hour;
+}
+function portalAt(now){
+ const p=local(now), today=Date.UTC(+p.year,+p.month-1,+p.day);
+ const date=today-((new Date(today).getUTCDay()+2)%7)*day;
+ const start=friday(date), end=start+48*hour;
+ if(now>=start && now<end){
+   const s=Math.ceil((end-now)/1000);
+   const duration=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+   return {open:true,label:text('closing',{duration})};
+ }
+ const next=local(now<start?start:friday(date+7*day));
+ return {open:false,label:text('opening',{date:next.day+'.'+next.month,time:next.hour+':'+next.minute})};
+}
+let previewStart;
+function clock(){
+ const scenario=el('scenario').value;
+ const sample=scenario==='open'?Date.UTC(2026,11,27,10,34,28):Date.UTC(2026,11,24,10);
+ const now=scenario==='live'?Date.now():sample+(still?0:Date.now()-previewStart);
+ const state=portalAt(now);
+ el('portal').classList.toggle('open',state.open);
+ el('time').textContent=state.label;
+}
+function dockState(){
+ const active=el('eventActive').checked;
+ el('dock').classList.toggle('event',active);
+ el('dockName').textContent=uk.dock;
+ el('dockState').textContent=active?uk.event:uk.waiting;
+}
+function visitDock(){
+ const active=el('eventActive').checked, dialog=el('dockDialog');
+ dialog.classList.toggle('event',active);
+ el('dialogName').textContent=active?uk.event:uk.dock;
+ el('dockInfo').textContent=active?uk.dock:uk.idleInfo;
+ el('dismiss').textContent=active?uk.back:uk.close;
+ dialog.showModal();
+}
+el('dock').onclick=visitDock;
+el('eventActive').onchange=dockState;
+function show(){
+ const level=Number(el('lv').value)||1;
+ el('level').textContent=text('level',{level});
+ el('raid').hidden=el('done').checked;
+ el('raid').querySelector('.copy span').textContent=text('raid',{sector:'01'});
+ for(const id of ['arena','boss']){
+   const input=el(id+'Min');
+   const min=Number(input.value)||Number(input.defaultValue);
+   el(id).hidden=level>=min;
+   el(id).querySelector('.copy span').textContent=text('required',{level:min});
+ }
+ clock();
+}
+function init(mode){
+ el('eventActive').checked=mode==='event'||mode==='window';
+ dockState();
+ el('done').checked=mode==='late';el('lv').value=mode==='late'?12:1;
+ el('scenario').value=mode==='late'||mode==='open'?'open':mode?'closed':'live';
+ previewStart=Date.now();show();
+}
+['lv','done','arenaMin','bossMin'].forEach(key=>el(key).addEventListener('input',show));
+el('scenario').onchange=()=>{previewStart=Date.now();clock()};
+el('reset').onclick=()=>init(null);
+init(query.get('shot'));fit();
+if(['info','window'].includes(query.get('shot'))) visitDock();
+window.onresize=fit;if(!still)setInterval(clock,1000);
+</script></html>

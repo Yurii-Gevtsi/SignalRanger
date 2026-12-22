@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "77ed89c0-570c-45b2-b6d5-7df5062b8494",
+  "command": {
+    "executable": "git",
+    "args": [
+      "diff",
+      "--exit-code",
+      "HEAD",
+      "--",
+      "Assets/_Game/Runtime/App/MenuSceneController.Home.cs",
+      "Assets/_Game/Content/Resources/UI/Generated/MainMenu/Dock",
+      "Assets/_Game/Content/Resources/Localization/uk.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-18T08:52:05.995Z"
+}

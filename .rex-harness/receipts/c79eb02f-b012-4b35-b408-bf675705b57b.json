@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "c79eb02f-b012-4b35-b408-bf675705b57b",
+  "command": {
+    "executable": "node",
+    "args": [
+      "-e",
+      "const a=require('./Assets/_Game/Content/Resources/Visuals/Species/dragon/rig.json');for(const p of [a.idle_run,a.two_handed])for(const id of ['wing_near','wing_far','tail'])require('node:assert').ok(p.some(x=>x.id===id),id)"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "4438569ddf792f2605538bc8c6d5e03c45d814b27cc05cef870c4ce97333fdb5",
+  "observedAt": "2026-11-30T10:13:16.919Z"
+}

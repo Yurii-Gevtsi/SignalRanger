@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "e009507a-bfb1-47da-ac31-efa895fe75e4",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/battle-ui-revision/card-fit-oracle.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "cf31261c2fa53935febf80351d85d1fdaf0a60dcb1eb66e52b68348d1d329f30",
+  "stderrSha256": "22328c060ec37475b95b93e254271aa5aaa29cb414020c6db021b539d38d0228",
+  "observedAt": "2026-12-13T16:06:42.141Z"
+}

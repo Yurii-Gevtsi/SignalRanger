@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:Captures/mobile-apk-ui/silver-bosses/payment-baseline.json",
+  "redCandidate": {
+    "publicEntry": "Main menu, ordinary shop, titanium barrier's purchase actions",
+    "setup": "Open the actual Play Mode frame captured by GlassMenuScreensTests.ShopConfirmationUsesSharedArtAndOnlyPricedOffersCanBeBought before the palette revision.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "Captures/mobile-apk-ui/silver-bosses/verify-payment-fills.py",
+        "Captures/mobile-apk-ui/shop-profile-follow-up/buy/shop-catalog.png"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The flat interior of each compact payment button has saturation of at least 0.24 in the screen capture.",
+    "observed": "The old gold face measured 0.11. Separate sampling located the blue face at 0.12.",
+    "failureReason": "The previous color palette left both interiors close to their pale surroundings.",
+    "receiptRef": "receipt:9864dcdb-3319-42b9-b530-7462ab80c41c"
+  }
+}

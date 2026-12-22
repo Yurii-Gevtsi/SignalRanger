@@ -23,6 +23,86 @@ namespace Game.Tests.EditMode.Gameplay
 
         // --- Solver: pure math -------------------------------------------------
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Wind_OnlyChangesBetweenRoundsAndReplays(int tier)
+        {
+            var state = new BattleState(new BattleTeamState[0], default);
+            var seen = new HashSet<int>();
+            state.ConfigureWind(9753, tier);
+            int previous = 0, before = 0;
+            for (int round = 0; round < 180; round++)
+            {
+                state.SetTurn(new TurnState(BattleTeamId.Player, "A", round * 2 + 1, false));
+                int level = state.Wind.Level;
+                if (round == 0) Assert.AreEqual(1, Mathf.Abs(level));
+                Assert.LessOrEqual(Mathf.Abs(level - previous), 2);
+                Assert.LessOrEqual(Mathf.Abs(level), tier + 1);
+                Assert.IsFalse(previous == level && (level == 0 || before == level));
+                seen.Add(level);
+                state.SetTurn(new TurnState(BattleTeamId.Opponent, "B", round * 2 + 2, false));
+                Assert.AreEqual(level, state.Wind.Level);
+                before = previous;
+                previous = level;
+            }
+            Assert.AreEqual(2 * tier + 3, seen.Count);
+            state.ConfigureWind(9753, tier);
+            Assert.AreEqual(previous, state.Wind.Level);
+            state.ConfigureWind(9753, tier, true);
+            Assert.AreEqual(1, Mathf.Abs(state.Wind.Level));
+        }
+
+        [TestCase(1f)]
+        [TestCase(1.1f)]
+        [TestCase(0f)]
+        public void Wind_PreviewProbeAndLiveShotAgree(float scale)
+        {
+            var h = CreateHarness(scale);
+            var sim = h.Simulation;
+            sim.State.ConfigureWind(42, 2);
+            var wind = sim.State.Wind;
+            var direction = new Vector2(-.2f, 1).normalized;
+            var origin = new Vector2(-3, 0);
+            var start = origin + direction * MuzzleOffset;
+            var probe = new TrajectoryProbe(h.Terrain.Grid, Physics2D.gravity, TickSeconds, SubStepLength, FallDeathY, wind);
+            var report = probe.Simulate(start, direction * 12f, scale, h.Weapon.ProjectileRadius,
+                h.Weapon.TimeoutSeconds, TrajectoryObstacles.TerrainOnly(h.OpponentPosition), h.Weapon);
+            Vector2? impact = null;
+            sim.ProjectileExploded += (_, hit) => impact = hit.Point;
+            Assert.AreEqual(BattleFireOutcome.Fired, sim.TryFire(new AimState(origin, direction, 12f, true)).Outcome);
+            for (int tick = 1; tick <= 60; tick++)
+            {
+                sim.Tick(TickSeconds);
+                var a = Physics2D.gravity * scale + Vector2.right * (scale > 0 ? .6f * wind.Level : 0f);
+                var predicted = BattleWind.PreviewPoint(start, direction * 12f, a, tick * TickSeconds, TickSeconds);
+                Assert.Less(Vector2.Distance(sim.Projectiles[0].Position, predicted), .01f);
+            }
+            if (scale == 0f) return;
+            for (int i = 0; i < 600 && !impact.HasValue; i++) sim.Tick(TickSeconds);
+            Assert.That(impact.HasValue, Is.True);
+            Assert.Less(Vector2.Distance(impact.Value, report.EndPoint), .01f);
+        }
+
+        [TestCase(-3)]
+        [TestCase(3)]
+        public void Wind_StrongArcAndBotCorrection(int level)
+        {
+            var accel = BattleWind.FlightAcceleration(Vector2.down * 9.81f, 1.1f, BattleWind.ForLevel(level));
+            var velocity = new Vector2(6f, Mathf.Sqrt(108f));
+            float t = 1.9178f;
+            var point = BattleWind.PreviewPoint(Vector2.zero, velocity, accel, t, TickSeconds);
+            Assert.AreEqual(11.5066f + Mathf.Sign(level) * 5.5407f, point.x, .01f);
+            var goal = new Vector2(7f, 0f);
+            Assert.AreEqual(2, BallisticsSolver.SolveLaunchVelocities(Vector2.zero, goal, 12f, accel, out var low, out var high));
+            foreach (var v in new[] { low, high })
+            {
+                float flight = -2f * v.y / accel.y;
+                Assert.AreEqual(12f, v.magnitude, .001f);
+                Assert.AreEqual(goal.x, v.x * flight + accel.x * flight * flight / 2, .001f);
+            }
+        }
+
         [Test]
         public void Solver_LevelTarget_ProducesTwoArcsThatBothLandOnTarget()
         {

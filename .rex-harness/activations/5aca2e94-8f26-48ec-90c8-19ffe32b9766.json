@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "5aca2e94-8f26-48ec-90c8-19ffe32b9766",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "pearl-settings-outline-and-actions",
+  "profile": "default",
+  "request": {
+    "message": "Apply a plain pearl frame, complete the inset card outline, restore a compact admin button, and use the existing localized Exit label for battle settings. Verify the new display in game.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-13T14:25:21.344Z",
+  "updatedAt": "2026-12-13T14:25:21.344Z"
+}

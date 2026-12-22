@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "9336cf32-1bba-43b4-a8df-1b04fd00942c",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "portal-headwear-retirement",
+  "profile": "default",
+  "request": {
+    "message": "Implement replacement of retired 29 portal equipment sets with 15 approved headpieces only; preserve save compatibility and verify shop and dungeon",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "202c6a1d-be26-4bdc-952c-c7231b0a0016",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/crew-equipment-completion-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/crew-equipment-completion-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:.utmp/hat-catalog-check.py"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.utmp/hat-red.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "1067ab91-d8dd-4965-a8b1-3b296b48d869",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.utmp/hat-red.json",
+        "receipt:ebbf010e-ce6f-4196-9516-84da566eac38"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:ebbf010e-ce6f-4196-9516-84da566eac38"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.utmp/hat-red.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:a899b89e-5c6d-4009-8fbb-9f4fe8c59e95"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Data/Save/PortalWardrobe.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:94ade32d-1e4a-4d1b-9692-4dc0e61589cd"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/EditMode/Progression/PortalGearTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "ab729b84-6080-46b0-9a97-49a7c727782c",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:docs/design/crew-equipment-completion-work-item.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Captures/headwear-15/headwear-final.xml"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.utmp/hat-red.json",
+        "receipt:ebbf010e-ce6f-4196-9516-84da566eac38"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.utmp/hat-red.json",
+    "redCandidate": {
+      "publicEntry": "PortalGearCatalog bundled catalog.json",
+      "setup": "Compare shipped set IDs against the approved source sprite names",
+      "command": {
+        "executable": "python",
+        "args": [
+          ".utmp/hat-catalog-check.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "15 matching headwear ids",
+      "observed": "29 active entries vs 15 approved designs",
+      "receiptRef": "receipt:ebbf010e-ce6f-4196-9516-84da566eac38",
+      "failureReason": "Retired sets are still listed"
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-30T14:07:30.711Z",
+  "updatedAt": "2026-11-30T14:34:23.443Z"
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "Playable Salvager integration, four passing PlayMode cases, compiler member correction in BattleSimulation.Devices.cs",
+  "diffRef": "Assets/_Game/Runtime/App/MenuSceneController.Bosses.cs; Assets/_Game/Runtime/Gameplay/Battle/Simulation/BattleSimulation.Salvage.cs; tools/arena-assets/build_salvage.py",
+  "specStatus": "available",
+  "specSource": "docs/design/droid-boss-roster.md section 1 and normal playable menu entry requested by user",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:Captures/salvage/playmode.xml",
+    "file:Captures/salvage/salvage-map.png",
+    "file:Captures/salvage/salvage-turn.gif",
+    "file:Assets/_Game/Tests/PlayMode/BossesLobbyTests.cs"
+  ]
+}

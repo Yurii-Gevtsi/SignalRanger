@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.requirements-decision.v1",
+  "decisionRef": "artifact:.rex-harness/requirements/surface-fire-continuous-short.json",
+  "acceptanceCriteria": [
+    "Visible flames form a continuous low burning edge on each grounded patch, including slopes.",
+    "All crowns are short throughout their animation; no tall outliers and no airborne flames.",
+    "Both campaign shots show ground fire, erosion and next-turn smoke."
+  ],
+  "nonGoals": [
+    "Combat physics, damage and turn rules; airborne fuel and smolder artwork."
+  ],
+  "firstSlice": {
+    "verification": "PlayMode captures and independent checks against the visible surface at several phases for both weapons",
+    "outcome": "Shared grounded visual follows each supported fuel patch"
+  },
+  "observations": [
+    {
+      "kind": "implementation.ready",
+      "evidenceRefs": [
+        "artifact:.rex-harness/requirements/surface-fire-continuous-short.json",
+        "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.SurfaceFlame.cs"
+      ]
+    }
+  ],
+  "testScope": "Use the first campaign entry, fire both weapons, read the actual isolated battle rendering against visible grounded fuel edges. Require hot pixels at >=92% of edge samples and zero visible flame above 0.17 world units on exposed ground. Repeat at two instants and retain flight and turn smoke checks. Geometry, simulation damage and status effects are outside the change.",
+  "testDiffReview": "The previous spec required occasional tall tongues. The new oracle measures the orange base along each real screen-space deposit edge and caps visible height throughout each sampled shot. Both weapons are rendered from the real campaign at two instants. The smoke, smooth flight, damage-independent erosion and next-turn expiry assertions still run. Ongoing drops are excluded solely from flame height and base measurements; full battle clips and separate airborne checks include them. Neither the coverage nor the height threshold was relaxed.",
+  "captureEvidence": [
+    "Base continuity in four close-up samples: 469/469, 465/466, 469/469, 600/601. Maxima 0.102, 0.109, 0.092 and 0.093 game units.",
+    "Independent full-color frame comparison, longest continuous bright span at the bottom of the crater: fire-gun 40 to 230 pixels, incendiary grenade 34 to 453 pixels at identical times and camera settings.",
+    "Both native GIFs and full-color WebPs validated as eight seconds; two lossless 2560x1440 stills."
+  ]
+}

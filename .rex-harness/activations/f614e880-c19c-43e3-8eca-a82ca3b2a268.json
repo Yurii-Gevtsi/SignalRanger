@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "f614e880-c19c-43e3-8eca-a82ca3b2a268",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "molten-glass-ground-smoke",
+  "profile": "default",
+  "request": {
+    "message": "Guarded presentation change for the existing Molten Glass pool: refine surface readability, add restrained smoke only over burning ground, and deliver two native-resolution lossless battle PNGs, one in flight and one after landing. Preserve jet and combat.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "f8f8038a-a16d-4cb0-a028-8a0c5062767e",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "artifact:molten-glass-ground-smoke-acceptance"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "artifact:molten-glass-ground-smoke-acceptance"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "artifact:molten-glass-ground-smoke-acceptance"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:molten-glass-ground-smoke-acceptance"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "ff83e1bf-bc53-4f3a-b1b7-fd5b53f28cca",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "artifact:molten-glass-ground-smoke-acceptance"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:.rex-harness/testing/molten-ground-scope.json"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:.rex-harness/testing/molten-ground-scope.json"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/molten-smoke-decision.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "9ecbf4b0-b255-4570-ab30-139794a5af82",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "artifact:molten-glass-ground-smoke-acceptance",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/molten-smoke-decision.json",
+        "receipt:f6570b15-46a5-4ccd-b1cb-25017bafa885"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:f6570b15-46a5-4ccd-b1cb-25017bafa885"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/molten-smoke-decision.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:094ff488-405d-4090-92d4-cdb0b533879d"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Content/Resources/Visuals/MoltenFlow.shader"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:d311eac6-9c3d-429c-a8f5-976ee8d4dac6"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "63a374e8-0067-4720-aaac-b35995a9350f",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/molten-glass-ground-smoke.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/molten-glass-ground-smoke.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "artifact:molten-glass-ground-smoke-acceptance"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:molten-glass-ground-smoke-acceptance"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/molten-smoke-decision.json",
+        "receipt:f6570b15-46a5-4ccd-b1cb-25017bafa885"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/molten-smoke-decision.json",
+    "redCandidate": {
+      "publicEntry": "Actual GPU output in campaign battle after firing from the HUD.",
+      "setup": "Four cases using the last approved material, same shots and camera.",
+      "command": {
+        "executable": "python",
+        "args": [
+          ".rex-harness/testing/check-ground-smoke.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Soft neutral smoke above hot ground, absent during initial flight.",
+      "observed": "All four previous-material renders had 0 smoke pixels above the hot surface and the assertions failed.",
+      "receiptRef": "receipt:f6570b15-46a5-4ccd-b1cb-25017bafa885",
+      "failureReason": "Only the liquid mesh is rendered."
+    }
+  },
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:molten-glass-ground-smoke-acceptance",
+    "acceptanceCriteria": [
+      "Native camera PNGs at 2560x1440 of one Molten Glass shot in flight and burning on the ground",
+      "Ground has a defined meniscus, hot folds and an understated moving smoke wisp attached only to hot pools",
+      "Keep the approved airborne jet and existing damage/terrain outcomes"
+    ],
+    "nonGoals": [
+      "No changes to combat balance, terrain simulation or dungeon art"
+    ],
+    "firstSlice": {
+      "outcome": "Ground surface and smoke rendered in the existing battle material",
+      "verification": "Isolated GPU view distinguishes smoke before contact and above settled hot material, and two unedited PNGs from the normal first campaign battle show both moments."
+    },
+    "observations": [
+      {
+        "kind": "change.behavior-requested",
+        "evidenceRefs": [
+          "artifact:molten-glass-ground-smoke-acceptance"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-20T15:36:49.997Z",
+  "updatedAt": "2026-11-20T15:52:51.475Z"
+}

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="15" result="Passed" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0,493768">
+  <test-suite type="TestSuite" id="1000" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="957" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.493768" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2096" name="Game.Tests.EditMode.dll" fullname="C:/Projects/Game/Library/ScriptAssemblies/Game.Tests.EditMode.dll" runstate="Runnable" testcasecount="957" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.466526" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10748" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2097" name="Game" fullname="Game" runstate="Runnable" testcasecount="957" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.456599" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2098" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="957" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.450351" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2099" name="EditMode" fullname="Game.Tests.EditMode" runstate="Runnable" testcasecount="957" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.443241" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2106" name="Gameplay" fullname="Game.Tests.EditMode.Gameplay" runstate="Runnable" testcasecount="654" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.428167" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1299" name="BattleSimulationTests" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" testcasecount="365" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.407010" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="1309" name="Species_AlienRegeneratesOnOwnTurn" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_AlienRegeneratesOnOwnTurn" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.096016" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1306" name="Species_AlienRegeneratesOnOwnTurn(32,37)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_AlienRegeneratesOnOwnTurn(32,37)" methodname="Species_AlienRegeneratesOnOwnTurn" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="809769105" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.056581" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1307" name="Species_AlienRegeneratesOnOwnTurn(48,50)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_AlienRegeneratesOnOwnTurn(48,50)" methodname="Species_AlienRegeneratesOnOwnTurn" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="430463586" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.005930" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1308" name="Species_AlienRegeneratesOnOwnTurn(60,60)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_AlienRegeneratesOnOwnTurn(60,60)" methodname="Species_AlienRegeneratesOnOwnTurn" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1372623100" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.020461" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1311" name="Species_ClimbGainsHeightAtSolidWallAndReleases" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_ClimbGainsHeightAtSolidWallAndReleases" methodname="Species_ClimbGainsHeightAtSolidWallAndReleases" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="839801082" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.067138" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1312" name="Species_GroundedDragonLeavesLimitedTrailThatBurnsAnOpponent" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_GroundedDragonLeavesLimitedTrailThatBurnsAnOpponent" methodname="Species_GroundedDragonLeavesLimitedTrailThatBurnsAnOpponent" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1064629073" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.044096" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1310" name="Species_HoldingJumpExtendsDragonFlight" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_HoldingJumpExtendsDragonFlight" methodname="Species_HoldingJumpExtendsDragonFlight" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="177561341" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.064750" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1304" name="Species_RadialDamageAndBaseHealth" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_RadialDamageAndBaseHealth" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.008322" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1300" name="Species_RadialDamageAndBaseHealth(&quot;golem&quot;,0.0f,115,23)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_RadialDamageAndBaseHealth(&quot;golem&quot;,0.0f,115,23)" methodname="Species_RadialDamageAndBaseHealth" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1984156750" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.002481" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1301" name="Species_RadialDamageAndBaseHealth(&quot;raccoon&quot;,0.0f,100,25)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_RadialDamageAndBaseHealth(&quot;raccoon&quot;,0.0f,100,25)" methodname="Species_RadialDamageAndBaseHealth" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1717867864" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.000113" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1302" name="Species_RadialDamageAndBaseHealth(&quot;raccoon&quot;,3.0f,100,4)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_RadialDamageAndBaseHealth(&quot;raccoon&quot;,3.0f,100,4)" methodname="Species_RadialDamageAndBaseHealth" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="2050634385" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.000085" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1303" name="Species_RadialDamageAndBaseHealth(&quot;alien&quot;,3.0f,100,7)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_RadialDamageAndBaseHealth(&quot;alien&quot;,3.0f,100,7)" methodname="Species_RadialDamageAndBaseHealth" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1047451841" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.000098" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1313" name="Species_RobotDischargesOnlyOnceUntilItsOwnTurn" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_RobotDischargesOnlyOnceUntilItsOwnTurn" methodname="Species_RobotDischargesOnlyOnceUntilItsOwnTurn" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="906868547" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.001662" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1305" name="Species_RobotHasOneExtraJumpPerTurn" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_RobotHasOneExtraJumpPerTurn" methodname="Species_RobotHasOneExtraJumpPerTurn" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1134751815" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.007191" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1842" name="DamageResolverTests" fullname="Game.Tests.EditMode.Gameplay.DamageResolverTests" classname="Game.Tests.EditMode.Gameplay.DamageResolverTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.004183" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1843" name="ResolveRadialDamage_AppliesMoreDamageNearImpact" fullname="Game.Tests.EditMode.Gameplay.DamageResolverTests.ResolveRadialDamage_AppliesMoreDamageNearImpact" methodname="ResolveRadialDamage_AppliesMoreDamageNearImpact" classname="Game.Tests.EditMode.Gameplay.DamageResolverTests" runstate="Runnable" seed="67453394" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.001063" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1845" name="ResolveRadialDamage_AppliesSelfDamageMultiplier" fullname="Game.Tests.EditMode.Gameplay.DamageResolverTests.ResolveRadialDamage_AppliesSelfDamageMultiplier" methodname="ResolveRadialDamage_AppliesSelfDamageMultiplier" classname="Game.Tests.EditMode.Gameplay.DamageResolverTests" runstate="Runnable" seed="959276902" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.000380" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1844" name="ResolveRadialDamage_IgnoresUnitsOutsideRadius" fullname="Game.Tests.EditMode.Gameplay.DamageResolverTests.ResolveRadialDamage_IgnoresUnitsOutsideRadius" methodname="ResolveRadialDamage_IgnoresUnitsOutsideRadius" classname="Game.Tests.EditMode.Gameplay.DamageResolverTests" runstate="Runnable" seed="697232162" result="Passed" start-time="2026-11-21 11:33:36Z" end-time="2026-11-21 11:33:36Z" duration="0.000392" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:\Projects\Game\Logs\species-live\tests.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

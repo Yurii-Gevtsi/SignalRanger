@@ -1,0 +1,362 @@
+[
+  {
+    "id": "weapon.bur",
+    "frames": 30,
+    "heldAfterTrigger": "bur Battle Mount",
+    "projectileArt": [],
+    "gif": "weapon.bur/action.gif"
+  },
+  {
+    "id": "weapon.impulse",
+    "frames": 26,
+    "heldAfterTrigger": "impulse Battle Mount",
+    "projectileArt": [
+      "impulse_shot"
+    ],
+    "gif": "weapon.impulse/action.gif"
+  },
+  {
+    "id": "weapon.granata",
+    "frames": 45,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "granata"
+    ],
+    "gif": "weapon.granata/action.gif"
+  },
+  {
+    "id": "weapon.rope",
+    "frames": 59,
+    "heldAfterTrigger": "rope_launcher Battle Mount",
+    "projectileArt": [],
+    "gif": "weapon.rope/action.gif"
+  },
+  {
+    "id": "weapon.plasma-sword",
+    "frames": 23,
+    "heldAfterTrigger": "plasma_sword Battle Mount",
+    "projectileArt": [],
+    "gif": "weapon.plasma-sword/action.gif"
+  },
+  {
+    "id": "weapon.ion-shotgun",
+    "frames": 13,
+    "heldAfterTrigger": "ion_shotgun Battle Mount",
+    "projectileArt": [
+      "black pellet, width 0,080",
+      "black pellet, width 0,082",
+      "black pellet, width 0,083",
+      "black pellet, width 0,085",
+      "black pellet, width 0,088"
+    ],
+    "gif": "weapon.ion-shotgun/action.gif"
+  },
+  {
+    "id": "weapon.c4",
+    "frames": 42,
+    "heldAfterTrigger": "none",
+    "projectileArt": [],
+    "gif": "weapon.c4/action.gif"
+  },
+  {
+    "id": "weapon.mine",
+    "frames": 49,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "mine_off"
+    ],
+    "gif": "weapon.mine/action.gif"
+  },
+  {
+    "id": "weapon.heal",
+    "frames": 9,
+    "heldAfterTrigger": "heal Battle Mount",
+    "projectileArt": [],
+    "gif": "weapon.heal/action.gif"
+  },
+  {
+    "id": "weapon.titanium-disc",
+    "frames": 104,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "titanium_disc"
+    ],
+    "gif": "weapon.titanium-disc/action.gif"
+  },
+  {
+    "id": "weapon.bur-rocket",
+    "frames": 45,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "bur_rocket"
+    ],
+    "gif": "weapon.bur-rocket/action.gif"
+  },
+  {
+    "id": "weapon.titanium-barrier",
+    "frames": 12,
+    "heldAfterTrigger": "none",
+    "projectileArt": [],
+    "gif": "weapon.titanium-barrier/action.gif"
+  },
+  {
+    "id": "weapon.mortira",
+    "frames": 43,
+    "heldAfterTrigger": "mortira Battle Mount",
+    "projectileArt": [
+      "mortira_shot"
+    ],
+    "gif": "weapon.mortira/action.gif"
+  },
+  {
+    "id": "weapon.sticky-grenade",
+    "frames": 32,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "sticky_grenade"
+    ],
+    "gif": "weapon.sticky-grenade/action.gif"
+  },
+  {
+    "id": "weapon.teleport",
+    "frames": 45,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "teleport"
+    ],
+    "gif": "weapon.teleport/action.gif"
+  },
+  {
+    "id": "weapon.rail-rifle",
+    "frames": 42,
+    "heldAfterTrigger": "rail_rifle Battle Mount",
+    "projectileArt": [
+      "blaster_shot"
+    ],
+    "gif": "weapon.rail-rifle/action.gif"
+  },
+  {
+    "id": "weapon.cryo-grenade",
+    "frames": 37,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "cryo_grenade"
+    ],
+    "gif": "weapon.cryo-grenade/action.gif"
+  },
+  {
+    "id": "weapon.hopping-grenade",
+    "frames": 29,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "hopping_grenade"
+    ],
+    "gif": "weapon.hopping-grenade/action.gif"
+  },
+  {
+    "id": "weapon.incendiary-grenade",
+    "frames": 119,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "incendiary_grenade"
+    ],
+    "gif": "weapon.incendiary-grenade/action.gif"
+  },
+  {
+    "id": "weapon.repair-jammer",
+    "frames": 13,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "repair_jammer"
+    ],
+    "gif": "weapon.repair-jammer/action.gif"
+  },
+  {
+    "id": "weapon.missle",
+    "frames": 27,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "missle_fly"
+    ],
+    "gif": "weapon.missle/action.gif"
+  },
+  {
+    "id": "weapon.orbital-rocket",
+    "frames": 39,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "orbital_rocket_fly"
+    ],
+    "gif": "weapon.orbital-rocket/action.gif"
+  },
+  {
+    "id": "weapon.guardian-drone",
+    "frames": 26,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "guardian_drone",
+      "mortira_shot"
+    ],
+    "gif": "weapon.guardian-drone/action.gif"
+  },
+  {
+    "id": "weapon.emp",
+    "frames": 114,
+    "heldAfterTrigger": "emp Battle Mount",
+    "projectileArt": [
+      "emp_shot"
+    ],
+    "gif": "weapon.emp/action.gif"
+  },
+  {
+    "id": "weapon.turn-transfer",
+    "frames": 24,
+    "heldAfterTrigger": "none",
+    "projectileArt": [],
+    "gif": "weapon.turn-transfer/action.gif"
+  },
+  {
+    "id": "weapon.electric-harpoon",
+    "frames": 25,
+    "heldAfterTrigger": "electric_harpoon#launcher",
+    "projectileArt": [],
+    "gif": "weapon.electric-harpoon/action.gif"
+  },
+  {
+    "id": "weapon.swap-jump",
+    "frames": 52,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "teleport_5_10_A"
+    ],
+    "gif": "weapon.swap-jump/action.gif"
+  },
+  {
+    "id": "weapon.grounder",
+    "frames": 13,
+    "heldAfterTrigger": "grounder Battle Mount",
+    "projectileArt": [
+      ""
+    ],
+    "gif": "weapon.grounder/action.gif"
+  },
+  {
+    "id": "weapon.force-field",
+    "frames": 13,
+    "heldAfterTrigger": "force_field Battle Mount",
+    "projectileArt": [
+      "impulse_shot"
+    ],
+    "gif": "weapon.force-field/action.gif"
+  },
+  {
+    "id": "weapon.boost",
+    "frames": 61,
+    "heldAfterTrigger": "none",
+    "projectileArt": [],
+    "gif": "weapon.boost/action.gif"
+  },
+  {
+    "id": "weapon.sky-hook",
+    "frames": 67,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "sky_hook"
+    ],
+    "gif": "weapon.sky-hook/action.gif"
+  },
+  {
+    "id": "weapon.spider-mine",
+    "frames": 99,
+    "heldAfterTrigger": "none",
+    "projectileArt": [],
+    "gif": "weapon.spider-mine/action.gif"
+  },
+  {
+    "id": "weapon.virus",
+    "frames": 13,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "virus"
+    ],
+    "gif": "weapon.virus/action.gif"
+  },
+  {
+    "id": "weapon.bomber",
+    "frames": 70,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "bomber_body",
+      "bomber_pod"
+    ],
+    "gif": "weapon.bomber/action.gif"
+  },
+  {
+    "id": "weapon.ufo-carrier",
+    "frames": 55,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "ufo_carrier_body"
+    ],
+    "gif": "weapon.ufo-carrier/action.gif"
+  },
+  {
+    "id": "weapon.self-destruct",
+    "frames": 35,
+    "heldAfterTrigger": "none",
+    "projectileArt": [],
+    "gif": "weapon.self-destruct/action.gif"
+  },
+  {
+    "id": "weapon.nuclear-charge",
+    "frames": 36,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "nuclear_charge"
+    ],
+    "gif": "weapon.nuclear-charge/action.gif"
+  },
+  {
+    "id": "weapon.laser-fence",
+    "frames": 60,
+    "heldAfterTrigger": "none",
+    "projectileArt": [
+      "laser_fence"
+    ],
+    "gif": "weapon.laser-fence/action.gif"
+  },
+  {
+    "id": "weapon.freeze",
+    "frames": 23,
+    "heldAfterTrigger": "freeze Battle Mount",
+    "projectileArt": [
+      "ice_shot"
+    ],
+    "gif": "weapon.freeze/action.gif"
+  },
+  {
+    "id": "weapon.fire-gun",
+    "frames": 74,
+    "heldAfterTrigger": "fire_gun_held Battle Mount",
+    "projectileArt": [],
+    "gif": "weapon.fire-gun/action.gif"
+  },
+  {
+    "id": "weapon.toxic",
+    "frames": 23,
+    "heldAfterTrigger": "toxic Battle Mount",
+    "projectileArt": [
+      "toxic_shot"
+    ],
+    "gif": "weapon.toxic/action.gif"
+  },
+  {
+    "id": "weapon.blaster-caset",
+    "frames": 37,
+    "heldAfterTrigger": "blaster_caset Battle Mount",
+    "projectileArt": [
+      "blaster_shot"
+    ],
+    "gif": "weapon.blaster-caset/action.gif"
+  }
+]

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20,7763431">
+  <test-suite type="TestSuite" id="1215" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="168" result="Passed" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20.776343" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1208" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/Logs/CrewLimbsQA/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="168" result="Passed" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20.593713" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3548" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1209" name="Game" fullname="Game" runstate="Runnable" testcasecount="168" result="Passed" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20.583987" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1210" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="168" result="Passed" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20.578588" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1211" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="168" result="Passed" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20.574848" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1112" name="MainMenuBridgeTests" fullname="Game.Tests.PlayMode.MainMenuBridgeTests" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20.562364" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1113" name="BridgeReflectsPurchasedCrewAndSurvivesReload" fullname="Game.Tests.PlayMode.MainMenuBridgeTests.BridgeReflectsPurchasedCrewAndSurvivesReload" methodname="BridgeReflectsPurchasedCrewAndSurvivesReload" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" seed="1453985542" result="Passed" start-time="2026-12-02 11:47:34Z" end-time="2026-12-02 11:47:55Z" duration="20.488868" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Bridge sampled: lid=True hop=True eyes=True sip=True feet=True whistle=True deck=True/True flameCells=16 contacts=3/5 fullFlameFrames=14 viewport=(640.00, 480.00) flameStop=1248,333
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

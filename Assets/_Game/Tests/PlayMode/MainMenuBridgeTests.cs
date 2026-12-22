@@ -475,6 +475,7 @@ namespace Game.Tests.PlayMode
             var path = Path.Combine(Application.temporaryCachePath, "bridge-" + System.Guid.NewGuid() + ".json");
             var fixture = new JsonFileSaveService(path);
             fixture.LoadOrCreate();
+            fixture.Current.settings.hasSelectedLanguage = true;
             fixture.Save(fixture.Current);
             saveProperty.SetValue(null, fixture);
             economyProperty.SetValue(null, new EconomyService(fixture.Current));
@@ -491,6 +492,7 @@ namespace Game.Tests.PlayMode
                 Assert.That(Find("Home Navigation").GetComponent<Image>().sprite.texture.name, Is.EqualTo("panel"));
                 Assert.That(Find("Play Button").transform.Find("Map Button Base").GetComponent<Image>().sprite.texture.name,
                     Is.EqualTo("atlas"));
+                AssertDockLabels();
                 Capture("01-starter");
 
                 var captain = Find("Menu Character");
@@ -516,8 +518,12 @@ namespace Game.Tests.PlayMode
                 {
                     var wallet = (RectTransform)Find(name).transform;
                     var icon = (RectTransform)wallet.Find("Currency Icon");
-                    Assert.That(icon.rect.width, Is.EqualTo(icon.rect.height).Within(.1f));
-                    Assert.That(icon.rect.width / wallet.rect.width, Is.GreaterThan(.27f));
+                    var image = icon.GetComponent<Image>();
+                    Assert.That(image.preserveAspect, Is.True);
+                    Assert.That(image.sprite.texture.name, Is.EqualTo(name == "Coins" ? "coin" : "vip_coin"));
+                    Assert.That(icon.rect.width / wallet.rect.width, Is.EqualTo(.251f).Within(.001f));
+                    Assert.That(icon.rect.height / wallet.rect.height, Is.EqualTo(.72f).Within(.001f));
+                    Assert.That(icon.anchorMax.x, Is.LessThan(wallet.Find(name + " Value").GetComponent<RectTransform>().anchorMin.x));
                 }
 
                 Click("Architect Button");
@@ -581,6 +587,10 @@ namespace Game.Tests.PlayMode
                 foreach (var id in Stations)
                     AssertStation(id, true);
                 Capture("04-full-after-reload");
+                AssertDockLabels();
+                var captureDir = System.Environment.GetEnvironmentVariable("GAME_BRIDGE_CAPTURE_DIR");
+                if (!string.IsNullOrEmpty(captureDir))
+                    CrewLoungeTests.Capture("04-full-16x9", captureDir, width: 1280, height: 720);
                 yield return CheckCrewAtWork();
             }
             finally
@@ -1040,6 +1050,29 @@ namespace Game.Tests.PlayMode
                 if (GameObject.Find(name) != null)
                     Click(name);
                 yield return null;
+            }
+        }
+
+        private static void AssertDockLabels()
+        {
+            Canvas.ForceUpdateCanvases();
+            var lastX = float.NegativeInfinity;
+            foreach (var (button, key) in new[]
+            {
+                ("Architect Button", "loadout.constructor"), ("Inventory Button", "portalMenu.inventory"),
+                ("Play Button", "mode.map"), ("Crew Button", "crew.title"),
+                ("Rewards Button", "ui.rewards"), ("Shop Button", "shop.title")
+            })
+            {
+                var target = Find(button).GetComponent<Button>();
+                var label = target.GetComponentInChildren<TMPro.TMP_Text>();
+                Assert.That(label, Is.Not.Null, button);
+                label.ForceMeshUpdate();
+                Assert.That(label.text, Is.EqualTo(AppServices.Localization.Translate(key)), button);
+                Assert.That(label.isTextTruncated || label.isTextOverflowing, Is.False, button);
+                Assert.That(label.raycastTarget, Is.False, button);
+                Assert.That(label.transform.position.x, Is.GreaterThan(lastX), button);
+                lastX = label.transform.position.x;
             }
         }
 

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "d965e4c8-bab9-4158-8cee-793ab5eb042d",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "remove-red-image-inventory",
+  "profile": "default",
+  "request": {
+    "message": "Commit the current game source, remove the complete exact red image inventory with recovery, compare Unity UI checks before and after, and commit cleanup only if verification establishes parity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-15T14:36:22.140Z",
+  "updatedAt": "2026-12-15T14:36:22.140Z"
+}

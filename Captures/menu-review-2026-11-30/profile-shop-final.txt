@@ -1,0 +1,9 @@
+Profile Title Panel True
+Close Name Dialog True
+Crew Button True
+Crew Back True
+Inventory Button True
+Portal Inventory Item ice_boots True
+Portal Comparison Close True
+Crew Gear Back True
+Shop Button True

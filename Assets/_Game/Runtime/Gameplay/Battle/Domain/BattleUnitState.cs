@@ -11,13 +11,15 @@ namespace Game.Gameplay.Battle.Domain
             TeamId = teamId;
             Position = position;
             Species = species;
-            MaxHealth = Mathf.Max(1, healthOverride ?? (species == "golem" ? Mathf.RoundToInt(maxHealth * 1.15f) : maxHealth));
+            BaseHealth = Mathf.Max(1, species == "golem" ? Mathf.RoundToInt(maxHealth * 1.15f) : maxHealth);
+            MaxHealth = Mathf.Max(1, healthOverride ?? BaseHealth);
             Health = MaxHealth;
             FacingDirectionX = facingDirectionX >= 0 ? 1 : -1;
         }
 
         public string Species { get; }
-        public bool ChargeReady { get; internal set; } = true;
+        public int BaseHealth { get; }
+        public bool FallingFromWall { get; internal set; }
         public float SpeciesFlash { get; internal set; }
         public string UnitId { get; }
         public BattleTeamId TeamId { get; }

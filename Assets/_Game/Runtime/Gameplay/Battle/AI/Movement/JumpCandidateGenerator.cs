@@ -1,3 +1,4 @@
+using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Motion;
 using Game.Gameplay.Battle.Simulation;
 using Game.Gameplay.Battle.Terrain;
@@ -23,8 +24,12 @@ namespace Game.Gameplay.Battle.AI.Movement
         private readonly CharacterArchetype _archetype;
         private readonly float _killY;
 
-        public JumpCandidateGenerator(TerrainGrid terrain, UnitMotionProfile profile, CharacterArchetype archetype, float killY)
+        private readonly BattleGravity _gravity;
+
+        public JumpCandidateGenerator(TerrainGrid terrain, UnitMotionProfile profile, CharacterArchetype archetype,
+            float killY, BattleGravity gravity = null)
         {
+            _gravity = gravity;
             _terrain = terrain;
             _profile = profile;
             _archetype = archetype;
@@ -44,7 +49,7 @@ namespace Game.Gameplay.Battle.AI.Movement
                 return false;
             }
 
-            var motor = new UnitMotor(_terrain, _profile, start, _killY);
+            var motor = new UnitMotor(_terrain, _profile, start, _killY) { EnvironmentGravity = _gravity };
             if (!motor.IsStable)
             {
                 return false;

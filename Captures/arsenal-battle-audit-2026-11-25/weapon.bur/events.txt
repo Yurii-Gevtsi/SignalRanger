@@ -1,0 +1,9 @@
+6	pose facing=-1 artwork=bur angle=168,4336 renderer=True
+13	pose facing=1 artwork=bur angle=11,56637 renderer=True
+18	fire input
+18	linear effect
+18	shot weapon.bur
+19	after trigger held=bur Battle Mount
+33	damage opponent.archetype.striker.01 6 weapon.bur
+48	damage opponent.archetype.striker.01 6 weapon.bur
+70	final player=(-6.30, -0.50) enemy=(-5.05, -0.33) projectiles=0

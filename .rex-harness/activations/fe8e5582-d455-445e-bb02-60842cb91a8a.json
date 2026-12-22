@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "fe8e5582-d455-445e-bb02-60842cb91a8a",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "raid-reward-icon-only",
+  "profile": "default",
+  "request": {
+    "message": "Remove the captions under the three Raid reward icons and preserve the icons and internal XP emblem.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T14:48:15.184Z",
+  "updatedAt": "2026-11-17T14:48:15.184Z"
+}

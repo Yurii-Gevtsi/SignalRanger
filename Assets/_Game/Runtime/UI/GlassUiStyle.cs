@@ -152,7 +152,12 @@ namespace Game.UI
             var surface = root.gameObject.AddComponent<Image>();
             surface.sprite = Sprite(PearlCatalogArt + "stat-chip");
             surface.raycastTarget = false;
+            return BuildPearlStatContent(root, icon, label, labelSize, valueSize);
+        }
 
+        public static (Image Icon, TMP_Text Label, TMP_Text Value) BuildPearlStatContent(
+            RectTransform root, Sprite icon, string label, int labelSize, int valueSize)
+        {
             RectTransform Part(string name, Vector2 min, Vector2 max)
             {
                 var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;

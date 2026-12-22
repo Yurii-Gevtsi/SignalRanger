@@ -1,0 +1,2 @@
+Inventory Button True
+Portal Inventory Item ice_boots True

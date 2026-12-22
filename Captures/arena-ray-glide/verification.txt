@@ -1,0 +1,5 @@
+enter vines
+vines Ray count=1 edges=LR duration=19.07 alpha=1 size=1.325 cameraSize=9.705 order=19 colliders=0
+vines Ray count=1 edges=RL duration=17.52 alpha=1 size=1.325 cameraSize=9.705 order=19 colliders=0
+vines sampler pairCount=2 speedVariation=128 bent=121 backwards=0 of 128
+completed

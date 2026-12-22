@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/droid-layout-testability.json",
+  "redCandidate": {
+    "publicEntry": "Play Mode > Workshop > Droids",
+    "setup": "Current Unity project, 2340x1080 Galaxy A56 Game view, live UI after Canvas update.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "from pathlib import Path; import sys; lines=Path(sys.argv[1]).read_text(encoding='utf-8').splitlines(); assert lines and lines[0] in ('2340x1080','1920x1080'), lines; print('\\n'.join(lines)); sys.exit(bool(lines[1:]))",
+        ".rex-harness/evidence/droid-layout-red.txt"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Five direct slots without pager arrows; all visible content rectangles inside the corresponding artwork interior.",
+    "observed": "Live Unity probe found 2 arrow controls and 34 bounds violations. Raw output: .rex-harness/evidence/droid-layout-red.txt.",
+    "receiptRef": "receipt:cbc03fb0-16cb-4fcf-8324-4f9458d760e3",
+    "failureReason": "Card textures have transparent insets while content is positioned using the larger uncropped rectangles."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "3993f475-f357-4a06-859b-78d1133034aa",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/species-resources.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "f01740604ecd022ac1c889a7762f21dfec902552936937370bac7e9d233c0cd3",
+  "observedAt": "2026-11-21T10:52:05.564Z"
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "c86cb6ab-2f26-4aae-af61-9d70faff5d71",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-force-d3d11",
+      "-screen-width",
+      "1600",
+      "-screen-height",
+      "740",
+      "-projectPath",
+      "C:/Projects/Game/Logs/SteelTabVerification",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.BossesLobbyTests",
+      "-testResults",
+      "C:/Projects/Game/Logs/steel-boss-final.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/steel-boss-final.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-21T08:41:30.315Z"
+}

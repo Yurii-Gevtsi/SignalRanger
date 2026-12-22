@@ -1,0 +1,34 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/arena-duel-actions-testability.json",
+  "redCandidate": {
+    "publicEntry": "Play Mode > Play > Arena > Start > Back",
+    "setup": "Isolated copy of the current Unity project with a distinct save location and UGS project link cleared. The test completes a chapter in memory and opens matchmaking through the existing Arena button.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-projectPath",
+        "C:/Projects/Game/Logs/ArenaDuelVerification",
+        "-screen-width",
+        "2340",
+        "-screen-height",
+        "1080",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.ArenaLobbyTests.ArenaDuel_CanCancelSearchAndEnterBattleAfterMatchmakingChanges",
+        "-testResults",
+        "C:/Projects/Game/Logs/arena-duel-red.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/arena-duel-red-live.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The search overlay places the entire Back button in the Game View and the button cancels the search.",
+    "observed": "Unity Play Mode exit 2. Logs/arena-duel-baseline.xml preserves the report that Back extends beyond the Game View.",
+    "failureReason": "The duel canvas uses a portrait scale and places Back below the center-anchored panel.",
+    "receiptRef": "receipt:c71b57f9-eaff-4d68-9c18-164b2e3b2c9d"
+  }
+}

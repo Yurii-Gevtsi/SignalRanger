@@ -96,7 +96,6 @@ namespace Game.App
             var hit = Area("Shop Door " + store, art, 0f, 0f, 1f, 1f);
             var image = hit.gameObject.AddComponent<Image>();
             image.color = Color.clear;
-            hit.gameObject.AddComponent<ShopDoorHitArea>().SetOutline(outline, DeckArtSize);
             BindButton(image, () => OpenCatalog(store), tint: false);
 
             var label = Label("Door Title", hit, sign.xMin / DeckArtSize.x, 1f - sign.yMax / DeckArtSize.y,
@@ -117,6 +116,7 @@ namespace Game.App
             else
                 Picture(emblemRect, icon, true);
             _deckDoorDetails.Add(emblemRect);
+            hit.gameObject.AddComponent<ShopDoorHitArea>().SetOutline(outline, DeckArtSize, label.rectTransform, emblemRect);
         }
 
         private void UpdateDeckSafeArea()

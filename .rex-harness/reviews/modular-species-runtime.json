@@ -1,0 +1,21 @@
+{
+  "baseline": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc + scoped working tree",
+  "standards": "Original modular images resolved from each pose, transparent PNGs and Unity metadata verified. Equipment and movement exercise one shared rig. Localization audit and integrity checks passed for all 13 dictionaries. Save species is separate from historical droid progression.",
+  "spec": "Five choices captured in main menu, five transitions plus startup, portal, workshop, playable artillery and an original droid boss captured. Locomotion, weapon grips, smaller dungeon actor framing, tier ratio and fall timing were exercised in the current Unity game. Checked both rifle and compact item in an actual boss encounter.",
+  "limits": "No live network peer or Android hardware run, no individual visual recording of every racial ability.",
+  "sources": {
+    "Assets\\_Game\\Runtime\\Core\\RoundFighterRig.cs": "d894541c34e2f9b5c0346eb796c63b9a19dfc24180bdf62809e9ab8ddb608540",
+    "Assets\\_Game\\Runtime\\Core\\GripAnchors.cs": "1f672c7b13a63b1f805893b7131767acc7a51ea5f1ab75aeac7dc21cf43ffc8c",
+    "Assets\\_Game\\Runtime\\App\\Dungeon\\DungeonRunController.cs": "da0bebe29a0a8a639b43764e869c71f681c93b1baed0992b5c6f6af96659fe83",
+    "Assets\\_Game\\Runtime\\App\\Dungeon\\DungeonPreviewEnemy.cs": "695a3bd89f8702df45130b38f6d8a05c00599512c5a3c3bec37f5566a490967d",
+    "Assets\\_Game\\Runtime\\Gameplay\\Battle\\Simulation\\BattleSimulation.Species.cs": "055fdee8b36e996fd8020e5498017224048e7a39f96e66cc88ffb04131ec8b8d",
+    "Assets\\_Game\\Tests\\EditMode\\Gameplay\\BattleSimulationTests.Species.cs": "01ebad8bfc58124d17f7c760c166ec9468430ada1f0c88f0e93131ff15512a49",
+    "Assets\\_Game\\Tests\\PlayMode\\DungeonFarArmArtworkTests.cs": "f761b7281182ea8cbb83bc13e5a39dfce1147f49c18af82cb26c1ba29764a517",
+    "Assets\\_Game\\Tests\\PlayMode\\DungeonCombatPreviewTests.cs": "b2d405f9f7edbc9355e966da4725b1c1506f9571d859231c0857513cc69e7da6",
+    "Assets\\_Game\\Runtime\\App\\MenuSceneController.PortalPage.cs": "2c538a8b96e736239db72a6ee5dcac868dd4f2e316683c6f9956f38220dafe5a",
+    "Assets\\_Game\\Runtime\\App\\MenuSceneController.cs": "a63bb3906f7dd053862c274d7f43cc8f36faa23b12d44d6303950601d201d68c",
+    "Assets\\_Game\\Runtime\\Gameplay\\Battle\\Runtime\\BattleUnitView.cs": "5d0a675598fd8d139f9d02d86bbcf2989332e134f5cbefc35f985264932b52bf",
+    "Assets\\_Game\\Runtime\\Gameplay\\Battle\\Assembly\\BattleSceneController.UnitVisuals.cs": "74244b381a128f53d474ed706a9a995107b923d55f334824839cfd7b360f09a0"
+  },
+  "evidence": "Captures/round-fighters"
+}

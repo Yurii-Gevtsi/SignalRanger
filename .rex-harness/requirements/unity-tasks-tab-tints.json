@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.requirements-decision.v1",
+  "decisionRef": "artifact:unity-tasks-tab-tints",
+  "acceptanceCriteria": [
+    "Світла панель завдань має колірний акцент вибраної категорії, який змінюється разом із вкладкою.",
+    "Рядки місій, читабельність тексту, структура кнопок і логіка завдань лишаються як у погодженому екрані."
+  ],
+  "nonGoals": [
+    "Зміни іконок, текстів, фону кімнати, таймерів, геймплею або нарахування нагород."
+  ],
+  "firstSlice": {
+    "outcome": "Спільна палітра вкладки й рамки активної категорії.",
+    "verification": "Відкрити екран у Unity PlayMode, перемкнути всі п’ять категорій і звірити кадри з гри."
+  },
+  "observations": [
+    {
+      "kind": "implementation.ready",
+      "evidenceRefs": [
+        "artifact:unity-tasks-tab-tints"
+      ]
+    }
+  ]
+}

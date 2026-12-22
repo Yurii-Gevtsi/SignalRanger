@@ -1,0 +1,7 @@
+6	pose facing=-1 artwork=rope angle=96,29005 renderer=True
+13	pose facing=1 artwork=rope angle=83,70996 renderer=True
+18	fire input
+18	shot weapon.rope
+19	after trigger held=rope_launcher Battle Mount
+20	rope attached (-5.50, 1.28)
+70	final player=(-2.24, -0.36) enemy=(-2.50, -0.54) projectiles=0

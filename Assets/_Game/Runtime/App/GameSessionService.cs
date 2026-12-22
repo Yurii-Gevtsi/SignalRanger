@@ -19,8 +19,13 @@ namespace Game.App
         private readonly RaidSetupService _raids;
         private readonly PvpSetupService _duels;
 
-        public GameSessionService(SaveData saveData, CampaignProgressionService campaign, RuntimeGameContentCatalog content)
+        private RaidMission? _previousRaid;
+        private readonly System.Func<string> _raidSeed;
+
+        public GameSessionService(SaveData saveData, CampaignProgressionService campaign, RuntimeGameContentCatalog content,
+            System.Func<string> raidSeed = null)
         {
+            _raidSeed = raidSeed;
             _saveData = saveData ?? SaveData.CreateNew();
             _campaign = campaign;
             _content = content;
@@ -86,20 +91,30 @@ namespace Game.App
             GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
         }
 
+        internal static string BossWeaponReward(string id) => id switch
+        {
+            "hunter" => "weapon.laser-fence",
+            _ => null
+        };
+
         public void RecordBossResult(bool playerWon)
         {
             var id = GameSessionContext.SelectedBossId;
             if (!playerWon || GameSessionContext.SelectedBattleMode != BattleMode.Bosses || string.IsNullOrEmpty(id))
                 return;
             var defeated = _saveData.campaign.defeatedBossIds;
-            if (!defeated.Contains(id)) defeated.Add(id);
+            if (defeated.Contains(id)) return;
+            defeated.Add(id);
+            string reward = BossWeaponReward(id);
+            if (reward != null)
+                new Game.Inventory.InventoryService(_saveData).UnlockWeapon(reward);
         }
 
         /// <summary>
         /// Builds a raid without starting it, so a screen can show the arena, the
         /// opponent and the stakes before the player commits.
         /// </summary>
-        public RaidBattleSetup PrepareRaid(RaidDifficulty difficulty, string seed)
+        public RaidBattleSetup PrepareRaid(RaidDifficulty difficulty, string seed = null)
         {
             // The test tier is usable even on a fresh profile.
             string testArena = difficulty == RaidDifficulty.Test && AppServices.IsAdminModeEnabled
@@ -109,8 +124,19 @@ namespace Game.App
                 _saveData?.campaign?.completedMissionIds,
                 CommanderLevel,
                 difficulty,
-                seed,
-                adminTestArenaId: testArena);
+                seed ?? _raidSeed?.Invoke() ?? System.Guid.NewGuid().ToString("N"),
+                adminTestArenaId: testArena, previous: _previousRaid);
+        }
+
+        private bool CanExerciseOn(string id) => AppServices.IsAdminModeEnabled &&
+            _content?.Arenas.Any(a => a != null && a.ArenaId == id) == true;
+
+        public RaidBattleSetup PrepareRaidExercise(string arenaId, RaidMission mission,
+            RaidModifier modifier, RaidDifficulty difficulty)
+        {
+            if (!CanExerciseOn(arenaId)) return default;
+            return RaidSetupService.CreateExercise(arenaId, CommanderLevel, difficulty, mission, modifier,
+                _raidSeed?.Invoke() ?? System.Guid.NewGuid().ToString("N"));
         }
 
         /// <summary>
@@ -121,12 +147,39 @@ namespace Game.App
         public bool SelectRaid(RaidBattleSetup setup)
         {
             bool adminTest = setup.Rules.Difficulty == RaidDifficulty.Test;
-            if (!setup.IsAvailable || (adminTest && !AppServices.IsAdminModeEnabled))
+            bool exercise = setup.TestModifier.HasValue;
+            if (!setup.IsAvailable || (adminTest && !AppServices.IsAdminModeEnabled) ||
+                (exercise && (adminTest || !CanExerciseOn(setup.ArenaId))))
             {
                 return false;
             }
 
             var archetypeId = ResolveArchetypeId(setup.Rules.DifficultyProfileId);
+            // Sectors can share arenas, so familiarity follows chapters.
+            var knowsWind = !adminTest && _content?.Missions.Any(m => IsWindChapter(m.ChapterId)
+                && _saveData.campaign.completedMissionIds.Contains(m.MissionId)) == true;
+            var knowsIce = !adminTest && _content?.Missions.Any(m => IsIceChapter(m.ChapterId)
+                && _saveData.campaign.completedMissionIds.Contains(m.MissionId)) == true;
+            var knowsRain = !adminTest && _content?.Missions.Any(m => IsFireChapter(m.ChapterId)
+                && _saveData.campaign.completedMissionIds.Contains(m.MissionId)) == true;
+            var rainIndex = 1 + (knowsWind ? 1 : 0) + (knowsIce ? 1 : 0);
+            var knowsMeteors = !adminTest && _content?.Missions.Any(m => IsMeteorChapter(m.ChapterId)
+                && _saveData.campaign.completedMissionIds.Contains(m.MissionId)) == true;
+            var meteorIndex = rainIndex + (knowsRain ? 1 : 0);
+            var knowsGravity = !adminTest && _content?.Missions.Any(m => GravityPlanet(m.ChapterId) >= 0
+                && _saveData.campaign.completedMissionIds.Contains(m.MissionId)) == true;
+            var gravityIndex = meteorIndex + (knowsMeteors ? 1 : 0);
+            var knowsToxin = !adminTest && _content?.Missions.Any(m => IsToxicChapter(m.ChapterId)
+                && _saveData.campaign.completedMissionIds.Contains(m.MissionId)) == true;
+            var toxicIndex = gravityIndex + (knowsGravity ? 1 : 0);
+            var weather = (int)(((ulong)setup.EnvironmentSeed * (uint)(toxicIndex + (knowsToxin ? 1 : 0))) >> 32);
+            var effect = setup.TestModifier ?? (
+                knowsWind && weather == 1 ? RaidModifier.Wind :
+                knowsIce && weather == (knowsWind ? 2 : 1) ? RaidModifier.Frost :
+                knowsRain && weather == rainIndex ? RaidModifier.FireRain :
+                knowsMeteors && weather == meteorIndex ? RaidModifier.Meteors :
+                knowsGravity && weather == gravityIndex ? RaidModifier.Gravity :
+                knowsToxin && weather == toxicIndex ? RaidModifier.Toxic : RaidModifier.None);
             GameSessionContext.ConfigureRaid(
                 _content?.ResolveArenaIndexById(setup.ArenaId) ?? 0,
                 setup.ArenaId,
@@ -136,7 +189,12 @@ namespace Game.App
                 setup.OpponentWeaponRanks,
                 setup.OpponentWeaponBranches,
                 setup.Rules.AiDifficultyTier,
-                adminTest: adminTest);
+                adminTest: adminTest, plan: setup.Plan, exercise: exercise,
+                windSeed: effect == RaidModifier.Wind ? setup.EnvironmentSeed : null,
+                frostFront: effect == RaidModifier.Frost, fireRain: effect == RaidModifier.FireRain,
+                meteorShower: effect == RaidModifier.Meteors, toxicRain: effect == RaidModifier.Toxic,
+                gravitySeed: effect == RaidModifier.Gravity ? setup.EnvironmentSeed : null);
+            if (!adminTest && !exercise) _previousRaid = setup.Plan.Mission;
             GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
             return true;
         }
@@ -192,9 +250,30 @@ namespace Game.App
                 : string.Empty;
         }
 
+        private static bool IsWindChapter(string chapterId) =>
+            !string.IsNullOrEmpty(chapterId) &&
+            CampaignPlanetCatalog.Sectors[1].Planets.Any(p => p.ChapterId == chapterId);
+
+        private static int GravityPlanet(string chapterId) => string.IsNullOrEmpty(chapterId) ? -1 :
+            System.Array.FindIndex(CampaignPlanetCatalog.AtlasSectors[7].Planets, p => p.ChapterId == chapterId);
+
+        private static bool IsMeteorChapter(string chapterId) =>
+            !string.IsNullOrEmpty(chapterId) && CampaignPlanetCatalog.AtlasSectors[2].Planets.Any(p => p.ChapterId == chapterId);
+
+        private static bool IsFireChapter(string chapterId) =>
+            !string.IsNullOrEmpty(chapterId) && CampaignPlanetCatalog.AtlasSectors[6].Planets.Any(p => p.ChapterId == chapterId);
+
+        private static bool IsToxicChapter(string chapterId) =>
+            !string.IsNullOrEmpty(chapterId) && CampaignPlanetCatalog.AtlasSectors[4].Planets.Any(p => p.ChapterId == chapterId);
+
+        private static bool IsIceChapter(string chapterId) =>
+            !string.IsNullOrEmpty(chapterId) && CampaignPlanetCatalog.AtlasSectors[5].Planets.Any(p => p.ChapterId == chapterId);
+
         private void PublishSelectedMission()
         {
             var mission = SelectedMission;
+            var wind = IsWindChapter(mission?.ChapterId);
+            int gravityPlanet = GravityPlanet(mission?.ChapterId);
             var arenaIndex = _content?.ResolveArenaIndex(mission) ?? (mission != null ? mission.ArenaIndex : SelectedMissionIndex);
             var enemyLoadout = mission != null && _content != null && _content.TryGetEnemyLoadout(mission.EnemyLoadoutId, out var resolvedLoadout)
                 ? resolvedLoadout
@@ -221,7 +300,14 @@ namespace Game.App
                     ? (string.IsNullOrWhiteSpace(mission.Description)
                         ? GameText.Localized(mission.DisplayNameKey, mission.Title)
                         : GameText.Localized(mission.DescriptionKey, mission.Description))
-                    : string.Empty);
+                    : string.Empty,
+                windSeed: wind ? DeterministicSeed.Hash(System.Guid.NewGuid().ToString("N")) : null,
+                steadyWind: wind && mission.ChapterId == CampaignPlanetCatalog.Sectors[1].Planets[0].ChapterId
+                    && mission.Difficulty == 0, frostFront: IsIceChapter(mission?.ChapterId),
+                fireRain: IsFireChapter(mission?.ChapterId), meteorShower: IsMeteorChapter(mission?.ChapterId),
+                gravitySeed: gravityPlanet < 0 ? null : gravityPlanet == 1 ? 2u : 0u,
+                toxicRain: IsToxicChapter(mission?.ChapterId),
+                steadyGravity: gravityPlanet is 0 or 1);
             GameSessionContext.SelectLoadout(_saveData?.inventory?.selectedLoadoutWeaponIds?.ToArray());
         }
     }

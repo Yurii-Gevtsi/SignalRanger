@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "11ab2579-8a31-48bb-a73c-4a570a0675d4",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-ranged-left-stance",
+  "profile": "default",
+  "request": {
+    "message": "Re-use the approved three left-facing melee torsos and visible near left arm for all ranged enemies; retain each existing plasma gun and real shots toward the raccoon. Deliver a Unity GIF and verify flash and bullet direction.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-19T15:33:02.449Z",
+  "updatedAt": "2026-11-19T15:33:02.449Z"
+}

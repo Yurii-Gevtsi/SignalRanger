@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "5096dc61-a5e1-4830-9ea3-371dc5bef717",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "portal-static-raccoon-eye",
+  "profile": "default",
+  "request": {
+    "message": "Replace modular Portal eyes with a permanent raccoon eye, retire the equipment slot, preserve purchase value, verify in Unity, and show the base species.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-22T10:13:06.498Z",
+  "updatedAt": "2026-11-22T10:13:06.498Z"
+}

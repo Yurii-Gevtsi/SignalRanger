@@ -218,6 +218,8 @@ namespace Game.Gameplay.Battle.Simulation
 
             var owner = _state.GetUnit(ownerUnitId);
             if (owner == null || owner.IsDefeated || IsUnitRepairJammed(owner.UnitId)) return;
+            _poisonEffects.Remove(owner.UnitId);
+            _poisonLastPositions.Remove(owner.UnitId);
             var restored = owner.RestoreHealth(ResolveRepairHealAmount(owner, impactWeapon));
             ApplyRepairAftereffect(owner, owner.TeamId, impactWeapon);
             HealthRestored?.Invoke(new HealthRestoredEvent(owner.Position, restored, owner.TeamId));
@@ -299,6 +301,8 @@ namespace Game.Gameplay.Battle.Simulation
             var appliesChill = impactWeapon.WeaponId == CryoGrenadeWeaponId || spiderElement == SpiderElement.Cold
                 || impactWeapon.WeaponId == FreezeWeaponId;
             var appliesFire = impactWeapon.WeaponId == IncendiaryGrenadeWeaponId || spiderElement == SpiderElement.Fire;
+            if (Rain != null && (Rain.Toxic ? appliesFire : appliesChill))
+                Rain.Extinguish(impact.Point, impact.ImpactRadius);
             var appliesElectric = impactWeapon.WeaponId == EmpWeaponId;
             var craterRadius = appliesChill || appliesPoison || appliesElectric ? 0f : ApplyTerrainDestruction(
                 impact.Point, impactWeapon, sourceTeam, impact.ImpactRadius);

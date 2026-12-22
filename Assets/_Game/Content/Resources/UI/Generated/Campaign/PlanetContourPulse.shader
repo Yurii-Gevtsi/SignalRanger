@@ -37,7 +37,8 @@ Shader "Game/UI/Planet Contour Pulse"
 
             half4 frag(Varyings i) : SV_Target
             {
-                half4 glow = tex2D(_MainTex, i.uv) * i.color;
+                half4 glow = i.color;
+                glow.a *= tex2D(_MainTex, i.uv).a * .25h;
                 // The UI pulse moves from 55% to 100% opacity; only its light gains energy.
                 half phase = saturate((i.color.a - .55h) / .45h);
                 glow.rgb *= glow.a * lerp(1.0h, _PeakGain, phase);

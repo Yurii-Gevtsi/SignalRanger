@@ -206,15 +206,16 @@ namespace Game.Gameplay.Battle.Assembly
                 Physics2D.gravity,
                 SimulationTickSeconds,
                 BattleSimulation.ProjectileSubStepLength,
-                GetFallDeathY());
+                GetFallDeathY(), _battleState.Wind, _battleState.Gravity);
             var profile = BotProfileProvider.Resolve(_aiDifficulty);
             var random = new SystemBotRandom(System.Environment.TickCount);
             IBotShotPlanner planner = new BallisticShotPlanner(probe, profile, random, Physics2D.gravity);
 
             var opponentMotionProfile = CreateMotionProfile(_opponentArchetype);
-            var scanner = new WalkReachabilityScanner(_battleTerrain.Grid, opponentMotionProfile, GetFallDeathY());
-            var jumpGenerator = new JumpCandidateGenerator(_battleTerrain.Grid, opponentMotionProfile, _opponentArchetype, GetFallDeathY());
-            var positionPlanner = new BotPositionPlanner(scanner, planner, profile, opponentMotionProfile.WalkSpeed, jumpGenerator);
+            var scanner = new WalkReachabilityScanner(_battleTerrain.Grid, opponentMotionProfile, GetFallDeathY(), _battleState.Gravity);
+            var jumpGenerator = new JumpCandidateGenerator(_battleTerrain.Grid, opponentMotionProfile, _opponentArchetype,
+                GetFallDeathY(), _battleState.Gravity);
+            var positionPlanner = new BotPositionPlanner(scanner, planner, profile, opponentMotionProfile.WalkSpeed, jumpGenerator, _simulation);
 
             return new BotTurnController(
                 _simulation,

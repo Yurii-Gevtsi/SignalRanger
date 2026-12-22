@@ -1,3 +1,4 @@
+using Game.Gameplay.Battle.Domain;
 using Game.Gameplay.Battle.Terrain;
 using UnityEngine;
 
@@ -51,6 +52,8 @@ namespace Game.Gameplay.Battle.Motion
 
         private readonly TerrainGrid _terrain;
         private readonly UnitMotionProfile _profile;
+        internal BattleGravity EnvironmentGravity { get; set; }
+        internal float FallGravity => _profile.Gravity * (EnvironmentGravity?.Scale ?? 1f);
         private readonly float _killY;
         private float _walkEnergy;
         private float _climbDebt;
@@ -158,7 +161,7 @@ namespace Game.Gameplay.Battle.Motion
 
         private bool CanWalkOneStep(int direction, float deltaTime)
         {
-            var probe = new UnitMotor(_terrain, _profile, Position, _killY);
+            var probe = new UnitMotor(_terrain, _profile, Position, _killY) { EnvironmentGravity = EnvironmentGravity };
             return probe.Walk(direction, deltaTime) == WalkOutcome.Moved;
         }
 
@@ -277,28 +280,55 @@ namespace Game.Gameplay.Battle.Motion
             ResetJumpPhase();
         }
 
-        /// <summary>
-        /// Converts the archetype's designed jump arc (distance + apex height on
-        /// flat ground) into a launch velocity and hands control to physics.
-        /// </summary>
-        public bool TouchesWall(int side)
+        // A painted wall is not a vertical line. Follow its shallow bevels within
+        // arm's reach, testing each intervening grid cell before moving the body.
+        private float Reach => _profile.HalfWidth * .4f + _terrain.CellSize.x;
+
+        public bool TryWallContact(int side, out Vector2 contact)
         {
-            float x = Position.x + side * (_profile.HalfWidth + _terrain.CellSize.x);
-            return _terrain.IsSolidWorld(new Vector2(x, Position.y)) ||
-                   _terrain.IsSolidWorld(new Vector2(x, Position.y - _profile.HalfHeight * .6f));
+            var flank = Position + Vector2.right * (side * _profile.HalfWidth);
+            var reach = Vector2.right * (side * Reach);
+            var ankle = flank - Vector2.up * (_profile.HalfHeight - _terrain.CellSize.y * .25f);
+            var knee = flank - Vector2.up * (_profile.HalfHeight * .6f);
+            return _terrain.Raycast(flank, flank + reach, out contact) ||
+                _terrain.Raycast(knee, knee + reach, out contact) ||
+                _terrain.Raycast(ankle, ankle + reach, out contact);
         }
 
-        public bool TrySpeciesStep(Vector2 displacement)
+        public bool TryClimbStep(int side, float rise)
         {
-            // Each probe spans at most one terrain cell, even on very fine grids.
-            int steps = Mathf.Max(1, Mathf.CeilToInt(displacement.magnitude / Mathf.Min(_terrain.CellSize.x, _terrain.CellSize.y)));
-            var step = displacement / steps;
+            int steps = Mathf.Max(1, Mathf.CeilToInt(rise / _terrain.CellSize.y));
+            var step = Vector2.up * (rise / steps);
+            var inward = Vector2.right * (side * _terrain.CellSize.x);
             for (int i = 0; i < steps; i++)
             {
-                if (IsBodyBlocked(Position + step)) return false;
-                Position += step;
+                var next = Position + step;
+                if (IsTopBlocked(next)) return false;
+                if (IsBodyBlocked(next))
+                {
+                    float retreat = 0;
+                    do
+                    {
+                        retreat += _terrain.CellSize.x;
+                        next -= inward;
+                        if (retreat > Reach || IsBodyBlocked(next - step)) return false;
+                    } while (IsBodyBlocked(next));
+                }
+                else if (TryWallContact(side, out var wall) &&
+                    Mathf.Abs(wall.x - Position.x) > _profile.HalfWidth + .055f && !IsBodyBlocked(next + inward))
+                {
+                    next += inward;
+                }
+                Position = next;
             }
             return true;
+        }
+
+        public void GripWall()
+        {
+            IsJumping = false;
+            ResetJumpPhase();
+            Velocity = Vector2.zero;
         }
 
         public void SetAirVelocity(Vector2 velocity)
@@ -320,7 +350,8 @@ namespace Game.Gameplay.Battle.Motion
             IsStable = false;
             IsJumping = true;
             _jumpElapsed = 0f;
-            _jumpDuration = flightTime;
+            // Preserve the launch impulse. Scale only the timing of the backflip and descent.
+            _jumpDuration = 2f * verticalSpeed / FallGravity;
 
             // Lift off the surface so the first step does not immediately re-land.
             var liftedPosition = Position + Vector2.up * _terrain.CellSize.y;
@@ -445,7 +476,7 @@ namespace Game.Gameplay.Battle.Motion
                 velocity.x += _ropeHorizontalInput * _ropeSwingAcceleration * deltaTime;
                 _ropeLength = Mathf.Clamp(_ropeLength + _ropeVerticalInput * 2.6f * deltaTime, 0.5f, _ropeMaximumLength);
             }
-            velocity.y -= _profile.Gravity * deltaTime;
+            velocity.y -= FallGravity * deltaTime;
             if (velocity.magnitude > _profile.MaxSpeed)
             {
                 velocity = velocity.normalized * _profile.MaxSpeed;
@@ -583,7 +614,7 @@ namespace Game.Gameplay.Battle.Motion
         /// <summary>Walking speed of this unit's profile, in world units per second.</summary>
         public float WalkSpeed => _profile.WalkSpeed;
 
-        /// <summary>Gravity this unit falls with, in world units per second squared.</summary>
+        /// <summary>Base gravity for calculating launch impulses. FallGravity includes the current phase.</summary>
         public float Gravity => _profile.Gravity;
 
         public void ResetWalk()

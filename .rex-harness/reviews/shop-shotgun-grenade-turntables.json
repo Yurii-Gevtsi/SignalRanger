@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "ca6417a plus existing unified shop and sword. Reviewed Assets/_Game/Runtime/App/ShopScreenController.cs 0FAF71F53BE30FC5FA507013678EBFE69AF29BC222D3957A6C0C8277F52CFEEF, Assets/_Game/Runtime/App/ShopProjectorLight.cs 7DF0182E67294463170D7159533B68B3047D30138D349FD397AF7C65C42E7477, Assets/_Game/Runtime/App/ShopWeaponTurntable.cs B9A800CBCC2B812482D7C6642A2D1F863DAAA70CA4113090AF355E1926FAB811, tools/art/bake_shop_turntables.py 3E6A2771BFB1A2F16253C9155CE99A8F5AE76B0E8021364841C07931573107C0",
+  "diffRef": "artifact:Assets/_Game/Runtime/App/ShopScreenController.cs",
+  "specStatus": "available",
+  "specSource": "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "artifact:Logs/shop-turntables-final.xml",
+    "artifact:output/shop-weapon-turntables/ion-shotgun.gif",
+    "artifact:output/shop-weapon-turntables/granata.gif"
+  ]
+}

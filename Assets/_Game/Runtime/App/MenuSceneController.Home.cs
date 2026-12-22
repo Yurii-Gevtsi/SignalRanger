@@ -157,22 +157,22 @@ namespace Game.App
 
         private void BuildBottomActions(Transform root)
         {
-            var dock = CreateSlicedImage("Home Navigation", root, new Vector2(.015f, .023f), new Vector2(.965f, .13f),
+            var dock = CreateSlicedImage("Home Navigation", root, new Vector2(.015f, .028f), new Vector2(.985f, .163f),
                 CenterAnchor, Vector2.zero, Vector2.zero, DockArt + "panel", new Vector4(118f, 0f, 118f, 0f));
 
-            const float mapLeft = .395f;
-            const float mapRight = .565f;
+            const float mapLeft = .355f;
+            const float mapRight = .56f;
             AddDockSide(dock, .014f, mapLeft, false,
-                ("Architect Button", "workshop", () => ArchitectScreenController.Open(null)),
-                ("Inventory Button", "inventory", () => ShowCrewGearPage(null, "portalMenu.inventory")));
+                ("Architect Button", "workshop", GameText.ConstructorBureau(), () => ArchitectScreenController.Open(null)),
+                ("Inventory Button", "inventory", T("portalMenu.inventory"), () => ShowCrewGearPage(null, "portalMenu.inventory")));
             AddDockSide(dock, mapRight, .986f, true,
-                ("Crew Button", "crew", () => OpenCrewLounge()),
-                ("Rewards Button", "missions", OpenRewards),
-                ("Shop Button", "shop", OpenShop));
+                ("Crew Button", "crew", T("crew.title"), () => OpenCrewLounge()),
+                ("Rewards Button", "missions", GameText.RewardsTitle(), OpenRewards),
+                ("Shop Button", "shop", GameText.ShopTitle(), OpenShop));
 
-            var badge = CreateImage("Home Reward Available", dock.Find("Rewards Button"), new Vector2(.65f, .78f),
-                new Vector2(.65f, .78f), CenterAnchor, new Vector2(28f, 28f), Vector2.zero,
-                "UI/Menu/Rewards/Icons/check", true, new Color32(37, 131, 79, 255));
+            var badge = CreateImage("Home Reward Available", dock.Find("Rewards Button"), new Vector2(.64f, .84f),
+                new Vector2(.64f, .84f), CenterAnchor, new Vector2(36f, 36f), Vector2.zero,
+                DockArt + "reward-ready", true, null);
             _homeRewardIndicator = badge.gameObject;
             RefreshHomeRewardIndicator();
 
@@ -180,28 +180,35 @@ namespace Game.App
                 CenterAnchor, Vector2.zero, Vector2.zero);
             BindHomeAction(map, OpenCampaign);
             CreateImage("Map Button Base", map, Vector2.zero, Vector2.one, CenterAnchor, Vector2.zero,
-                Vector2.zero, DockArt + "atlas", false, null);
-            var mapLabel = CreateLabel("Play Label", map, new Vector2(.29f, .30f), new Vector2(.71f, .82f),
-                32, TextAlignmentOptions.Center, GameText.ModeMap(), GameTextRole.Button);
-            mapLabel.enableAutoSizing = true;
-            mapLabel.raycastTarget = false;
-            mapLabel.GetComponent<Shadow>().enabled = false;
-            mapLabel.color = Color.white;
+                Vector2.zero, DockArt + "atlas", false, new Color32(225, 242, 255, 255));
+            AddDockLabel(map, "Play Label", GameText.ModeMap(), new Vector2(.265f, .29f),
+                new Vector2(.735f, .84f), 44).color = Color.white;
+        }
+
+        private static TMP_Text AddDockLabel(RectTransform parent, string name, string caption,
+            Vector2 min, Vector2 max, int size)
+        {
+            var rect = CreateRect(name, parent, min, max, CenterAnchor, Vector2.zero, Vector2.zero);
+            var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            SciFiTextStyle.ApplyPearlCatalog(label, GameTextRole.Button, size, TextAlignmentOptions.Center);
+            label.text = caption;
+            return label;
         }
 
         private void AddDockSide(RectTransform dock, float left, float right, bool mirrored,
-            params (string Name, string Icon, Action Open)[] entries)
+            params (string Name, string Icon, string Caption, Action Open)[] entries)
         {
             var step = (right - left) / entries.Length;
             for (var i = 0; i < entries.Length; i++)
             {
-                var (name, icon, open) = entries[i];
+                var (name, icon, caption, open) = entries[i];
                 var start = left + i * step;
                 var cell = CreateRect(name, dock, new Vector2(start, .07f), new Vector2(start + step, .93f),
                     CenterAnchor, Vector2.zero, Vector2.zero);
                 BindHomeAction(cell, open);
-                CreateImage("Icon", cell, new Vector2(.08f, .03f), new Vector2(.92f, .97f), CenterAnchor,
+                CreateImage("Icon", cell, new Vector2(.25f, .36f), new Vector2(.75f, .99f), CenterAnchor,
                     Vector2.zero, Vector2.zero, DockArt + icon, true, null);
+                AddDockLabel(cell, "Caption", caption, new Vector2(.08f, .04f), new Vector2(.92f, .42f), 34);
 
                 if (i > 0)
                     AddDockDivider(dock, start, mirrored);

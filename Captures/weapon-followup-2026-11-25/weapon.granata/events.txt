@@ -1,0 +1,12 @@
+6	pose facing=-1 artwork=granata angle=0 renderer=True
+13	pose facing=1 artwork=granata angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.44, -0.72) artwork=granata type=projectile.weapon.granata
+18	shot weapon.granata
+19	after trigger held=none
+26	first terrain contact at tick 104
+71	exploded 1
+71	damage opponent.archetype.striker.01 22 projectile.weapon.granata
+71	impact (-2.89, -1.03)
+108	final player=(-6.30, -0.50) enemy=(-2.72, -1.50) projectiles=0
+108	ground fuse 2,983s (104..283 ticks)

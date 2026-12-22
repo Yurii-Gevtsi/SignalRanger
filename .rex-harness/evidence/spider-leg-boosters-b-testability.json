@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/spider-leg-boosters-b-testability.json",
+  "redCandidate": {
+    "publicEntry": "IBattleCommandTarget.Jump in the production Battle scene",
+    "setup": "Select droid 04 and the starter in the targeted Unity PlayMode regression, with real presentation and motor. No effect assets or runtime edits are applied.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import json,sys; from pathlib import Path; data=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')); print(data['status'], data['progress']); sys.exit(0 if data['status']=='succeeded' and data['progress']['completed']==2 and not data['progress']['failures'] else 1)",
+        ".rex-harness/evidence/spider-leg-boosters-b-scenario.json"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Droid 04 shows two aligned downward trails only while thrust is active. The starter shows its existing single trail.",
+    "observed": "Both Unity scenarios ran. The spider rendered one visible trail during a real jump, producing the only failure. Captured under .rex-harness/evidence/spider-leg-boosters-b-red.json.",
+    "receiptRef": "receipt:64e819b4-5e2b-425a-aa3b-d77425dc268c",
+    "failureReason": "BattleUnitView renders a single central trail for every rig."
+  }
+}

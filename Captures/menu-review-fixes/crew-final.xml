@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:39:11Z" duration="48,7178304">
+  <test-suite type="TestSuite" id="1183" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="143" result="Passed" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:39:11Z" duration="48.717830" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1176" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/Temp/MenuReviewQA/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="143" result="Passed" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:39:11Z" duration="48.701558" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="36720" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <output><![CDATA[Manifest aliases:
+name: External Dependency Manager --> aliases: [External Dependency Manager]
+name: play-services-resolver --> aliases: [External Dependency Manager]
+name: Google Mobile Ads for Unity --> aliases: [Google Mobile Ads for Unity]
+name: GoogleMobileAds --> aliases: [Google Mobile Ads for Unity]
+name: GooglePlayGamesPlugin --> aliases: []
+Flattened manifest aliases:
+name: External Dependency Manager --> alias: External Dependency Manager
+name: play-services-resolver --> alias: External Dependency Manager
+name: Google Mobile Ads for Unity --> alias: Google Mobile Ads for Unity
+name: GoogleMobileAds --> alias: Google Mobile Ads for Unity
+name: GooglePlayGamesPlugin --> alias: GooglePlayGamesPlugin
+Add manifests to package 'External Dependency Manager':
+file: Assets\ExternalDependencyManager\Editor\external-dependency-manager_version-1.2.188_manifest.txt, version: 1.2.188
+Add manifests to package 'Google Mobile Ads for Unity':
+file: Assets\GoogleMobileAds\GoogleMobileAds_version-11.3.0_manifest.txt, version: 11.3.0
+Add manifests to package 'GooglePlayGamesPlugin':
+file: Assets\GooglePlayGames\com.google.play.games\Editor\GooglePlayGamesPlugin_v2.1.0.txt, version: 2.1.0
+Parsing manifest 'Assets\ExternalDependencyManager\Editor\external-dependency-manager_version-1.2.188_manifest.txt' of package 'External Dependency Manager'
+'External Dependency Manager' Manifest:
+Current files:
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.IOSResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.IOSResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.JarResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.JarResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.PackageManagerResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.PackageManagerResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.VersionHandlerImpl.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.VersionHandlerImpl.pdb
+Assets\ExternalDependencyManager\Editor\CHANGELOG.md
+Assets\ExternalDependencyManager\Editor\Google.VersionHandler.dll
+Assets\ExternalDependencyManager\Editor\Google.VersionHandler.pdb
+Assets\ExternalDependencyManager\Editor\LICENSE
+Assets\ExternalDependencyManager\Editor\README.md
+Parsing manifest 'Assets\GoogleMobileAds\GoogleMobileAds_version-11.3.0_manifest.txt' of package 'Google Mobile Ads for Unity'
+'Google Mobile Ads for Unity' Manifest:
+Current files:
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.IOSResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.IOSResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.JarResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.JarResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.PackageManagerResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.PackageManagerResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.VersionHandlerImpl.dll
+Assets\ExternalDependencyManager\Editor\1.2.188\Google.VersionHandlerImpl.pdb
+Assets\ExternalDependencyManager\Editor\CHANGELOG.md
+Assets\ExternalDependencyManager\Editor\external-dependency-manager_version-1.2.188_manifest.txt
+Assets\ExternalDependencyManager\Editor\Google.VersionHandler.dll
+Assets\ExternalDependencyManager\Editor\Google.VersionHandler.pdb
+Assets\ExternalDependencyManager\Editor\LICENSE
+Assets\ExternalDependencyManager\Editor\README.md
+Assets\GoogleMobileAds\CHANGELOG.md
+Assets\GoogleMobileAds\Editor\AndroidBuildPreProcessor.cs
+Assets\GoogleMobileAds\Editor\BuildPreProcessor.cs
+Assets\GoogleMobileAds\Editor\EditorLocalization.cs
+Assets\GoogleMobileAds\Editor\EditorLocalizationData.cs
+Assets\GoogleMobileAds\Editor\EditorPathUtils.cs
+Assets\GoogleMobileAds\Editor\gma_settings_editor_localization_data.json
+Assets\GoogleMobileAds\Editor\GoogleMobileAds.Editor.asmdef
+Assets\GoogleMobileAds\Editor\GoogleMobileAdsDependencies.xml
+Assets\GoogleMobileAds\Editor\GoogleMobileAdsSettings.cs
+Assets\GoogleMobileAds\Editor\GoogleMobileAdsSettingsEditor.cs
+Assets\GoogleMobileAds\Editor\GoogleMobileAdsSKAdNetworkItems.xml
+Assets\GoogleMobileAds\Editor\GoogleUmpDependencies.xml
+Assets\GoogleMobileAds\Editor\GradleProcessor.cs
+Assets\GoogleMobileAds\Editor\ManifestProcessor.cs
+Assets\GoogleMobileAds\Editor\PListProcessor.cs
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\1024x768.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\300x250.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\320x100.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\320x480.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\320x50.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\468x60.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\480x320.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\728x90.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\768x1024.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdImages\AdInspectorHome.png
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AdInspector\768x1024.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AppOpen\1024x768.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\AppOpen\768x1024.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\ADAPTIVE.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\BANNER.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\CENTER.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\FULL_BANNER.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\LARGE_BANNER.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\LEADERBOARD.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\MEDIUM_RECTANGLE.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Banners\SMART_BANNER.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Interstitials\1024x768.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Interstitials\768x1024.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Rewarded\1024x768.prefab
+Assets\GoogleMobileAds\Editor\Resources\PlaceholderAds\Rewarded\768x1024.prefab
+Assets\GoogleMobileAds\Editor\Resources\Ump\ConsentForm.png
+Assets\GoogleMobileAds\Editor\Resources\Ump\ConsentForm.prefab
+Assets\GoogleMobileAds\Editor\Utils.cs
+Assets\GoogleMobileAds\GoogleMobileAds.Android.dll
+Assets\GoogleMobileAds\GoogleMobileAds.Common.dll
+Assets\GoogleMobileAds\GoogleMobileAds.Core.dll
+Assets\GoogleMobileAds\GoogleMobileAds.dll
+Assets\GoogleMobileAds\GoogleMobileAds.iOS.dll
+Assets\GoogleMobileAds\GoogleMobileAds.Ump.Android.dll
+Assets\GoogleMobileAds\GoogleMobileAds.Ump.dll
+Assets\GoogleMobileAds\GoogleMobileAds.Ump.iOS.dll
+Assets\GoogleMobileAds\GoogleMobileAds.Ump.Unity.dll
+Assets\GoogleMobileAds\GoogleMobileAds.Unity.dll
+Assets\GoogleMobileAds\LICENSE
+Assets\GoogleMobileAds\link.xml
+Assets\Plugins\Android\GoogleMobileAdsPlugin.androidlib\AndroidManifest.xml
+Assets\Plugins\Android\GoogleMobileAdsPlugin.androidlib\next_gen_exclusions.gradle
+Assets\Plugins\Android\GoogleMobileAdsPlugin.androidlib\next_gen_resolution_strategy.gradle
+Assets\Plugins\Android\GoogleMobileAdsPlugin.androidlib\packaging_options.gradle
+Assets\Plugins\Android\GoogleMobileAdsPlugin.androidlib\project.properties
+Assets\Plugins\Android\googlemobileads-unity.aar
+Assets\Plugins\iOS\GADUAdNetworkExtras.h
+Assets\Plugins\iOS\NativeTemplates\GADTMediumTemplateView.xib
+Assets\Plugins\iOS\NativeTemplates\GADTSmallTemplateView.xib
+Assets\Plugins\iOS\unity-plugin-library.xcframework\Info.plist
+Assets\Plugins\iOS\unity-plugin-library.xcframework\ios-arm64\unity-plugin-library.framework\Info.plist
+Assets\Plugins\iOS\unity-plugin-library.xcframework\ios-arm64\unity-plugin-library.framework\unity-plugin-library
+Assets\Plugins\iOS\unity-plugin-library.xcframework\ios-arm64_x86_64-simulator\unity-plugin-library.framework\Info.plist
+Assets\Plugins\iOS\unity-plugin-library.xcframework\ios-arm64_x86_64-simulator\unity-plugin-library.framework\unity-plugin-library
+Parsing manifest 'Assets\GooglePlayGames\com.google.play.games\Editor\GooglePlayGamesPlugin_v2.1.0.txt' of package 'GooglePlayGamesPlugin'
+'GooglePlayGamesPlugin' Manifest:
+Current files:
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.IOSResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.IOSResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.JarResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.JarResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.PackageManagerResolver.dll
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.PackageManagerResolver.pdb
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.VersionHandlerImpl.dll
+Assets\ExternalDependencyManager\Editor\1.2.182\Google.VersionHandlerImpl.pdb
+Assets\ExternalDependencyManager\Editor\CHANGELOG.md
+Assets\ExternalDependencyManager\Editor\external-dependency-manager_version-1.2.182_manifest.txt
+Assets\ExternalDependencyManager\Editor\Google.VersionHandler.dll
+Assets\ExternalDependencyManager\Editor\Google.VersionHandler.pdb
+Assets\ExternalDependencyManager\Editor\LICENSE
+Assets\ExternalDependencyManager\Editor\README.md
+Assets\GooglePlayGames\AssemblyInfo.cs
+Assets\GooglePlayGames\com.google.play.games\current-build\GooglePlayGamesPlugin-2.0.0.unitypackage
+Assets\GooglePlayGames\com.google.play.games\Editor\Google.Play.Games.Editor.asmdef
+Assets\GooglePlayGames\com.google.play.games\Editor\GooglePlayGamesPluginDependencies.xml
+Assets\GooglePlayGames\com.google.play.games\Editor\GPGSAndroidSetupUI.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\GPGSDocsUI.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\GPGSPostBuild.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\GPGSProjectSettings.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\GPGSStrings.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\GPGSUpgrader.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\GPGSUtil.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.pom
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.pom.md5
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.pom.sha1
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.pom.sha256
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.pom.sha512
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.srcaar
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.srcaar.md5
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.srcaar.sha1
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.srcaar.sha256
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\2.1.0\gpgs-plugin-support-2.1.0.srcaar.sha512
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\maven-metadata.xml
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\maven-metadata.xml.md5
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\maven-metadata.xml.sha1
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\maven-metadata.xml.sha256
+Assets\GooglePlayGames\com.google.play.games\Editor\m2repository\com\google\games\gpgs-plugin-support\maven-metadata.xml.sha512
+Assets\GooglePlayGames\com.google.play.games\Editor\NearbyConnectionUI.cs
+Assets\GooglePlayGames\com.google.play.games\Editor\template-AndroidManifest.txt
+Assets\GooglePlayGames\com.google.play.games\Editor\template-Constants.txt
+Assets\GooglePlayGames\com.google.play.games\Editor\template-GameInfo.txt
+Assets\GooglePlayGames\com.google.play.games\package.json
+Assets\GooglePlayGames\com.google.play.games\Proguard\games.txt
+Assets\GooglePlayGames\com.google.play.games\Runtime\Google.Play.Games.asmdef
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Achievement.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\AuthResponse.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\AuthScope.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\CommonStatusCodes.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\CommonTypes.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\DummyClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Events\Event.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Events\IEvent.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Events\IEventsClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\IPlayGamesClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\LeaderboardScoreData.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Nearby\AdvertisingResult.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Nearby\ConnectionRequest.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Nearby\ConnectionResponse.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Nearby\DummyNearbyConnectionClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Nearby\EndpointDetails.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Nearby\INearbyConnectionClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Nearby\NearbyConnectionConfiguration.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\Player.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\PlayerProfile.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\PlayerStats.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\RecallAccess.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\SavedGame\ISavedGameClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\SavedGame\ISavedGameMetadata.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\SavedGame\SavedGameMetadataUpdate.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\ScorePageToken.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\SignInInteractivity.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\BasicApi\SignInStatus.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\GameInfo.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\ISocialPlatform\PlayGamesAchievement.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\ISocialPlatform\PlayGamesLeaderboard.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\ISocialPlatform\PlayGamesLocalUser.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\ISocialPlatform\PlayGamesPlatform.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\ISocialPlatform\PlayGamesScore.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\ISocialPlatform\PlayGamesUserProfile.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\OurUtils\Logger.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\OurUtils\Misc.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\OurUtils\NearbyHelperObject.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\OurUtils\PlatformUtils.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\OurUtils\PlayGamesHelperObject.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidEventsClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidHelperFragment.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidJavaConverter.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidNearbyConnectionClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidSavedGameClient.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidSnapshotMetadata.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\Android\AndroidTaskUtils.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\NearbyConnectionClientFactory.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\Platforms\PlayGamesClientFactory.cs
+Assets\GooglePlayGames\com.google.play.games\Runtime\Scripts\PluginVersion.cs
+Assets\PlayServicesResolver\Editor\play-services-resolver_v1.2.137.0.txt
+Assets\Plugins\Android\GooglePlayGamesManifest.androidlib\project.properties
+]]></output>
+      <test-suite type="TestSuite" id="1177" name="Game" fullname="Game" runstate="Runnable" testcasecount="143" result="Passed" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:39:11Z" duration="48.493887" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1178" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="143" result="Passed" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:39:11Z" duration="48.491117" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1179" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="143" result="Passed" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:39:11Z" duration="48.488443" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1068" name="CrewLoungeTests" fullname="Game.Tests.PlayMode.CrewLoungeTests" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:38:32Z" duration="9.550675" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1070" name="EachHiredFighterKeepsTheirOwnHatAfterReload" fullname="Game.Tests.PlayMode.CrewLoungeTests.EachHiredFighterKeepsTheirOwnHatAfterReload" methodname="EachHiredFighterKeepsTheirOwnHatAfterReload" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" seed="9953817" result="Passed" start-time="2026-11-30 15:38:22Z" end-time="2026-11-30 15:38:29Z" duration="7.393485" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Multiplayer] Duel matchmaking and transport attached.
+[UGS] Online services attached. Provider: Anonymous. PlayerId: hYy2MeM5wPBY8q5jIdzQj8kC7f2Q
+]]></output>
+              </test-case>
+              <test-case id="1069" name="MainPortraitOpensCrewAndBackReturnsToBridge" fullname="Game.Tests.PlayMode.CrewLoungeTests.MainPortraitOpensCrewAndBackReturnsToBridge" methodname="MainPortraitOpensCrewAndBackReturnsToBridge" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" seed="1706314966" result="Passed" start-time="2026-11-30 15:38:29Z" end-time="2026-11-30 15:38:32Z" duration="2.131261" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1083" name="MainMenuBridgeTests" fullname="Game.Tests.PlayMode.MainMenuBridgeTests" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 15:38:32Z" end-time="2026-11-30 15:38:41Z" duration="9.844838" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1084" name="BridgeReflectsPurchasedCrewAndSurvivesReload" fullname="Game.Tests.PlayMode.MainMenuBridgeTests.BridgeReflectsPurchasedCrewAndSurvivesReload" methodname="BridgeReflectsPurchasedCrewAndSurvivesReload" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" seed="1992651231" result="Passed" start-time="2026-11-30 15:38:32Z" end-time="2026-11-30 15:38:41Z" duration="9.831611" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1088" name="PortalInventoryTests" fullname="Game.Tests.PlayMode.PortalInventoryTests" classname="Game.Tests.PlayMode.PortalInventoryTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 15:38:41Z" end-time="2026-11-30 15:38:46Z" duration="4.309387" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1089" name="InventoryFiltersComparisonExperienceAndDungeonUseSavedGear" fullname="Game.Tests.PlayMode.PortalInventoryTests.InventoryFiltersComparisonExperienceAndDungeonUseSavedGear" methodname="InventoryFiltersComparisonExperienceAndDungeonUseSavedGear" classname="Game.Tests.PlayMode.PortalInventoryTests" runstate="Runnable" seed="1642015497" result="Passed" start-time="2026-11-30 15:38:41Z" end-time="2026-11-30 15:38:46Z" duration="4.307263" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1090" name="PortalLobbyTests" fullname="Game.Tests.PlayMode.PortalLobbyTests" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-30 15:38:46Z" end-time="2026-11-30 15:39:08Z" duration="22.312179" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1091" name="PortalRemainsOpenWithoutAnActiveScheduleDuringDevelopment" fullname="Game.Tests.PlayMode.PortalLobbyTests.PortalRemainsOpenWithoutAnActiveScheduleDuringDevelopment" methodname="PortalRemainsOpenWithoutAnActiveScheduleDuringDevelopment" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" seed="509425378" result="Passed" start-time="2026-11-30 15:38:46Z" end-time="2026-11-30 15:38:47Z" duration="1.276977" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1093" name="PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange" fullname="Game.Tests.PlayMode.PortalLobbyTests.PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange" methodname="PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" seed="419306395" result="Passed" start-time="2026-11-30 15:38:47Z" end-time="2026-11-30 15:39:08Z" duration="20.511132" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1092" name="SkillCatalogueShowsSixColumnsThreeRowsAndScrolls" fullname="Game.Tests.PlayMode.PortalLobbyTests.SkillCatalogueShowsSixColumnsThreeRowsAndScrolls" methodname="SkillCatalogueShowsSixColumnsThreeRowsAndScrolls" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" seed="1248901042" result="Passed" start-time="2026-11-30 15:39:08Z" end-time="2026-11-30 15:39:08Z" duration="0.491659" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1099" name="RewardsScreenTests" fullname="Game.Tests.PlayMode.RewardsScreenTests" classname="Game.Tests.PlayMode.RewardsScreenTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 15:39:08Z" end-time="2026-11-30 15:39:11Z" duration="2.451564" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1100" name="TasksAndLoginRewardsAreUsableThroughTheMenu" fullname="Game.Tests.PlayMode.RewardsScreenTests.TasksAndLoginRewardsAreUsableThroughTheMenu" methodname="TasksAndLoginRewardsAreUsableThroughTheMenu" classname="Game.Tests.PlayMode.RewardsScreenTests" runstate="Runnable" seed="378169365" result="Passed" start-time="2026-11-30 15:39:08Z" end-time="2026-11-30 15:39:11Z" duration="2.449712" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/Local Menu Review/Signal Ranger\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

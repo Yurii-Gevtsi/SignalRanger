@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "56eefdbb-2c67-4722-82a6-43676ca4cc1e",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/check-smirk-run.py",
+      "Logs/smirk-red.xml"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "9073171d5b4ded23acfd7458f22cafa1b7a79b5c6130fa86fc7d38689d3840e2",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-02T15:43:43.466Z"
+}

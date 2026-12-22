@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "4d2364ea-4f5f-40f6-9c71-d32c0db5b7c4",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/unity-tasks-round-emblems.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "766b627074548284dfc45564e045ccc406971251fa8706a0b861406a928b478e",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-03T16:47:05.235Z"
+}

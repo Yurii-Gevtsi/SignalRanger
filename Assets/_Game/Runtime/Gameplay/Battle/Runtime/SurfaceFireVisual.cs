@@ -50,7 +50,8 @@ namespace Game.Gameplay.Battle.Runtime
 
         private void LateUpdate()
         {
-            if (_simulation == null || (_simulation.ActiveFireBlobCount == 0 && _simulation.Embers.Count == 0 && _vertices.Count == 0 && _residue.Count == 0)) return;
+            if (_simulation == null || (_simulation.ActiveFireBlobCount == 0 && _simulation.Embers.Count == 0 &&
+                _simulation.Rain?.Warning != false && _vertices.Count == 0 && _residue.Count == 0)) return;
             _vertices.Clear();
             _flow.Clear();
             _thermal.Clear();
@@ -59,6 +60,17 @@ namespace Game.Gameplay.Battle.Runtime
             _columns.Clear();
             _columnIndex.Clear();
             var grid = _simulation.Terrain.Grid;
+            var rain = _simulation.Rain;
+            if (rain != null && !rain.Toxic && !rain.Warning && !_simulation.Result.IsFinished)
+            {
+                float strength = rain.Remaining == 2 ? 1f : .77f;
+                for (int i = 0; i < rain.Count; i += 2)
+                {
+                    if (!rain.Sample(i, out var p)) continue;
+                    var seed = Mathf.Repeat(i * .618034f, 1f);
+                    AddUprightFlame(p, (.37f + seed * .21f) * strength, seed, strength, grid);
+                }
+            }
             for (var i = _simulation.ActiveFireBlobCount - 1; i >= 0; i--)
                 _poses.Add(_simulation.GetFireBlobPose(i));
 

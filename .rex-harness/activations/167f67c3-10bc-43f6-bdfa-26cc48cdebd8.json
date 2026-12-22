@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "167f67c3-10bc-43f6-bdfa-26cc48cdebd8",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "bridge-recoil-and-idle-timing",
+  "profile": "default",
+  "request": {
+    "message": "Correct the bridge robot hand during electrical recoil, slow down the raccoon console taps, and triple breathing pauses between bridge animations",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-03T14:51:45.542Z",
+  "updatedAt": "2026-12-03T14:51:45.542Z"
+}

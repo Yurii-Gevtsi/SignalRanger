@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "74c02869-c52e-414b-8364-836d57b3672c",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "star-atlas-satin-components",
+  "profile": "default",
+  "request": {
+    "message": "Apply the approved shared pearl-satin UI to the Star Atlas as the first screen after Home. Preserve game art, hotspots and existing language keys; prove entry, paging and return in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-09T17:04:20.561Z",
+  "updatedAt": "2026-12-09T17:04:20.561Z"
+}

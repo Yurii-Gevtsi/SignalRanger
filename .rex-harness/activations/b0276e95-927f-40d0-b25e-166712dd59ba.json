@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "b0276e95-927f-40d0-b25e-166712dd59ba",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "elemental-toxin-emp-20261129",
+  "profile": "default",
+  "request": {
+    "message": "Refine existing toxin and EMP battle effects and verify their presentation with the existing weapon range",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.implementation.execute",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "0a5d792d-89a0-45db-a38f-eda0bb2df7ce",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "artifact:Logs/toxin-emp-requirements.json"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "artifact:Logs/toxin-emp-requirements.json"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "artifact:Logs/toxin-emp-requirements.json"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:Logs/toxin-emp-requirements.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "75d6885d-970e-4efc-8c46-1abacf703585",
+      "capabilityId": "software.implementation.execute",
+      "recipeId": "software.implementation.execute.recipe",
+      "reasonCode": "implementation-ready",
+      "triggerEvidenceRefs": [
+        "artifact:Logs/toxin-emp-requirements.json",
+        "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/ElementalSurfaceVisual.cs"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "implement"
+      ],
+      "evidence": [
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "artifact:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        },
+        {
+          "kind": "focused-tests-pass",
+          "refs": [
+            "artifact:Logs/toxin-emp-campaign.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "f3767440-a2b2-44c5-8130-9bd0270c5de2",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "artifact:Logs/toxin-emp-review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "artifact:Logs/toxin-emp-campaign.xml"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "implementation-ready",
+      "evidenceRefs": [
+        "artifact:Logs/toxin-emp-requirements.json",
+        "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/ElementalSurfaceVisual.cs"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:Logs/toxin-emp-requirements.json"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:Logs/toxin-emp-requirements.json",
+    "acceptanceCriteria": [
+      "All three poison sources show the same readable vapor, liquid and animated exposure on a living target; late entry still poisons.",
+      "EMP shows a short discharge and jump then clears. All four impacts preserve terrain."
+    ],
+    "nonGoals": [
+      "Gameplay balance and completed ice and fire art"
+    ],
+    "firstSlice": {
+      "outcome": "Character-relative poison and electric contact visuals and toxic surface",
+      "verification": "Capture four shots in Unity on the Scout and examine contact and settled frames"
+    },
+    "observations": [
+      {
+        "kind": "implementation.ready",
+        "evidenceRefs": [
+          "artifact:Logs/toxin-emp-requirements.json",
+          "artifact:Assets/_Game/Runtime/Gameplay/Battle/Runtime/ElementalSurfaceVisual.cs"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.implementation.execute",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-29T12:21:08.104Z",
+  "updatedAt": "2026-11-29T12:37:14.723Z"
+}

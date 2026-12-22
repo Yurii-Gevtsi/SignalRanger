@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "2414accc-f5f0-4a1e-8da9-0f8c376a38b8",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-far-arm-and-attack-layers",
+  "profile": "default",
+  "request": {
+    "message": "Regenerate the far arm to match the near arm and render the striking arm and sword in front of the head in the dungeon test. Preserve approved idle, route and animation timing. Verify run extremes and sword windups visually.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-18T10:47:20.398Z",
+  "updatedAt": "2026-11-18T10:47:20.398Z"
+}

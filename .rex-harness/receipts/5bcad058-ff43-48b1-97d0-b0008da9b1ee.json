@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "5bcad058-ff43-48b1-97d0-b0008da9b1ee",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-projectPath",
+      "C:/Projects/Game/Logs/AimCircleQA",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-screen-width",
+      "960",
+      "-screen-height",
+      "540",
+      "-testFilter",
+      "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordAimReversals;Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle",
+      "-testResults",
+      "C:/Projects/Game/Logs/aim-touch-recording.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/aim-touch-recording.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 2,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T16:07:45.332Z"
+}

@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "a4170d85-7173-4ae9-915e-945cfb2951dd",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "raccoon-damage-expression",
+  "profile": "default",
+  "request": {
+    "message": "Implement allied raccoon angry facial expression on actual damage. Verify in live gameplay.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "29790e22-dcaa-4e30-a470-9f32170f6e8e",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "20a6e29e-595b-4495-bbfe-4e2b17a3fa46",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/raccoon-damage-expression.json",
+        "receipt:e3607335-62ec-4c22-a404-f2b2c4eb7c09"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:e3607335-62ec-4c22-a404-f2b2c4eb7c09"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:f589cf95-1c19-4aa6-83cf-2e4424f5a38d"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Core/RoundFighterRig.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:44e4c9c3-f5ca-4369-a99a-6d3574bfc676"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "1e44d7c8-32e4-40bb-8e45-61d95de91443",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/raccoon-damage-expression.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/raccoon-damage-expression.json",
+        "receipt:e3607335-62ec-4c22-a404-f2b2c4eb7c09"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/raccoon-damage-expression.json",
+    "redCandidate": {
+      "publicEntry": "Menu > Play > Portal > Start Dungeon > RouteAction",
+      "setup": "Isolated unequipped ally in the first live encounter.",
+      "command": {
+        "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+        "args": [
+          "-batchmode",
+          "-job-worker-count",
+          "4",
+          "-projectPath",
+          "C:/Projects/Game",
+          "-runTests",
+          "-testPlatform",
+          "PlayMode",
+          "-testFilter",
+          "Game.Tests.PlayMode.DungeonCombatPreviewTests.AlliedRaccoonSnarlsOnDamageAndRecovers",
+          "-testResults",
+          "C:/Projects/Game/Logs/raccoon-expression-red.xml",
+          "-logFile",
+          "C:/Projects/Game/Logs/raccoon-expression-red.log"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Narrowed eye followed by snarling teeth on damage and a return to neutral.",
+      "observed": "At frame 34 health changed, but 0 expression poses were shown.",
+      "receiptRef": "receipt:e3607335-62ec-4c22-a404-f2b2c4eb7c09",
+      "failureReason": "Only the body tint changed on a real hit."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-28T10:34:33.862Z",
+  "updatedAt": "2026-11-28T10:53:54.945Z"
+}

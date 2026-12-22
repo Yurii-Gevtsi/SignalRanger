@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "dfa572b2-669f-40d7-bcfd-b4f2b0477477",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-dungeon-arm-sync.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "68b86c08c6ad740533d9288ac59ff51cb8c4050b0ee19f41ea4a40dc7aec4978",
+  "stderrSha256": "36d56bb4dfd0e4d7f7157f76f44dac5e9b6f29d4c1ef75bdb1ebc67fee0890bb",
+  "observedAt": "2026-11-18T14:51:33.674Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "HEAD ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus scoped working-tree updates for spider droid 04 and user follow-up to point the exhaust nearly straight down.",
+  "diffRef": "Inspect DroidRig04.prefab and Droid04 art folder, DroidCatalog.cs and droid_04 preview/booster resources, the droid.04.description translation key and the targeted changes in DroidProgressionTests and BattlePlaytestRegressionTests.",
+  "specStatus": "available",
+  "specSource": "docs/design/droid-workshop.md, subsection Нерухомий корпус і бічні прискорювачі №4",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:.rex-harness/evidence/battle-spider-fixed-red.txt",
+    "file:.rex-harness/evidence/battle-spider-fixed-refactor.txt",
+    "file:.rex-harness/evidence/battle-spider-fixed-unity.json"
+  ]
+}

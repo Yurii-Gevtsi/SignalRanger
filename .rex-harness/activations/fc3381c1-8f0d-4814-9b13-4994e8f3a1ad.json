@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "fc3381c1-8f0d-4814-9b13-4994e8f3a1ad",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "combat-face-registration",
+  "profile": "default",
+  "request": {
+    "message": "Correct per-feature pixel registration for every combat facial frame on all five fighters and verify in the live admin raid.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-02T14:43:43.977Z",
+  "updatedAt": "2026-12-02T14:43:43.977Z"
+}

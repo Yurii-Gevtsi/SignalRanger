@@ -1,0 +1,11 @@
+6	pose facing=-1 artwork=force_field angle=0 renderer=True
+13	pose facing=1 artwork=force_field angle=0 renderer=True
+18	fire input
+18	field deployed (-5.84, -0.92)
+18	shot weapon.force-field
+19	after trigger held=force_field Battle Mount
+37	projectile 2 (-2.34, -0.62) artwork=impulse_shot type=projectile.weapon.impulse
+37	incoming opposing energy round
+39	field absorbed
+39	exploded 2
+130	final player=(-6.30, -0.50) enemy=(-2.50, -0.36) projectiles=0

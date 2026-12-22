@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "e8e24746-457d-4d43-a48c-be793236e10a",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "daily-login-terminal",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved daily login terminal in the main menu once per player day, reuse existing localized text and visual assets, and remove the old right panel from Tasks. Verify in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "cd2181dd-1995-488f-b0bf-d8bec08ad0f2",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/rewards-glass-redesign-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/rewards-glass-redesign-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/rewards-glass-redesign-work-item.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:docs/design/rewards-glass-redesign-work-item.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "b98839af-8335-436f-99cc-c556e7268f85",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:docs/design/rewards-glass-redesign-work-item.md",
+        "receipt:8e8b5d3b-5d31-4fe8-8339-2ed546fbe1c8"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:be888646-fa0a-41ce-abf9-e9c827467150"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Temp/daily-login-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:79dbae8d-4f05-4618-9b2d-76cd2a44647e"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/DailyLoginTerminalController.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:d7dec8a2-15e7-426f-b8ce-871284dbd3c9"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/RewardsScreenTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "32480574-1345-4855-94ed-9b7907f3f01a",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:Temp/daily-login-review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Temp/daily-login-review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:docs/design/rewards-glass-redesign-work-item.md",
+        "receipt:8e8b5d3b-5d31-4fe8-8339-2ed546fbe1c8"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:docs/design/rewards-glass-redesign-work-item.md",
+    "redCandidate": {
+      "publicEntry": "Unity Play Mode loads Menu during a first-login session",
+      "setup": "Set the same first-login flag as app bootstrap ahead of the normal MenuSceneController.Start entry. Run RewardsScreenTests.FirstLoginOpensTheTerminalOverTheMainMenu in the connected editor.",
+      "command": {
+        "executable": "pwsh",
+        "args": [
+          "-NoProfile",
+          "-File",
+          "C:/Projects/Game/Temp/daily-login-test-result.ps1"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The dedicated daily login terminal is present over the home menu, and Tasks is closed.",
+      "observed": "Unity Play Mode observed a null Daily Login Terminal Canvas and failed the dedicated-overlay assertion.",
+      "receiptRef": "receipt:8e8b5d3b-5d31-4fe8-8339-2ed546fbe1c8",
+      "failureReason": "First-login routing still opens the combined Tasks screen."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-01T16:45:46.370Z",
+  "updatedAt": "2026-12-01T17:04:19.816Z"
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "920298a3-eda4-42ce-89c1-992e5128fa00",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-projectPath",
+      "C:/Projects/Game/Logs/AimCircleQA",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt;Game.Tests.PlayMode.BattlePlaytestRegressionTests.ReversingAim_KeepsTheWeaponPivotOnTheDroid",
+      "-testResults",
+      "C:/Projects/Game/Logs/aim-circle-tests.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/aim-circle-tests.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 4294967295,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T16:02:25.060Z"
+}

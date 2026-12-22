@@ -49,11 +49,25 @@ namespace Game.Gameplay.Battle.Assembly
             _camera.backgroundColor = new Color(0.54f, 0.78f, 0.95f);
         }
 
+        private bool FrameRaidSites => GameSessionContext.SelectedBattleMode == BattleMode.Raid &&
+            !GameSessionContext.IsAdminTestRaid && !_weaponAuditRange && _configuredCameraFrame.HasValue;
+
         private void ApplyArenaCamera(ArenaDefinition arena)
         {
             _camera.transform.position = arena.CameraPosition;
             _minimumCameraSize = arena.CameraSize * CameraZoomInMultiplier;
             _configuredCameraFrame = _visualTheme?.CameraFrame;
+            // Include the lower playable decks in the opening raid frame. Keep
+            // the bottom of the pan range (and its hazard line) fixed.
+            if (FrameRaidSites &&
+                _configuredCameraFrame is Rect frame && _cameraBottomPanAllowance > 0f)
+            {
+                float shift = Mathf.Min(_cameraBottomPanAllowance, frame.height * .17f);
+                frame.y -= shift;
+                _configuredCameraFrame = frame;
+                _cameraBottomPanAllowance -= shift;
+                _camera.transform.position += Vector3.down * shift;
+            }
             _cameraWorldBounds = _configuredCameraFrame is Rect configuredFrame
                 ? ResolveCameraFrame(configuredFrame, _camera.aspect)
                 : CalculateCameraWorldBounds(arena);
@@ -61,11 +75,50 @@ namespace Game.Gameplay.Battle.Assembly
             _maximumCameraSize = Mathf.Max(
                 _minimumCameraSize,
                 CalculateCameraSizeToContainBounds(_cameraWorldBounds, _camera.aspect));
-            _camera.orthographicSize = _visualTheme?.StartAtFullFrame == true
+            _camera.orthographicSize = FrameRaidSites || _visualTheme?.StartAtFullFrame == true
                 ? _maximumCameraSize
                 : Mathf.Clamp(arena.CameraSize, _minimumCameraSize, _maximumCameraSize);
             _hasPreviousPinchDistance = false;
             ClampCameraToArena();
+        }
+
+        private float _preMeteorZoom;
+        private Vector3 _preMeteorPosition;
+
+        private void FrameMeteorShower()
+        {
+            var shower = _simulation?.Meteors;
+            if (shower?.Resolving != true)
+            {
+                if (_preMeteorZoom <= 0) return;
+                _camera.orthographicSize = _preMeteorZoom;
+                _camera.transform.position = _preMeteorPosition;
+                _preMeteorZoom = 0;
+                return;
+            }
+            if (_preMeteorZoom == 0)
+            {
+                _preMeteorZoom = _camera.orthographicSize;
+                _preMeteorPosition = _camera.transform.position;
+            }
+            var extent = Vector2.zero;
+            float pulse = 0;
+            foreach (var path in shower.Paths)
+            {
+                if (!path.Hits) continue;
+                var delta = path.Point - (Vector2)_preMeteorPosition;
+                extent.x = Mathf.Max(extent.x, Mathf.Abs(delta.x) + path.Radius + .55f);
+                extent.y = Mathf.Max(extent.y, Mathf.Abs(delta.y) + path.Radius + .55f);
+                float t = shower.Elapsed - path.Arrival;
+                if (t >= 0 && t < .22f)
+                    pulse += Mathf.Sin(t*84) * (1 - t/.22f) * path.Size * .031f;
+            }
+            float required = Mathf.Max(extent.x / _camera.aspect,extent.y);
+            float zoom = Mathf.Clamp(required,_preMeteorZoom,_maximumCameraSize);
+            _camera.orthographicSize = Mathf.SmoothStep(_preMeteorZoom,zoom,shower.Elapsed/.37f);
+            _camera.transform.position = _preMeteorPosition;
+            ClampCameraToArena();
+            _camera.transform.position += Vector3.up*pulse;
         }
 
         private void UpdateCameraZoom()
@@ -307,7 +360,7 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            var fallbackCenter = _currentArena != null && _visualTheme?.StartAtFullFrame != true
+            var fallbackCenter = !FrameRaidSites && _currentArena != null && _visualTheme?.StartAtFullFrame != true
                 ? (Vector2)_currentArena.CameraPosition
                 : _cameraWorldBounds.center;
             _camera.transform.position = ClampCameraPositionToBounds(
@@ -437,7 +490,7 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            var keepFullFrame = _visualTheme?.StartAtFullFrame == true &&
+            var keepFullFrame = (FrameRaidSites || _visualTheme?.StartAtFullFrame == true) &&
                 Mathf.Approximately(_camera.orthographicSize, _maximumCameraSize);
             _cameraWorldBounds = resolvedFrame;
             RefreshCameraPanBounds();

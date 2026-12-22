@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "6e833dad-8c4e-4eda-86b3-18e61cc5ec9d",
+  "command": {
+    "executable": "pwsh",
+    "args": [
+      "-NoProfile",
+      "-File",
+      "Captures/first-training-settings/run-editmode.ps1",
+      "-Filter",
+      "Game.Tests.EditMode.Gameplay.FirstBattleGuideStateTests.OpeningShot_EndsTheLessonImmediately",
+      "-Label",
+      "red"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "9298230047565714a97c8ec35db041d00368978550bf6e4b54242722f883655a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-08T16:04:48.841Z"
+}

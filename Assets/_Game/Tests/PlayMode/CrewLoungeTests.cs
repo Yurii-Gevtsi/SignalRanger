@@ -156,7 +156,8 @@ namespace Game.Tests.PlayMode
 
         private static IEnumerator Tap(Touchscreen touch, string name, Vector2 pointInButton)
         {
-            Canvas.ForceUpdateCanvases();
+            // A button created in the previous input callback needs a rendered Canvas depth.
+            yield return new WaitForEndOfFrame();
             var target = GameObject.Find(name);
             Assert.That(target, Is.Not.Null, name);
             var rect = (RectTransform)target.transform;
@@ -405,7 +406,8 @@ namespace Game.Tests.PlayMode
             button.onClick.Invoke();
         }
 
-        internal static void Capture(string name, string destination = null, string canvasName = "Menu Canvas")
+        internal static void Capture(string name, string destination = null, string canvasName = "Menu Canvas",
+            int width = 1560, int height = 720)
         {
             destination ??= System.Environment.GetEnvironmentVariable("GAME_CREW_CAPTURE_DIR");
             if (string.IsNullOrWhiteSpace(destination))
@@ -416,13 +418,13 @@ namespace Game.Tests.PlayMode
             if (temporaryCamera)
                 camera = new GameObject("Capture Camera").AddComponent<Camera>();
             var canvas = GameObject.Find(canvasName).GetComponent<Canvas>();
-            var target = RenderTexture.GetTemporary(1560, 720, 24);
+            var target = RenderTexture.GetTemporary(width, height, 24);
             var previousTarget = camera.targetTexture;
             var previousTexture = RenderTexture.active;
             var previousMode = canvas.renderMode;
             var previousCamera = canvas.worldCamera;
             var previousDistance = canvas.planeDistance;
-            var texture = new Texture2D(1560, 720, TextureFormat.RGB24, false);
+            var texture = new Texture2D(width, height, TextureFormat.RGB24, false);
             try
             {
                 camera.targetTexture = target;
@@ -434,7 +436,7 @@ namespace Game.Tests.PlayMode
                     label.ForceMeshUpdate();
                 camera.Render();
                 RenderTexture.active = target;
-                texture.ReadPixels(new Rect(0f, 0f, 1560f, 720f), 0, 0);
+                texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
                 texture.Apply();
                 Directory.CreateDirectory(destination);
                 File.WriteAllBytes(Path.Combine(destination, name + ".png"), texture.EncodeToPNG());

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "43c0408d-c800-477f-abc4-5ecb6615ded7",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/battle-result-cards/verify-playmode-job.mjs",
+      "final",
+      "f16716e255114b439daac0aa0f0ca9f5"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "b181d331afc9ef13331cbe184dbe08e59e52bb62781557288bc1c39c66f67b85",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T14:14:11.648Z"
+}

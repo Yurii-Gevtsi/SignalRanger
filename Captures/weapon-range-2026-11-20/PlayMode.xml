@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="40" result="Passed" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:21:33Z" duration="76,3915904">
+  <test-suite type="TestSuite" id="1149" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="116" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:21:33Z" duration="76.391590" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1142" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/.utmp/weapon-range-20261120/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="116" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:21:33Z" duration="76.375411" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31656" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1143" name="Game" fullname="Game" runstate="Runnable" testcasecount="116" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:21:33Z" duration="76.372293" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1144" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="116" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:21:33Z" duration="76.370014" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1145" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="116" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:21:33Z" duration="76.367555" total="40" passed="40" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1009" name="BattlePlaytestRegressionTests" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" testcasecount="37" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:20:42Z" duration="25.032974" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1045" name="AimedShot_ReleasesAtHeldBodyOrGunOpening" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:20:35Z" duration="18.411823" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="1036" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.bur-rocket&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.bur-rocket&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1606720071" result="Passed" start-time="2026-11-20 17:20:17Z" end-time="2026-11-20 17:20:25Z" duration="7.987500" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[[Multiplayer] Duel matchmaking and transport attached.
+[UGS] Online services attached. Provider: Anonymous. PlayerId: bxuaJBxMvncfLyCLHzlF6uNvWwHT
+]]></output>
+                </test-case>
+                <test-case id="1037" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.missle&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.missle&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1298201587" result="Passed" start-time="2026-11-20 17:20:25Z" end-time="2026-11-20 17:20:26Z" duration="1.500406" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1038" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.granata&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.granata&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1283933416" result="Passed" start-time="2026-11-20 17:20:26Z" end-time="2026-11-20 17:20:28Z" duration="1.286747" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1039" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.hopping-grenade&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.hopping-grenade&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1190134646" result="Passed" start-time="2026-11-20 17:20:28Z" end-time="2026-11-20 17:20:29Z" duration="1.292432" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1040" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.titanium-disc&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.titanium-disc&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="861530883" result="Passed" start-time="2026-11-20 17:20:29Z" end-time="2026-11-20 17:20:30Z" duration="1.263656" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1041" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.laser-fence&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.laser-fence&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="449124096" result="Passed" start-time="2026-11-20 17:20:30Z" end-time="2026-11-20 17:20:32Z" duration="1.242918" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1042" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.teleport&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.teleport&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1614134215" result="Passed" start-time="2026-11-20 17:20:32Z" end-time="2026-11-20 17:20:33Z" duration="1.239172" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1043" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.swap-jump&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.swap-jump&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1567575728" result="Passed" start-time="2026-11-20 17:20:33Z" end-time="2026-11-20 17:20:34Z" duration="1.298266" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1044" name="AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.impulse&quot;)" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.AimedShot_ReleasesAtHeldBodyOrGunOpening(&quot;weapon.impulse&quot;)" methodname="AimedShot_ReleasesAtHeldBodyOrGunOpening" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="45152226" result="Passed" start-time="2026-11-20 17:20:34Z" end-time="2026-11-20 17:20:35Z" duration="1.283807" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1019" name="GuardianDrone_FliesWithItsOwnSkinAndLeavesTheHandsAtOnce" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.GuardianDrone_FliesWithItsOwnSkinAndLeavesTheHandsAtOnce" methodname="GuardianDrone_FliesWithItsOwnSkinAndLeavesTheHandsAtOnce" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="771947375" result="Passed" start-time="2026-11-20 17:20:35Z" end-time="2026-11-20 17:20:37Z" duration="1.224823" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="ReversingAim_KeepsTheWeaponPivotOnTheDroid" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.ReversingAim_KeepsTheWeaponPivotOnTheDroid" methodname="ReversingAim_KeepsTheWeaponPivotOnTheDroid" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1792825015" result="Passed" start-time="2026-11-20 17:20:37Z" end-time="2026-11-20 17:20:38Z" duration="1.256391" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="SignalRocket_StandsAtTheFeetWhileTheDroidMayWalkAway" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.SignalRocket_StandsAtTheFeetWhileTheDroidMayWalkAway" methodname="SignalRocket_StandsAtTheFeetWhileTheDroidMayWalkAway" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="976859634" result="Passed" start-time="2026-11-20 17:20:38Z" end-time="2026-11-20 17:20:39Z" duration="1.259793" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1052" name="WeaponAuditRange_RepeatsLimitedWeaponWithSameShooterAndTurn" fullname="Game.Tests.PlayMode.BattlePlaytestRegressionTests.WeaponAuditRange_RepeatsLimitedWeaponWithSameShooterAndTurn" methodname="WeaponAuditRange_RepeatsLimitedWeaponWithSameShooterAndTurn" classname="Game.Tests.PlayMode.BattlePlaytestRegressionTests" runstate="Runnable" seed="1131197554" result="Passed" start-time="2026-11-20 17:20:39Z" end-time="2026-11-20 17:20:42Z" duration="2.820025" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1073" name="StarterWeaponsBattleSmokeTests" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-11-20 17:20:42Z" end-time="2026-11-20 17:21:33Z" duration="51.305835" total="27" passed="27" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1124" name="Bomber_ProductionSceneShowsTheCopterAndVerticalBombsAndBlastsOnTheGround" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Bomber_ProductionSceneShowsTheCopterAndVerticalBombsAndBlastsOnTheGround" methodname="Bomber_ProductionSceneShowsTheCopterAndVerticalBombsAndBlastsOnTheGround" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1536052682" result="Passed" start-time="2026-11-20 17:20:42Z" end-time="2026-11-20 17:20:45Z" duration="2.704132" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1125" name="Carrier_ProductionSceneAnimatesTheCopterAndDrawsAHeldMineOverIt" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Carrier_ProductionSceneAnimatesTheCopterAndDrawsAHeldMineOverIt" methodname="Carrier_ProductionSceneAnimatesTheCopterAndDrawsAHeldMineOverIt" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="2029584416" result="Passed" start-time="2026-11-20 17:20:45Z" end-time="2026-11-20 17:20:47Z" duration="2.579442" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1128" name="LaserFence_ProductionSceneDrawsSmallHullsAndALongBeamThatVanishesWithAWreckedHull" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.LaserFence_ProductionSceneDrawsSmallHullsAndALongBeamThatVanishesWithAWreckedHull" methodname="LaserFence_ProductionSceneDrawsSmallHullsAndALongBeamThatVanishesWithAWreckedHull" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="2024225974" result="Passed" start-time="2026-11-20 17:20:47Z" end-time="2026-11-20 17:20:50Z" duration="2.480855" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1103" name="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-20 17:20:50Z" end-time="2026-11-20 17:21:05Z" duration="14.799059" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="1097" name="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(0)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(0)" methodname="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="99523024" result="Passed" start-time="2026-11-20 17:20:50Z" end-time="2026-11-20 17:20:52Z" duration="2.492953" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1098" name="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(1)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(1)" methodname="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="2048194871" result="Passed" start-time="2026-11-20 17:20:52Z" end-time="2026-11-20 17:20:55Z" duration="2.439157" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1099" name="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(2)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(2)" methodname="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="301978539" result="Passed" start-time="2026-11-20 17:20:55Z" end-time="2026-11-20 17:20:57Z" duration="2.446206" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1100" name="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(3)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(3)" methodname="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="243917215" result="Passed" start-time="2026-11-20 17:20:57Z" end-time="2026-11-20 17:21:00Z" duration="2.474272" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1101" name="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(4)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(4)" methodname="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="749943651" result="Passed" start-time="2026-11-20 17:21:00Z" end-time="2026-11-20 17:21:02Z" duration="2.477901" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1102" name="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(5)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin(5)" methodname="Mortar_ProductionSceneCreatesAllChargesWithTheirShotSkin" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1926627357" result="Passed" start-time="2026-11-20 17:21:02Z" end-time="2026-11-20 17:21:05Z" duration="2.459710" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1127" name="Nuclear_ProductionSceneDropsTheBombNoseDownAfterTheEnemyTurn" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.Nuclear_ProductionSceneDropsTheBombNoseDownAfterTheEnemyTurn" methodname="Nuclear_ProductionSceneDropsTheBombNoseDownAfterTheEnemyTurn" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1649924269" result="Passed" start-time="2026-11-20 17:21:05Z" end-time="2026-11-20 17:21:07Z" duration="2.434411" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1134" name="OrbitalRocket_ProductionSceneMarkerDraftConfirmAndDelayedStrike" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.OrbitalRocket_ProductionSceneMarkerDraftConfirmAndDelayedStrike" methodname="OrbitalRocket_ProductionSceneMarkerDraftConfirmAndDelayedStrike" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="820199036" result="Passed" start-time="2026-11-20 17:21:07Z" end-time="2026-11-20 17:21:09Z" duration="2.496976" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1137" name="RailRifle_ProductionSceneFiresASmallBoltAlongTheShotAndItLeavesTheArena" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RailRifle_ProductionSceneFiresASmallBoltAlongTheShotAndItLeavesTheArena" methodname="RailRifle_ProductionSceneFiresASmallBoltAlongTheShotAndItLeavesTheArena" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="940054975" result="Passed" start-time="2026-11-20 17:21:09Z" end-time="2026-11-20 17:21:12Z" duration="2.483395" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1096" name="SelectionAndFire_CreateTheCorrectBattleEffect" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-11-20 17:21:12Z" end-time="2026-11-20 17:21:28Z" duration="16.107792" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="1083" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.bur&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.bur&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1083825098" result="Passed" start-time="2026-11-20 17:21:12Z" end-time="2026-11-20 17:21:13Z" duration="1.389163" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1084" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.impulse&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.impulse&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="2142151920" result="Passed" start-time="2026-11-20 17:21:13Z" end-time="2026-11-20 17:21:15Z" duration="1.341990" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1085" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.granata&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.granata&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="915653101" result="Passed" start-time="2026-11-20 17:21:15Z" end-time="2026-11-20 17:21:16Z" duration="1.190931" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1086" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.rope&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.rope&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="988121716" result="Passed" start-time="2026-11-20 17:21:16Z" end-time="2026-11-20 17:21:17Z" duration="1.188085" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1087" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.plasma-sword&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.plasma-sword&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="904141715" result="Passed" start-time="2026-11-20 17:21:17Z" end-time="2026-11-20 17:21:18Z" duration="1.213139" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1088" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.ion-shotgun&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.ion-shotgun&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1159499491" result="Passed" start-time="2026-11-20 17:21:18Z" end-time="2026-11-20 17:21:19Z" duration="1.212478" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1089" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.c4&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.c4&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="155226415" result="Passed" start-time="2026-11-20 17:21:19Z" end-time="2026-11-20 17:21:21Z" duration="1.214312" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1090" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.mine&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.mine&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="477088765" result="Passed" start-time="2026-11-20 17:21:21Z" end-time="2026-11-20 17:21:22Z" duration="1.228021" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1091" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.heal&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.heal&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1992235527" result="Passed" start-time="2026-11-20 17:21:22Z" end-time="2026-11-20 17:21:23Z" duration="1.201726" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1092" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.titanium-disc&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.titanium-disc&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="418218370" result="Passed" start-time="2026-11-20 17:21:23Z" end-time="2026-11-20 17:21:24Z" duration="1.197194" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1093" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.bur-rocket&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.bur-rocket&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1570711247" result="Passed" start-time="2026-11-20 17:21:24Z" end-time="2026-11-20 17:21:26Z" duration="1.215937" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1094" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.titanium-barrier&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.titanium-barrier&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="2041541626" result="Passed" start-time="2026-11-20 17:21:26Z" end-time="2026-11-20 17:21:27Z" duration="1.241067" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1095" name="SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.mortira&quot;)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelectionAndFire_CreateTheCorrectBattleEffect(&quot;weapon.mortira&quot;)" methodname="SelectionAndFire_CreateTheCorrectBattleEffect" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="611517306" result="Passed" start-time="2026-11-20 17:21:27Z" end-time="2026-11-20 17:21:28Z" duration="1.264158" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1126" name="SelfDestruct_ProductionSceneMarksTheDroidWithAnIconAndKeepsTheTurn" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SelfDestruct_ProductionSceneMarksTheDroidWithAnIconAndKeepsTheTurn" methodname="SelfDestruct_ProductionSceneMarksTheDroidWithAnIconAndKeepsTheTurn" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1603869374" result="Passed" start-time="2026-11-20 17:21:28Z" end-time="2026-11-20 17:21:31Z" duration="2.565274" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1120" name="SkyHook_ProductionSceneShowsTheUprightRocketWithItsTailAndItBlastsAtTheTop" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SkyHook_ProductionSceneShowsTheUprightRocketWithItsTailAndItBlastsAtTheTop" methodname="SkyHook_ProductionSceneShowsTheUprightRocketWithItsTailAndItBlastsAtTheTop" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="538483736" result="Passed" start-time="2026-11-20 17:21:31Z" end-time="2026-11-20 17:21:33Z" duration="2.623663" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

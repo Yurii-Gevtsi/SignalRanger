@@ -1,0 +1,22 @@
+6	pose facing=-1 artwork=bomber angle=180 renderer=True
+13	pose facing=1 artwork=bomber angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.30, 0.55) artwork=bomber_body type=projectile.weapon.bomber
+18	shot weapon.bomber
+19	after trigger held=none
+34	projectile 2 (-2.30, 0.20) artwork=bomber_pod type=projectile.weapon.bomber.bomb
+34	exploded 2
+34	damage opponent.archetype.striker.01 44 projectile.weapon.bomber.bomb
+34	impact (-2.40, -0.08)
+45	projectile 3 (-1.90, 0.20) artwork=bomber_pod type=projectile.weapon.bomber.bomb
+52	exploded 3
+52	damage opponent.archetype.striker.01 8 projectile.weapon.bomber.bomb
+52	impact (-1.90, -0.89)
+57	projectile 4 (-1.90, 0.20) artwork=bomber_pod type=projectile.weapon.bomber.bomb
+66	exploded 4
+66	impact (-1.90, -1.85)
+68	projectile 5 (-1.90, 0.20) artwork=bomber_pod type=projectile.weapon.bomber.bomb
+79	exploded 5
+79	impact (-1.90, -2.81)
+168	exploded 1
+190	final player=(-6.30, -0.50) enemy=(-3.41, -0.55) projectiles=0

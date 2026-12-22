@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "c4ec6120-7c3d-492a-b727-296470b39a0e",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import sys; s=Path('Logs/workshop-rails-check.txt').read_text(encoding='utf-8').splitlines(); assert s[0] in ('2340x1080','1920x1080'); print('\\n'.join(s)); sys.exit(bool(s[1:]))"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "eaff21e1c9db0cd8c078990ad92ac84f9c5a450e86f14fc2df0891acebe6c594",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T09:25:53.807Z"
+}

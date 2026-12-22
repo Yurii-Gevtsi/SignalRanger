@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/arena-pvp-lobby-testability.json",
+  "redCandidate": {
+    "publicEntry": "Running Unity menu → Play → Arena",
+    "setup": "Unity Editor in Play Mode with MenuScene and public Arena tab already open. Read-only Unity MCP probe recorded scene and each control's existence and interactivity in Logs/arena-pvp-lobby-red-live.json.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import json; from pathlib import Path; d=json.loads(Path('Logs/arena-pvp-lobby-red-live.json').read_text(encoding='utf-8')); assert d['PlayMode'] and d['OnArenaTab']; found=[(c['Present'],c['Clickable']) for c in d['Cards']]; assert found == [(True,True)]*3+[(True,False),(True,True)], found"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Rewards, Rating and Season are present and clickable; Waiting is present but passive; Start is present and clickable.",
+    "observed": "Live Unity: on Arena tab in Play Mode. Rewards, Rating, Season and Waiting are absent; Start is present and clickable.",
+    "receiptRef": "receipt:b42b7d20-2589-4a73-a98c-9139b521d99f",
+    "failureReason": "The old Arena tab contains a generic preview and Start but no detail cards."
+  }
+}

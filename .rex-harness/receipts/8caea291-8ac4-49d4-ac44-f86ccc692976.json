@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "8caea291-8ac4-49d4-ac44-f86ccc692976",
+  "command": {
+    "executable": "rg",
+    "args": [
+      "-x",
+      "Arena Standings Open",
+      "Temp/arena-sector-baseline-controls.txt"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-07T14:56:05.816Z"
+}

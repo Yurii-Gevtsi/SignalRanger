@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "a495f4d2-fed9-45a5-b7e6-6b3019e67581",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-hunter-roof.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "6a87c9fe4d59a95d12c6fce2f096d8e498d21beffc2c355d557704cf2cc51258",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T14:31:55.598Z"
+}

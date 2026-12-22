@@ -250,7 +250,17 @@ namespace Game.Gameplay.Battle.AI
             unit.SetFacing(target.Position.x >= unit.Position.x ? 1 : -1);
 
             _plan = PlanBestWeapon(unit.Position, BuildBodies(unit, target));
-            if (_profile.MovementEnabled && _positionPlanner != null && _plan?.Destination == null
+            if (_simulation.TryEscapeWeather(Mathf.Max(1.5f, _profile.MaxWalkBudgetSeconds), out var safeX))
+            {
+                LastMoveKind = BotMoveKind.Walk;
+                _targetX = safeX;
+                _moveTimer = _stallTimer = 0;
+                _lastMoveX = unit.Position.x;
+                _phase = Phase.Repositioning;
+                Activity = BotActivity.Repositioning;
+                return;
+            }
+            if (_profile.MovementEnabled && _simulation.CanUseMovement() && _positionPlanner != null && _plan?.Destination == null
                 && (!_plan.HasValue || BotWeaponTactics.UsesProjectilePositionSearch(_weapon)))
             {
                 var stopwatch = System.Diagnostics.Stopwatch.StartNew();
@@ -310,7 +320,9 @@ namespace Game.Gameplay.Battle.AI
             }
 
             var arrived = Mathf.Abs(_targetX - unit.Position.x) <= MoveEpsilon;
-            var exhausted = _moveTimer > _profile.MaxWalkBudgetSeconds + 1f || _stallTimer > StallTimeout;
+            var budget = _simulation.Front?.Warning == true || _simulation.Rain != null || _simulation.Meteors?.Warning == true
+                ? Mathf.Max(1.5f,_profile.MaxWalkBudgetSeconds) : _profile.MaxWalkBudgetSeconds;
+            var exhausted = _moveTimer > budget + 1f || _stallTimer > StallTimeout;
             if (arrived || exhausted)
             {
                 _simulation.Walk(0, 0f);
@@ -466,7 +478,9 @@ namespace Game.Gameplay.Battle.AI
                 }
                 else
                 {
-                    destination = target.Position + Vector2.up * 2f;
+                    destination = _simulation.HasPlayerBomberCopter
+                        ? _simulation.BombReleasePoint(target.Position)
+                        : target.Position + Vector2.up * 2f;
                 }
                 var heading = destination - copter.Position;
                 if (_simulation.Terrain.Grid.Raycast(copter.Position, copter.Position + heading.normalized * 0.65f, out _))

@@ -1,0 +1,35 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/crew-optics-decision.json",
+  "redCandidate": {
+    "publicEntry": "Campaign mission encounter via the menu, actual player HP loss recorded on screen.",
+    "setup": "Compare the chroma at the eye locations across the existing and revised game captures from the same fixture camera.",
+    "expected": "Red emission appears at the snarl peak in the raccoon lens, robot eyes and dragon eyes.",
+    "observed": "The baseline raccoon lens had zero red pixels during the entire hit.",
+    "command": {
+      "executable": "python",
+      "args": [
+        ".rex-harness/testing/check-crew-optics.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:70007f1e-34fb-4a85-bef8-4246af68b2cc",
+    "failureReason": "The actual combat atlas does not change the raccoon lens when damage plays."
+  },
+  "registrationReview": {
+    "date": "2026-12-02",
+    "scope": "All combat blink, anger, chuckle and gaze cells of the five allied fighters. Keep the existing performances, outfits, breath and test-raid timing.",
+    "decision": "Anchor the painted keys using the original sprite and fixed landmarks. Restrict changes to individual eye, brow and mouth contours. Store the true rest pose as an empty overlay. Use the canonical lit aperture for the robot and dragon gaze.",
+    "diagnosis": "The original 100 cells included new paint on stationary facial structures and the nominally neutral poses. The original live overlay-to-body projection test passed for all five; wide repainted patches were present in the assets.",
+    "oracle": "Exact per-cell RGBA comparison with the original body, independent nose, collar, cheek and armor landmarks, a positive check for active eyes and red optics, and same-instant paired renders through the real admin raid lobby.",
+    "evidence": [
+      "Captures/admin-test-raid/registration-report.json",
+      "Captures/admin-test-raid/registered-pairs.zip",
+      "Captures/admin-test-raid/registered-crew.gif",
+      "Captures/admin-test-raid/registered-gaze.gif",
+      "Captures/admin-test-raid/registered-headwear.gif",
+      "Logs/face-registration-final.xml"
+    ],
+    "state": "100 asset cells passed byte-exact protected-area validation. Across 55 native raid capture pairs the largest protected-area RGB channel difference beyond the filtering margin was 2/255. All 26 PlayMode cases passed, including the live raid and each ally in campaign and dungeon with and without headwear."
+  }
+}

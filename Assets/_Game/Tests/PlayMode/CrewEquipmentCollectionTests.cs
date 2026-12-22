@@ -39,6 +39,7 @@ namespace Game.Tests.PlayMode
             var fixture = new JsonFileSaveService(file);
             fixture.LoadOrCreate();
             var data = fixture.Current;
+            data.settings.hasSelectedLanguage = true;
             var wardrobe = data.inventory.portalGear;
             const int startingTokens = 4000;
             wardrobe.tokens = startingTokens;
@@ -57,8 +58,7 @@ namespace Game.Tests.PlayMode
                 foreach (var name in new[] { "Rewards Back", "Arsenal Back" })
                     if (GameObject.Find(name)) { Click(name); yield return null; }
 
-                AppServices.SetAdminMode(true);
-                Assert.That(AppServices.IsAdminModeEnabled, Is.True);
+                Assert.That(AppServices.IsAdminModeEnabled, Is.False, "This test verifies real token debits.");
 
                 Click("Shop Button");
                 yield return null;

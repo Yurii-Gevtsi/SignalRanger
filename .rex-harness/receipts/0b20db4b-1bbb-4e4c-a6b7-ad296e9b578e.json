@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "0b20db4b-1bbb-4e4c-a6b7-ad296e9b578e",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import sys,json; result=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))['observed']; p=result['progress']; print(result['status'],p['completed'],p['total']); sys.exit(0 if result['status']=='succeeded' and p['completed']==p['total']==3 and not p['failures_so_far'] else 1)",
+      ".rex-harness/evidence/battle-droid-locomotion-playmode.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "2a7a1c3cc1c7e002aefa6da4a5497d3c367c5d933c669f532424988ec5adfc2a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T11:29:32.313Z"
+}

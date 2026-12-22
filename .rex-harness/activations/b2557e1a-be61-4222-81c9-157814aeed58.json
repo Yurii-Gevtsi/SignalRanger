@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "b2557e1a-be61-4222-81c9-157814aeed58",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "opaque-shop-profile-pearl-bosses",
+  "profile": "default",
+  "request": {
+    "message": "Saturate shop payments; update profile name input and settings language picker; implement the approved neutral pearl boss panel",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "active",
+  "stepIndex": 1,
+  "phaseId": "delivery",
+  "currentCapabilityId": "software.testing.tdd",
+  "completedCapabilities": [
+    "software.testing.design"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "83f738da-f362-423f-8aac-80a49441fe93",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/GlassMenuScreensTests.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Captures/mobile-apk-ui/silver-bosses/payment-baseline.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": {
+    "schemaVersion": 1,
+    "activationId": "65e5a86d-f102-4527-b7c7-eb2bb5e487cb",
+    "capabilityId": "software.testing.tdd",
+    "recipeId": "software.testing.tdd.recipe",
+    "reasonCode": "honest-red-candidate",
+    "triggerEvidenceRefs": [
+      "request:current",
+      "activation:software.testing.design:completed",
+      "file:Captures/mobile-apk-ui/silver-bosses/payment-baseline.json",
+      "receipt:9864dcdb-3319-42b9-b530-7462ab80c41c"
+    ],
+    "status": "active",
+    "stageIndex": 1,
+    "stageId": "green",
+    "completedStages": [
+      "red"
+    ],
+    "evidence": [
+      {
+        "kind": "failing-test-observed",
+        "refs": [
+          "receipt:4e9e92fb-1007-488e-a412-6c6b390be1c2"
+        ]
+      },
+      {
+        "kind": "red-failure-reason-recorded",
+        "refs": [
+          "file:Captures/mobile-apk-ui/silver-bosses/payment-baseline.json"
+        ]
+      }
+    ]
+  },
+  "currentCommand": {
+    "schemaVersion": 1,
+    "type": "provider.invoke",
+    "activationId": "65e5a86d-f102-4527-b7c7-eb2bb5e487cb",
+    "capabilityId": "software.testing.tdd",
+    "recipeId": "software.testing.tdd.recipe",
+    "stageId": "green",
+    "reasonCode": "honest-red-candidate",
+    "triggerEvidenceRefs": [
+      "request:current",
+      "activation:software.testing.design:completed",
+      "file:Captures/mobile-apk-ui/silver-bosses/payment-baseline.json",
+      "receipt:9864dcdb-3319-42b9-b530-7462ab80c41c"
+    ],
+    "provider": {
+      "kind": "skill",
+      "id": "rex-tdd",
+      "source": "bundled",
+      "instructionsRef": "skill-sources/rex-tdd/SKILL.md"
+    },
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ],
+    "executionToken": "8d19975a-9a2b-447c-a36c-100d1e43c447"
+  },
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Captures/mobile-apk-ui/silver-bosses/payment-baseline.json",
+        "receipt:9864dcdb-3319-42b9-b530-7462ab80c41c"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Captures/mobile-apk-ui/silver-bosses/payment-baseline.json",
+    "redCandidate": {
+      "publicEntry": "Main menu, ordinary shop, titanium barrier's purchase actions",
+      "setup": "Open the actual Play Mode frame captured by GlassMenuScreensTests.ShopConfirmationUsesSharedArtAndOnlyPricedOffersCanBeBought before the palette revision.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Captures/mobile-apk-ui/silver-bosses/verify-payment-fills.py",
+          "Captures/mobile-apk-ui/shop-profile-follow-up/buy/shop-catalog.png"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The flat interior of each compact payment button has saturation of at least 0.24 in the screen capture.",
+      "observed": "The old gold face measured 0.11. Separate sampling located the blue face at 0.12.",
+      "receiptRef": "receipt:9864dcdb-3319-42b9-b530-7462ab80c41c",
+      "failureReason": "The previous color palette left both interiors close to their pale surroundings."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd"
+    ]
+  },
+  "createdAt": "2026-12-15T11:26:45.688Z",
+  "updatedAt": "2026-12-15T11:37:53.507Z"
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "3d42a7c3-f1d5-48bd-afc9-161269a1c872",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.ArenaLobbyTests",
+      "-testResults",
+      "C:/Projects/Game/Logs/arena-pvp-lobby-red.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/arena-pvp-lobby-red.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "678ceb5948483b6ba81072094ca82ab0e07614b6b4d9fee48fdc102406095140",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T10:09:49.093Z"
+}

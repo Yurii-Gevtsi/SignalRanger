@@ -1,0 +1,31 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/hunter-crimson-mask-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode: Play → Bosses → first slot → Start Hunter Battle",
+    "setup": "Launch both available boss slots in an isolated Unity project using BossesLobbyTests. Frozen baseline report: Logs/hunter-crimson-baseline.xml.",
+    "command": {
+      "executable": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.5.1f1\\Editor\\Unity.exe",
+      "args": [
+        "-batchmode",
+        "-force-d3d11",
+        "-projectPath",
+        "C:\\Projects\\Game\\Logs\\SigmaRoundUnityVerification",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.BossesLobbyTests.*Slot",
+        "-testResults",
+        "C:\\Projects\\Game\\Logs\\hunter-crimson-current.xml",
+        "-logFile",
+        "C:\\Projects\\Game\\Logs\\hunter-crimson-current.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The Hunter on his arena has the approved modular round fighter with independently animated feet and hands. The second boss can still launch its original fight.",
+    "observed": "The Hunter fight launches but its opponent has no RoundFighterRig. The new Hunter assertion failed with expected not null, actual null. The Salvager control passed.",
+    "receiptRef": "receipt:d6691606-4c5e-4b1e-888d-9b1ccb299d0c",
+    "failureReason": "The Hunter still selects the frame-based tracked hull instead of sharing the round fighter presentation."
+  }
+}

@@ -16,6 +16,16 @@ namespace Game.Gameplay.Battle.Domain
 
         public IReadOnlyList<BattleTeamState> Teams => _teams;
         public TurnState Turn { get; private set; }
+        public BattleWind Wind { get; private set; }
+        public BattleGravity Gravity { get; } = new();
+        public RaidObjective Raid { get; internal set; }
+
+        public void ConfigureWind(uint seed, int difficulty, bool steady = false)
+        {
+            if (Gravity.Active) return;
+            Wind = new BattleWind(seed, difficulty, steady);
+            Wind.OnTurn(Turn.TurnNumber);
+        }
 
         public BattleTeamState GetTeam(BattleTeamId teamId)
         {
@@ -37,6 +47,8 @@ namespace Game.Gameplay.Battle.Domain
         public void SetTurn(TurnState turn)
         {
             Turn = turn;
+            Wind?.OnTurn(turn.TurnNumber);
+            Gravity.OnTurn(turn.TurnNumber);
         }
     }
 }

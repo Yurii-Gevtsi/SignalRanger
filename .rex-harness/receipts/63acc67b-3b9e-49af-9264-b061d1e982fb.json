@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "63acc67b-3b9e-49af-9264-b061d1e982fb",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-job-worker-count",
+      "4",
+      "-projectPath",
+      "C:/Projects/Game",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.DungeonCombatPreviewTests.AlliedRaccoonSnarlsOnDamageAndRecovers;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.CampaignRaccoonReactsToNearbyBlast",
+      "-testResults",
+      "C:/Projects/Game/Logs/raccoon-expression-final.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/raccoon-expression-final.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-28T10:46:30.354Z"
+}

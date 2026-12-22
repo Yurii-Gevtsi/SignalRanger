@@ -1,0 +1,4 @@
+Back Button True
+Portal Page Tab Cards True
+Portal Back True
+Close Campaign Card True

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "dd8273e3-6a58-412b-8a98-c74e9f55a5a5",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shop-shotgun-grenade-turntables",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved shop previews for the ion shotgun and starter grenade, improve projector lighting against original shop art and record each rotation through the shop.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.implementation.execute",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "4497d190-55ab-41d9-8386-21c17e96a785",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "a6d4e261-75e3-4381-a560-e65f1358686b",
+      "capabilityId": "software.implementation.execute",
+      "recipeId": "software.implementation.execute.recipe",
+      "reasonCode": "implementation-ready",
+      "triggerEvidenceRefs": [
+        "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json",
+        "artifact:Assets/_Game/Runtime/App/ShopScreenController.cs",
+        "artifact:Assets/_Game/Runtime/App/PlasmaSwordProjection.cs"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "implement"
+      ],
+      "evidence": [
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "artifact:Assets/_Game/Runtime/App/ShopWeaponTurntable.cs"
+          ]
+        },
+        {
+          "kind": "focused-tests-pass",
+          "refs": [
+            "artifact:Logs/shop-turntables-final.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "8cb6e96b-feab-4a31-864b-95b2ce0124c2",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "artifact:.rex-harness/reviews/shop-shotgun-grenade-turntables.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "artifact:.rex-harness/reviews/shop-shotgun-grenade-turntables.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "implementation-ready",
+      "evidenceRefs": [
+        "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json",
+        "artifact:Assets/_Game/Runtime/App/ShopScreenController.cs",
+        "artifact:Assets/_Game/Runtime/App/PlasmaSwordProjection.cs"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json"
+      ]
+    },
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json",
+    "acceptanceCriteria": [
+      "Home > Shop > ion shotgun and standard grenade each present a smooth six-second rotating preview with an identifiable side profile.",
+      "The projector resembles the existing shop background: bright cyan emitter, soft blue falloff and sparse fine rays.",
+      "Provide one GIF from the running shop per requested weapon."
+    ],
+    "nonGoals": [
+      "Other weapon previews await player review. Purchase prices, combat, and item ownership are outside this change."
+    ],
+    "firstSlice": {
+      "outcome": "Two rotating store previews with revised common illumination.",
+      "verification": "Capture both selectable items in Play Mode through the menu and visually inspect the side angles."
+    },
+    "observations": [
+      {
+        "kind": "implementation.ready",
+        "evidenceRefs": [
+          "artifact:.rex-harness/requirements/shop-shotgun-grenade-turntables.json",
+          "artifact:Assets/_Game/Runtime/App/ShopScreenController.cs",
+          "artifact:Assets/_Game/Runtime/App/PlasmaSwordProjection.cs"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.implementation.execute",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-25T20:01:23.175Z",
+  "updatedAt": "2026-11-25T20:17:15.686Z"
+}

@@ -1,0 +1,17 @@
+6	pose facing=-1 artwork=mine_off angle=0 renderer=True
+13	pose facing=1 artwork=mine_off angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.02, -0.04) artwork=mine_off type=projectile.weapon.mine.deploy
+18	shot weapon.mine
+19	after trigger held=none
+27	exploded 1
+27	mine deployed (-5.46, -0.92)
+27	impact (-5.46, -0.96)
+57	mine triggered
+72	exploded 1
+72	damage player.archetype.striker.01 22 projectile.weapon.mine
+72	damage opponent.archetype.striker.01 27 projectile.weapon.mine
+72	impact (-5.46, -0.92)
+72	turn Opponent MineTriggered
+72	turn Player PlayerTimerExpired
+160	final player=(-6.81, -0.48) enemy=(-3.91, -0.52) projectiles=0

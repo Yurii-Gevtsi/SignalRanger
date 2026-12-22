@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "9d77fb25-65a0-4eea-9d58-5f5fd4224038",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/check-allied-combat.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "1c9d3a218aa2d89ae1580b667e9cc61d972528ba15b01b1e0cedcb3cab5d3e85",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-01T16:12:47.571Z"
+}

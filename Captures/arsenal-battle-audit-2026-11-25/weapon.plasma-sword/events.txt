@@ -1,0 +1,8 @@
+6	pose facing=-1 artwork=plasma_sword angle=172,3352 renderer=True
+13	pose facing=1 artwork=plasma_sword angle=7,664821 renderer=True
+18	fire input
+18	sword swing
+18	damage opponent.archetype.striker.01 45 weapon.plasma-sword
+18	shot weapon.plasma-sword
+19	after trigger held=plasma_sword Battle Mount
+70	final player=(-6.30, -0.50) enemy=(-3.90, -0.52) projectiles=0

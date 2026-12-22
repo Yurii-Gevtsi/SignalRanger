@@ -42,11 +42,30 @@ namespace Game.Gameplay.Battle.Simulation
         private static float EmberStride(Game.Gameplay.Battle.Motion.UnitMotor motor) =>
             Mathf.Max(.12f, motor.Profile.HalfWidth * .85f);
 
+        public const float ClimbDuration = 5f;
+        public bool IsClimbing => _climbing;
+        public bool IsDropping => GetActiveUnitOrNull()?.FallingFromWall == true;
+        public float ClimbRemaining => _climbing ? Mathf.Max(0, ClimbDuration - _climbSpent) : 0;
+
         public bool ReleaseSpeciesJump()
         {
-            if (_jumpHeld == 0) return false;
+            if (_jumpHeld == 0 && !_climbing) return false;
             _jumpHeld = 0;
+            if (_climbing) DropGrip();
             return true;
+        }
+
+        private void DropGrip()
+        {
+            var unit = GetActiveUnitOrNull();
+            if (_climbing && unit != null && !GetMotor(unit.UnitId).IsStable)
+            {
+                unit.FallingFromWall = true;
+                GetMotor(unit.UnitId).SetAirVelocity(Vector2.down * .1f);
+            }
+            _clingEligible = _climbing = false;
+            _jumpHeld = 0;
+            _climbSpent = 0;
         }
 
         private void ResetSpeciesTurn()
@@ -59,8 +78,8 @@ namespace Game.Gameplay.Battle.Simulation
             var active = GetActiveUnitOrNull();
             if (active == null) return;
             _embers.RemoveAll(e => e.Owner == active);
-            active.ChargeReady = true;
-            if (active.Species == "alien" && active.Health < active.MaxHealth / 2)
+            SeedRobotContacts();
+            if (active.Species == "alien" && !IsUnitPoisoned(active.UnitId) && active.Health < active.MaxHealth / 2)
             {
                 var amount = Mathf.Min(Mathf.CeilToInt(active.MaxHealth * .05f), active.MaxHealth / 2 - active.Health);
                 if (active.RestoreHealth(amount) > 0) active.SpeciesFlash = .5f;
@@ -72,13 +91,18 @@ namespace Game.Gameplay.Battle.Simulation
             var active = GetActiveUnitOrNull();
             if (active == null || !CanAcceptMovementInput())
             {
+                if (_climbing) DropGrip();
                 _dragonGliding = false;
                 return;
             }
             var motor = GetMotor(active.UnitId);
             if (motor == null || motor.HasRope || motor.IsHovering || !motor.IsJumping)
                 _dragonGliding = false;
-            if (motor == null || motor.HasRope || motor.IsHovering) return;
+            if (motor == null || motor.HasRope || motor.IsHovering)
+            {
+                if (_climbing) DropGrip();
+                return;
+            }
             if (motor.IsStable)
             {
                 _clingEligible = _climbing = false;
@@ -100,30 +124,51 @@ namespace Game.Gameplay.Battle.Simulation
                 velocity.x = Mathf.MoveTowards(velocity.x, _dragonHeading * motor.WalkSpeed, motor.Gravity * dt);
                 float sink = _dragonDiving ? -motor.WalkSpeed : -motor.WalkSpeed * .32f;
                 // The motor applies normal gravity after this step and resolves terrain contact.
-                velocity.y = Mathf.MoveTowards(velocity.y, sink, motor.Gravity * .38f * dt) + motor.Gravity * dt;
+                velocity.y = Mathf.MoveTowards(velocity.y, sink, motor.Gravity * .38f * dt) + motor.FallGravity * dt;
                 motor.SetAirVelocity(velocity);
                 return;
             }
 
             if (!_clingEligible || active.Species != "alien") return;
-            var maxClimb = 2f * ArchetypeFor(active.TeamId).FrontJumpHeight;
-            if (direction == 0 || _climbSpent >= maxClimb)
+            if (direction == 0 || _climbSpent >= ClimbDuration || (_climbing && direction != active.FacingDirectionX))
             {
-                _climbing = false;
+                if (_climbing) DropGrip();
                 return;
             }
-            if (motor.TouchesWall(direction))
+            if (!motor.TryWallContact(direction, out var contact))
             {
+                if (!_climbing) return;
+                // A lip has support just below the feet. A destroyed wall has none.
+                float lipX = motor.Position.x + direction * (motor.Profile.HalfWidth + .08f);
+                if (!_terrain.Grid.TryFindSurfaceBelow(lipX, motor.BodyBounds.yMin + .03f, .12f, out _))
+                {
+                    DropGrip();
+                    return;
+                }
+                _climbing = _clingEligible = false;
+                _jumpHeld = 0;
+                motor.SetAirVelocity(new Vector2(direction * motor.WalkSpeed, .45f));
+                return;
+            }
+            if (Front?.Covers(contact) == true)
+            {
+                DropGrip();
+                return;
+            }
+            if (!_climbing)
+            {
+                _climbSpent = 0;
                 _climbing = true;
-                float rise = Mathf.Min(motor.WalkSpeed * dt, maxClimb - _climbSpent);
-                if (motor.TrySpeciesStep(Vector2.up * rise)) _climbSpent += rise;
-                motor.SetAirVelocity(Vector2.up * (motor.Gravity * dt));
+                active.SetFacing(direction);
+                motor.GripWall();
             }
-            else if (_climbing)
+            if (!motor.TryClimbStep(direction, motor.WalkSpeed * dt))
             {
-                _climbing = false;
-                motor.SetAirVelocity(new Vector2(direction * motor.WalkSpeed, 0f));
+                DropGrip();
+                return;
             }
+            _climbSpent += dt;
+            motor.SetAirVelocity(Vector2.up * (motor.FallGravity * dt));
         }
 
         private bool TryOpenDragonWings(BattleUnitState unit, int direction)
@@ -154,24 +199,106 @@ namespace Game.Gameplay.Battle.Simulation
             return true;
         }
 
-        private void DischargeNearbyRobots(BattleUnitState active)
+        private readonly HashSet<BattleUnitState> _insideFields = new();
+        private bool _shockPending;
+        public event System.Action<BattleUnitState, BattleUnitState> RobotDischarged;
+        private float RobotRange(BattleUnitState robot) => 2.5f * ArchetypeFor(robot.TeamId).BodyHeight;
+
+        private bool InField(BattleUnitState robot, BattleUnitState target)
         {
-            if (active == null || active.IsDefeated || _terrain == null || Result.IsFinished) return;
+            if (robot.Species != "robot" || robot.IsDefeated || target.IsDefeated ||
+                target.TeamId == robot.TeamId || _terrain == null) return false;
+            var radius = RobotRange(robot);
+            return (robot.Position - target.Position).sqrMagnitude <= radius * radius &&
+                !_terrain.Grid.Raycast(robot.Position, target.Position, out _);
+        }
+
+        private void SeedRobotContacts()
+        {
+            _insideFields.Clear();
+            var active = GetActiveUnitOrNull();
+            if (active == null) return;
+            foreach (var team in _state.Teams)
+                foreach (var unit in team.Units)
+                    if (InField(unit, active)) _insideFields.Add(unit);
+        }
+
+        private void Zap(BattleUnitState robot, BattleUnitState target)
+        {
+            RobotDischarged?.Invoke(robot, target);
+            ApplySpeciesDamage(target, Mathf.Max(1, Mathf.RoundToInt(target.BaseHealth * .08f)), "species.robot", robot.TeamId);
+        }
+
+        private void FinishSpeciesTurn()
+        {
+            DropGrip();
+            if (_shockPending)
+            {
+                _shockPending = false;
+                return;
+            }
+            var active = GetActiveUnitOrNull();
+            if (active == null || active.IsDefeated || Result.IsFinished) return;
             foreach (var team in _state.Teams)
             {
                 if (team.TeamId == active.TeamId) continue;
-                foreach (var defender in team.Units)
+                foreach (var other in team.Units)
                 {
-                    if (defender.Species != "robot" || !defender.ChargeReady || defender.IsDefeated) continue;
-                    float range = ArchetypeFor(defender.TeamId).BodyHeight * 1.5f;
-                    if (Vector2.Distance(defender.Position, active.Position) > range ||
-                        _terrain.Grid.Raycast(defender.Position, active.Position, out _)) continue;
-                    defender.ChargeReady = false;
-                    defender.SpeciesFlash = .32f;
-                    ApplySpeciesDamage(active, 8, "species.robot", defender.TeamId);
+                    if (InField(active, other)) Zap(active, other);
+                    if (InField(other, active)) Zap(other, active);
+                    if (Result.IsFinished || active.IsDefeated) return;
+                }
+            }
+        }
+
+        private void CheckRobotEntry(BattleUnitState active)
+        {
+            if (_shockPending || ResolvingEnvironment) return;
+            foreach (var team in _state.Teams)
+            {
+                if (team.TeamId == active.TeamId) continue;
+                foreach (var robot in team.Units)
+                {
+                    if (robot.Species != "robot") continue;
+                    if (!InField(robot, active)) { _insideFields.Remove(robot); continue; }
+                    if (!_insideFields.Add(robot)) continue;
+                    Zap(robot, active);
+                    if (Result.IsFinished) return;
+                    _shockPending = true;
+                    ReleaseTurnControls();
+                    DropGrip();
+                    _dragonGliding = false;
+                    if (!_state.Turn.ActionSpent) _turnService.SpendAction(_state);
                     if (active.IsDefeated) return;
                 }
             }
+        }
+
+        private void SettleShock()
+        {
+            if (!_shockPending || Result.IsFinished || HasProjectilesInFlight || HasActiveMotion ||
+                HasActiveWeaponEffect || HasPendingGroundAction || ResolvingEnvironment) return;
+            AdvanceTurnNow(TurnAdvanceReason.ContactDischarge);
+        }
+
+        public bool StepRangeSpecies(string species)
+        {
+            if (!_stationaryTarget || Result.IsFinished || HasActiveMotion || HasProjectilesInFlight ||
+                HasActiveWeaponEffect || HasPendingGroundAction || ResolvingEnvironment || _shockPending ||
+                _state.Turn.ActiveTeam != BattleTeamId.Player || species == null) return false;
+            foreach (var unit in _state.GetTeam(BattleTeamId.Player).Units)
+            {
+                if (unit.Species != species || unit.IsDefeated) continue;
+                var owner = GetActiveUnitOrNull();
+                FinishSpeciesTurn();
+                if (owner != unit && !_turnService.TransferTurn(_state, unit.UnitId)) return false;
+                RearmActiveTurn();
+                ResetSpeciesTurn();
+                if (owner != unit) TurnTransferred?.Invoke(owner.UnitId, unit.UnitId);
+                UnitsMoved?.Invoke();
+                return true;
+            }
+            return false;
         }
 
         private void ApplySpeciesDamage(BattleUnitState unit, int amount, string id, BattleTeamId source)
@@ -187,10 +314,13 @@ namespace Game.Gameplay.Battle.Simulation
         {
             foreach (var team in _state.Teams)
                 foreach (var unit in team.Units)
+                {
                     if (unit.SpeciesFlash > 0) unit.SpeciesFlash = Mathf.Max(0, unit.SpeciesFlash - dt);
+                    if (unit.FallingFromWall && GetMotor(unit.UnitId).IsStable) unit.FallingFromWall = false;
+                }
             var active = GetActiveUnitOrNull();
             if (active == null || _terrain == null || Result.IsFinished) return;
-            DischargeNearbyRobots(active);
+            CheckRobotEntry(active);
             if (active.IsDefeated) return;
             var motor = GetMotor(active.UnitId);
             if (motor == null) return;

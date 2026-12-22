@@ -1,0 +1,23 @@
+6	pose facing=-1 artwork=blaster_caset angle=181,6689 renderer=True
+13	pose facing=1 artwork=blaster_caset angle=358,3311 renderer=True
+18	fire input
+18	projectile 1 (-5.75, -0.63) artwork=blaster_shot type=projectile.weapon.blaster-caset
+18	shot weapon.blaster-caset
+18	serial charge lamps lit=2
+19	after trigger held=blaster_caset Battle Mount
+21	exploded 1
+21	damage opponent.archetype.striker.01 21 projectile.weapon.blaster-caset
+21	impact (-2.71, -0.54)
+29	projectile 2 (-5.75, -0.63) artwork=blaster_shot type=projectile.weapon.blaster-caset
+29	shot weapon.blaster-caset
+29	serial charge lamps lit=1
+31	exploded 2
+31	damage opponent.archetype.striker.01 23 projectile.weapon.blaster-caset
+31	impact (-2.75, -0.65)
+37	projectile 3 (-5.75, -0.63) artwork=blaster_shot type=projectile.weapon.blaster-caset
+37	shot weapon.blaster-caset
+37	serial charge lamps lit=0
+40	exploded 3
+40	damage opponent.archetype.striker.01 23 projectile.weapon.blaster-caset
+40	impact (-2.48, -0.63)
+108	final player=(-6.30, -0.50) enemy=(-2.43, -0.70) projectiles=0

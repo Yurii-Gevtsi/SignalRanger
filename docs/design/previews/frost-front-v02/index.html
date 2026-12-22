@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Морозний фронт · Концепт А2</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}
+body{background:radial-gradient(ellipse at 20% 0%,#163651,transparent 56%),#071321;color:#f4f9ff;font:16px/1.45 "Segoe UI",system-ui,sans-serif;margin:0;min-height:100vh}
+main{max-width:1300px;margin:auto;padding:18px 22px}
+header,nav,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.1vw,34px);letter-spacing:-.04em}h2{font-size:21px}
+small,strong{color:#88eaff;font-weight:650;letter-spacing:.1em;font-size:12px}
+button,a{font:inherit;color:inherit;font-size:14px}a{color:#a2eaff}
+button{background:#122a42;border:1px solid #304965;font-weight:600;border-radius:10px;padding:10px;cursor:pointer}
+button:hover{border-color:#7cdffc}button[aria-pressed=true]{color:#092135;background:#88eaff}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd686}
+nav{margin:12px 0}nav button{flex:1;padding:9px 3px}
+figure{position:relative;margin:0;border-radius:14px;overflow:hidden;aspect-ratio:2.02;background:#0d1d32}
+figure img{width:100%;position:absolute;top:0;left:0;display:block}figure.bottom img{top:auto;bottom:0}
+.row{margin:14px 0 18px;gap:15px}.row div{flex:1}.row button{font-size:25px;padding:2px 15px}
+p{color:#c1d1e2;margin-top:4px}
+footer{border-top:1px solid #294059;padding:12px 0;justify-content:flex-start;gap:18px;flex-wrap:wrap;color:#adbece;font-size:13px}
+@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(4,1fr)}main{padding:14px 10px}nav button{font-size:13px}.row{align-items:flex-start;gap:8px}.row button{padding:0 6px}p{font-size:14px}h2{font-size:17px}header{flex-wrap:wrap}footer{gap:10px}}
+@media(orientation:landscape) and (max-height:600px){header,footer{display:none}main{padding:0 8px}nav{display:flex;margin:4px 0;gap:3px}nav button{padding:3px;font-size:11px}figure{max-height:calc(100vh - 48px);margin:auto;width:min(100%,202vh - 97px)}}
+
+#risk{position:absolute;left:26.4%;top:33%;width:4.3%;min-width:22px;transform:translate(-50%,-50%);animation:pulse 1.55s ease-in-out infinite;filter:drop-shadow(0 2px 2px #11304a60)}
+#risk[hidden]{display:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){#risk{animation:none}}
+header a{font-weight:600;text-decoration:none}
+section{padding:22px 0 12px;border-top:1px solid #314760}
+aside,.pair,.gallery{display:grid;gap:14px}
+aside{grid-template-columns:1.35fr 1fr;align-items:center;margin-bottom:20px}
+.pair{grid-template-columns:1fr 1fr;margin-top:16px}
+.gallery{grid-template-columns:repeat(3,1fr);margin:14px 0 22px}
+section img{width:100%;display:block;border-radius:12px;margin-bottom:6px}
+section a{text-decoration:none;color:#d8eaff;font-size:16px;font-weight:600}
+section a:hover{color:#83eaff}
+section p{line-height:1.6;margin:10px 0}
+#switch{font-size:14px;padding:7px 10px}
+@media(max-width:670px){aside,.pair,.gallery{grid-template-columns:1fr}nav button{font-size:12px}#switch{font-size:12px}.row{flex-wrap:wrap}.row div{min-width:70%}}
+@media(orientation:landscape) and (max-height:600px){nav{flex-wrap:wrap}nav button{white-space:nowrap;font-size:10px}main{position:relative}#switch{position:absolute;left:14px;top:36px;font-size:11px;padding:4px 6px}}
+</style>
+<main>
+<header><div><small>БОЙОВІ ЕФЕКТИ　/　ЕСКІЗ А2</small><h1>Морозний фронт</h1></div><a href="#archive">Кріозброя · Архів ↓</a></header>
+<nav aria-label="Кадри бою"></nav>
+<figure id="view"><img id="frame" src="battle.png" alt="Іній біля єнота">
+<svg id="risk" viewBox="0 0 64 58" aria-label="Небезпека обмерзання" role="img">
+<defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#1578b9"/><stop offset="1" stop-color="#123661"/></linearGradient>
+<path id="arm" d="M32 34V19 M27.8 23.5 32 27l4.2-3.5"/></defs>
+<path d="M26 6Q32 -2 38 6L61 45Q65 55 54 56H10Q-1 55 3 45Z" fill="#d9faff" stroke="#16385c" stroke-width="2.4"/>
+<path d="M29 9Q32 5 35 9L57 46Q59 51 54 51H10Q5 51 7 46Z" fill="url(#blue)" stroke="#50daff" stroke-width="2"/>
+<g stroke="white" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<use href="#arm" transform="rotate(0 32 34)"/><use href="#arm" transform="rotate(60 32 34)"/><use href="#arm" transform="rotate(120 32 34)"/><use href="#arm" transform="rotate(180 32 34)"/><use href="#arm" transform="rotate(240 32 34)"/><use href="#arm" transform="rotate(300 32 34)"/>
+</g></svg></figure>
+<div class="row"><button id="prev" aria-label="Попередній кадр">←</button>
+<div aria-live="polite"><strong id="phase"></strong><h2 id="title"></h2><p id="text"></p></div>
+<button id="switch" aria-pressed="true">Сховати знак</button><button id="next" aria-label="Наступний кадр">→</button></div>
+<section id="fighters">
+<aside><a href="fighters.png"><img src="fighters.png" alt="Єнот і дракон з кригою на стопах ціляться зі зброї"></a><div>
+<small>ПРОПОЗИЦІЯ　/　02 + 03</small><h2>Один вигляд повної заморозки</h2>
+<p>Прозора кірка охоплює обидві стопи. Два короткі виступи з боків видно навіть здалеку. Зброя, руки й обличчя залишаються відкритими.</p>
+<p>Однаковий ефект для всіх джерел повної заморозки. Коли сповільнює тільки поверхня, стопи вільні.</p>
+<a href="#view" onclick="show(3)">Переглянути в масштабі бою ↑</a></div></aside>
+</section>
+<section id="archive">
+<small>АРХІВ　/　ТРИ ОРИГІНАЛИ</small><h2>Ескізи ефектів кріозброї</h2>
+<p>На старих аркушах зображено дроїда, політ заряду, поверхню й момент влучання. Натисни на зображення, щоб побачити оригінал.</p>
+<div class="gallery"><a href="archive/01-rime.png"><img src="archive/01-rime.png" alt="Білий іній">01　Іній</a><a href="archive/02-crystal-seams.png"><img src="archive/02-crystal-seams.png" alt="Сині кристали">02　Кристали на стиках</a><a href="archive/03-glaze.png"><img src="archive/03-glaze.png" alt="Прозора кірка">03　Прозора крижана кірка</a></div>
+<h2>Записи з гри від 27 листопада 2026 року</h2><p>Архівні бої дають змогу порівняти масштаб ефектів зброї з ескізами фронту.</p>
+<div class="pair"><a href="../../../../Captures/frost-ground-2026-11-27/cryo-cannon.gif"><img loading="lazy" src="../../../../Captures/frost-ground-2026-11-27/cryo-cannon.gif" alt="Архівний запис бою">Кріогармата ↗</a><a href="../../../../Captures/frost-ground-2026-11-27/cryo-grenade.gif"><img loading="lazy" src="../../../../Captures/frost-ground-2026-11-27/cryo-grenade.gif" alt="Архівний запис бою">Кріограната ↗</a></div>
+</section>
+<footer><a href="#view">До кадрів ↑</a><a href="../ice-v01/index.html">Сценарії та баланс</a> А2 · Макети для обговорення. Числа та рельєф ілюстративні.</footer>
+</main>
+<script>
+const scenes=[
+ ['Іній','battle.png',0,'Попередження на рівній ділянці','Іній окреслює зону. Поки падають сніжинки, можна вийти без штрафу.',26.4,33],
+ ['Уступи','ledges.png',1,'Попередження на підйомі','Іній лежить на відкритих сходинках. Сніжинки й знак привертають увагу до небезпечного боку мапи.',73.1,29],
+ ['Буря','../frost-front-v01/01.png',1,'Буря над позначеною ділянкою','Збережено погоджений кадр А1. Під час удару боєць втрачає 10% максимального здоров’я.'],
+ ['Заморозка','battle.png',1,'Рух заблоковано, зброя доступна','Кристали біля стоп позначають повну заморозку на один власний хід. Єнот може цілитися й стріляти.'],
+ ['Гребінь','terrain.png',1,'Крига на гребені','Кірка повторює підйом і спуск. Нижній ярус залишається вільним. На кризі швидкість ходьби падає до 30%.'],
+ ['Западина','terrain.png',0,'Крига в западині','Крижана плівка повторює обидва схили та дно. Через западину можна пройти тим самим шляхом.'],
+ ['Відлига','thaw.png',0,'Кірка тоншає й розпадається','Спочатку відкриваються краї. Останні тонкі фрагменти швидко зникають. Це один короткий перехід між раундами.'],
+ ['Чиста земля','thaw.png',1,'Звичайна швидкість ходьби','Після відлиги земля має початковий вигляд. На цій ділянці сповільнення вже не діє.']
+];
+const $=id=>document.getElementById(id);
+let index=0,sign=true;
+const buttons=scenes.map(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);document.querySelector('nav').append(b);return b});
+function show(i){
+ index=(i+scenes.length)%scenes.length;
+ const [name,src,bottom,title,detail,x,y]=scenes[index];
+ $('frame').src=src;$('frame').alt=title;$('view').className=bottom?'bottom':'';
+ $('phase').textContent='КАДР '+(index+1)+' / '+scenes.length;
+ $('title').textContent=title;$('text').textContent=detail;
+ $('risk').toggleAttribute('hidden',!x||!sign);
+ if(x){$('risk').style.left=x+'%';$('risk').style.top=y+'%'}
+ $('switch').hidden=!x;$('switch').setAttribute('aria-pressed',String(sign));$('switch').textContent=sign?'Сховати знак':'Показати знак';
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+}
+$('switch').onclick=()=>{sign=!sign;show(index)};
+$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});
+show(0);
+</script>
+</html>

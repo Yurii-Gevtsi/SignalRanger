@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "62a2d827-1642-4175-b0d1-3ac841446e82",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "battle-spider-droid-04-refresh",
+  "profile": "default",
+  "request": {
+    "message": "Produce the refreshed four-legged droid 04 preview and three existing module icons, and add a six-frame visual locomotion cycle using the existing animated battle rigs and player droid selection. Implement the bounded extension to the existing data and animator contract. Verify the real workshop and battle visual, and preserve stats, unlock rules, physics, and opponent art.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.implementation.minimize",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "a9c7ac75-506a-4344-9f33-ab93f730a28f",
+      "capabilityId": "software.implementation.minimize",
+      "recipeId": "software.implementation.minimize.recipe",
+      "reasonCode": "new-construct-proposed",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "minimize"
+      ],
+      "evidence": [
+        {
+          "kind": "reuse-ladder-evaluated",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "minimal-option-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "2f3acbac-fad4-45f5-aed9-c4f52a0d2bbe",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/battle-spider-droid-04-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "2bbbdfd0-7841-4409-b7ab-4715a27e513c",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/evidence/battle-spider-droid-04-testability.json",
+        "receipt:0c1f23e2-4666-4678-92f4-4ba2bdeab39c"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:0c1f23e2-4666-4678-92f4-4ba2bdeab39c"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/battle-spider-droid-04-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:71dd8068-cb51-4647-8126-3b38be04051f"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.UnitVisuals.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:f4c9fabc-a519-405d-9f10-00941c70ad40"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "34422ccf-3997-48f2-ae24-bd1fc8b1f1e6",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/droid-locomotion-02-03-04.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/droid-locomotion-02-03-04.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "new-construct-proposed",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/evidence/battle-spider-droid-04-testability.json",
+        "receipt:0c1f23e2-4666-4678-92f4-4ba2bdeab39c"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/evidence/battle-spider-droid-04-testability.json",
+    "redCandidate": {
+      "publicEntry": "Unity Resources.Load<GameObject> for the starter and spider battle prefabs",
+      "setup": "Open Unity editor with playable starter rig and no droid 04 battle prefab.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "-c",
+          "from pathlib import Path; import sys; lines=Path(sys.argv[1]).read_text(encoding='utf-8').splitlines(); print(chr(10).join(lines)); sys.exit(0 if len(lines)==2 and all(line.endswith('=ready') for line in lines) else 1)",
+          ".rex-harness/evidence/battle-spider-droid-04-red.txt"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Both requested prefabs load with active runtime animator controllers",
+      "observed": "DroidRig=ready; DroidRig04=missing. Raw Unity probe: .rex-harness/evidence/battle-spider-droid-04-red.txt",
+      "receiptRef": "receipt:0c1f23e2-4666-4678-92f4-4ba2bdeab39c",
+      "failureReason": "DroidRig04 does not yet exist."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.implementation.minimize",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-17T11:31:04.579Z",
+  "updatedAt": "2026-11-17T11:44:07.545Z"
+}

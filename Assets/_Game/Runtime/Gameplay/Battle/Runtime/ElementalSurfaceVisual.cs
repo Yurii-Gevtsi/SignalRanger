@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Game.Gameplay.Battle.Runtime
 {
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-    internal sealed class ElementalSurfaceVisual : MonoBehaviour
+    internal sealed partial class ElementalSurfaceVisual : MonoBehaviour
     {
         private const float FrostSurfaceWidth = .50f;
         private readonly List<Vector3> _vertices = new();
@@ -37,6 +37,13 @@ namespace Game.Gameplay.Battle.Runtime
 
         private void LateUpdate()
         {
+            if (_weather != null)
+            {
+                if (_weather.Meteors != null && !_weather.Result.IsFinished) DrawMeteors(_weather.Meteors);
+                else if (_weather.Rain != null && !_weather.Result.IsFinished) DrawRain();
+                else DrawFront();
+                return;
+            }
             var age = Time.time - _started;
             const float burstDuration = 1.05f;
             if (_cooled < 0f && !_active(_impact.FieldId)) _cooled = Time.time;
@@ -129,16 +136,16 @@ namespace Game.Gameplay.Battle.Runtime
 
         private int AddIceColumn(int last, float x, float floor, float mask, float opacity, int column)
         {
-            // Transparent contact shadow, blue glass and a narrow reflective lip follow the terrain.
+            // Opaque blue core with a lighter frosted rim, shared with environmental ice.
             var grain = Mathf.PerlinNoise(x * 3.7f, 1.8f);
             var depth = (0.14f + 0.12f * grain) * mask;
             var lip = (0.035f + 0.037f * grain) * mask;
             var alpha = mask * opacity;
             var strip = _vertices.Count;
-            Vertex(new Vector2(x, floor - depth), new Color(0.22f, 0.49f, 0.58f, 0f));
-            Vertex(new Vector2(x, floor - depth * 0.57f), new Color(0.18f, 0.49f, 0.64f, 0.55f * alpha));
-            Vertex(new Vector2(x, floor + lip * 0.36f), new Color(0.48f, 0.84f, 0.92f, 0.82f * alpha));
-            Vertex(new Vector2(x, floor + lip), new Color(0.88f, 0.98f, 1f, 0.94f * alpha));
+            Vertex(new Vector2(x, floor - depth), new Color(.08f,.32f,.66f,alpha));
+            Vertex(new Vector2(x, floor - depth * .72f), new Color(.28f,.67f,.96f,alpha));
+            Vertex(new Vector2(x, floor - depth * .14f), new Color(.72f,.93f,1f,alpha));
+            Vertex(new Vector2(x, floor + lip), new Color(.96f,.99f,1f,alpha));
             if (last < 0) return strip;
             for (var row = 0; row < 3; row++)
             {

@@ -15,7 +15,8 @@ namespace Game.Gameplay.Battle.Simulation
         InstantActionCompleted,
         PlayerTimerExpired,
         OpponentSkippedNoUsableWeapon,
-        MineTriggered
+        MineTriggered,
+        ContactDischarge
     }
 
     /// <summary>Why a <see cref="BattleSimulation.BattleFinished"/> notification fired.</summary>

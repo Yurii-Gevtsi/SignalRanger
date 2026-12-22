@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "3751aa8d-cc79-4001-a31f-a54b565044d0",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shop-card-art-and-badges",
+  "profile": "default",
+  "request": {
+    "message": "Small local shop-only card presentation revision. Center and balance cropped weapon artwork, rearrange and enlarge level lock, use existing green check for owned items. Verify in live store and audit shared art resources.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-13T17:09:20.626Z",
+  "updatedAt": "2026-12-13T17:09:20.626Z"
+}

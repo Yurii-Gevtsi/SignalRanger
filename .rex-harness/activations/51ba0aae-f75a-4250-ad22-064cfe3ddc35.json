@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "51ba0aae-f75a-4250-ad22-064cfe3ddc35",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "mechanis-red-killzone",
+  "profile": "default",
+  "request": {
+    "message": "Integrate the approved animated robot arena boundary using its existing atlas and verify in gameplay.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-07T14:31:08.770Z",
+  "updatedAt": "2026-12-07T14:31:08.770Z"
+}

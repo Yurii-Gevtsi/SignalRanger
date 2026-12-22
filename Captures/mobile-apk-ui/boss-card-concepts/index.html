@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Макети панелі Босів</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #edf4ff; background: #101927; }
+  body { margin: 0 auto; max-width: 1440px; padding: 24px min(4vw, 40px) 48px; }
+  h1 { font-size: clamp(1.4rem, 3vw, 2.1rem); margin: 0 0 20px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  legend { position: absolute; clip-path: inset(50%); }
+  button, a { color: #e8f5ff; }
+  button { padding: 9px 13px; border: 1px solid #547295; background: #20334a; border-radius: 8px; cursor: pointer; font: inherit; }
+  button[aria-pressed=true] { background: #c4e6ff; border-color: #c4e6ff; color: #16283e; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #77caff; outline-offset: 4px; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid #3c5571; border-radius: 8px; box-sizing: border-box; }
+  figcaption { margin-top: 12px; color: #d5e3f3; }
+  .zoom { display: inline-block; margin-top: 12px; }
+</style>
+<h1>Макети панелі Босів</h1>
+<fieldset aria-label="Варіант оформлення">
+  <legend>Варіант оформлення</legend>
+  <button type="button" data-index="0" aria-pressed="true">Матове скло</button>
+  <button type="button" data-index="1" aria-pressed="false">Панель із краєвидом</button>
+  <button type="button" data-index="2" aria-pressed="false">Гравійований перламутр</button>
+  <button type="button" data-index="3" aria-pressed="false">Краєвид на теплій мапі</button>
+</fieldset>
+<figure>
+  <img id="preview" src="01-frosted-glass.png" alt="Мисливець із панеллю з матового скла">
+  <figcaption id="caption">Форми локації м’яко проступають крізь матове скло по краях.</figcaption>
+</figure>
+<a class="zoom" id="download" href="01-frosted-glass.png">Відкрити в повному розмірі</a>
+<script>
+  const variants = [
+    { src: '01-frosted-glass.png', alt: 'Мисливець із панеллю з матового скла', caption: 'Форми локації м’яко проступають крізь матове скло по краях.' },
+    { src: '02-clear-glass-ice.png', alt: 'Мисливець із напівпрозорою панеллю', caption: 'Праворуч крізь прозорішу ділянку видно крижаний краєвид. Під описом скло світліше.' },
+    { src: '03-pearl-topography.png', alt: 'Мисливець із гравійованою перламутровою панеллю', caption: 'На перламутрі проступають тонкі контурні лінії, спільні для всіх локацій.' },
+    { src: '04-clear-glass-amber.png', alt: 'Утилізатор із напівпрозорою панеллю', caption: 'Та сама ідея напівпрозорої панелі на теплій локації Утилізатора.' }
+  ];
+  const preview = document.querySelector('#preview');
+  const caption = document.querySelector('#caption');
+  const download = document.querySelector('#download');
+  const options = Array.from(document.querySelectorAll('button[data-index]'));
+  options.forEach(option => {
+    option.addEventListener('click', () => {
+      const variant = variants[Number(option.dataset.index)];
+      preview.src = variant.src;
+      preview.alt = variant.alt;
+      caption.textContent = variant.caption;
+      download.href = variant.src;
+      options.forEach(candidate => candidate.setAttribute('aria-pressed', String(candidate === option)));
+    });
+  });
+</script>
+</html>

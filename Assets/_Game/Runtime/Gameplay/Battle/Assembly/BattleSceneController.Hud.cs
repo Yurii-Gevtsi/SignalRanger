@@ -266,7 +266,7 @@ namespace Game.Gameplay.Battle.Assembly
             var opponentWeapon = _opponentInventory?.Selected;
             var canOpenArsenal = localTurnReady
                 && !HasProjectilesInFlight
-                && !HasActiveMotion
+                && (!HasActiveMotion || _simulation.IsClimbing)
                 && !HasActiveWeaponEffect
                 && !HasPendingGroundAction
                 && !_simulation.IsAttackCommitted
@@ -328,9 +328,86 @@ namespace Game.Gameplay.Battle.Assembly
                 showTurnControls: localTurnReady,
                 canRetryResult: GameSessionContext.SelectedBattleMode == BattleMode.Story
                     && _duel == null && _simulation.Result.Outcome == BattleOutcome.OpponentWon,
-                moveFacingDirection: GetActivePresenter()?.State.FacingDirectionX ?? 1);
+                moveFacingDirection: GetActivePresenter()?.State.FacingDirectionX ?? 1,
+                windLevel: _battleState.Wind?.Level);
 
             _hud.Render(state);
+            var front = _simulation.Front;
+            _hud.RenderFrost(front != null && front.HasSurface && !_simulation.Result.IsFinished ? front.Remaining : null,
+                front?.Warning ?? false, _adminTestBattle && !_simulation.Result.IsFinished ? StepTestWeather : null);
+            var rain = _simulation.Rain;
+            bool raining = rain != null && !rain.Quiet && rain.Count > 0 && !_simulation.Result.IsFinished;
+            _hud.RenderRain(raining && !rain.Toxic ? rain.Remaining : null,
+                rain?.Warning ?? false, _adminTestBattle && !_simulation.Result.IsFinished ? StepTestRain : null);
+            _hud.RenderToxicRain(raining && rain.Toxic ? rain.Remaining : null,
+                rain?.Warning ?? false, _adminTestBattle && !_simulation.Result.IsFinished ? StepTestToxicRain : null);
+            var shower = _simulation.Meteors;
+            _hud.RenderMeteors(shower != null && !_simulation.Result.IsFinished ? shower.Remaining : null,
+                shower?.Warning == true, shower?.Direction.x ?? .4f,
+                _adminTestBattle && !_simulation.Result.IsFinished ? StepTestMeteors : null);
+            var gravity = _battleState.Gravity;
+            _hud.RenderGravity(gravity.Active && !_simulation.Result.IsFinished ? gravity.Level : null,
+                _adminTestBattle && !_simulation.Result.IsFinished ? StepTestGravity : null);
+            if (_adminTestBattle)
+            {
+                var squad = _battleState.GetTeam(BattleTeamId.Player).Units;
+                for (int i = 0; i < squad.Count; i++)
+                {
+                    var unit = squad[i];
+                    _hud.RenderRangeFighter(unit.Species, i, unit.UnitId == _battleState.Turn.ActiveUnitId,
+                        RangeSelection(unit.Species));
+                }
+            }
+        }
+
+        private readonly Dictionary<string, System.Action> _rangeSelections = new();
+        private System.Action RangeSelection(string species)
+        {
+            if (_rangeSelections.TryGetValue(species, out var select)) return select;
+            return _rangeSelections[species] = () =>
+            {
+                if (!_adminTestBattle || _arsenalMenuOpen || _battleSettingsOpen || _jumpWindupUnit != null ||
+                    _aimDragActive || !GameSessionContext.IsAdminTestRaid) return;
+                var previous = GetActivePresenter();
+                if (!_simulation.StepRangeSpecies(species)) return;
+                previous?.ClearEquippedWeapon();
+                ClearWalkInput();
+                _playerWeaponSelected = false;
+                RefreshUnitViews();
+                RefreshPlayerWeaponVisual();
+            };
+        }
+
+        private void StepTestGravity()
+        {
+            if (_adminTestBattle && !_arsenalMenuOpen && !_battleSettingsOpen && _jumpWindupUnit == null &&
+                !_aimDragActive && GameSessionContext.IsAdminTestRaid)
+                _simulation.StepRangeGravity();
+        }
+
+        private void StepTestMeteors()
+        {
+            if (_adminTestBattle && !_arsenalMenuOpen && !_battleSettingsOpen && GameSessionContext.IsAdminTestRaid)
+                _simulation.StepRangeMeteors();
+        }
+
+        private void StepTestToxicRain()
+        {
+            if (_adminTestBattle && !_arsenalMenuOpen && !_battleSettingsOpen && _jumpWindupUnit == null &&
+                !_aimDragActive && GameSessionContext.IsAdminTestRaid)
+                _simulation.StepRangeRain(true);
+        }
+
+        private void StepTestRain()
+        {
+            if (_adminTestBattle && !_arsenalMenuOpen && !_battleSettingsOpen && GameSessionContext.IsAdminTestRaid)
+                _simulation.StepRangeRain();
+        }
+
+        private void StepTestWeather()
+        {
+            if (_adminTestBattle && !_arsenalMenuOpen && !_battleSettingsOpen && GameSessionContext.IsAdminTestRaid)
+                _simulation.StepRangeFrost();
         }
 
         /// <summary>Bomb counter of the player's own copter; hidden (-1) otherwise.</summary>

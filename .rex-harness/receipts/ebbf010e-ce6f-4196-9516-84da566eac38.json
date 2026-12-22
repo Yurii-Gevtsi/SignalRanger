@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "ebbf010e-ce6f-4196-9516-84da566eac38",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".utmp/hat-catalog-check.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "dbd7a3384853d397bd52792c2824791fef11664e0f5391187317dab8a01cfd83",
+  "observedAt": "2026-11-30T14:09:19.943Z"
+}

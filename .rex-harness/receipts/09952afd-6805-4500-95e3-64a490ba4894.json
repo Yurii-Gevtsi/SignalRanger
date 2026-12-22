@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "09952afd-6805-4500-95e3-64a490ba4894",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-projectPath",
+      "C:/Projects/Game/Logs/BattleClientVerification",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "PlayerDeadline_AdvancesEvenWhenWorldIsNotTicking;Forfeit_ReportsVictoryForRemainingTeamOnlyOnce;PlayerTurnTimer_Expiring_AdvancesTurnToOpponent;FirstBattleGuideStateTests",
+      "-testResults",
+      "C:/Projects/Game/Logs/battle-client-editmode.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/battle-client-editmode.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T09:32:16.680Z"
+}

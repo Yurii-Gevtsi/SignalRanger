@@ -1,0 +1,27 @@
+{
+  "kind": "rex.standards-spec-review.v1",
+  "baseline": "file:Logs/portal-menu-baseline.xml",
+  "specSource": "file:docs/design/portal-lobby-ui.md",
+  "reviewScopeSha256": {
+    "Assets/_Game/Runtime/App/MenuSceneController.Arena.cs": "518844195ee2134859fcab4b3721ae84aa981a5ea0e6117fbb5aa1e87c9ee8a0",
+    "Assets/_Game/Runtime/App/MenuSceneController.Portal.cs": "6d72f425048fc4fb28c7ef5d4593d048d32a51844538ed211ff14845e1178df2",
+    "Assets/_Game/Runtime/App/MenuSceneController.PortalPage.cs": "6f5bd376d2b527c069a2e98a457fb821487646d41f39a857931305e2c74e5989",
+    "Assets/_Game/Runtime/App/PortalRaccoonPreview.cs": "45d6953ad3e5af88b97438528f3182749d6a53db50640066cbb22525a285b9f9",
+    "Assets/_Game/Tests/PlayMode/PortalLobbyTests.cs": "ff1080062a79dadcb0425ced249b1ddcf9c61769d893949b6e3b1bb84d43b712",
+    "Assets/_Game/Content/Resources/UI/Generated/Portal/portal_lobby_volcanic.png": "9bfb110327ca48c84c56e01784b0568e0d49693bfcd70796d1106ba9c07d1bd0"
+  },
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "notes": [
+    "The workspace scope reuses the Arena info row, generated campaign mode tabs, a standard Unity ScrollRect and the existing raccoon rig. The four menu production code files plus selected art matched the isolated Unity verification.",
+    "Both event states retain the same scene artwork and the closed state has no enter action. Play Mode confirms switching, scroll extent/position, translation, tab preservation and return. Visual captures confirm pedestal placement and composition.",
+    "Inventory, cards, purchases and balances have no connected Portal state. Equipment and cards intentionally present localized unavailable states, while the store is read-only."
+  ],
+  "evidenceRefs": [
+    "file:Logs/portal-menu-final.xml",
+    "file:Logs/portal-menu-regression.xml",
+    "file:Logs/portal-final-review.jpg",
+    "receipt:7e9895d6-b25e-404e-9b4a-7430e4904955"
+  ]
+}

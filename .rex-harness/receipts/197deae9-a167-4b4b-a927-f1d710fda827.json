@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "197deae9-a167-4b4b-a927-f1d710fda827",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-screen-width",
+      "1920",
+      "-screen-height",
+      "1080",
+      "-projectPath",
+      "C:/Projects/Game/Logs/AimControlVerification",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt;Game.Tests.PlayMode.BattlePlaytestRegressionTests.HoppingGrenade_TheAimIsNoLongerDrawnOnceItIsThrown;Game.Tests.PlayMode.BattlePlaytestRegressionTests.WeaponsWithoutAim_LeaveTheDragToTheCamera",
+      "-testResults",
+      "C:/Projects/Game/Logs/aim-battle.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/aim-battle.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T09:33:24.605Z"
+}

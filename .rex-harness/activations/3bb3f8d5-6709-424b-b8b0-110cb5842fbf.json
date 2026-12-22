@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "3bb3f8d5-6709-424b-b8b0-110cb5842fbf",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-far-arm-forward-limit",
+  "profile": "default",
+  "request": {
+    "message": "Reduce only the far arm forward extreme in the run clip, use the original arm artwork already assigned in the scene, retain elbow bend, approved idle and sword rendering layers. Check the run cycle for continuous silhouette and smooth looping.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-18T13:33:03.336Z",
+  "updatedAt": "2026-11-18T13:33:03.336Z"
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "7cf16e71-4853-4a2e-aa0e-fe1faf3a72c6",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-low-sword.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "9ce6364fdc1df34c8f6a5e4a1c8962e11198e957563f565d71e4b526ae19393a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-21T16:56:03.090Z"
+}

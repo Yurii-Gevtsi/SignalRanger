@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "15c6df48-239f-4d21-a5ab-dfdc9ca9836a",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8-sig')); print(d['summary']); sys.exit(0 if d['summary']['passed']==5 and d['summary']['failed']==0 else 1)",
+      "Logs/battle-presentation/apk-ui-second-pass/playmode.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "0db5a277722e56354b4cc8ae80fe6d51dfd88c457d59286b3b9f100b1c3466fe",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-14T19:40:01.430Z"
+}

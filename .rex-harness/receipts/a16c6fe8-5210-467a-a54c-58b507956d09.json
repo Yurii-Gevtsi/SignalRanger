@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "a16c6fe8-5210-467a-a54c-58b507956d09",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json; from pathlib import Path; d=json.loads(Path('Logs/map-route-live.json').read_text(encoding='utf-8')); assert d['Play'] and d['Map'] and d['Details'] and d['Mission'],d; assert d['Glow']==1 and d['Nodes']>=1,d"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T14:32:26.629Z"
+}

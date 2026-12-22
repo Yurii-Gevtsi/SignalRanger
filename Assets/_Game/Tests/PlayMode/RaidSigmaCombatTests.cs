@@ -122,7 +122,10 @@ namespace Game.Tests.PlayMode
             var footRest = foot.localPosition;
             var handRest = freeNear.transform.localPosition;
             var moved = false;
-            for (var i = 0; i < 12; i++)
+            // The landing pose holds both feet still briefly. Sample a walk cycle in game time.
+            var walkUntil = Time.time + .8f;
+            var deadline = Time.realtimeSinceStartup + 5f;
+            while (Time.time < walkUntil && Time.realtimeSinceStartup < deadline)
             {
                 opponent.SetMoving(true);
                 yield return null;

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "19d636a2-ae43-4388-a0ed-ffdd4debe80d",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "battle-arsenal-weapon-fit-mode-catalogs",
+  "profile": "default",
+  "request": {
+    "message": "Apply the existing proportional and centered shop weapon art sizing in the battle Arsenal with six cards and right side stock markers. Verify Arena and Dungeon use the shared shop and each distinct valid catalog via live game screenshots.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-13T18:02:54.608Z",
+  "updatedAt": "2026-12-13T18:02:54.608Z"
+}

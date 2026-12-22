@@ -1,0 +1,7 @@
+6	pose facing=-1 artwork= angle= renderer=False
+13	pose facing=1 artwork= angle= renderer=False
+18	fire input
+19	after trigger held=none
+29	shot weapon.turn-transfer
+29	transferred player.archetype.striker.01 to player.range.ally
+70	final player=(-6.30, -0.50) enemy=(-2.50, -0.36) projectiles=0

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "HEAD ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus the scoped working tree",
+  "diffRef": "Working-tree changes in the listed source digests, including the new crust renderer and the existing battle shot test",
+  "sourceDigests": {
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.cs": "A77ECDCBD21E3D79549D3A32A0D35F600F5113180412EB75437250E0AD191D43",
+    "Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.EmberCrust.cs": "EB19FE9DE1229E51073CB10306987DBAEFA9B4534E5534E9D6D07617EFA57D4D",
+    "Assets/_Game/Runtime/Gameplay/Battle/Simulation/BattleSimulationEvents.cs": "73FF9B1871C73F3D2C7FC6F086BB20BAE9EEC5979212C74860DB178F76EAD37E",
+    "Assets/_Game/Runtime/Gameplay/Battle/Simulation/BattleSimulation.Weapons.cs": "18694ECFC4D67C4E53C699FFF290E0060569FD53251FB03C3BB4C19FEAA36221",
+    "Assets/_Game/Content/Resources/Visuals/MoltenFlow.shader": "909CB9944CFCA476C9BA89E74731F61923225A2751E6E2FD71CC162579DE400E",
+    "Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs": "2B43383EA38B782604DE60185F6E594DE10A643926FBF0B9CBDB1E6DD7A6229A"
+  },
+  "specStatus": "available",
+  "specSource": "docs/architecture/weapon-behavior-reference-alignment.md and Captures/pve-fire/material-concepts/03-ember-crust.png",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:Captures/pve-fire/verification/ember-crust-playmode.xml",
+    "file:Captures/pve-fire/verification/ember-crust-physics.xml",
+    "file:Captures/pve-fire/ember-crust/fire-gun.webp",
+    "file:Captures/pve-fire/ember-crust/incendiary-grenade.webp",
+    "receipt:2fce010e-28fc-431f-bfd3-6a7310c656d8"
+  ],
+  "limits": "Campaign camera on desktop Unity; mobile hardware performance was not measured."
+}

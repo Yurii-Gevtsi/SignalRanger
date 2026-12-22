@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "95b57d94-2cc2-45e1-ab2e-8f14fd5b1cb3",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game/Logs/PortalGearVerification",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.PortalLobbyTests.PortalSkillsShowCompactRarityFrames",
+      "-testResults",
+      "C:/Projects/Game/Logs/skill-card-target-red.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/skill-card-target-red.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "3a4932503c9a989d78ba9afce14c05976f758d73d79abe00fdc0624aec2f5691",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-22T16:05:11.964Z"
+}

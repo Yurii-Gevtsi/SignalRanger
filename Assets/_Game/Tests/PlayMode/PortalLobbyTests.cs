@@ -25,7 +25,7 @@ namespace Game.Tests.PlayMode
     public sealed class PortalLobbyTests
     {
         [UnityTest]
-        public IEnumerator PortalHonorsExplicitScheduleAndRemainsOpenWithoutScheduleDuringDevelopment()
+        public IEnumerator PortalHonorsExplicitScheduleAndReturnsToWeeklyCalendar()
         {
             yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
             MenuSceneController.EnsureCreated();
@@ -41,20 +41,22 @@ namespace Game.Tests.PlayMode
                 foreach (var back in new[] { "Rewards Back", "Arsenal Back" })
                     if (GameObject.Find(back) != null) { Click(back); yield return null; }
                 Click("Play Button");
-                foreach (var state in new[] { "future", "expired", "missing" })
+                foreach (var state in new[] { "future", "expired", "missing", "friday" })
                 {
-                    config.Start = state == "missing" ? null : "2025-02-04T13:00:00Z";
-                    config.End = state == "missing" ? null : "2025-02-06T00:00:00Z";
-                    clock.UtcNow = state == "expired" ? new DateTime(2025, 2, 7, 0, 0, 0, DateTimeKind.Utc)
+                    bool weekly = state == "missing" || state == "friday";
+                    config.Start = weekly ? null : "2025-02-04T13:00:00Z";
+                    config.End = weekly ? null : "2025-02-06T00:00:00Z";
+                    clock.UtcNow = state == "friday" ? new DateTime(2025, 2, 7, 16, 0, 0, DateTimeKind.Utc)
+                        : state == "expired" ? new DateTime(2025, 2, 7, 0, 0, 0, DateTimeKind.Utc)
                         : new DateTime(2025, 2, 3, 0, 0, 0, DateTimeKind.Utc);
                     SetService(nameof(AppServices.RemoteConfig), config);
                     SetService(nameof(AppServices.ServerTime), clock);
                     Click("Campaign Mode Tab Portal");
                     yield return null;
-                    bool open = state == "missing";
+                    bool open = state == "friday";
                     AssertGate(open ? "atlas_card_open" : "atlas_card_closed");
                     Assert.That(GameObject.Find("Enter Portal") != null, Is.EqualTo(open), state);
-                    if (open) CaptureGear("portal-always-open");
+                    if (open) CaptureGear("portal-weekly-open");
                     else Click("Close Campaign Card");
                 }
                 Click("Enter Portal");
@@ -145,20 +147,18 @@ namespace Game.Tests.PlayMode
         [UnityTest]
         public IEnumerator PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange()
         {
-            yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
-            yield return null;
-            MenuSceneController.EnsureCreated();
-            var menu = Object.FindAnyObjectByType<MenuSceneController>();
+            AppServices.Initialize();
             var localization = AppServices.Localization;
             var language = localization.LanguageCode;
             var previousSave=AppServices.SaveService;
             var fixture=new JsonFileSaveService(Path.Combine(Application.temporaryCachePath,Guid.NewGuid()+".json"));
             fixture.LoadOrCreate();
+            fixture.Current.settings.hasSelectedLanguage = true;
             SetService(nameof(AppServices.SaveService),fixture);
             var previousConfig = AppServices.RemoteConfig;
             var previousClock = AppServices.ServerTime;
             var config = new PortalConfig();
-            var clock = new PortalClock();
+            var clock = new PortalClock { UtcNow = new DateTime(2025, 1, 31, 16, 0, 0, DateTimeKind.Utc) };
 
             void SetPortalServices()
             {
@@ -168,11 +168,13 @@ namespace Game.Tests.PlayMode
 
             try
             {
+                yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
+                yield return null;
                 SetPortalServices();
                 localization.SetLanguage("en");
                 yield return null;
                 // A first login can open the daily tasks, then the arsenal review.
-                foreach (var back in new[] { "Rewards Back", "Arsenal Back" })
+                foreach (var back in new[] { "Daily Login Close", "Rewards Back", "Arsenal Back" })
                 {
                     if (GameObject.Find(back) == null) continue;
                     Click(back);
@@ -185,7 +187,7 @@ namespace Game.Tests.PlayMode
                 AssertStandaloneModal(card);
                 yield return null;
                 AssertGate("atlas_card_open");
-                Assert.That(ReadLabel("Portal Schedule"), Is.EqualTo(localization.Translate("portalLobby.scheduleUnknown")));
+                Assert.That(ReadLabel("Portal Schedule"), Is.Not.EqualTo(localization.Translate("portalLobby.scheduleUnknown")));
                 Assert.That(GameObject.Find("Enter Portal").GetComponent<Button>().interactable, Is.True);
 
                 config.Start = "2025-02-04T13:00:00Z";
@@ -262,7 +264,10 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 var scroll = GameObject.Find("Shop Catalog").GetComponent<ScrollRect>();
                 Canvas.ForceUpdateCanvases();
-                Assert.That(scroll.content.childCount, Is.EqualTo(15));
+                var sets = PortalGearCatalog.Current.sets;
+                var expectedItems = sets.SelectMany(set => Enumerable.Range(0, PortalGearCatalog.Slots.Length)
+                    .Select(slot => "Shop Item " + PortalGearCatalog.Key(set.id, slot)));
+                CollectionAssert.AreEquivalent(expectedItems, scroll.content.Cast<Transform>().Select(t => t.name));
                 Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
                 scroll.verticalNormalizedPosition = 0f;
                 Assert.That(scroll.content.anchoredPosition.y, Is.GreaterThan(0f));
@@ -290,6 +295,14 @@ namespace Game.Tests.PlayMode
                 Click("Portal Equip Selected");
                 yield return null;
                 Click("Portal Inventory Item pirate_helmet");
+                yield return null;
+                Assert.That(GameObject.Find("Equipped Item"), Is.Not.Null);
+                Assert.That(GameObject.Find("Selected Item"), Is.Not.Null);
+                Assert.That(GameObject.Find("Portal Unequip Current"), Is.Null);
+                Click("Portal Comparison Close");
+                yield return null;
+                Click("Portal Inventory Item centurion_helmet");
+                yield return null;
                 Click("Portal Unequip Current");
                 yield return null;
                 Assert.That(fixture.Current.inventory.portalGear.equipped[0], Is.Null.Or.Empty);
@@ -315,14 +328,21 @@ namespace Game.Tests.PlayMode
                 Assert.That(GameObject.Find("Portal Title"), Is.Null);
                 Assert.That(ReadLabel("Campaign Mode Tab Portal Label"), Is.EqualTo(localization.Translate("mode.portal")));
                 Click("Close Campaign Card");
+                fixture.Current.settings.adminModeEnabled = true;
+                Click("Atlas Back");
+                Click("Play Button");
                 Click("Campaign Mode Tab Bosses");
                 yield return null;
                 Assert.That(GameObject.Find("Bosses Map"), Is.Not.Null);
                 Assert.That(GameObject.Find("Portal Gate"), Is.Null);
 
+                fixture.Current.settings.adminModeEnabled = false;
                 Click("Close Campaign Card");
+                yield return null;
                 Click("Campaign Mode Tab Portal");
+                yield return null;
                 Click("Enter Portal");
+                yield return null;
                 Click("Portal Start Dungeon");
                 yield return WaitForScene(GameSceneNames.Dungeon);
                 Assert.That(Object.FindAnyObjectByType<DungeonRunController>(), Is.Not.Null);

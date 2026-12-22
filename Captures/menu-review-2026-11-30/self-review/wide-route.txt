@@ -1,0 +1,13 @@
+Back Button True
+Inventory Button True
+Portal Inventory Item ice_boots True
+Portal Comparison Close True
+Crew Gear Back True
+Rewards Button True
+Rewards Back True
+Play Button True
+Campaign Mode Tab Map True
+Campaign Mode Tab Raid True
+Campaign Mode Tab Bosses True
+Campaign Mode Tab Arena True
+Close Campaign Card True

@@ -16,8 +16,10 @@ namespace Game.Gameplay.Battle.Simulation
             float remainingLifetime,
             bool suppressTurnAdvanceOnImpact = false,
             string guaranteedTargetUnitId = null,
-            Vector2? sourceOrigin = null)
+            Vector2? sourceOrigin = null,
+            float windAcceleration = 0f)
         {
+            WindAcceleration = windAcceleration;
             Id = id;
             Definition = definition;
             OwnerUnitId = ownerUnitId;
@@ -30,6 +32,7 @@ namespace Game.Gameplay.Battle.Simulation
         }
 
         public int Id { get; }
+        public float WindAcceleration { get; }
         public ProjectileDefinition Definition { get; }
         public string OwnerUnitId { get; }
         public Vector2 Position { get; private set; }

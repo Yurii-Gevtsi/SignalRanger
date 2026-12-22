@@ -1,0 +1,56 @@
+{
+  "captain_turn": {
+    "before": 3,
+    "after": 6,
+    "distinct": 6,
+    "peakAlphaMin": 255
+  },
+  "alien_turn": {
+    "before": 5,
+    "after": 10,
+    "distinct": 10,
+    "peakAlphaMin": 255
+  },
+  "robot_turn": {
+    "before": 5,
+    "after": 10,
+    "distinct": 10,
+    "peakAlphaMin": 255
+  },
+  "dragon_turn": {
+    "before": 4,
+    "after": 8,
+    "distinct": 8,
+    "peakAlphaMin": 255
+  },
+  "golem_turn": {
+    "before": 4,
+    "after": 8,
+    "distinct": 8,
+    "peakAlphaMin": 255
+  },
+  "captain_blink": {
+    "before": 3,
+    "after": 6,
+    "distinct": 6,
+    "peakAlphaMin": 255
+  },
+  "alien_blink": {
+    "before": 3,
+    "after": 6,
+    "distinct": 6,
+    "peakAlphaMin": 255
+  },
+  "golem_mouth": {
+    "before": 3,
+    "after": 6,
+    "distinct": 6,
+    "peakAlphaMin": 255
+  },
+  "alien_orbit": {
+    "before": 64,
+    "after": 128,
+    "distinct": 128,
+    "peakAlphaMin": 253
+  }
+}

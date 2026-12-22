@@ -1,0 +1,144 @@
+{
+  "editMode": {
+    "status": "succeeded",
+    "error": null,
+    "summary": {
+      "total": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 0.1920722,
+      "resultState": "Passed"
+    },
+    "results": [
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.Catalog_HasFiveDistinctDroidsAndTheStarterIsFirst",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.DroidLevels_SurviveASaveRoundTrip",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.EveryAvailablePart_OwnsAtLeastOneStatAndLoadableArt",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.NewSave_OwnsOnlyTheStarterDroidAndSelectsIt",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.PartStats_GrowWithLevelAndClampToTheLevelRange",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.SaveDefaults_DropUnknownDroidsClampLevelsAndRepairTheSelection",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.SpiderBooster_UpgradesFlightTimeWhenTheDroidIsUnlocked",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.StarterDroid_CanOnlyUpgradeBodyAndChassis",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.StatCap_IsTheBestAnyDroidCanReach",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.Upgrade_AdminModeTreatsEveryDroidAsOwnedAndChargesNothing",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.Upgrade_CanPayWithCrystals",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.Upgrade_IsRefusedForMissingPartsLockedDroidsAndUnknownIds",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.Upgrade_IsRefusedWithoutFundsAndLeavesTheLevelAlone",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.Upgrade_SpendsCreditsAndRaisesOnlyThatPart",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.Upgrade_StopsAtTheMaxLevel",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.EditMode.Progression.DroidProgressionTests.UpgradeCost_RisesWithEveryLevelAndHasNoPriceOutsideTheRange",
+        "state": "Passed",
+        "message": null
+      }
+    ]
+  },
+  "playMode": {
+    "status": "succeeded",
+    "error": null,
+    "summary": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 15.3123893,
+      "resultState": "Passed"
+    },
+    "progress": {
+      "completed": 3,
+      "total": 3,
+      "failures": []
+    },
+    "results": [
+      {
+        "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle(\"02\")",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle(\"03\")",
+        "state": "Passed",
+        "message": null
+      },
+      {
+        "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle(\"04\")",
+        "state": "Passed",
+        "message": null
+      }
+    ]
+  },
+  "workshop": {
+    "preview": true,
+    "card": true,
+    "details": true,
+    "stats": [
+      "Час польоту",
+      "1,5 <color=#72FF86>→ 1,7</color>"
+    ]
+  },
+  "notes": [
+    "Initial broader Play Mode run recorded a settling assertion miss for droid 03. Retry passed all three cases, including all six leg phases with the same stationary upper sprite for droid 04.",
+    "The runtime booster uses the pre-existing workshop part upgrade service. Flight physics is outside scope.",
+    "Final PNGs were checked for transparent alpha, identical head and weapon seat regions, and six unique silhouettes per leg. The pair points nearly vertically down."
+  ]
+}

@@ -48,7 +48,8 @@ namespace Game.Gameplay.Battle.AI
                 return null;
             }
 
-            var gravityMagnitude = _gravityMagnitudePerScale * weapon.GravityScale;
+            var acceleration = BattleWind.FlightAcceleration(Vector2.down * (_gravityMagnitudePerScale * _probe.GravityFactor),
+                weapon.GravityScale, _probe.WindFor(weapon));
             var minPower = context.AimSettings.MinPower;
             var maxPower = context.AimSettings.MaxPower;
             var steps = Mathf.Approximately(minPower, maxPower) ? 1 : _profile.PowerSteps;
@@ -62,16 +63,16 @@ namespace Game.Gameplay.Battle.AI
                 var speed = Mathf.Lerp(minPower, maxPower, t);
 
                 var solutions = BallisticsSolver.SolveLaunchVelocities(
-                    context.Origin, context.AimTarget, speed, gravityMagnitude, out var low, out var high);
+                    context.Origin, context.AimTarget, speed, acceleration, out var low, out var high);
                 if (solutions == 0)
                 {
                     continue;
                 }
 
-                EvaluateArc(context, weapon, speed, gravityMagnitude, low, ref best, ref bestScore);
+                EvaluateArc(context, weapon, speed, acceleration, low, ref best, ref bestScore);
                 if (solutions == 2)
                 {
-                    EvaluateArc(context, weapon, speed, gravityMagnitude, high, ref best, ref bestScore);
+                    EvaluateArc(context, weapon, speed, acceleration, high, ref best, ref bestScore);
                 }
             }
 
@@ -87,7 +88,7 @@ namespace Game.Gameplay.Battle.AI
                     {
                         var angle = degrees * Mathf.Deg2Rad;
                         var velocity = new Vector2(facing * Mathf.Cos(angle), Mathf.Sin(angle)) * power;
-                        EvaluateArc(context, weapon, power, gravityMagnitude, velocity, ref best, ref bestScore, false);
+                        EvaluateArc(context, weapon, power, acceleration, velocity, ref best, ref bestScore, false);
                     }
                 }
             }
@@ -98,7 +99,7 @@ namespace Game.Gameplay.Battle.AI
             in BotShotContext context,
             WeaponDefinition weapon,
             float speed,
-            float gravityMagnitude,
+            Vector2 acceleration,
             Vector2 arcVelocity,
             ref BotShotPlan? best,
             ref float bestScore,
@@ -114,7 +115,7 @@ namespace Game.Gameplay.Battle.AI
             var muzzle = context.Origin + approxDirection * MuzzleOffset;
             var direction = approxDirection;
             var refinedCount = BallisticsSolver.SolveLaunchVelocities(
-                muzzle, context.AimTarget, speed, gravityMagnitude, out var refinedLow, out var refinedHigh);
+                muzzle, context.AimTarget, speed, acceleration, out var refinedLow, out var refinedHigh);
             if (refine && refinedCount > 0)
             {
                 direction = ClosestDirection(approxDirection, refinedLow, refinedHigh, refinedCount);
@@ -156,6 +157,9 @@ namespace Game.Gameplay.Battle.AI
             }
 
             var score = Score(report, anglePenalty, weapon, context.Origin);
+            if (_profile.JumpEnabled && report.DistanceToTarget < weapon.ImpactRadius &&
+                _probe.CanPushOverEdge(report.EndPoint, context.AimTarget))
+                score += .2f;
             score *= 1f + _random.NextFloat() * _profile.ScoreJitter;
 
             if (score <= bestScore)

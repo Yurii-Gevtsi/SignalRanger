@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "d53a67fa-7f0c-491d-906e-9ecf5b39648a",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "approved-settings-grid",
+  "profile": "default",
+  "request": {
+    "message": "Implement the approved settings grid using localized labels, balanced frame lighting, and a saved vibration switch. Preserve menu and battle settings paths.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "active",
+  "stepIndex": 2,
+  "phaseId": "assurance",
+  "currentCapabilityId": "software.review.standards-spec",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "6150dc73-bea6-400c-9344-381013909f01",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:output/settings-grid-verification/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "4f90b5ff-4b82-4741-b3e2-991248483699",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:output/settings-grid-verification/testability.json",
+        "receipt:d2182197-ef12-47d3-be6b-f465f1806cdf"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:d2182197-ef12-47d3-be6b-f465f1806cdf"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:output/settings-grid-verification/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:0df8a28f-b5d2-4b54-82ec-eea9b623f6dd"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/SettingsScreenController.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:7bcf9514-284d-4bb8-987e-bf93c06a6779"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/GlassMenuScreensTests.cs"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": {
+    "schemaVersion": 1,
+    "activationId": "10381fd7-4397-489b-850d-efc8672440c0",
+    "capabilityId": "software.review.standards-spec",
+    "recipeId": "software.review.standards-spec.recipe",
+    "reasonCode": "diff-ready",
+    "triggerEvidenceRefs": [
+      "activation:software.implementation.execute:completed"
+    ],
+    "status": "active",
+    "stageIndex": 0,
+    "stageId": "review",
+    "completedStages": [],
+    "evidence": []
+  },
+  "currentCommand": {
+    "schemaVersion": 1,
+    "type": "provider.invoke",
+    "activationId": "10381fd7-4397-489b-850d-efc8672440c0",
+    "capabilityId": "software.review.standards-spec",
+    "recipeId": "software.review.standards-spec.recipe",
+    "stageId": "review",
+    "reasonCode": "diff-ready",
+    "triggerEvidenceRefs": [
+      "activation:software.implementation.execute:completed"
+    ],
+    "provider": {
+      "kind": "skill",
+      "id": "rex-code-review",
+      "source": "bundled",
+      "instructionsRef": "skill-sources/rex-code-review/SKILL.md"
+    },
+    "objective": "独立对照仓库规范和原始规格审查有边界的代码差异。",
+    "expectedEvidence": [
+      "standards-review-recorded",
+      "spec-review-recorded"
+    ],
+    "executionToken": "9c7e9311-f2e8-4f29-ba80-48298131110a"
+  },
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:output/settings-grid-verification/testability.json",
+        "receipt:d2182197-ef12-47d3-be6b-f465f1806cdf"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:output/settings-grid-verification/testability.json",
+    "redCandidate": {
+      "publicEntry": "Open the Settings button on the running BattleScene HUD and inspect the actual localized settings heading.",
+      "setup": "The loaded Unity project was already in BattleScene in Play Mode. Unity execute_code invoked the standard Settings button and inspected the visible Title TMP alignment.",
+      "command": {
+        "executable": "node",
+        "args": [
+          "output/settings-grid-verification/verify-title.mjs",
+          "output/settings-grid-verification/phase-result.json"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The settings heading is centered.",
+      "observed": "The open BattleScene settings heading had MidlineLeft alignment.",
+      "receiptRef": "receipt:d2182197-ef12-47d3-be6b-f465f1806cdf",
+      "failureReason": "The current control creates a left-aligned heading."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-13T13:31:27.993Z",
+  "updatedAt": "2026-12-13T13:52:02.616Z"
+}

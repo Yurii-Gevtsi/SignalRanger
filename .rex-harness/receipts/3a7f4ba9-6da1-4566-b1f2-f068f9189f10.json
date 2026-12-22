@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "3a7f4ba9-6da1-4566-b1f2-f068f9189f10",
+  "command": {
+    "executable": "powershell.exe",
+    "args": [
+      "-NoProfile",
+      "-File",
+      ".utmp/weapon-audit-capture/post-final-editmode.ps1"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "d57cb5f68797ee0422ea4155f513800ed0dc5317a16f02fbb1143c53c800ecc1",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T17:10:02.108Z"
+}

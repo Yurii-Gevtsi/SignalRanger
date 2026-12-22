@@ -1,0 +1,28 @@
+{
+  "status": "succeeded",
+  "summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "durationSeconds": 7.7480497,
+    "resultState": "Passed"
+  },
+  "progress": {
+    "completed": 2,
+    "total": 2,
+    "failures": []
+  },
+  "tests": [
+    {
+      "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles(\"04\")",
+      "state": "Passed",
+      "message": null
+    },
+    {
+      "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles(\"01\")",
+      "state": "Passed",
+      "message": null
+    }
+  ]
+}

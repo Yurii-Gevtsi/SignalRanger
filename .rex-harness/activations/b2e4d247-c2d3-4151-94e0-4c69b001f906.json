@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "b2e4d247-c2d3-4151-94e0-4c69b001f906",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "surface-fire-craters",
+  "profile": "default",
+  "request": {
+    "message": "Rework flamethrower and incendiary grenade ground spread and terrain erosion, retain fair damage and verify crater geometry",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-20T13:34:49.357Z",
+  "updatedAt": "2026-11-20T13:34:49.357Z"
+}

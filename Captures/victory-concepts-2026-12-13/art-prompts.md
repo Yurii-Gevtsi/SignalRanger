@@ -1,0 +1,16 @@
+# Ілюстрації для картки перемоги
+
+Згенеровано вбудованим ImageGen. Стилістичний референс для трьох ілюстрацій — ігровий кадр сектора арени. Рамка, текст, нагороди й кнопки зібрані в HTML.
+
+## story-emblem
+
+Standalone illustrated trophy emblem for the top third of a narrow sci-fi Unity victory card, PNG true transparency. Use the reference ONLY for original game's material/lighting style (satin metal, cyan accents, readable colorful 2D game art). One ceremonial gold and satin silver medallion shaped like an angular orbital badge, holding a gleaming electric-cyan star at center, flanked by two short dark steel futuristic laurel-like segmented wings, accompanied by a restrained warm glint. Symmetric silhouette with large clear simple forms, no more than 3 primary shapes. Keep the entire emblem within central 80% of a wide image with ample transparent padding, aspect ratio 3:2 landscape. Carefully painted professional game UI item, dense detail concentrated near core, crisp alias-free edges. No text of any kind, no lettering, UI, rectangular tiles, numbers, background, character, limbs, heads, mascots, musical instruments, weapons, ribbon, or ground shadows. No giant diffuse glow outside the emblem, preserve alpha=0 around it.
+
+## story-beacon
+
+Original cinematic PICTURE inside a vertical sci-fi mobile Unity victory card, 3:4 vertical composition. Refer to given image ONLY for the original game's rounded painted 2D sci-fi palette and metal surfaces. A small blue pennant planted triumphantly atop a hexagonal landing platform and a tall thin amber-white victory beacon rising behind it, silhouettes of distant outposts and a curved planetary horizon. Brilliant sunrise breaking over cobalt clouds and a distant moon. Rich but controlled amber and ice blue on deep indigo. An abstract sense of victory through a signal beacon, planted pennant and a clearing sky. Put the pennant and visual focal point at upper-middle ~34 percent down, let lower third fall into dark quiet rocky distance with few details and calm navy for overlay UI. Full bleed art, fine game-ready painted style with readable silhouette. No written words, UI, buttons, marks, characters, silhouettes of people, animals, faces, soldiers, or body parts. No guns, artillery, smoke, fire or confetti. Original arrangement.
+
+## arena-emblem
+
+Standalone Arena victory emblem with a true transparent alpha background. Use supplied game screenshot ONLY as visual reference for material palette, vivid polished illustrated sci-fi Unity props, warm gold and electric cyan. One octagonal polished dark steel tournament badge with a small three-tier rank pedestal and warm gold star at center, two clearly discernible crossed futuristic ENERGY SWORDS behind it, angular silver hilts and pale cyan blades pointing to upper left and upper right. Composed with the same compact silhouette and visual weight as a sports championship pin, no realistic or historical weapons, delightful to earn. A little restrained warm highlight. Wide 3:2 framing centered, full graphic contained inside central 80% of canvas with generous fully transparent padding. No opaque backdrop or ground shadows, no lettering or numbers, no generic network graphics, UI plates or tabs, no confetti, no characters, heads, limbs, or mascots.
+

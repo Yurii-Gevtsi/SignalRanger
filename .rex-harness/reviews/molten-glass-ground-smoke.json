@@ -1,0 +1,7 @@
+{
+  "workItem":"molten-glass-ground-smoke",
+  "workingTreeBase":"ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+  "standards":{"checked":"Read-only fire poses drive all pool geometry. Wisp anchors reuse hot connected columns and a single existing mesh/material. GPU tests restore camera, texture and render layers. Battle physics is outside the edited surface.","findings":[]},
+  "spec":{"checked":"Same menu-entered first campaign shot, two native 2560x1440 RGB PNGs with PC render scale 1. Reviewed both stills: continuous nozzle jet, hot settled glass and sparse smoke. The upstream airborne region in the final shot equals the control pixel for pixel. Four PlayMode cases observed no smoke before landing, visible smoke above hot material and an empty effect after expiry.","findings":[]},
+  "evidence":["Captures/pve-fire/molten-glass-flight.png","Captures/pve-fire/molten-glass-ground.png","Captures/pve-fire/verification/playmode.xml"]
+}

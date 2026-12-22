@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "0253e3df-8536-4bae-a1c0-a8e5171181d6",
+  "command": {
+    "executable": "pwsh",
+    "args": [
+      "-NoProfile",
+      "-File",
+      "Captures/first-training-settings/verify-opening-guide.ps1"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "20f2eb3400b239285f4e283cb61b5942aea9059f8e93888648a582be4fd7cae4",
+  "stderrSha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+  "observedAt": "2026-12-08T16:06:20.653Z"
+}

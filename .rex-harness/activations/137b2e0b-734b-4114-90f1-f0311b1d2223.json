@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "137b2e0b-734b-4114-90f1-f0311b1d2223",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "unity-tasks-atlas-finish",
+  "profile": "default",
+  "request": {
+    "message": "Implement bounded visual polish of existing Unity quest screen chrome, adopting the approved star-map visual style while preserving mission rows and public behavior.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.implementation.execute",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "61c70a04-953e-437b-b52c-e2ac88093cc8",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "artifact:unity-tasks-atlas-finish"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "artifact:unity-tasks-atlas-finish"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "artifact:unity-tasks-atlas-finish"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:unity-tasks-atlas-finish"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "62d9b37b-83a9-4640-a552-676a0a35c00e",
+      "capabilityId": "software.implementation.execute",
+      "recipeId": "software.implementation.execute.recipe",
+      "reasonCode": "implementation-ready",
+      "triggerEvidenceRefs": [
+        "artifact:unity-tasks-atlas-finish"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "implement"
+      ],
+      "evidence": [
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/RewardsScreenArt.cs"
+          ]
+        },
+        {
+          "kind": "focused-tests-pass",
+          "refs": [
+            "file:Logs/tasks-hub-atlas.xml"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "1c529dda-f9fb-4b52-a99b-cd0f0fe9c2cd",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-hub.md#палітра-зоряної-мапи"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/testing/unity-tasks-hub.md#палітра-зоряної-мапи"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "implementation-ready",
+      "evidenceRefs": [
+        "artifact:unity-tasks-atlas-finish"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:unity-tasks-atlas-finish"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:unity-tasks-atlas-finish",
+    "acceptanceCriteria": [
+      "Панель, верхня смуга й кольорові вкладки відповідають насиченій sci-fi палітрі Зоряної мапи. Текст чітко читається на контрастному тлі.",
+      "Щоденні та щотижневі завдання відкриваються штатною кнопкою. Світлі рядки, кнопки в рядках і зелений отриманий стан візуально збережені."
+    ],
+    "nonGoals": [
+      "Зміни ігрових даних, логіки нагород, навігації, підписів, локалізації або оформлення рядків."
+    ],
+    "firstSlice": {
+      "outcome": "Насичене обрамлення готового Unity-екрана завдань.",
+      "verification": "Чинний ізольований PlayMode-сценарій та ігрові кадри. Незмінність рядків підтверджується порівнянням пікселів у межах карток із попереднім прогоном."
+    },
+    "observations": [
+      {
+        "kind": "implementation.ready",
+        "evidenceRefs": [
+          "artifact:unity-tasks-atlas-finish"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.implementation.execute",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-03T15:42:03.895Z",
+  "updatedAt": "2026-12-03T16:07:35.964Z"
+}

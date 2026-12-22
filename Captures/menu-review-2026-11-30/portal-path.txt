@@ -1,0 +1,4 @@
+Play Button True
+Campaign Mode Tab Portal True
+Enter Portal True
+Portal Page Tab Shop True

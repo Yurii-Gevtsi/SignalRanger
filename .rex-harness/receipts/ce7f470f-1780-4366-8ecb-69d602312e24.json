@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "ce7f470f-1780-4366-8ecb-69d602312e24",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/home-menu-polish/check-menu-live.mjs",
+      "output/home-menu-polish/after-live.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-09T16:42:21.702Z"
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "394d140e-b483-4452-94b5-474242ab3ea0",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-job-worker-count",
+      "3",
+      "-projectPath",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "Game.Tests.EditMode.Gameplay.BattleSimulationTests.SurfaceFire_",
+      "-testResults",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review/ember-crust-physics.xml",
+      "-logFile",
+      "C:/Projects/Game/.utmp/pve-bot-rope-review/ember-crust-physics.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T16:54:36.985Z"
+}

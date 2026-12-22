@@ -5,7 +5,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
     /// <summary>
     /// Closed-form inverse ballistics: given a launch speed, find the launch
     /// velocities that carry a projectile from origin to target under constant
-    /// downward gravity. This is the same motion the simulation integrates, so a
+    /// acceleration. This is the same motion the simulation integrates, so a
     /// solution here is a shot the simulation can actually make.
     /// </summary>
     public static class BallisticsSolver
@@ -26,6 +26,11 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             float gravityMagnitude,
             out Vector2 lowArc,
             out Vector2 highArc)
+            => SolveLaunchVelocities(origin, target, launchSpeed, Vector2.down * gravityMagnitude,
+                out lowArc, out highArc);
+
+        public static int SolveLaunchVelocities(Vector2 origin, Vector2 target, float launchSpeed,
+            Vector2 acceleration, out Vector2 lowArc, out Vector2 highArc)
         {
             lowArc = Vector2.zero;
             highArc = Vector2.zero;
@@ -38,7 +43,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             var delta = target - origin;
 
             // Gravity-free shot travels in a straight line at launch speed.
-            if (gravityMagnitude <= Epsilon)
+            if (acceleration.sqrMagnitude <= Epsilon * Epsilon)
             {
                 if (delta.sqrMagnitude <= Epsilon * Epsilon)
                 {
@@ -52,10 +57,10 @@ namespace Game.Gameplay.Battle.AI.Ballistics
 
             // With v = launchSpeed and u = t^2, the reach constraint becomes
             //   (g^2/4)·u^2 + (g·Δy − v^2)·u + (Δx^2 + Δy^2) = 0.
-            var g = gravityMagnitude;
+            // Generalize to |delta - acceleration * t^2 / 2|^2 = speed^2 * t^2.
             var speedSquared = launchSpeed * launchSpeed;
-            var a = g * g * 0.25f;
-            var b = g * delta.y - speedSquared;
+            var a = acceleration.sqrMagnitude * 0.25f;
+            var b = -Vector2.Dot(acceleration, delta) - speedSquared;
             var c = delta.sqrMagnitude;
             var discriminant = b * b - 4f * a * c;
             if (discriminant < 0f)
@@ -68,8 +73,8 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             var highTimeSquared = (-b + sqrtDiscriminant) / (2f * a);
             var lowTimeSquared = (-b - sqrtDiscriminant) / (2f * a);
 
-            var hasHigh = TryVelocityForTimeSquared(delta, g, highTimeSquared, out var high);
-            var hasLow = TryVelocityForTimeSquared(delta, g, lowTimeSquared, out var low);
+            var hasHigh = TryVelocityForTimeSquared(delta, acceleration, highTimeSquared, out var high);
+            var hasLow = TryVelocityForTimeSquared(delta, acceleration, lowTimeSquared, out var low);
 
             if (hasLow && hasHigh)
             {
@@ -95,7 +100,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             return 0;
         }
 
-        private static bool TryVelocityForTimeSquared(Vector2 delta, float gravityMagnitude, float timeSquared, out Vector2 velocity)
+        private static bool TryVelocityForTimeSquared(Vector2 delta, Vector2 acceleration, float timeSquared, out Vector2 velocity)
         {
             velocity = Vector2.zero;
             if (timeSquared <= Epsilon)
@@ -104,9 +109,7 @@ namespace Game.Gameplay.Battle.AI.Ballistics
             }
 
             var t = Mathf.Sqrt(timeSquared);
-            var vx = delta.x / t;
-            var vy = (delta.y + 0.5f * gravityMagnitude * t * t) / t;
-            velocity = new Vector2(vx, vy);
+            velocity = (delta - 0.5f * acceleration * timeSquared) / t;
             return true;
         }
     }

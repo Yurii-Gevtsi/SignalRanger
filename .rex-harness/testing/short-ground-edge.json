@@ -1,0 +1,34 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "artifact:.rex-harness/testing/short-ground-edge.json",
+  "redCandidate": {
+    "publicEntry": "First campaign mission and normal weapon battle controls",
+    "observed": "Only 46/180 and 91/273 camera edge samples showed active orange flame; both campaign assertions failed.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-force-d3d11",
+        "-job-worker-count",
+        "3",
+        "-projectPath",
+        "C:/Projects/Game/.utmp/pve-bot-rope-review",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "SurfaceFire_.*SurfaceFlame",
+        "-testResults",
+        "C:/Projects/Game/.utmp/pve-bot-rope-review/short-band-before.xml",
+        "-logFile",
+        "C:/Projects/Game/.utmp/pve-bot-rope-review/short-band-before.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "setup": "Through the campaign screen, fire each weapon and read the grounded state from the battle camera.",
+    "receiptRef": "receipt:bca0e1e8-316a-4372-bbd4-e250a47f8240",
+    "expected": "Nearly continuous short ground flame (at least 92% of the supported visible edge and no peak above 0.17 units)",
+    "failureReason": "Current renderer places separated flames at selected ground anchors."
+  }
+}

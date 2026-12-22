@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Failed(Child)" total="11" passed="8" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:50:51Z" duration="68,3335132">
+  <test-suite type="TestSuite" id="1185" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="145" result="Failed" site="Child" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:50:51Z" duration="68.333513" total="11" passed="8" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1178" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/Temp/MenuReviewQA/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="145" result="Failed" site="Child" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:50:51Z" duration="68.316508" total="11" passed="8" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23872" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1179" name="Game" fullname="Game" runstate="Runnable" testcasecount="145" result="Failed" site="Child" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:50:51Z" duration="68.314611" total="11" passed="8" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1180" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="145" result="Failed" site="Child" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:50:51Z" duration="68.312365" total="11" passed="8" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1181" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="145" result="Failed" site="Child" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:50:51Z" duration="68.310516" total="11" passed="8" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1068" name="CrewLoungeTests" fullname="Game.Tests.PlayMode.CrewLoungeTests" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:49:53Z" duration="10.043500" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1070" name="EachHiredFighterKeepsTheirOwnHatAfterReload" fullname="Game.Tests.PlayMode.CrewLoungeTests.EachHiredFighterKeepsTheirOwnHatAfterReload" methodname="EachHiredFighterKeepsTheirOwnHatAfterReload" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" seed="74903622" result="Passed" start-time="2026-11-30 15:49:43Z" end-time="2026-11-30 15:49:50Z" duration="7.278909" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Multiplayer] Duel matchmaking and transport attached.
+[UGS] Online services attached. Provider: Anonymous. PlayerId: hYy2MeM5wPBY8q5jIdzQj8kC7f2Q
+]]></output>
+              </test-case>
+              <test-case id="1069" name="MainPortraitOpensCrewAndBackReturnsToBridge" fullname="Game.Tests.PlayMode.CrewLoungeTests.MainPortraitOpensCrewAndBackReturnsToBridge" methodname="MainPortraitOpensCrewAndBackReturnsToBridge" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" seed="1202308306" result="Passed" start-time="2026-11-30 15:49:50Z" end-time="2026-11-30 15:49:53Z" duration="2.738230" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1083" name="MainMenuBridgeTests" fullname="Game.Tests.PlayMode.MainMenuBridgeTests" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 15:49:53Z" end-time="2026-11-30 15:50:05Z" duration="12.056755" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1084" name="BridgeReflectsPurchasedCrewAndSurvivesReload" fullname="Game.Tests.PlayMode.MainMenuBridgeTests.BridgeReflectsPurchasedCrewAndSurvivesReload" methodname="BridgeReflectsPurchasedCrewAndSurvivesReload" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" seed="730530640" result="Passed" start-time="2026-11-30 15:49:53Z" end-time="2026-11-30 15:50:05Z" duration="12.032110" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1085" name="MenuReviewCaptureTests" fullname="Game.Tests.PlayMode.MenuReviewCaptureTests" classname="Game.Tests.PlayMode.MenuReviewCaptureTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 15:50:05Z" end-time="2026-11-30 15:50:44Z" duration="38.874825" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1088" name="RecordFiveCategoryInventory" fullname="Game.Tests.PlayMode.MenuReviewCaptureTests.RecordFiveCategoryInventory" methodname="RecordFiveCategoryInventory" classname="Game.Tests.PlayMode.MenuReviewCaptureTests" runstate="Runnable" seed="1415849613" result="Passed" start-time="2026-11-30 15:50:05Z" end-time="2026-11-30 15:50:19Z" duration="13.936639" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="RecordInventoryAndWalletTransitions" fullname="Game.Tests.PlayMode.MenuReviewCaptureTests.RecordInventoryAndWalletTransitions" methodname="RecordInventoryAndWalletTransitions" classname="Game.Tests.PlayMode.MenuReviewCaptureTests" runstate="Runnable" seed="1439292592" result="Passed" start-time="2026-11-30 15:50:19Z" end-time="2026-11-30 15:50:34Z" duration="14.787147" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1089" name="RecordPersonalInventoryRoute" fullname="Game.Tests.PlayMode.MenuReviewCaptureTests.RecordPersonalInventoryRoute" methodname="RecordPersonalInventoryRoute" classname="Game.Tests.PlayMode.MenuReviewCaptureTests" runstate="Runnable" seed="194741581" result="Passed" start-time="2026-11-30 15:50:34Z" end-time="2026-11-30 15:50:44Z" duration="10.146148" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1090" name="PortalInventoryTests" fullname="Game.Tests.PlayMode.PortalInventoryTests" classname="Game.Tests.PlayMode.PortalInventoryTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-11-30 15:50:44Z" end-time="2026-11-30 15:50:47Z" duration="2.652709" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1091" name="InventoryFiltersComparisonExperienceAndDungeonUseSavedGear" fullname="Game.Tests.PlayMode.PortalInventoryTests.InventoryFiltersComparisonExperienceAndDungeonUseSavedGear" methodname="InventoryFiltersComparisonExperienceAndDungeonUseSavedGear" classname="Game.Tests.PlayMode.PortalInventoryTests" runstate="Runnable" seed="1592228415" result="Failed" start-time="2026-11-30 15:50:44Z" end-time="2026-11-30 15:50:47Z" duration="2.647944" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  portalMenu.boots
+  Expected: null
+  But was:  <Portal Inventory Item pharaoh_helmet (UnityEngine.GameObject)>
+]]></message>
+                  <stack-trace><![CDATA[at Game.Tests.PlayMode.PortalInventoryTests+<InventoryFiltersComparisonExperienceAndDungeonUseSavedGear>d__2.MoveNext () [0x00855] in C:\Projects\Game\Temp\MenuReviewQA\Assets\_Game\Tests\PlayMode\PortalInventoryTests.cs:119
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@f3e6c9a02477\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1092" name="PortalLobbyTests" fullname="Game.Tests.PlayMode.PortalLobbyTests" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-30 15:50:47Z" end-time="2026-11-30 15:50:49Z" duration="2.379472" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1093" name="PortalRemainsOpenWithoutAnActiveScheduleDuringDevelopment" fullname="Game.Tests.PlayMode.PortalLobbyTests.PortalRemainsOpenWithoutAnActiveScheduleDuringDevelopment" methodname="PortalRemainsOpenWithoutAnActiveScheduleDuringDevelopment" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" seed="1763193158" result="Failed" start-time="2026-11-30 15:50:47Z" end-time="2026-11-30 15:50:47Z" duration="0.010393" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Campaign Mode Tab Portal
+  Expected: not null
+  But was:  null
+]]></message>
+                  <stack-trace><![CDATA[at Game.Tests.PlayMode.PortalLobbyTests.Click (System.String name) [0x00006] in C:\Projects\Game\Temp\MenuReviewQA\Assets\_Game\Tests\PlayMode\PortalLobbyTests.cs:534
+at Game.Tests.PlayMode.PortalLobbyTests+<PortalRemainsOpenWithoutAnActiveScheduleDuringDevelopment>d__0.MoveNext () [0x002bc] in C:\Projects\Game\Temp\MenuReviewQA\Assets\_Game\Tests\PlayMode\PortalLobbyTests.cs:55
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@f3e6c9a02477\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1095" name="PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange" fullname="Game.Tests.PlayMode.PortalLobbyTests.PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange" methodname="PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" seed="948367673" result="Failed" start-time="2026-11-30 15:50:47Z" end-time="2026-11-30 15:50:48Z" duration="1.318234" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  portalMenu.shields
+  Expected: less than or equal to 519.400024f
+  But was:  520.799988f
+]]></message>
+                  <stack-trace><![CDATA[at Game.Tests.PlayMode.PortalLobbyTests.AssertInventoryLayout () [0x00368] in C:\Projects\Game\Temp\MenuReviewQA\Assets\_Game\Tests\PlayMode\PortalLobbyTests.cs:597
+at Game.Tests.PlayMode.PortalLobbyTests+<PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange>d__2.MoveNext () [0x00613] in C:\Projects\Game\Temp\MenuReviewQA\Assets\_Game\Tests\PlayMode\PortalLobbyTests.cs:238
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@f3e6c9a02477\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1094" name="SkillCatalogueShowsSixColumnsThreeRowsAndScrolls" fullname="Game.Tests.PlayMode.PortalLobbyTests.SkillCatalogueShowsSixColumnsThreeRowsAndScrolls" methodname="SkillCatalogueShowsSixColumnsThreeRowsAndScrolls" classname="Game.Tests.PlayMode.PortalLobbyTests" runstate="Runnable" seed="1943738744" result="Passed" start-time="2026-11-30 15:50:48Z" end-time="2026-11-30 15:50:49Z" duration="1.046122" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1101" name="RewardsScreenTests" fullname="Game.Tests.PlayMode.RewardsScreenTests" classname="Game.Tests.PlayMode.RewardsScreenTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 15:50:49Z" end-time="2026-11-30 15:50:51Z" duration="2.273316" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1102" name="TasksAndLoginRewardsAreUsableThroughTheMenu" fullname="Game.Tests.PlayMode.RewardsScreenTests.TasksAndLoginRewardsAreUsableThroughTheMenu" methodname="TasksAndLoginRewardsAreUsableThroughTheMenu" classname="Game.Tests.PlayMode.RewardsScreenTests" runstate="Runnable" seed="759372377" result="Passed" start-time="2026-11-30 15:50:49Z" end-time="2026-11-30 15:50:51Z" duration="2.271154" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/Local Menu Review/Signal Ranger\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,20 @@
+{
+  "workItem": "cohesive-lava-droplets",
+  "workingTreeBase": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+  "scope": "Local fire emission, per-drop terrain and pose, mounted gun during emission, and battle-camera capture. Prior approved contour is the gameplay baseline.",
+  "standards": {
+    "result": "pass",
+    "checked": "Simulation owns the elapsed time, damage budget and collision. A single dynamic mesh follows it. Aim obtains the mounted muzzle, while HUD selection and follow-up locks remain scoped to the combat controller. Confirmed cleanup on empty mesh, actual scene load through menu and UTF-8 with Cyrillic check."
+  },
+  "spec": {
+    "result": "pass",
+    "checked": "Measured small stamps, release landing envelope, area within 0.1%, fixed two-turn burn, continuous half-depth opening, narrow-ridge bound, movement on mirrored slopes and a motor landing. Reviewed normal camera PNGs and decoded both final GIFs."
+  },
+  "evidence": [
+    "Captures/pve-fire/verification/editmode.xml",
+    "Captures/pve-fire/verification/playmode.xml",
+    "Captures/pve-fire/fire-gun.gif",
+    "Captures/pve-fire/incendiary-grenade.gif",
+    "Captures/pve-fire/surface-comparison.gif"
+  ]
+}

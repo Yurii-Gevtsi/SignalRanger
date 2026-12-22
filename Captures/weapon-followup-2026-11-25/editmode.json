@@ -1,0 +1,377 @@
+{
+  "job_id": "051b91d73d914388b9455952ba041bb6",
+  "status": "succeeded",
+  "mode": "EditMode",
+  "started_unix_ms": 1795612548885,
+  "finished_unix_ms": 1795612572907,
+  "last_update_unix_ms": 1795612572907,
+  "progress": {
+    "completed": 38,
+    "total": 38,
+    "current_test_full_name": null,
+    "current_test_started_unix_ms": 1795612572774,
+    "last_finished_test_full_name": "Game.Tests.EditMode.Progression.WeaponProgressionCatalogTests.TitaniumBarrier_SizeFeatureAndFourLaterRadiusPurchasesUseThePaidService",
+    "last_finished_unix_ms": 1795612572781,
+    "stuck_suspected": false,
+    "editor_is_focused": true,
+    "blocked_reason": null,
+    "failures_so_far": [],
+    "failures_capped": false
+  },
+  "error": null,
+  "result": {
+    "mode": "EditMode",
+    "summary": {
+      "total": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 1.5422217,
+      "resultState": "Passed"
+    },
+    "results": [
+      {
+        "name": "Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(6)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(6)",
+        "state": "Passed",
+        "durationSeconds": 0.1616853,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(9)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(9)",
+        "state": "Passed",
+        "durationSeconds": 0.0106494,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Blaster_KeepsBurstAvailableUntilThirdResolvedShot",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_KeepsBurstAvailableUntilThirdResolvedShot",
+        "state": "Passed",
+        "durationSeconds": 0.0091145,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Blaster_OutOfAmmoMidBurst_EndsTurnAfterImpact",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_OutOfAmmoMidBurst_EndsTurnAfterImpact",
+        "state": "Passed",
+        "durationSeconds": 0.0090046,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Blaster_RicochetEvolutionSetsProjectileBounceLimit",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_RicochetEvolutionSetsProjectileBounceLimit",
+        "state": "Passed",
+        "durationSeconds": 0.00607,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_ActualDamageInterruptsEitherSideAndEscapeAvoidsIt(False,False)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_ActualDamageInterruptsEitherSideAndEscapeAvoidsIt(False,False)",
+        "state": "Passed",
+        "durationSeconds": 0.0487464,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_ActualDamageInterruptsEitherSideAndEscapeAvoidsIt(True,False)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_ActualDamageInterruptsEitherSideAndEscapeAvoidsIt(True,False)",
+        "state": "Passed",
+        "durationSeconds": 0.0130505,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_ActualDamageInterruptsEitherSideAndEscapeAvoidsIt(False,True)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_ActualDamageInterruptsEitherSideAndEscapeAvoidsIt(False,True)",
+        "state": "Passed",
+        "durationSeconds": 0.0155822,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_AllFourPlacementsLeaveARegularAttackAvailable",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_AllFourPlacementsLeaveARegularAttackAvailable",
+        "state": "Passed",
+        "durationSeconds": 0.0167657,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_HasFourChargesAndNoLoadoutPurchases",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_HasFourChargesAndNoLoadoutPurchases",
+        "state": "Passed",
+        "durationSeconds": 0.0138538,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_PurchasedAlliedSafetyKeepsAlliesSafe(False)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_PurchasedAlliedSafetyKeepsAlliesSafe(False)",
+        "state": "Passed",
+        "durationSeconds": 0.0111213,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_PurchasedAlliedSafetyKeepsAlliesSafe(True)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_PurchasedAlliedSafetyKeepsAlliesSafe(True)",
+        "state": "Passed",
+        "durationSeconds": 0.012063,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_PurchasedCoreAndRadiusAffectItsActualExplosion(0,54,1.55f)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_PurchasedCoreAndRadiusAffectItsActualExplosion(0,54,1.55f)",
+        "state": "Passed",
+        "durationSeconds": 0.0386005,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_PurchasedCoreAndRadiusAffectItsActualExplosion(1,81,1.705f)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_PurchasedCoreAndRadiusAffectItsActualExplosion(1,81,1.705f)",
+        "state": "Passed",
+        "durationSeconds": 0.0078379,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMine_PurchasedCoreAndRadiusAffectItsActualExplosion(4,540,2.17f)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMine_PurchasedCoreAndRadiusAffectItsActualExplosion(4,540,2.17f)",
+        "state": "Passed",
+        "durationSeconds": 0.0071275,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_BaseWeapon_SpawnsTwoFragmentsWithoutCascade",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_BaseWeapon_SpawnsTwoFragmentsWithoutCascade",
+        "state": "Passed",
+        "durationSeconds": 0.0107469,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_HasOnlyOneFivePurchaseFeatureAndTheExistingSkin",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_HasOnlyOneFivePurchaseFeatureAndTheExistingSkin",
+        "state": "Passed",
+        "durationSeconds": 0.0147665,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_HostileSequentialShardsAreInterceptedByTheMagnetAndTheQueueClears",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_HostileSequentialShardsAreInterceptedByTheMagnetAndTheQueueClears",
+        "state": "Passed",
+        "durationSeconds": 0.0284821,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(1,2)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(1,2)",
+        "state": "Passed",
+        "durationSeconds": 0.0279364,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(2,3)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(2,3)",
+        "state": "Passed",
+        "durationSeconds": 0.0234948,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(3,4)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(3,4)",
+        "state": "Passed",
+        "durationSeconds": 0.0272944,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(4,5)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(4,5)",
+        "state": "Passed",
+        "durationSeconds": 0.0306342,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(5,6)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_PaidChargesRemainPhysicalAndDigSequentially(5,6)",
+        "state": "Passed",
+        "durationSeconds": 0.029993,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CanonicalMortar_RadiusPurchasesUseTheSharedTenPercentStep",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.CanonicalMortar_RadiusPurchasesUseTheSharedTenPercentStep",
+        "state": "Passed",
+        "durationSeconds": 0.0023184,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Mine_IsAvailableOnFirstTurn_AndKeepsTurnOpenAfterPlacement",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Mine_IsAvailableOnFirstTurn_AndKeepsTurnOpenAfterPlacement",
+        "state": "Passed",
+        "durationSeconds": 0.0098942,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Mine_IsThrownBeforeItBecomesDeployed",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Mine_IsThrownBeforeItBecomesDeployed",
+        "state": "Passed",
+        "durationSeconds": 0.0052834,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Shuriken_ThreeIndependentThrowsEndAtFirstContact(0)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Shuriken_ThreeIndependentThrowsEndAtFirstContact(0)",
+        "state": "Passed",
+        "durationSeconds": 0.0119141,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Shuriken_ThreeIndependentThrowsEndAtFirstContact(2)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.Shuriken_ThreeIndependentThrowsEndAtFirstContact(2)",
+        "state": "Passed",
+        "durationSeconds": 0.0074345,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_CrawlsAheadAttachesToTheEnemyAndBlastsAfterTheShortFuseWithoutHurtingAllies",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.SpiderMine_CrawlsAheadAttachesToTheEnemyAndBlastsAfterTheShortFuseWithoutHurtingAllies",
+        "state": "Passed",
+        "durationSeconds": 0.0189686,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_RegistryOffersThreeElementsAtRankFiveAndPaysThemThroughTheService",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.SpiderMine_RegistryOffersThreeElementsAtRankFiveAndPaysThemThroughTheService",
+        "state": "Passed",
+        "durationSeconds": 0.0723708,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_TheChosenElementRunsTheSharedTwoTurnCycleOfTheMatchingGrenade(\"spider-freeze\",1)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.SpiderMine_TheChosenElementRunsTheSharedTwoTurnCycleOfTheMatchingGrenade(\"spider-freeze\",1)",
+        "state": "Passed",
+        "durationSeconds": 0.0157132,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_TheChosenElementRunsTheSharedTwoTurnCycleOfTheMatchingGrenade(\"spider-burn\",2)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.SpiderMine_TheChosenElementRunsTheSharedTwoTurnCycleOfTheMatchingGrenade(\"spider-burn\",2)",
+        "state": "Passed",
+        "durationSeconds": 0.0132593,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_TheChosenElementRunsTheSharedTwoTurnCycleOfTheMatchingGrenade(\"spider-poison\",3)",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.SpiderMine_TheChosenElementRunsTheSharedTwoTurnCycleOfTheMatchingGrenade(\"spider-poison\",3)",
+        "state": "Passed",
+        "durationSeconds": 0.0135677,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_WithNoOneAheadCrawlsForFiveSecondsAndBlastsAnyway",
+        "fullName": "Game.Tests.EditMode.Gameplay.BattleSimulationTests.SpiderMine_WithNoOneAheadCrawlsForFiveSecondsAndBlastsAnyway",
+        "state": "Passed",
+        "durationSeconds": 0.0218272,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "NewWeaponArt_IsImportedWithRealAlpha",
+        "fullName": "Game.Tests.EditMode.Gameplay.NewWeaponArtResourceTests.NewWeaponArt_IsImportedWithRealAlpha",
+        "state": "Passed",
+        "durationSeconds": 0.2331219,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Shuriken_SpawnsOneProjectileWithoutTerrainRicochets",
+        "fullName": "Game.Tests.EditMode.Gameplay.WeaponExecutorTests.Shuriken_SpawnsOneProjectileWithoutTerrainRicochets",
+        "state": "Passed",
+        "durationSeconds": 0.00172,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "Mortar_FivePaidFeatureStepsSurviveSaveAndDoNotInventTthPurchases",
+        "fullName": "Game.Tests.EditMode.Progression.WeaponProgressionCatalogTests.Mortar_FivePaidFeatureStepsSurviveSaveAndDoNotInventTthPurchases",
+        "state": "Passed",
+        "durationSeconds": 0.0293355,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "TitaniumBarrier_SizeFeatureAndFourLaterRadiusPurchasesUseThePaidService",
+        "fullName": "Game.Tests.EditMode.Progression.WeaponProgressionCatalogTests.TitaniumBarrier_SizeFeatureAndFourLaterRadiusPurchasesUseThePaidService",
+        "state": "Passed",
+        "durationSeconds": 0.0073429,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "adcb582e-86da-43da-8814-1148d4c030fa",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/ambient5/check-paths.py",
+      "Temp/ambient5/live"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "fd1f46d564c7050af99004ce8602d7be56e66ce280cefda12f9a1ef3d289eeed",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-08T08:51:22.096Z"
+}

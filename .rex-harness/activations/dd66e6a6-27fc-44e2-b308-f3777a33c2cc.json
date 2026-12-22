@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "dd66e6a6-27fc-44e2-b308-f3777a33c2cc",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "quarry-mole-maze",
+  "profile": "default",
+  "request": {
+    "message": "Balance existing Malachite Mine terrain into a tactical multi-turn switchback maze with one ordinary route and expendable destructible shortcuts. Verify in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-24T18:38:17.402Z",
+  "updatedAt": "2026-11-24T18:38:17.402Z"
+}

@@ -1,0 +1,9 @@
+6	pose facing=-1 artwork=virus angle=0 renderer=True
+13	pose facing=1 artwork=virus angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.30, -0.12) artwork=virus type=projectile.weapon.virus
+18	shot weapon.virus
+19	after trigger held=none
+43	exploded 1
+43	impact (-4.71, -0.31)
+100	final player=(-6.30, -0.50) enemy=(-4.50, -0.33) projectiles=0

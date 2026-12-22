@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/galaxy-a56-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity project .device asset import (supplemented by live DeviceLoader enumeration)",
+    "setup": "Existing Unity 6000.5.1f1 project, 93 simulator profiles; live loader returns zero A56 matches.",
+    "command": {
+      "executable": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "if (Test-Path -LiteralPath 'Assets/_Game/Editor/Devices/Samsung Galaxy A56 5G.device') { exit 0 } else { Write-Output 'A56 profile absent'; exit 1 }"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "A56 .device asset exists and is available to Unity importer.",
+    "observed": "A56 profile absent, exit 1; live DeviceLoader enumeration reports zero A56 matches.",
+    "receiptRef": "receipt:e51c1db4-e643-4c32-8161-6d510ff14256",
+    "failureReason": "The installed device collection and project have no A56 profile."
+  }
+}

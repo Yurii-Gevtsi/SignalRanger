@@ -1,0 +1,18 @@
+Flyby comparison in Unity Editor. Measured while the excerpt was in flight, without screenshots.
+Arena | off median / p95 (ms) | on median / p95 (ms)
+bones: 5.213 / 6.678 | 2.929 / 3.906
+city: 4.123 / 5.943 | 4.862 / 6.038
+desert-sci-fi: 3.673 / 4.541 | 3.520 / 4.134
+forest: 4.351 / 6.361 | 3.072 / 5.906
+grib: 4.570 / 5.486 | 3.728 / 4.730
+hunter: 5.069 / 6.715 | 4.281 / 5.452
+kraken: 3.578 / 6.375 | 2.448 / 5.817
+laguna: 3.608 / 6.511 | 3.257 / 4.119
+monument: 2.298 / 3.608 | 3.444 / 3.988
+quarry-miner: 4.441 / 4.741 | 3.055 / 4.660
+robots: 4.150 / 5.336 | 2.302 / 2.762
+salvage: 3.352 / 4.753 | 2.618 / 3.227
+training-meadow: 2.539 / 3.630 | 2.714 / 4.133
+vines: 4.548 / 5.870 | 3.717 / 5.222
+All 896 + 896 frames: 3.677 / 6.428 | 3.221 / 5.572 ms
+Script pose measured on 896 frames, median / p95 4.900 / 15.700 microseconds

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12,6291406">
+  <test-suite type="TestSuite" id="1186" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="146" result="Passed" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12.629141" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1179" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/Temp/MenuReviewQA/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="146" result="Passed" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12.607885" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33432" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1180" name="Game" fullname="Game" runstate="Runnable" testcasecount="146" result="Passed" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12.601814" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1181" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="146" result="Passed" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12.596519" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1182" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="146" result="Passed" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12.592305" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1083" name="MainMenuBridgeTests" fullname="Game.Tests.PlayMode.MainMenuBridgeTests" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12.582794" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1084" name="BridgeReflectsPurchasedCrewAndSurvivesReload" fullname="Game.Tests.PlayMode.MainMenuBridgeTests.BridgeReflectsPurchasedCrewAndSurvivesReload" methodname="BridgeReflectsPurchasedCrewAndSurvivesReload" classname="Game.Tests.PlayMode.MainMenuBridgeTests" runstate="Runnable" seed="1877259746" result="Passed" start-time="2026-11-30 16:28:46Z" end-time="2026-11-30 16:28:59Z" duration="12.530835" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Multiplayer] Duel matchmaking and transport attached.
+[UGS] Online services attached. Provider: Anonymous. PlayerId: hYy2MeM5wPBY8q5jIdzQj8kC7f2Q
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/Local Menu Review/Signal Ranger\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

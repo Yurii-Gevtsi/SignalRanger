@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/bridge-crew-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Menu > Crew > Recruit > Bridge",
+    "setup": "Play Mode with isolated crew save, recruit through the normal buttons, return to the running bridge, and sample the actor and projector through a complete visit.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "import sys,xml.etree.ElementTree as E; t=E.parse(sys.argv[1]).find('.//test-case'); print(t.get('fullname'),t.get('result'),t.findtext('./failure/message','')); sys.exit(t.get('result')!='Passed')",
+        "Logs/bridge-crew-main.xml"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "After the far-side inspection the floating palm rises visibly towards the moving satellite while the projector remains on.",
+    "observed": "PlayMode failed: Follows the still-lit satellite after returning. Expected True, was False.",
+    "failureReason": "The tracing pose remained below the inspection height after the return to the near side.",
+    "receiptRef": "receipt:0f712ec4-19db-4f0b-ae61-756567f58e0a"
+  }
+}

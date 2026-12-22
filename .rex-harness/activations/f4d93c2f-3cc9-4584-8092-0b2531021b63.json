@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "f4d93c2f-3cc9-4584-8092-0b2531021b63",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-animation-feedback",
+  "profile": "default",
+  "request": {
+    "message": "Revise the isolated Dungeon animation test: keep the approved idle pose, run and stop directly with no walk, halve travel and stride speeds, tuck the far arm, cycle overhead/basic underhand/critical and forward lunge sword animations, and animate an angry face with a red cyber eye on damage.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T15:51:44.796Z",
+  "updatedAt": "2026-11-17T15:51:44.796Z"
+}

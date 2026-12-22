@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "c237cf88-3aac-417b-8808-6e4d49c08496",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "apk-ui-second-pass",
+  "profile": "default",
+  "request": {
+    "message": "Implement mobile UI fixes from second APK review and create full-screen mission, arena and boss design mockups. Verify in Unity play mode.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.implementation.minimize",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "931723b1-2a79-448e-b417-5d8c3e7ccece",
+      "capabilityId": "software.implementation.minimize",
+      "recipeId": "software.implementation.minimize.recipe",
+      "reasonCode": "new-construct-proposed",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "minimize"
+      ],
+      "evidence": [
+        {
+          "kind": "reuse-ladder-evaluated",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "minimal-option-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "fbc3fd0d-77cf-49d4-8ace-7be7d36dac24",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/apk-ui-second-pass/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "d6121db7-f7e4-4330-8c8c-a90d7960a724",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:Logs/battle-presentation/apk-ui-second-pass/testability.json",
+        "receipt:5ebea94a-4af8-4d5d-b339-86435681528d"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:89bb486f-aa24-424b-9fd2-b58803692ad6"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/apk-ui-second-pass/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:64e399a7-951b-4b08-8780-bff79b4468c7"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:c51a09fc-5952-4953-ad8e-9084b3b2bd04"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "3d8fc10a-e35b-4405-9a12-41b59d9cbf30",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/apk-ui-second-pass/review.md"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Logs/battle-presentation/apk-ui-second-pass/review.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "new-construct-proposed",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Logs/battle-presentation/apk-ui-second-pass/testability.json",
+        "receipt:5ebea94a-4af8-4d5d-b339-86435681528d"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Logs/battle-presentation/apk-ui-second-pass/testability.json",
+    "redCandidate": {
+      "publicEntry": "Unity Play Mode, Shop, Core, Equipment",
+      "setup": "Unity MCP current play mode, standard shop and artifact tab",
+      "command": {
+        "executable": "python",
+        "args": [
+          "-c",
+          "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8-sig')); print(d); sys.exit(1 if d['empty'] else 0)",
+          "Logs/battle-presentation/apk-ui-second-pass/shop-baseline.json"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "At least one visible equipment offer and empty message hidden",
+      "observed": "Unity MCP actual empty message visible after entering Equipment",
+      "receiptRef": "receipt:5ebea94a-4af8-4d5d-b339-86435681528d",
+      "failureReason": "All equipment offers are assigned to Dungeon only"
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.implementation.minimize",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-14T19:18:40.800Z",
+  "updatedAt": "2026-12-14T19:46:05.062Z"
+}

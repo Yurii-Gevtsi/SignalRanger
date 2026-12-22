@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "e33a9f3a-f632-4d45-8079-ee10c74de8ed",
+  "command": {
+    "executable": "node",
+    "args": [
+      ".utmp/run-salvage-test.mjs",
+      "Game.Tests.PlayMode.BossesLobbyTests.SalvagerSlotLaunchesDockWithAnimatedBossAndLarva"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "66a7044c90e1e004b03113d32b9df98f5b2e074cc4dc4001041cbc52d0722055",
+  "observedAt": "2026-11-20T15:09:32.994Z"
+}

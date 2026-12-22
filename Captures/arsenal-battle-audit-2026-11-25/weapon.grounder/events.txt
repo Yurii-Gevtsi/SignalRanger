@@ -1,0 +1,23 @@
+6	pose facing=-1 artwork=grounder angle=0 renderer=True
+13	pose facing=1 artwork=grounder angle=0 renderer=True
+18	fire input
+18	grounder deployed (-5.84, -0.92)
+18	shot weapon.grounder
+19	after trigger held=grounder Battle Mount
+37	projectile 2 (-2.79, 0.51) artwork= type=projectile.weapon.ion-shotgun
+37	projectile 3 (-2.79, 0.50) artwork= type=projectile.weapon.ion-shotgun
+37	projectile 4 (-2.79, 0.48) artwork= type=projectile.weapon.ion-shotgun
+37	projectile 5 (-2.79, 0.47) artwork= type=projectile.weapon.ion-shotgun
+37	projectile 6 (-2.79, 0.45) artwork= type=projectile.weapon.ion-shotgun
+37	incoming opposing catalog ion volley
+41	magnet intercepted physical round
+41	exploded 6
+41	magnet intercepted physical round
+41	exploded 5
+41	magnet intercepted physical round
+41	exploded 4
+41	magnet intercepted physical round
+41	exploded 3
+41	magnet intercepted physical round
+41	exploded 2
+115	final player=(-6.30, -0.50) enemy=(-2.50, -0.36) projectiles=0

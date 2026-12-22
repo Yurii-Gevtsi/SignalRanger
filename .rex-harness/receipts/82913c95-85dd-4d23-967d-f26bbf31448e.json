@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "82913c95-85dd-4d23-967d-f26bbf31448e",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/imagegen/droid4/production/flight/run-playmode.mjs",
+      "red",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "a7f3e8f9458bfcfea9d9aaf3b333c7beda9f5e267904d2f29cf338166794f024",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-18T13:54:33.163Z"
+}

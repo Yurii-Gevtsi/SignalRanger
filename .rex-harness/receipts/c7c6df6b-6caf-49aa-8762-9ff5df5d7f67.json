@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "c7c6df6b-6caf-49aa-8762-9ff5df5d7f67",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Captures/mobile-apk-ui/silver-bosses/verify-payment-fills.py",
+      "Captures/mobile-apk-ui/silver-bosses/buy/shop-catalog.png"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "3f4876bbecd69d379ec4d57dfc546cf7a6390377f0d3838ebf2f809986f43b5a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-15T11:52:20.200Z"
+}

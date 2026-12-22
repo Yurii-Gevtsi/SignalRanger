@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "f859b4a0-9689-405a-8943-73ff5f40bff2",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "arena-flyby-creature-paths",
+  "profile": "default",
+  "request": {
+    "message": "Refine the existing bird and sky ray visuals and random curved flight with variable speed and flock size",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "ed75d0cc-3f96-49f5-a120-98640e18a5fd",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "artifact:Temp/ambient4/requirements.json"
+          ]
+        },
+        {
+          "kind": "non-goals-recorded",
+          "refs": [
+            "artifact:Temp/ambient4/requirements.json"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "artifact:Temp/ambient4/requirements.json"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:Temp/ambient4/requirements.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "4ebcbc52-bf5c-484d-9e48-9da069bd5175",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "artifact:Temp/ambient4/requirements.json",
+        "intent:implement"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "artifact:Temp/ambient4/requirements.json"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "artifact:Temp/ambient4/requirements.json"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "artifact:Temp/ambient4/requirements.json"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Temp/ambient4/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "6e38e4f1-752e-4fd6-80e4-5aec398337ef",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "artifact:Temp/ambient4/requirements.json",
+        "intent:implement",
+        "activation:software.testing.design:completed",
+        "file:Temp/ambient4/testability.json",
+        "receipt:3105a0c4-413b-4563-8c83-bd516207a02d"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:3105a0c4-413b-4563-8c83-bd516207a02d"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Temp/ambient4/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:50d9497b-2957-43fd-8bf8-ed2b2288a1ae"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Visuals/CreatureFlightPath.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:3f52f1aa-fb0b-47b8-832f-592e3dcbfbd8"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Captures/arena-creature-flights/verification.txt"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "40dc97b5-c6d9-482e-a2fe-dfbfc5e9dfd1",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:Temp/ambient4/review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Temp/ambient4/review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "artifact:Temp/ambient4/requirements.json",
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:Temp/ambient4/requirements.json"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Temp/ambient4/testability.json",
+        "receipt:3105a0c4-413b-4563-8c83-bd516207a02d"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Temp/ambient4/testability.json",
+    "redCandidate": {
+      "publicEntry": "Laguna birds and Vines ray, recorded in running battle",
+      "setup": "Previous battle clips show faded details. Check the first pose in each shipped atlas row for enough vivid opaque pixels.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Temp/ambient4/check-art.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "At least 35 vivid opaque pixels in each creature pose.",
+      "observed": "The current bird pose is below the color-readability threshold.",
+      "receiptRef": "receipt:3105a0c4-413b-4563-8c83-bd516207a02d",
+      "failureReason": "Muted atlas shapes, combined with the renderer alpha, read as distant silhouettes."
+    }
+  },
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:Temp/ambient4/requirements.json",
+    "acceptanceCriteria": [
+      "Opaque, colorful birds and ray render in front of the map terrain during battle.",
+      "Each creature flyby picks a curved route, entry and exit and smoothly varies its speed. Crossings take longer.",
+      "The same flock pool can show one, two or three birds per event."
+    ],
+    "nonGoals": [
+      "Drone and meteor tuning, combat simulation, collisions, adding arenas or increasing the atlas dimensions."
+    ],
+    "firstSlice": {
+      "outcome": "Rework both creatures while reusing the existing renderers and atlas.",
+      "verification": "Capture Laguna and Vines battle playback and check route diversity and flock counts."
+    },
+    "observations": [
+      {
+        "kind": "change.behavior-requested",
+        "evidenceRefs": [
+          "artifact:Temp/ambient4/requirements.json",
+          "intent:implement"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-08T08:24:50.166Z",
+  "updatedAt": "2026-12-08T08:33:50.627Z"
+}

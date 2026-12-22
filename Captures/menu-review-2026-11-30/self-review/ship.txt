@@ -1,0 +1,5 @@
+Close Campaign Card True
+Profile Title Panel True
+Close Name Dialog True
+Inventory Button True
+Portal Inventory Item ice_boots True

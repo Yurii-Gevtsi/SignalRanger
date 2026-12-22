@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вітер · Буремний Край</title>
+<style>
+:root{color-scheme:dark;--sky:#6be6ff;--mist:#acbfd6;--gold:#ffd587;--edge:#263e59}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 17% 4%,#153153,transparent 54%),#07101f;color:#f0f6ff;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1360px;padding:32px clamp(16px,3vw,48px) 22px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,3vw,46px);letter-spacing:-.035em;line-height:1.2}h2{font-size:18px}
+small,.sub{color:var(--mist);font-size:14px}header,aside label,.bar,.spread,footer,.legend,.modes{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:26px}header small{display:block;letter-spacing:.13em;color:var(--sky);font-size:12px;font-weight:700;margin-bottom:6px}
+button,select{font:inherit;font-size:15px;font-weight:600;border:1px solid #385370;background:#142a42;color:inherit;padding:10px 14px;border-radius:12px;cursor:pointer}button:hover,select:hover{border-color:var(--sky)}
+button[aria-pressed=true]{background:#85e6fe;color:#072037;border-color:#bdf5ff}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(324px,29%);gap:18px}
+section,aside{border-radius:22px;border:1px solid var(--edge);background:#0d1d31;overflow:hidden}
+.bar{padding:21px 24px 6px;flex-wrap:wrap}#status{color:var(--sky);font-size:20px;font-weight:700}
+.legend{font-size:13px;color:#c3d5eb;gap:16px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;vertical-align:middle;width:23px;margin-right:6px;border-top:3px solid var(--sky)}.legend span:last-child:before{border-top:2px dashed var(--gold)}
+svg{display:block;width:100%;font:15px "Segoe UI",sans-serif;user-select:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 10px;border-top:1px solid var(--edge);background:#10253d;text-align:center}
+.stats div+div{border-left:1px solid #2b435f}.stats b{display:block;font-size:clamp(22px,2.3vw,34px);line-height:1.3;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.stats div:nth-child(2) b{color:var(--gold)}.stats div:last-child b{color:var(--sky)}
+.tip{padding:16px 23px;font-size:15px;color:#dceafb}.tip b{color:var(--sky)}
+aside{padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:17px;background:linear-gradient(150deg,#162c46,#0c192d)}
+aside label{font-weight:650;margin-bottom:8px}output{color:var(--sky);font-variant-numeric:tabular-nums}
+select,input{width:100%}select{background:#0e2036}input{margin:4px 0;accent-color:var(--sky);cursor:pointer}
+.modes{gap:5px}.modes button{flex:1;padding:8px 0;font-size:14px}#winds button{font-size:15px;white-space:nowrap;border-radius:9px}
+#params{margin-top:6px}#flip{margin-top:15px}.row{border-top:1px solid var(--edge);padding-top:15px}
+footer{margin-top:18px;align-items:flex-start}footer p{max-width:820px}a{color:var(--sky)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}aside>div,select,.modes button{min-width:0}.row{padding-top:0;border:0}.bar{padding:15px 16px 0}.stats small{font-size:12px}main{padding-top:16px}}
+@media(max-width:610px){aside{grid-template-columns:minmax(0,1fr);padding:15px;gap:16px}.tip{padding:12px;font-size:14px}header,footer{flex-wrap:wrap}.legend{font-size:12px}.stats{padding:12px 0}.stats b{font-size:20px}.layout{gap:12px}svg{font-size:20px}header{margin-bottom:14px}header button{padding:6px 10px;font-size:13px}}
+.tools{display:flex;gap:8px;flex-wrap:wrap}#target[aria-pressed=true]{background:#a0f1c4;border-color:#a0f1c4;color:#09273b}#error{color:#a0f1c4;font-size:15px;padding:0 23px 14px}#error:empty{display:none}
+</style>
+<main>
+<header><div><small>БУРЕМНИЙ КРАЙ &nbsp; / &nbsp; МЕХАНІКА 01</small><h1>Як вітер змінює постріл</h1></div><div class="tools"><button id="target" aria-pressed="false">Зафіксувати ціль у точці штилю</button><button id="reset">Скинути</button></div></header>
+<div class="layout">
+<section>
+<div class="bar"><div id="status"></div><div class="legend"><span>Обраний вітер</span><span>Штиль</span></div></div>
+<svg id="plot" viewBox="0 0 820 356" role="img" aria-label="Траєкторії від дула до повернення на стартову висоту"></svg>
+<div class="stats" aria-live="polite"><div><small>Час польоту</small><b id="air"></b></div><div><small>Штиль, од.</small><b id="base"></b></div><div><small>З вітром, од.</small><b id="distance"></b></div></div>
+<p class="tip" id="tip"></p><p id="error" aria-live="polite"></p>
+</section>
+<aside aria-label="Параметри">
+<div><label for="weapon">Балістична зброя</label><select id="weapon"></select><p class="sub" id="params"></p></div>
+<div class="row"><label>Напрям і сила вітру</label><div id="winds" class="modes" role="group" aria-label="Напрям і сила вітру"></div>
+<div id="flip" class="modes" role="group" aria-label="Напрям пострілу"><button>← Стріляти вліво</button><button>Стріляти вправо →</button></div></div>
+<div class="row"><label for="angle">Кут <output id="degrees"></output></label><input type="range" id="angle" min="10" max="89" value="60"><div id="angles" class="modes"><button>30°</button><button>45°</button><button>60°</button></div></div>
+<div class="row"><label for="power">Початкова швидкість <output id="speed"></output></label><input type="range" id="power" min="4" max="18" step=".1" value="12"><div class="spread"><small id="min">1,6 од./с</small><small id="max"></small></div></div>
+</aside>
+</div>
+<footer class="sub"><p>Пробна модель · 120 кроків/с · рівне поле без перешкод, відскоків та детонації. Білі маркери показують початок прицілу без бонусів. Повні дуги наведені лише для порівняння. Ціль фіксується на мапі в точці, де снаряд за штилю повернувся б на висоту старту. Масштаб автоматичний.</p><a href="../../raid-wind.md">Концепція вітру ↗</a></footer>
+</main>
+<script>
+const profiles=[
+ ['Граната',1.1,18],['Імпульсна гармата',1,18],['Важка мортира',1.15,18],
+ ['Бурова ракета в повітрі',.8,18],['Кріо-гармата',1.05,12],['Липуча граната',1.05,18],
+ ['Кріо-граната',1.05,14],['Стрибаюча граната',1.05,14],['Запалювальна граната',1.05,14],
+ ['Телепорт-сфера',1.1,24],['Обмінний телепорт',1,14],['Вузол лазерного бар’єра',1.05,12,5]
+];
+const h=1/120;
+function windAcceleration(w){return Math.sign(w)*[0,.6,1.5,3][Math.abs(w)]}
+function path(g,v,deg,w,dir){
+ const ax=windAcceleration(w);
+ const a=deg*Math.PI/180,pts=[{x:0,y:0,t:0,d:0}];let vx=dir*v*Math.cos(a),vy=v*Math.sin(a);
+ for(let tick=1;tick<1500;tick++){
+  const p=pts[pts.length-1]; vx+=ax*h;vy-=9.81*g*h;
+  const dx=h*vx,dy=h*vy,ground=p.y+dy<=0&&vy<0;
+  const f=ground?p.y/-dy:1;
+  pts.push({x:p.x+dx*f,y:ground?0:p.y+dy*f,t:p.t+h*f,d:p.d+Math.hypot(dx,dy)*f});
+  if(ground)break;
+ }
+ return pts;
+}
+function marks(p,g,v,limit,minPower=1.6){
+ const len=2.15+(9-2.15)*(v-minPower)/(limit-minPower);
+ let end=Math.min(1,2*v/(9.81*g),p.at(-1).t*.9);
+ for(let i=1;i<p.length;i++){
+   const a=p[i-1],b=p[i];
+   if(b.d>=len){end=Math.min(end,a.t+(b.t-a.t)*(len-a.d)/(b.d-a.d));break;}
+ }
+ return Array.from({length:10},(_,i)=>{
+   const t=end*(i+1)/10,j=Math.max(1,p.findIndex(q=>q.t>=t)),a=p[j-1],b=p[j],f=(t-a.t)/(b.t-a.t);
+   return {x:a.x+f*(b.x-a.x),y:a.y+f*(b.y-a.y)};
+ });
+}
+const $=id=>document.getElementById(id),fmt=(v,d=2)=>v.toFixed(d).replace('.',','),arrow=w=>w===0?'0':(w<0?'←':'→')+Math.abs(w);
+let wind=3,dir=1,target=null,calmX=0;
+$('target').onclick=()=>{target=target===null?calmX:null;draw()};
+profiles.forEach(([n],i)=>$('weapon').add(new Option(n,i)));
+for(let w=-3;w<=3;w++){
+ const b=document.createElement('button');b.textContent=arrow(w);b.onclick=()=>{wind=w;draw()};$('winds').append(b);
+}
+function group(id,active){Array.from($(id).children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)))}
+Array.from($('angles').children).forEach((b,i)=>b.onclick=()=>{$('angle').value=30+15*i;draw()});
+Array.from($('flip').children).forEach((b,i)=>b.onclick=()=>{dir=i?1:-1;draw()});
+$('reset').onclick=()=>{target=null;wind=3;dir=1;$('weapon').selectedIndex=0;$('angle').value=60;$('power').max=18;$('power').value=12;draw()};
+for(const id of ['angle','power','weapon'])$(id).oninput=draw;
+function draw(){
+ const [,g,limit,minPower=1.6]=profiles[$('weapon').selectedIndex];
+ $('power').min=minPower;$('min').textContent=fmt(minPower,minPower===5?0:1)+' од./с';$('power').max=limit;const v=+$('power').value,a=+$('angle').value;
+ $('speed').textContent=fmt(v,1);$('max').textContent=limit+' од./с';$('degrees').textContent=a+'°';
+ group('angles',(a-30)/15);group('winds',wind+3);group('flip',dir===1?1:0);
+ $('params').textContent=wind?'Прискорення від вітру '+fmt(Math.abs(windAcceleration(wind)),1)+' од./с²':'Штиль · без зносу';
+ $('status').textContent=wind?arrow(wind)+'  ·  '+['','Слабкий','Помірний','Сильний'][Math.abs(wind)]+' '+(dir*wind>0?'попутний':'зустрічний')+' вітер':'0  ·  Штиль';
+ const calm=path(g,v,a,0,dir),air=path(g,v,a,wind,dir),c=calm.at(-1),e=air.at(-1),delta=e.x-c.x;
+ calmX=c.x;
+ $('target').setAttribute('aria-pressed',String(target!==null));
+ $('target').textContent=target===null?'Зафіксувати ціль у точці штилю':'Прибрати ціль';
+ const error=e.x-target;
+ $('error').textContent=target===null?'':'Ціль на позначці '+fmt(target)+' од. · '+(Math.abs(error)<.005?'Збіг із точкою цілі до 0,01 од.':'Точка повернення на '+fmt(Math.abs(error))+' од. '+(error>0?'правіше':'лівіше')+' від цілі.');
+ const pts=air.concat(calm,target===null?[]:[{x:target,y:0}]),min=Math.min(...pts.map(p=>p.x)),max=Math.max(...pts.map(p=>p.x)),peak=Math.max(...pts.map(p=>p.y));
+ const scale=Math.min(714/(max-min),231/peak),X=x=>410+(x-(min+max)/2)*scale,Y=y=>289-y*scale;
+ const cyan='#6be6ff',gold='#ffd587',white='#eaf6ff',muted='#92abc5',line='#213950';
+ const poly=p=>p.map(q=>X(q.x).toFixed(2)+','+Y(q.y).toFixed(2)).join(' ');
+ let s='<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#48c4ff" stop-opacity=".16"/><stop offset="1" stop-color="#48c4ff" stop-opacity="0"/></linearGradient></defs>';
+ function segment(x,y,x2,y2,color=line,width=1){s+='<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'"/>'}
+ function point(x,y,r,color){s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>'}
+ function label(x,y,str,color=muted){s+='<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+color+'">'+str+'</text>'}
+ const unit=[.1,.2,.5,1,2,5,10,20].find(n=>n*scale>=63)||20;
+ for(let n=-Math.floor((X(0)-32)/(scale*unit));n<=(784-X(0))/(scale*unit);n++){
+   const x=X(n*unit);segment(x,30,x,289);label(x,320,fmt(n*unit,unit<1?1:0));
+ }
+ for(let y=289-unit*scale;y>=30;y-=unit*scale)segment(27,y,793,y);
+ segment(27,289,793,289,'#65819c',1.4);
+ s+='<polygon points="'+poly(air)+'" fill="url(#fill)"/>';
+ s+='<polyline points="'+poly(calm)+'" fill="none" stroke="'+gold+'" stroke-width="3" stroke-dasharray="6 7"/>';
+ s+='<polyline points="'+poly(air)+'" fill="none" stroke="'+cyan+'" stroke-linejoin="round" stroke-width="3.5"/>';
+ for(let m of marks(air,g,v,limit,minPower)){point(X(m.x),Y(m.y),5.2,'#0b1e33');point(X(m.x),Y(m.y),3.5,white)}
+ point(X(0),289,8,white);point(X(0),289,4,'#133753');
+ point(X(c.x),289,8,gold);point(X(e.x),289,6,cyan);
+ if(Math.abs(delta)*scale>14){segment(X(c.x),271,X(e.x),271,white,1.6);for(let x of [X(c.x),X(e.x)])segment(x,265,x,276,white,1.6)}
+ if(target!==null){
+   const x=X(target),mint='#a0f1c4';
+   segment(x,229,x,289,mint,1.8);
+   s+='<path d="M'+x+' 229 l19 7 -19 7 Z" fill="'+mint+'"/>';
+   point(x,289,3,mint);
+ }
+ label(410,349,'Координата вздовж мапи, од.');
+ $('plot').innerHTML=s;
+ $('air').textContent=fmt(e.t)+' с';$('base').textContent=fmt(Math.abs(c.x));$('distance').textContent=fmt(e.x*dir);
+ $('tip').innerHTML=!wind?'У штиль обидві дуги збігаються. Спробуй вітер <b>→3</b>.':'Знос <b>'+fmt(Math.abs(delta))+' од. '+(delta>0?'праворуч':'ліворуч')+'</b>. Це '+fmt(Math.abs(delta)/.68,1)+' × базова ширина бійця.'+(e.x*dir<0?' Заряд повернувся за точку запуску.':'');
+}
+draw();
+</script>
+</html>

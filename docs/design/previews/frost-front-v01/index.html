@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Морозний фронт · Концепт А1</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}
+body{background:radial-gradient(ellipse at 20% 0%,#163651,transparent 56%),#071321;color:#f4f9ff;font:16px/1.45 "Segoe UI",system-ui,sans-serif;margin:0;min-height:100vh}
+main{max-width:1300px;margin:auto;padding:18px 22px}
+header,nav,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.1vw,34px);letter-spacing:-.04em}h2{font-size:21px}
+small,strong{color:#88eaff;font-weight:650;letter-spacing:.1em;font-size:12px}
+button,a{font:inherit;color:inherit;font-size:14px}a{color:#a2eaff}
+button{background:#122a42;border:1px solid #304965;font-weight:600;border-radius:10px;padding:10px;cursor:pointer}
+button:hover{border-color:#7cdffc}button[aria-pressed=true]{color:#092135;background:#88eaff}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd686}
+nav{margin:12px 0}nav button{flex:1;padding:9px 3px}
+figure{position:relative;margin:0;border-radius:14px;overflow:hidden;aspect-ratio:2.02;background:#0d1d32}
+figure img{width:100%;position:absolute;top:0;left:0;display:block}figure.bottom img{top:auto;bottom:0}
+.row{margin:14px 0 18px;gap:15px}.row div{flex:1}.row button{font-size:25px;padding:2px 15px}
+p{color:#c1d1e2;margin-top:4px}
+footer{border-top:1px solid #294059;padding:12px 0;justify-content:flex-start;gap:18px;flex-wrap:wrap;color:#adbece;font-size:13px}
+@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(3,1fr)}main{padding:14px 10px}nav button{font-size:13px}.row{align-items:flex-start;gap:8px}.row button{padding:0 6px}p{font-size:14px}h2{font-size:17px}header{flex-wrap:wrap}footer{gap:10px}}
+@media(orientation:landscape) and (max-height:600px){header,footer{display:none}main{padding:0 8px}nav{display:flex;margin:4px 0;gap:3px}nav button{padding:3px;font-size:11px}figure{max-height:calc(100vh - 48px);margin:auto;width:min(100%,202vh - 97px)}}
+</style>
+<main>
+<header><div><small>БОЙОВИЙ ІНТЕРФЕЙС　/　КОНЦЕПТ А1</small><h1>Морозний фронт</h1></div><a href="../ice-v01/index.html">Сценарії та баланс ↗</a></header>
+<nav aria-label="Кадри бою"><button>Попередження</button><button>Удар</button><button>Заморозка</button><button>Сповільнення</button><button>Вогонь</button><button>Відлига</button></nav>
+<figure id="view"><img id="frame" src="01.png" width="100%" alt="Попередження про фронт"></figure>
+<div class="row"><button id="prev" aria-label="Попередній кадр">←</button>
+<div aria-live="polite"><strong id="phase"></strong><h2 id="title"></h2><p id="text"></p></div>
+<button id="next" aria-label="Наступний кадр">→</button></div>
+<footer>Оригінали макетів <a href="01.png">Попередження й удар</a><a href="02.png">Стани бійця</a><a href="03.png">Танення й відлига</a></footer>
+</main>
+<script>
+const scenes=[
+ [1,'Зону позначено за два командні ходи','Блакитний пунктир окреслює небезпечну опору. Сніжинка біля здоров’я показує, хто зараз у зоні. Боєць ще може вийти.'],
+ [2,'Фронт накриває ділянку','Удар забирає 10 зі 100 балів здоров’я. Кристали сковують ноги. Суперник за межами зони не втрачає здоров’я.'],
+ [3,'Заморожений боєць може атакувати','Рух заблоковано на один власний хід. Руки, приціл і кнопка пострілу залишаються доступними. Біля таймера видно, скільки раундів протримається крига.'],
+ [3,'Боєць відтанув, поверхня ще замерзла','Чобіток зі стрілками позначає сповільнення. На кризі лишається 30% швидкості ходьби. Повторної шкоди немає.'],
+ [3,'Вогняна зброя відкриває прохід','Лава розтоплює кригу в місці влучання. Ліворуч та праворуч від прогалини покриття досі сповільнює ходьбу.'],
+ [4,'Поверхня відтанула','На очищеній ділянці рух відновлено. Здоров’я залишається на рівні 90. На іншому боці мапи вже видно попередження про наступний фронт.']
+];
+const $=id=>document.getElementById(id),buttons=Array.from(document.querySelectorAll('nav button'));
+let index=0;
+function show(i){
+ index=(i+scenes.length)%scenes.length;
+ const [phase,title,detail]=scenes[index];
+ $('frame').src='0'+(1+Math.floor(index/2))+'.png';
+ $('frame').alt=title;$('view').className=index%2?'bottom':'';
+ $('phase').textContent='ФАЗА '+phase+' / 4　·　КАДР '+(index+1)+' / 6';
+ $('title').textContent=title;$('text').textContent=detail;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)});
+show(0);
+</script>
+</html>

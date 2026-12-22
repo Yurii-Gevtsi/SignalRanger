@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "e657a391-cdcc-48a1-a18f-5211876ff01b",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "complete-three-chat-deliverables",
+  "profile": "default",
+  "request": {
+    "message": "Complete outstanding approved crew lounge, equipment inventory and skill card requirements from three chats, preserving existing work and verifying in game",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-23T05:37:31.980Z",
+  "updatedAt": "2026-11-23T05:37:31.980Z"
+}

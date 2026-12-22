@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "0ee59691-56ef-4615-818f-15d068da4c6d",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-flamethrower-frames.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "9d33533618ff6349dc33f8cc63bf57ac1b873bd828754aa33352782b269ede04",
+  "stderrSha256": "9cc16e940c9609c1ce4e6337580c05e4b028c8de2275d54bd8abb5406045603f",
+  "observedAt": "2026-11-25T20:19:59.423Z"
+}

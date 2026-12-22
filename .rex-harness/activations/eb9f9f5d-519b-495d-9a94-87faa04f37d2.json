@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "eb9f9f5d-519b-495d-9a94-87faa04f37d2",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "ember-crust-surface-animation",
+  "profile": "default",
+  "request": {
+    "message": "Implement the approved ember crust molten stream and grounded burn animation with turn-bound smolder using the existing loops, and record both campaign weapon shots.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "32f47e86-58c6-4dd9-8de4-8d44592d2298",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "doc:docs/architecture/weapon-behavior-reference-alignment.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "doc:docs/architecture/weapon-behavior-reference-alignment.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/ember-crust-turn.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "ebc68801-ee00-4243-8dce-b6828e35ad6e",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/ember-crust-turn.json",
+        "receipt:ab017536-3fa8-489e-822f-4d35091b149e"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:ab017536-3fa8-489e-822f-4d35091b149e"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/ember-crust-turn.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:2fce010e-28fc-431f-bfd3-6a7310c656d8"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Runtime/SurfaceFireVisual.EmberCrust.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:69063f56-3e77-42a2-93e6-7db22533d37d"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/StarterWeaponsBattleSmokeTests.SurfaceFire.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "36576f78-d81d-4f02-aa4c-880fc321df63",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/ember-crust-surface.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/ember-crust-surface.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/ember-crust-turn.json",
+        "receipt:ab017536-3fa8-489e-822f-4d35091b149e"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/ember-crust-turn.json",
+    "redCandidate": {
+      "publicEntry": "Campaign menu, first mission, both weapons fired through battle controls",
+      "setup": "Run the surface-fire PlayMode tests, then validate the actual Unity XML for all six cases",
+      "command": {
+        "executable": "python",
+        "args": [
+          "-c",
+          "import sys,xml.etree.ElementTree as E; cases=E.parse('.utmp/pve-bot-rope-review/ember-crust-before.xml').findall('.//test-case'); errors=[(c.get('name'),c.findtext('failure/message')) for c in cases if c.get('result')!='Passed']; print(errors); sys.exit(0 if len(cases)==6 and not errors else 1)"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Crust remains on supported terrain for the following turn.",
+      "observed": "Four historical looks pass. Both new cases fail with zero rendered vertices during the next turn.",
+      "receiptRef": "receipt:ab017536-3fa8-489e-822f-4d35091b149e",
+      "failureReason": "Surface mesh clears when the last physical fire expires."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-20T16:24:27.120Z",
+  "updatedAt": "2026-11-20T17:03:42.631Z"
+}

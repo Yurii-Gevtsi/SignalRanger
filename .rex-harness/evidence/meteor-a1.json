@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/meteor-a1.json",
+  "redCandidate": {
+    "publicEntry": "Game.Core.GameSessionContext.ConfigureRaid",
+    "setup": "Call the Unity-compiled Game.Core raid setup with meteor shower requested for regular and admin Raid in a separate process.",
+    "command": {
+      "executable": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        ".rex-harness/evidence/meteor-route.ps1"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Regular raid accepts a selected shower, admin raid starts with no weather.",
+    "observed": "Regular Raid selected with meteor shower state missing.",
+    "receiptRef": "receipt:e1ea0ab5-3947-4e4d-871b-e69cc3e16fe3",
+    "failureReason": "No route from Raid selection to meteor shower."
+  }
+}

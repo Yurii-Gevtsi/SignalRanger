@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="32" result="Passed" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1,9636414">
+  <test-suite type="TestSuite" id="1000" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="926" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.963641" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2056" name="Game.Tests.EditMode.dll" fullname="C:/Projects/Game/Temp/pve-tactics-unity/Library/ScriptAssemblies/Game.Tests.EditMode.dll" runstate="Runnable" testcasecount="926" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.939636" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="49288" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2057" name="Game" fullname="Game" runstate="Runnable" testcasecount="926" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.928618" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2058" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="926" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.911428" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2059" name="EditMode" fullname="Game.Tests.EditMode" runstate="Runnable" testcasecount="926" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.898485" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2066" name="Gameplay" fullname="Game.Tests.EditMode.Gameplay" runstate="Runnable" testcasecount="623" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.881180" total="32" passed="32" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1761" name="BotBallisticsTests" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.171111" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1766" name="Probe_Grenade_ReplaysBounceBeforeFuseResolution" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests.Probe_Grenade_ReplaysBounceBeforeFuseResolution" methodname="Probe_Grenade_ReplaysBounceBeforeFuseResolution" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" seed="411664735" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.124159" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1765" name="Probe_TerrainShot_LandsWhereTheRealShotLands" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests.Probe_TerrainShot_LandsWhereTheRealShotLands" methodname="Probe_TerrainShot_LandsWhereTheRealShotLands" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" seed="34214328" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.005769" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1767" name="Probe_UnitShot_HitsTargetWhereTheRealShotLands" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests.Probe_UnitShot_HitsTargetWhereTheRealShotLands" methodname="Probe_UnitShot_HitsTargetWhereTheRealShotLands" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" seed="733897754" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.004129" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1762" name="Solver_LevelTarget_ProducesTwoArcsThatBothLandOnTarget" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests.Solver_LevelTarget_ProducesTwoArcsThatBothLandOnTarget" methodname="Solver_LevelTarget_ProducesTwoArcsThatBothLandOnTarget" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" seed="681728068" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.004043" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1764" name="Solver_NoGravity_ReturnsStraightLineShot" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests.Solver_NoGravity_ReturnsStraightLineShot" methodname="Solver_NoGravity_ReturnsStraightLineShot" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" seed="2008450522" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.001669" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1763" name="Solver_UnreachableTarget_ReturnsNoSolution" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests.Solver_UnreachableTarget_ReturnsNoSolution" methodname="Solver_UnreachableTarget_ReturnsNoSolution" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" seed="1404626667" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.000362" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1768" name="SolverAndProbe_Together_ProduceAShotThatHitsTheTarget" fullname="Game.Tests.EditMode.Gameplay.BotBallisticsTests.SolverAndProbe_Together_ProduceAShotThatHitsTheTarget" methodname="SolverAndProbe_Together_ProduceAShotThatHitsTheTarget" classname="Game.Tests.EditMode.Gameplay.BotBallisticsTests" runstate="Runnable" seed="1015701016" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.001994" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1769" name="BotContentTests" fullname="Game.Tests.EditMode.Gameplay.BotContentTests" classname="Game.Tests.EditMode.Gameplay.BotContentTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.121093" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1770" name="BotProfileProvider_FallsBackToLibrary_WhenNoAsset" fullname="Game.Tests.EditMode.Gameplay.BotContentTests.BotProfileProvider_FallsBackToLibrary_WhenNoAsset" methodname="BotProfileProvider_FallsBackToLibrary_WhenNoAsset" classname="Game.Tests.EditMode.Gameplay.BotContentTests" runstate="Runnable" seed="833340465" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.055072" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1771" name="BotTurnController_RecordsTelemetry_AfterATurn" fullname="Game.Tests.EditMode.Gameplay.BotContentTests.BotTurnController_RecordsTelemetry_AfterATurn" methodname="BotTurnController_RecordsTelemetry_AfterATurn" classname="Game.Tests.EditMode.Gameplay.BotContentTests" runstate="Runnable" seed="1075185038" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.064038" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1772" name="BotHardTests" fullname="Game.Tests.EditMode.Gameplay.BotHardTests" classname="Game.Tests.EditMode.Gameplay.BotHardTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.030762" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1776" name="BotTurnController_JumpsAcrossThePit_ThenFires" fullname="Game.Tests.EditMode.Gameplay.BotHardTests.BotTurnController_JumpsAcrossThePit_ThenFires" methodname="BotTurnController_JumpsAcrossThePit_ThenFires" classname="Game.Tests.EditMode.Gameplay.BotHardTests" runstate="Runnable" seed="2141758569" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.022297" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1773" name="JumpGenerator_LandsHigher_OnAReachableStep" fullname="Game.Tests.EditMode.Gameplay.BotHardTests.JumpGenerator_LandsHigher_OnAReachableStep" methodname="JumpGenerator_LandsHigher_OnAReachableStep" classname="Game.Tests.EditMode.Gameplay.BotHardTests" runstate="Runnable" seed="1154262487" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.001583" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1774" name="JumpGenerator_RefusesToJumpIntoTheVoid" fullname="Game.Tests.EditMode.Gameplay.BotHardTests.JumpGenerator_RefusesToJumpIntoTheVoid" methodname="JumpGenerator_RefusesToJumpIntoTheVoid" classname="Game.Tests.EditMode.Gameplay.BotHardTests" runstate="Runnable" seed="2073971290" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.001447" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1775" name="PositionPlanner_ChoosesToJump_AcrossAPitTowardTheTarget" fullname="Game.Tests.EditMode.Gameplay.BotHardTests.PositionPlanner_ChoosesToJump_AcrossAPitTowardTheTarget" methodname="PositionPlanner_ChoosesToJump_AcrossAPitTowardTheTarget" classname="Game.Tests.EditMode.Gameplay.BotHardTests" runstate="Runnable" seed="876569585" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.002357" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1777" name="BotMovementTests" fullname="Game.Tests.EditMode.Gameplay.BotMovementTests" classname="Game.Tests.EditMode.Gameplay.BotMovementTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.050856" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1781" name="PositionPlanner_RetreatsFromAnEnemyThatIsTooClose" fullname="Game.Tests.EditMode.Gameplay.BotMovementTests.PositionPlanner_RetreatsFromAnEnemyThatIsTooClose" methodname="PositionPlanner_RetreatsFromAnEnemyThatIsTooClose" classname="Game.Tests.EditMode.Gameplay.BotMovementTests" runstate="Runnable" seed="1533850933" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.017597" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1782" name="PositionPlanner_StaysPut_WhenAlreadyWellPlaced" fullname="Game.Tests.EditMode.Gameplay.BotMovementTests.PositionPlanner_StaysPut_WhenAlreadyWellPlaced" methodname="PositionPlanner_StaysPut_WhenAlreadyWellPlaced" classname="Game.Tests.EditMode.Gameplay.BotMovementTests" runstate="Runnable" seed="1766417110" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.021937" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1780" name="Scanner_DoesNotWalkPastTheOutOfBoundsLimit" fullname="Game.Tests.EditMode.Gameplay.BotMovementTests.Scanner_DoesNotWalkPastTheOutOfBoundsLimit" methodname="Scanner_DoesNotWalkPastTheOutOfBoundsLimit" classname="Game.Tests.EditMode.Gameplay.BotMovementTests" runstate="Runnable" seed="2096336813" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.003014" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1778" name="Scanner_FindsPositions_OnBothSides" fullname="Game.Tests.EditMode.Gameplay.BotMovementTests.Scanner_FindsPositions_OnBothSides" methodname="Scanner_FindsPositions_OnBothSides" classname="Game.Tests.EditMode.Gameplay.BotMovementTests" runstate="Runnable" seed="1177102016" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.002729" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1779" name="Scanner_StopsAtWall" fullname="Game.Tests.EditMode.Gameplay.BotMovementTests.Scanner_StopsAtWall" methodname="Scanner_StopsAtWall" classname="Game.Tests.EditMode.Gameplay.BotMovementTests" runstate="Runnable" seed="1015564157" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.002693" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1783" name="BotShotPlannerTests" fullname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests" classname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.016029" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1784" name="BallisticShotPlanner_ClearsAWallBetweenOriginAndTarget" fullname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests.BallisticShotPlanner_ClearsAWallBetweenOriginAndTarget" methodname="BallisticShotPlanner_ClearsAWallBetweenOriginAndTarget" classname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests" runstate="Runnable" seed="969969957" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.005405" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1785" name="BallisticShotPlanner_IsDeterministic_WithSameSeed" fullname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests.BallisticShotPlanner_IsDeterministic_WithSameSeed" methodname="BallisticShotPlanner_IsDeterministic_WithSameSeed" classname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests" runstate="Runnable" seed="1293245313" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.006008" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1786" name="TargetScatter_PerfectChanceOne_ReturnsExactTarget" fullname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests.TargetScatter_PerfectChanceOne_ReturnsExactTarget" methodname="TargetScatter_PerfectChanceOne_ReturnsExactTarget" classname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests" runstate="Runnable" seed="7837199" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.000721" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1787" name="TargetScatter_StaysWithinRadius" fullname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests.TargetScatter_StaysWithinRadius" methodname="TargetScatter_StaysWithinRadius" classname="Game.Tests.EditMode.Gameplay.BotShotPlannerTests" runstate="Runnable" seed="365569893" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.000914" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1788" name="BotTurnControllerTests" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.471693" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1797" name="BotTurnController_APlacementThatDoesNotEndTheTurnIsFollowedByTheBotEndingIt" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotTurnController_APlacementThatDoesNotEndTheTurnIsFollowedByTheBotEndingIt" methodname="BotTurnController_APlacementThatDoesNotEndTheTurnIsFollowedByTheBotEndingIt" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1239028603" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.014498" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1795" name="BotTurnController_FiresOnItsTurn_AndHandsTurnBackToPlayer" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotTurnController_FiresOnItsTurn_AndHandsTurnBackToPlayer" methodname="BotTurnController_FiresOnItsTurn_AndHandsTurnBackToPlayer" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1043666436" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.019684" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1796" name="BotTurnController_FiresOnTwoConsecutiveTurns" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotTurnController_FiresOnTwoConsecutiveTurns" methodname="BotTurnController_FiresOnTwoConsecutiveTurns" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1489034334" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.037352" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1798" name="BotTurnController_IsIdle_DuringPlayerTurn" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotTurnController_IsIdle_DuringPlayerTurn" methodname="BotTurnController_IsIdle_DuringPlayerTurn" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1303252304" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.001619" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1793" name="BotWithTwoWeaponsChoosesReachableRangedTarget" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotWithTwoWeaponsChoosesReachableRangedTarget" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.027703" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1790" name="BotWithTwoWeaponsChoosesReachableRangedTarget(Easy)" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotWithTwoWeaponsChoosesReachableRangedTarget(Easy)" methodname="BotWithTwoWeaponsChoosesReachableRangedTarget" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="510737472" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.009352" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1791" name="BotWithTwoWeaponsChoosesReachableRangedTarget(Normal)" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotWithTwoWeaponsChoosesReachableRangedTarget(Normal)" methodname="BotWithTwoWeaponsChoosesReachableRangedTarget" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1045032532" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.006905" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1792" name="BotWithTwoWeaponsChoosesReachableRangedTarget(Hard)" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.BotWithTwoWeaponsChoosesReachableRangedTarget(Hard)" methodname="BotWithTwoWeaponsChoosesReachableRangedTarget" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1459078611" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.009584" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1789" name="EasyBotDoesNotDrillEmptyAirBeyondReach" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.EasyBotDoesNotDrillEmptyAirBeyondReach" methodname="EasyBotDoesNotDrillEmptyAirBeyondReach" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1104464069" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.008381" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1794" name="NearbyChargeDamagesTargetAfterItsOwnerStepsClear" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.NearbyChargeDamagesTargetAfterItsOwnerStepsClear" methodname="NearbyChargeDamagesTargetAfterItsOwnerStepsClear" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="263847877" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:37Z" duration="0.014345" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1799" name="RecordBotWeaponScenarios" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.RecordBotWeaponScenarios" methodname="RecordBotWeaponScenarios" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="1808335664" result="Passed" start-time="2026-11-20 10:26:37Z" end-time="2026-11-20 10:26:38Z" duration="1.343644" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

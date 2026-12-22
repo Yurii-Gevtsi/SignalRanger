@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/toxic.json",
+  "redCandidate": {
+    "publicEntry": "Game.Core.GameSessionContext.ConfigureRaid",
+    "setup": "Select toxic rain on compiled standard and admin raids.",
+    "command": {
+      "executable": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        ".rex-harness/evidence/toxic-route.ps1"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Toxic rain for the standard raid, manual weather for the admin.",
+    "observed": "Raid lost the selected toxic rain",
+    "receiptRef": "receipt:9917de34-04fb-4b62-a97b-e31ae55fd5cd",
+    "failureReason": "Missing toxic weather selection in ConfigureRaid."
+  }
+}

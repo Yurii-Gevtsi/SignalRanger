@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/bosses-ui-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode: Play Button, Campaign Mode Tab Bosses",
+    "setup": "Isolated copy of current project with a separate QA profile. Run BossesLobbyTests through real Unity buttons. Preserve failure XML at Logs/bosses-ui-red.xml.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "-c",
+        "from xml.etree import ElementTree as ET; r=ET.parse('Logs/bosses-ui-playmode.xml').getroot(); c=[t for t in r.iter('test-case') if t.get('methodname')=='BossesTabShowsApprovedRouteAndLocalizedHunter']; assert c and c[0].get('result')=='Passed', [(t.get('result'),t.findtext('failure/message')) for t in c]"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Full-width Bosses Map with 8 nodes at approved positions and 7 route segments, localized Hunter and selectable node.",
+    "observed": "The real Bosses tab is a placeholder. Bosses Map is null, first assertion fails.",
+    "receiptRef": "receipt:163e8779-eedc-4b37-bb8f-5c927249c91a",
+    "failureReason": "Existing BuildBossModeContent only renders title and hint."
+  }
+}

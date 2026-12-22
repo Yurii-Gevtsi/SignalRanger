@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "0df8a28f-b5d2-4b54-82ec-eea9b623f6dd",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/settings-grid-verification/verify-title.mjs",
+      "output/settings-grid-verification/phase-result.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T13:43:47.150Z"
+}

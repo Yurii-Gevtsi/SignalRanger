@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "1a906676-e4d2-4b79-88bd-ba233e80ae67",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-job-worker-count",
+      "4",
+      "-projectPath",
+      "C:/Projects/Game/Logs/AngularStickQA",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "Game.Tests.EditMode.Gameplay.AimCalculatorTests;Game.Tests.EditMode.Gameplay.BattleSimulationTests.Species_SwordSweepsHalfCircleFromAboveAndBehindToBelowAndAhead",
+      "-testResults",
+      "C:/Projects/Game/Logs/angular-stick-math.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/angular-stick-math.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-21T12:33:19.118Z"
+}

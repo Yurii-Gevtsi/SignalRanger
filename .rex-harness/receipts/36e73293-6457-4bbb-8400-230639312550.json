@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "36e73293-6457-4bbb-8400-230639312550",
+  "command": {
+    "executable": "powershell.exe",
+    "args": [
+      "-NoProfile",
+      "-File",
+      ".rex-harness/evidence/rain-route.ps1"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "7c4fa9019875aff57998af11585977d15fead6633d7a8a1d782fb748250cf351",
+  "observedAt": "2026-12-21T12:35:00.602Z"
+}

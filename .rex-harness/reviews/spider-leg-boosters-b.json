@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "HEAD ca6417af3d80ab98f09088ffdf028e5d2e874cbc plus the scoped working tree. Previous rig and animation artifacts are captured in the variant B staging backups.",
+  "diffRef": "Inspect the JumpJetNozzles path and rig-trail changes in BattleUnitView.cs (SHA-256 e90efb0ea708e73b58085f12f675f19bbd3d3a6f5cabb746b2d767cd6b5e9951), targeted regression in BattlePlaytestRegressionTests.cs (f4fca16384e9b7215c433bd71a1b968d795d100d4a89cd5610b309997e5241f4), both Droid04 clips, prefab, effect texture and ten replaced PNGs.",
+  "specStatus": "available",
+  "specSource": "docs/design/droid-workshop.md, variant B on the two lower claws",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:.rex-harness/evidence/spider-leg-boosters-b-refactor.json",
+    "file:.rex-harness/evidence/spider-leg-boosters-b-unity.json"
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "screen": "equipped",
+    "sameItem": true,
+    "cards": 1,
+    "labelCount": 6,
+    "overflow": 0
+  },
+  {
+    "screen": "comparison",
+    "sameItem": false,
+    "cards": 2,
+    "labelCount": 12,
+    "overflow": 0
+  },
+  {
+    "screen": "wide-equipped",
+    "sameItem": true,
+    "cards": 1,
+    "labelCount": 6,
+    "overflow": 0
+  },
+  {
+    "screen": "wide-comparison",
+    "sameItem": false,
+    "cards": 2,
+    "labelCount": 12,
+    "overflow": 0
+  }
+]

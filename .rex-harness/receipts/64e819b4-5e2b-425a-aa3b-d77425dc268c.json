@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "64e819b4-5e2b-425a-aa3b-d77425dc268c",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json,sys; from pathlib import Path; data=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')); print(data['status'], data['progress']); sys.exit(0 if data['status']=='succeeded' and data['progress']['completed']==2 and not data['progress']['failures'] else 1)",
+      ".rex-harness/evidence/spider-leg-boosters-b-scenario.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "476b82eb5570ae821d738342ed6f1171e85609c083fb555ace70a9e65de47ed4",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T15:14:33.281Z"
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "04b43171-e082-473c-a235-4e92d7cfc4a0",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-projectPath",
+      "C:/Projects/Game/Logs/ArenaDuelVerification",
+      "-screen-width",
+      "2340",
+      "-screen-height",
+      "1080",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.ArenaLobbyTests.ArenaDuel_CanCancelSearchAndEnterBattleAfterMatchmakingChanges",
+      "-testResults",
+      "C:/Projects/Game/Logs/arena-duel-red.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/arena-duel-red-live.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "3c4284ce9693c1a788b386f15b665a701382c595cd0ec457659684fffb026089",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-19T17:19:02.956Z"
+}

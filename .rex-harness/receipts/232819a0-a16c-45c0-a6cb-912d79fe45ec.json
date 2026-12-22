@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "232819a0-a16c-45c0-a6cb-912d79fe45ec",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game/Logs/HunterArenaVerification",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "HunterCage_",
+      "-testResults",
+      "C:/Projects/Game/Logs/hunter-cage-check.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/hunter-cage-check.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T13:45:52.913Z"
+}

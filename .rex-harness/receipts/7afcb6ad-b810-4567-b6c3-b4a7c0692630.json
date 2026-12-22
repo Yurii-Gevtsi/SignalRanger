@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "7afcb6ad-b810-4567-b6c3-b4a7c0692630",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/triage/check.py",
+      "oldEdit",
+      "oldPlay"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "fa3cd3ce29f6b870cd8f959653420208bfb5fd0887f25ebe015d1edb9a9ec18b",
+  "observedAt": "2026-12-16T08:22:52.480Z"
+}

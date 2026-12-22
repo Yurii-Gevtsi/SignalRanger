@@ -1,0 +1,7 @@
+6	pose facing=-1 artwork=electric_harpoon angle=199,3859 renderer=True
+13	pose facing=1 artwork=electric_harpoon angle=340,614 renderer=True
+18	fire input
+18	shot weapon.electric-harpoon
+19	after trigger held=electric_harpoon#launcher
+19	damage opponent.archetype.striker.01 14 weapon.electric-harpoon
+115	final player=(-6.30, -0.50) enemy=(-5.57, -0.48) projectiles=0

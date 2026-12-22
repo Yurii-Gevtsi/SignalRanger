@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "cd9f6b9f-95e3-4eaa-83ed-913b007d6624",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json,pathlib; p=pathlib.Path('.utmp/pve-bot-rope-review/bot-fire-release/fire-gun.json'); d=json.loads(p.read_text()); maximum=max(m['radius'] for f in d['frames'] for m in f['marks'] if m['kind']=='crater'); print(maximum); assert maximum<=0.31, maximum"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "c885b9b910c65d1ecff812fbf1810a7fe687e07453e5ab747dbea71e59d20b72",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T14:49:29.098Z"
+}

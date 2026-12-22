@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Майстерня · Примірка карток</title>
+<style>
+@font-face{font-family:Exo;src:url('../../../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf')}
+*{box-sizing:border-box}
+body{margin:0;background:#061329;color:#dceeff;font:16px Exo,system-ui,sans-serif}
+main{max-width:min(100%,max(850px,calc((100dvh - 145px)*2.16666)));margin:auto}
+nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:15px}
+nav strong{margin-right:auto;font-size:21px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #6381a8;background:#162d50;border-radius:32px;padding:9px 16px}
+button:is(:hover,:focus-visible):enabled{filter:brightness(1.09)}
+button[aria-pressed=true]{color:#082046;background:#83e3ff}
+footer{justify-content:center;color:#b3cde7}
+#view{width:100%;aspect-ratio:1846/852;overflow:hidden;position:relative}
+#scene{position:absolute;width:1846px;height:852px;transform-origin:top left;font:24px/1.25 Exo,sans-serif;color:#10294d;background-size:cover}
+[hidden],.before .card,.before #shade,body.print :is(nav,footer){display:none!important}
+body.print main{max-width:100%}
+.card,.dialog{position:absolute;top:113px;left:90px;width:485px;height:494px;border-radius:46px;padding:31px 36px;background:
+radial-gradient(ellipse 42% 12% at 99% 103%,#ffb152 0%,#ffcc8bda 42%,transparent 100%),
+radial-gradient(ellipse 85% 11% at 7% 103%,#14e5ff 0%,#55e4ffba 48%,transparent 100%),
+radial-gradient(ellipse 80% 88% at 50% 19%,#f7fbff 0%,transparent 93%),
+linear-gradient(#d0e0fb,#c4d9fc 67%,#a6c6f6);
+box-shadow:inset 0 2px 1px 2px #fdfdffbd,inset 0 0 18px #e3faff,0 2px 3px #213c66a6,0 8px 16px #00152e46}
+.card::before,.dialog::before{content:"";position:absolute;inset:5px;border:2px solid #ffffffed;border-radius:41px;pointer-events:none}
+.right{left:auto;right:90px}
+h1,h2,p{margin:0}
+h1,h2{font-size:41px;font-weight:750;letter-spacing:.2px;line-height:52px}
+h1.long{font-size:35px;letter-spacing:-.3px}
+h1:after,h2:after{content:"";display:block;margin:14px 0 18px;height:2px;background:linear-gradient(90deg,transparent,#70adf2 15%,#48bdff,#70adf2 82%,transparent);box-shadow:0 1px 1px #fff9}
+.right h1:after{width:70%}
+p{font-weight:450;color:#1a3659}
+.level{font-size:25px;font-weight:650;margin-bottom:12px}
+em{font-style:normal;color:#12693d}
+.core{position:absolute;top:19px;right:34px;width:113px;height:113px;object-fit:contain}
+.stats{position:absolute;left:24px;right:24px;bottom:38px;height:186px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:82px 82px;align-content:space-between;column-gap:14px}
+.stat,.pay,.cancel{border:1.5px solid #77a5df;border-radius:48px;background:linear-gradient(#f5faff,#d6e9ff 35%,#b9d5fb 95%,#cfeaff);box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #91bff3,0 3px 1px #4a709b6b,0 4px 1px #fff8;display:flex;align-items:center;justify-content:center;font-weight:700}
+.stat{padding:0 11px}
+.stat div{flex:1;font-size:22px;line-height:1.17;text-align:center}
+.stat b{display:block;font-size:33px;font-weight:750;white-space:nowrap}
+.stat .chips{font-size:19px}
+.stat .delta{font-size:29px}
+.missing{color:#a82a25}
+.icon{display:inline-block;flex-shrink:0;width:56px;height:56px;background:url('../../../../Assets/_Game/Content/Resources/UI/Menu/Architect/icons.png') 0 0 / 200% 200%;object-fit:contain}
+.accuracy{background-position:100% 0;clip-path:inset(0 0 4px)}
+.ammo{background-position:0 100%}
+.radius{background-position:100% 100%}
+img.icon{background:none}
+.upgrade{position:absolute;top:90px;left:0;right:0;text-align:center;font-weight:700;font-size:26px}
+.pay{height:58px;align-self:end;gap:21px;padding:0 12px;font-size:31px;background:linear-gradient(#effdff,#a2ddff 62%,#7bcaff);border-color:#399ee6;box-shadow:inset 0 2px 3px #fff,inset 0 -2px 3px #fff7,0 3px 1px #4a709b77}
+.pay .icon{width:43px;height:43px}
+.gold{background:linear-gradient(#fffdfa,#ffe9be 60%,#ffd288);border-color:#ed9b24}
+.pay:disabled{cursor:default;filter:saturate(.46);color:#4f627b;opacity:.79;box-shadow:inset 0 1px 1px #fff9}
+#shade{position:absolute;inset:0;background:#041631a6;display:grid;place-items:center}
+.dialog{position:relative;inset:auto;width:660px;height:366px;text-align:center}
+h2{font-size:36px;line-height:43px}
+.cancel{position:absolute;top:20px;right:22px;width:59px;height:59px;font:38px Arial;color:#163761}
+.item{display:flex;align-items:center;gap:24px;justify-content:center;text-align:left;font-size:30px;font-weight:700;margin:22px 0 26px}
+.item img{width:92px}
+.item p{font-size:26px;margin-top:6px}
+.dialog .pay{margin:auto;width:365px;height:78px;font-size:33px;gap:14px}
+.dialog .pay .icon{height:54px;width:54px}
+.dialog .pay span{margin:0 7px;color:#496583;font-weight:500}
+.rows .card{background:linear-gradient(165deg,#f5faff,#dfeafa 52%,#b8d4f5 97%,#9eecff);border-radius:36px}
+.rows .card:before{border-radius:31px}
+.rows .stats{height:214px;grid-template-rows:98px 98px}
+.rows .stat{border-radius:25px;background:#98beeb45;box-shadow:inset 0 2px 4px #5e88b03b,0 1px 1px #fff;border-color:#a9c6ea}
+.rows .right .stats{grid-template-rows:52px 52px 1fr;row-gap:8px}
+.rows .right .stat{grid-column:span 2;gap:12px;padding:0 21px 0 13px}
+.rows .right .stat .icon{width:45px;height:45px}
+.rows .right .stat div{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+.rows .right .stat b{font-size:28px}
+.rows .upgrade{top:118px}
+</style>
+<main>
+<nav>
+<strong>Майстерня · v01</strong>
+<button data-mode="sticky">Липка граната</button>
+<button data-mode="impulse">Імпульсна гармата</button>
+<button data-mode="coin">За монети</button>
+<button data-mode="crystal">За кристали</button>
+</nav>
+<div id="view"><div id="scene"></div></div>
+<footer>
+<button data-style="before">Зараз у Unity</button>
+<button data-style="pearl">А · Перлинні капсули</button>
+<button data-style="rows">Б · Окремі рядки</button>
+<span id="note"></span>
+</footer>
+</main>
+<script>
+const view=document.querySelector('#view'),scene=document.querySelector('#scene')
+const shot=new URLSearchParams(location.search).get('shot')
+if(shot) document.body.classList.add('print')
+let [mode,style]= (shot||'sticky-pearl').split('-')
+const root='../../../../Assets/_Game/Content/Resources/UI/'
+const icons={chips:'Common/chip_2',coin:'Shop/coin',crystal:'Menu/Rewards/Icons/reward_crystal',core:'Menu/Architect/core'}
+function icon(name){return icons[name]?'<img alt="" class="icon" src="'+root+icons[name]+'.png">':'<i class="icon '+name+'"></i>'}
+function stat(id,label,value,css=''){return '<div class="stat">'+icon(id)+'<div class="'+id+'">'+label+'<b class="'+css+'">'+value+'</b></div></div>'}
+function pay(name,amount,disabled=false,both=false){return '<button class="pay '+(name==='coin'?'gold':'')+'" '+(disabled?'disabled ':'')+(both?'data-mode="impulse"':'data-mode="'+name+'"')+'>'+(both?icon('chips')+'10<span>+</span>':'')+icon(name)+amount+'</button>'}
+function draw(){
+ const sticky=mode==='sticky',confirm=mode==='coin'||mode==='crystal',old=style==='before'
+ const title=sticky?'Липка граната':'Імпульсна гармата'
+ const damage=sticky?40:34,delta=damage+' <em>→ '+(sticky?41:51)+'</em>'
+ const desc=sticky?'Прилипає до будь-якої поверхні при контакті, перш ніж вибухнути.':'Базова гармата, яка стріляє імпульсними зарядами по обраній траєкторії.'
+ scene.className=style
+ scene.style.backgroundImage='url(unity-'+(sticky?'sticky':old&&confirm?'impulse-confirm':'impulse')+'.png)'
+ scene.innerHTML='<section class="card"><h1 class="'+(sticky?'':'long')+'">'+title+'</h1><p>'+desc+'</p><div class="stats">'+
+ stat('damage','Шкода',damage)+stat('accuracy','Точність',sticky?74:70)+stat('ammo','Кількість',sticky?4:'∞')+stat('radius','Радіус',sticky?'2,0':'1,6')+'</div></section>'+
+ '<section class="card right"><h1>Ядро</h1><img class="core" alt="" src="'+root+icons.core+'.png"><div class="level">Рівень: 0 <em>→ 1</em></div><p>Покращує енергетичне ядро та збільшує базову шкоду.</p><div class="stats">'+
+ stat('damage','Шкода',delta,'delta')+stat('chips','Потрібні чипи',sticky?'0/150':'<em>25/10</em>',sticky?'missing':'')+
+ '<div class="upgrade">Покращити</div>'+pay('coin',sticky?5000:300,sticky)+pay('crystal',sticky?50:3,sticky)+'</div></section>'+
+ (confirm?'<div id="shade"><section class="dialog"><h2>Підтвердити покупку</h2><button class="cancel" data-mode="impulse" aria-label="Закрити">×</button><div class="item"><img alt="" src="'+root+icons.core+'.png"><div>'+title+'<p>Шкода  '+delta+'</p></div></div>'+pay(mode,mode==='coin'?300:3,false,true)+'</section></div>':'')
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode))
+ document.querySelectorAll('footer button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.style===style);b.disabled=mode==='crystal'&&b.dataset.style==='before'})
+ document.querySelector('#note').textContent=old?'Кадр із гри':sticky?'Чипів бракує · ціни видно':confirm?'Демонстрація без списання':'Оберіть спосіб оплати у правій картці'
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.mode)mode=b.dataset.mode
+ if(b.dataset.style)style=b.dataset.style
+ if(style==='before'&&mode==='crystal')style='pearl'
+ draw()
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['coin','crystal'].includes(mode)){mode='impulse';draw()}})
+function fit(){scene.style.transform='scale('+view.getBoundingClientRect().width/1846+')'}
+window.addEventListener('resize',fit)
+fit();draw()
+</script>
+</html>

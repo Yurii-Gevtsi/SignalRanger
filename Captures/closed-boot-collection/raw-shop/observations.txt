@@ -1,0 +1,1 @@
+shop_all=75;shop_helmets=15;shop_boots=15;shop_gloves=15;shop_weapon=15;shop_shield=15;same_hat_on_raccoon_and_golem=False;mixed_fighters=3;crew=5;transfer_persisted=True

@@ -1,0 +1,11 @@
+6	pose facing=-1 artwork=hopping_grenade angle=0 renderer=True
+13	pose facing=1 artwork=hopping_grenade angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.43, -0.71) artwork=hopping_grenade type=projectile.weapon.hopping-grenade
+18	shot weapon.hopping-grenade
+19	after trigger held=none
+22	shot weapon.hopping-grenade
+22	midair hop consumed
+32	exploded 1
+32	impact (-1.39, 0.23)
+145	final player=(-6.30, -0.50) enemy=(-2.72, -0.54) projectiles=0

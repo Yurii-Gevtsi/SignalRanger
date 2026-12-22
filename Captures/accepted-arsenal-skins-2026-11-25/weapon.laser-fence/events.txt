@@ -1,0 +1,20 @@
+6	pose facing=-1 artwork=laser_fence angle=0 renderer=True
+13	pose facing=1 artwork=laser_fence angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.43, -0.70) artwork=laser_fence type=projectile.weapon.laser-fence.deploy
+18	shot weapon.laser-fence
+19	after trigger held=none
+19	exploded 1
+19	fence node (-6.41, -0.92)
+19	impact (-6.41, -0.96)
+36	projectile 2 (-6.43, -0.70) artwork=laser_fence type=projectile.weapon.laser-fence.deploy
+36	shot weapon.laser-fence
+42	exploded 2
+42	fence node (-3.14, -1.00)
+42	impact (-3.14, -1.04)
+50	target approaching link length=3,272294
+58	enemy crossed fence
+58	exploded 1
+58	damage opponent.archetype.striker.01 42 weapon.laser-fence
+58	impact (-4.79, -0.96)
+130	final player=(-6.30, -0.50) enemy=(-4.74, -0.50) projectiles=0

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "f4a14fd9-c53c-44fe-8e44-64ce54cadb6c",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/resources-review-2026-12-16/run-playmode-test.mjs",
+      "Game.Tests.PlayMode.HunterArenaTests.HunterLoadsSevenSurfacesAndTheDroidCanClimbToTheSatellite"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "d87aa39135da79b76fd8e46a2758bcfd7475fd73b0846bed99376de4814bf222",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-16T12:07:08.696Z"
+}

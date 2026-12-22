@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "08134550-b9ab-442a-b2ea-0a1e4d41a733",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/check-admin-raid.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "36a56fe3015abd962e62cf61a0f5d7020f28375b4b12089b4dd5590b8f2d8d6c",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-02T11:39:32.705Z"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "b306c0ac-26a9-4622-9f1b-ceb8670609da",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shared-tidal-killzones",
+  "profile": "default",
+  "request": {
+    "message": "Ship the approved three-wave water hazard for Laguna and Kraken with subtle baked foam, bubbles and a per-arena tint. Verify both combat views and asset costs.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-07T14:50:27.920Z",
+  "updatedAt": "2026-12-07T14:50:27.920Z"
+}

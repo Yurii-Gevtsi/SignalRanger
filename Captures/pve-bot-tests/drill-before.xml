@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-20 10:11:35Z" end-time="2026-11-20 10:11:36Z" duration="0,3570463">
+  <test-suite type="TestSuite" id="1000" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="921" result="Failed" site="Child" start-time="2026-11-20 10:11:35Z" end-time="2026-11-20 10:11:36Z" duration="0.357046" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="2050" name="Game.Tests.EditMode.dll" fullname="C:/Projects/Game/Temp/pve-tactics-unity/Library/ScriptAssemblies/Game.Tests.EditMode.dll" runstate="Runnable" testcasecount="921" result="Failed" site="Child" start-time="2026-11-20 10:11:35Z" end-time="2026-11-20 10:11:36Z" duration="0.330782" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="22728" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="2051" name="Game" fullname="Game" runstate="Runnable" testcasecount="921" result="Failed" site="Child" start-time="2026-11-20 10:11:35Z" end-time="2026-11-20 10:11:36Z" duration="0.320027" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="2052" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="921" result="Failed" site="Child" start-time="2026-11-20 10:11:35Z" end-time="2026-11-20 10:11:36Z" duration="0.312527" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="2053" name="EditMode" fullname="Game.Tests.EditMode" runstate="Runnable" testcasecount="921" result="Failed" site="Child" start-time="2026-11-20 10:11:35Z" end-time="2026-11-20 10:11:36Z" duration="0.300669" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="2060" name="Gameplay" fullname="Game.Tests.EditMode.Gameplay" runstate="Runnable" testcasecount="618" result="Failed" site="Child" start-time="2026-11-20 10:11:35Z" end-time="2026-11-20 10:11:36Z" duration="0.282790" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1788" name="BotTurnControllerTests" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-11-20 10:11:36Z" end-time="2026-11-20 10:11:36Z" duration="0.264840" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1789" name="EasyBotDoesNotDrillEmptyAirBeyondReach" fullname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests.EasyBotDoesNotDrillEmptyAirBeyondReach" methodname="EasyBotDoesNotDrillEmptyAirBeyondReach" classname="Game.Tests.EditMode.Gameplay.BotTurnControllerTests" runstate="Runnable" seed="2067980215" result="Failed" start-time="2026-11-20 10:11:36Z" end-time="2026-11-20 10:11:36Z" duration="0.217003" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  a distant opponent and an empty firing lane give the drill no target
+  Expected: False
+  But was:  True
+]]></message>
+                    <stack-trace><![CDATA[at Game.Tests.EditMode.Gameplay.BotTurnControllerTests.EasyBotDoesNotDrillEmptyAirBeyondReach () [0x000a4] in C:\Projects\Game\Temp\pve-tactics-unity\Assets\_Game\Tests\EditMode\Gameplay\BotTurnControllerTests.cs:47
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

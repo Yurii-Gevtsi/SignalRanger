@@ -27,6 +27,7 @@ namespace Game.Gameplay.Battle.AI.Movement
         private readonly IBotShotPlanner _shotPlanner;
         private readonly BotProfile _profile;
         private readonly float _walkSpeed;
+        private readonly BattleSimulation _world;
         private readonly List<Vector2> _positions = new();
         private readonly List<int> _candidateOrder = new();
 
@@ -35,8 +36,9 @@ namespace Game.Gameplay.Battle.AI.Movement
             IBotShotPlanner shotPlanner,
             BotProfile profile,
             float walkSpeed,
-            JumpCandidateGenerator jumpGenerator = null)
+            JumpCandidateGenerator jumpGenerator = null, BattleSimulation world = null)
         {
+            _world = world;
             _scanner = scanner;
             _jumpGenerator = jumpGenerator;
             _shotPlanner = shotPlanner;
@@ -56,7 +58,7 @@ namespace Game.Gameplay.Battle.AI.Movement
             IReadOnlyList<TrajectoryUnitBody> bodies, int facing = 0)
         {
             var maxDistance = _profile.MaxWalkBudgetSeconds * _walkSpeed;
-            _scanner.ScanReachable(start, maxDistance, SampleSpacing, _positions);
+            _scanner.ScanReachable(start, maxDistance, SampleSpacing, _positions, DangerousCrossing());
             BuildBalancedOrder(start);
 
             var best = BotMoveDecision.Stay(start);
@@ -90,9 +92,17 @@ namespace Game.Gameplay.Battle.AI.Movement
             return best;
         }
 
+        private SurfaceRain DangerousCrossing()
+        {
+            var rain = _world?.Rain;
+            if (rain is not { Toxic: true, Quiet: false, Warning: false }) return null;
+            // Crossing is sometimes worth it when already poisoned, but never finish in the pool.
+            return _profile.JumpEnabled && _world.IsUnitPoisoned(_world.State.Turn.ActiveUnitId) ? null : rain;
+        }
+
         internal float ChooseCover(Vector2 start, Vector2 enemy, BattleSimulation world)
         {
-            _scanner.ScanReachable(start, _profile.MaxWalkBudgetSeconds * _walkSpeed, SampleSpacing, _positions);
+            _scanner.ScanReachable(start, _profile.MaxWalkBudgetSeconds * _walkSpeed, SampleSpacing, _positions, DangerousCrossing());
             var chosen = start.x;
             var best = 0f;
             foreach (var p in _positions)
@@ -101,6 +111,7 @@ namespace Game.Gameplay.Battle.AI.Movement
                 var covered = world.Terrain.Grid.Raycast(enemy, p, out _);
                 var score = (covered ? 4f : 0f) + Mathf.Clamp(Vector2.Distance(enemy, p) - Vector2.Distance(enemy, start), -2f, 2f)
                     - 0.2f * Mathf.Abs(p.x - start.x);
+                if (_profile.JumpEnabled && _scanner.ExposedNextRound(p, enemy)) score -= 2f;
                 if (score <= best) continue;
                 best = score;
                 chosen = p.x;
@@ -142,6 +153,7 @@ namespace Game.Gameplay.Battle.AI.Movement
             float travelSeconds, out float score)
         {
             score = 0f;
+            if (_world?.Rain?.Toxic == true && _world.IsHazardousForWalker(position)) return false;
             if (OverlapsUnit(position, bodies))
             {
                 return false;
@@ -155,6 +167,7 @@ namespace Game.Gameplay.Battle.AI.Movement
 
             var exposure = Mathf.Max(0f, _profile.MinEnemySeparation - Vector2.Distance(position, enemyPosition));
             score = plan.Value.Score - TravelWeight * travelSeconds - ExposureWeight * exposure;
+            if (_profile.JumpEnabled && _scanner.ExposedNextRound(position, enemyPosition)) score -= .4f;
             return true;
         }
 

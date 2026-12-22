@@ -1,0 +1,9 @@
+shop_all=15;shop_helmets=15
+shop_boots=0
+shop_gloves=0
+shop_weapon=0
+shop_shield=0
+admin_allows_zero_token_purchase=False
+purchased=pharaoh,ninja,thunder,centurion,astronaut;tokens_after=180
+fitting_compare=true;swap=true;remove=true;persisted_crew=5
+single_owned_pharaoh_copies=1;same_hat_on_raccoon_and_golem=True

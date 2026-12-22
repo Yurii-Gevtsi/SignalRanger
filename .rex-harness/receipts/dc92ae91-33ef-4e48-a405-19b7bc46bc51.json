@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "dc92ae91-33ef-4e48-a405-19b7bc46bc51",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/molten-stream-coverage.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "f370697c4d614b02b6735415494a657c90633799c32dadcbbc24a8232516cfa8",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T15:30:11.601Z"
+}

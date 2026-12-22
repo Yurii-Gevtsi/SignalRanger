@@ -1,0 +1,79 @@
+6	pose facing=-1 artwork=fire_gun_held angle=162,2553 renderer=True
+13	pose facing=1 artwork=fire_gun_held angle=17,74467 renderer=True
+18	fire input
+18	shot weapon.fire-gun
+19	after trigger held=fire_gun_held Battle Mount
+19	fire blob
+20	fire blob
+21	fire blob
+22	fire blob
+23	fire blob
+24	fire blob
+25	fire blob
+26	fire blob
+27	fire blob
+28	fire blob
+29	fire blob
+29	fire blob
+30	fire blob
+31	fire blob
+32	fire blob
+33	fire blob
+34	fire blob
+35	fire blob
+36	fire blob
+37	fire blob
+38	fire blob
+39	fire blob
+40	fire blob
+41	fire blob
+42	fire blob
+43	fire blob
+44	fire blob
+44	damage opponent.archetype.striker.01 1 weapon.fire-gun
+44	fire blob
+44	damage opponent.archetype.striker.01 1 weapon.fire-gun
+45	fire blob
+46	damage opponent.archetype.striker.01 1 weapon.fire-gun
+46	target hot-ground hop 1 health=97
+46	damage opponent.archetype.striker.01 1 weapon.fire-gun
+46	fire blob
+47	damage opponent.archetype.striker.01 1 weapon.fire-gun
+47	fire blob
+48	damage opponent.archetype.striker.01 1 weapon.fire-gun
+48	fire blob
+49	damage opponent.archetype.striker.01 1 weapon.fire-gun
+49	fire blob
+50	damage opponent.archetype.striker.01 1 weapon.fire-gun
+50	fire blob
+51	fire blob
+51	damage opponent.archetype.striker.01 1 weapon.fire-gun
+52	fire blob
+52	damage opponent.archetype.striker.01 1 weapon.fire-gun
+53	damage opponent.archetype.striker.01 1 weapon.fire-gun
+53	fire blob
+54	fire blob
+54	damage opponent.archetype.striker.01 1 weapon.fire-gun
+54	damage opponent.archetype.striker.01 1 weapon.fire-gun
+55	target hot-ground hop 2 health=87
+55	damage opponent.archetype.striker.01 1 weapon.fire-gun
+55	fire blob
+56	fire blob
+57	damage opponent.archetype.striker.01 1 weapon.fire-gun
+57	fire blob
+58	fire blob
+58	damage opponent.archetype.striker.01 1 weapon.fire-gun
+58	damage opponent.archetype.striker.01 1 weapon.fire-gun
+59	fire blob
+59	damage opponent.archetype.striker.01 1 weapon.fire-gun
+59	fire blob
+60	fire blob
+61	fire blob
+62	fire blob
+63	fire blob
+68	damage opponent.archetype.striker.01 1 weapon.fire-gun
+69	damage opponent.archetype.striker.01 1 weapon.fire-gun
+70	damage opponent.archetype.striker.01 1 weapon.fire-gun
+71	damage opponent.archetype.striker.01 1 weapon.fire-gun
+85	final player=(-6.30, -0.50) enemy=(-3.02, -0.75) projectiles=0
+85	fire ground cells=5770 hops=2 bodyFlames=False damage=22

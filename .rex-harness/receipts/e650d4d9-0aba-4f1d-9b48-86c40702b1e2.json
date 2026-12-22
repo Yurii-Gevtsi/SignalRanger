@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "e650d4d9-0aba-4f1d-9b48-86c40702b1e2",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import sys; lines=Path(sys.argv[1]).read_text(encoding='utf-8').splitlines(); assert lines and lines[0] in ('2340x1080','1920x1080'), lines; print('\\n'.join(lines)); sys.exit(bool(lines[1:]))",
+      ".rex-harness/evidence/droid-layout-a56.txt"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "eaff21e1c9db0cd8c078990ad92ac84f9c5a450e86f14fc2df0891acebe6c594",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T09:09:51.536Z"
+}

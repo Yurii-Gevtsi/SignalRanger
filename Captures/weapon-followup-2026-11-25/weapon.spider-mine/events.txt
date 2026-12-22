@@ -1,0 +1,17 @@
+6	pose facing=-1 artwork=spider_mine angle=0 renderer=True
+13	pose facing=1 artwork=spider_mine angle=0 renderer=True
+18	fire input
+18	mine deployed (-5.84, -0.88)
+18	shot weapon.spider-mine
+19	crawler legs spider_mine_frame_00
+19	after trigger held=none
+19	crawler legs spider_mine_frame_01
+20	crawler legs spider_mine_frame_02
+21	crawler legs spider_mine_frame_03
+45	crawler airborne 1
+71	crawler airborne 2
+83	mine triggered
+83	exploded 1
+83	damage opponent.archetype.striker.01 45 projectile.weapon.spider-mine
+83	impact (1.47, 2.29)
+145	final player=(-6.30, -0.50) enemy=(-1.62, 0.71) projectiles=0

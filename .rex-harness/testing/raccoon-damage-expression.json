@@ -1,0 +1,44 @@
+{
+  "scope": "Show an angry facial reaction when an allied raccoon loses HP in arena or dungeon combat. Preserve equipment, hit tint, other species, and enemy behavior.",
+  "oracle": "After a real hit, the neutral face changes to a narrowed glare and visible teeth, then returns to rest. Transparent art and existing gear contours stay registered. Record consecutive camera frames from the menu to portal route.",
+  "seam": "Live dungeon via Menu > Play > Portal > Start > RouteAction. Observe hero HP and expression sprites on its rendered body during combat.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/raccoon-damage-expression.json",
+  "redCandidate": {
+    "expected": "Narrowed eye followed by snarling teeth on damage and a return to neutral.",
+    "setup": "Isolated unequipped ally in the first live encounter.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.DungeonCombatPreviewTests.AlliedRaccoonSnarlsOnDamageAndRecovers",
+        "-testResults",
+        "C:/Projects/Game/Logs/raccoon-expression-red.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/raccoon-expression-red.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "failureReason": "Only the body tint changed on a real hit.",
+    "receiptRef": "receipt:e3607335-62ec-4c22-a404-f2b2c4eb7c09",
+    "publicEntry": "Menu > Play > Portal > Start Dungeon > RouteAction",
+    "observed": "At frame 34 health changed, but 0 expression poses were shown."
+  },
+  "implementation": "Two face-only RGBA sprites are registered to the existing body. The rig samples a 0.64 second glare, snarl and release. The per-unit presenter observes allied HP decreases, including synchronized state. The dungeon compares HP before and after damage resolution. The face shares the body tint and sits inside its sorting slot.",
+  "review": "The pre-change dungeon run had zero expression poses on HP loss. The same unarmored portal route now shows the narrowed eye and then teeth, returning to rest. The arena first used a drill which passed deep below the player and left HP unchanged; the damage scenario uses the impact explosive instead.",
+  "outcome": "2/2 Play Mode tests passed, using the live menu routes. Campaign blast: 100 to 75 HP. Dungeon: incoming plasma, expression on frame 34. Cropped camera recordings at 24 fps: Captures/raccoon-damage-expression/arena.gif and dungeon.gif. Duration and each encoded frame verified against captures.",
+  "greenReceipt": "receipt:63acc67b-3b9e-49af-9264-b061d1e982fb",
+  "testReview": "The original HP-loss, two expression poses, and recovery assertions from the failing dungeon test were preserved. The independent campaign scenario observes the same behavior in an actual blast. The selected projectile was corrected after a drilling shot missed the player. GIFs use consecutive captured frames at original timing, with a fixed crop.",
+  "baselineResults": "Logs/raccoon-expression-baseline.xml",
+  "suiteResults": "Logs/raccoon-expression-final.xml",
+  "standardsReview": "Scoped workspace review against HEAD and pre-edit reads. The existing rig owns the animation, with body-local registration and 100 PPU transparent RGBA artwork. The presenters use resolved per-character HP and existing team and skin identity. Both run paths handle recovery and subsequent damage. No localization keys or combat parameters changed.",
+  "specReview": "Accepted. Both gameplay recordings show the targeted allied raccoon scowl and bare its teeth on damage, then resume its resting face. Verified frame timing and rendered pixel sequence. Main-menu portal route and campaign route passed; no physical handset run."
+}

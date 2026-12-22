@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "4b8e6d4e-2535-4030-b8a0-f7c37edce11a",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import sys; s=Path('Logs/workshop-detail-check.txt').read_text(encoding='utf-8').splitlines(); assert s[0] in ('2340x1080','1920x1080'); print('\\n'.join(s)); sys.exit(bool(s[1:]))"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "4fa73ca4668ed34045003de31092f8f613a384fa2fd8036aee1b5d127e43e9de",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T09:39:49.202Z"
+}

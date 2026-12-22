@@ -8,6 +8,39 @@ namespace Game.Gameplay.Battle.Runtime
         private static TMP_FontAsset _font;
         private static Material _outlinedMaterial;
         private static Sprite _chevron;
+        private static Sprite _poison;
+
+        internal static SpriteRenderer CreatePoisonMark(Transform parent)
+        {
+            if (!_poison)
+            {
+                const int n = 64;
+                var texture = new Texture2D(n,n,TextureFormat.RGBA32,false) { wrapMode = TextureWrapMode.Clamp };
+                var pixels = new Color32[n*n];
+                for (int y=0; y<n; y++)
+                for (int x=0; x<n; x++)
+                {
+                    var p = new Vector2(x-31.5f, y-31.5f);
+                    float r = p.magnitude;
+                    float angle = Mathf.Repeat(Mathf.Atan2(p.y,p.x)*Mathf.Rad2Deg+30,120);
+                    bool blade = angle >= 30 && angle <= 90;
+                    float margin = Mathf.Min(angle-30,90-angle)*Mathf.Deg2Rad*r;
+                    if (r <= 5 || (blade && r >= 11 && r <= 27))
+                        pixels[y*n+x] = new Color32(255,221,15,255);
+                    else if (r <= 9 || (margin >= -3.5f && r <= 31))
+                        pixels[y*n+x] = new Color32(21,19,49,255);
+                }
+                texture.SetPixels32(pixels);
+                texture.Apply(false,true);
+                _poison = Sprite.Create(texture,new Rect(0,0,n,n),Vector2.one*.5f,n);
+            }
+            var mark = new GameObject("Poison Mark").AddComponent<SpriteRenderer>();
+            mark.transform.SetParent(parent,false);
+            mark.sprite = _poison;
+            mark.sortingOrder = 35;
+            mark.enabled = false;
+            return mark;
+        }
 
         internal static TextMeshPro Create(Transform parent, string name, float size, Color color, int order, Vector3 scale)
         {

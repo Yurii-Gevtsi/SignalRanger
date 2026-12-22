@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "58a2338d-18d8-463e-9333-b23f6ab041fe",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "arena-pvp-hero-centering",
+  "profile": "default",
+  "request": {
+    "message": "Align the championship cup to the horizontal center of the existing Arena illustration. Keep all platform silhouettes visible and keep the approved border, footer and right-hand layout. Verify in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T10:46:06.357Z",
+  "updatedAt": "2026-11-17T10:46:06.357Z"
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "34e63b70-00c7-4658-90ef-b410383be26b",
+  "command": {
+    "executable": "pwsh",
+    "args": [
+      "-NoProfile",
+      "-File",
+      "C:/Projects/Game/Logs/run-crew-qa.ps1",
+      "-Run",
+      "green"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "9d1ce8a43d9bb8eb5af94b4ba0442760204622631a06edd27abc6c7f943c0951",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-22T16:09:21.807Z"
+}

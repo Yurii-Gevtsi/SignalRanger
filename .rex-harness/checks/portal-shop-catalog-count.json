@@ -1,0 +1,11 @@
+{
+  "title": "Portal store catalogue test expects fifteen entries",
+  "outsideAcceptanceOf": "shared-idle-wrist-sway",
+  "observed": "PortalLobbyTests.PortalTabShowsConfiguredStatesAndRetainsSelectionAfterLanguageChange expected 15 cards but the equipped catalogue rendered 75.",
+  "ownership": "ShopScreenController iterates all existing sets for each of five equipment slots. Wrist animation edits neither the offer generation nor its filter.",
+  "evidence": [
+    "Logs/wrist-sway-acceptance.xml",
+    "Assets/_Game/Runtime/App/ShopScreenController.cs",
+    "Assets/_Game/Tests/PlayMode/PortalLobbyTests.cs"
+  ]
+}

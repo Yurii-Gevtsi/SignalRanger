@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "dcaa6e34-104c-48b1-a4b4-8b6554abcee7",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "weapon-arsenal-art-integration",
+  "profile": "default",
+  "request": {
+    "message": "Integrate the approved arsenal artwork in Unity menu and battle presentation, preserving gameplay, IDs, save data and concurrent UI edits. Verify with targeted in-game captures.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T11:11:51.411Z",
+  "updatedAt": "2026-11-25T11:11:51.411Z"
+}

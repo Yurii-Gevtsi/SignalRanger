@@ -1,0 +1,8 @@
+{
+  "schemaVersion":1,"kind":"rex.requirements-decision.v1","decisionRef":"artifact:molten-glass-ground-smoke-acceptance",
+  "acceptanceCriteria":["Native camera PNGs at 2560x1440 of one Molten Glass shot in flight and burning on the ground","Ground has a defined meniscus, hot folds and an understated moving smoke wisp attached only to hot pools","Keep the approved airborne jet and existing damage/terrain outcomes"],
+  "nonGoals":["No changes to combat balance, terrain simulation or dungeon art"],
+  "firstSlice":{"outcome":"Ground surface and smoke rendered in the existing battle material","verification":"Isolated GPU view distinguishes smoke before contact and above settled hot material, and two unedited PNGs from the normal first campaign battle show both moments."},
+  "observations":[{"kind":"change.behavior-requested","evidenceRefs":["artifact:molten-glass-ground-smoke-acceptance"]}]
+}
+

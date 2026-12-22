@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "8cec54f8-75d4-447f-9d75-0257eefcfa34",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/portal_gear_accept.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "1482513efc221dac20998732d8d25f042dbfefa0da05617310dabb3e2cd738f8",
+  "observedAt": "2026-11-21T17:39:42.733Z"
+}

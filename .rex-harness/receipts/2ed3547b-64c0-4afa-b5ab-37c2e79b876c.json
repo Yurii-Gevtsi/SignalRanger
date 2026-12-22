@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "2ed3547b-64c0-4afa-b5ab-37c2e79b876c",
+  "command": {
+    "executable": "node",
+    "args": [
+      "Captures/menu-review-fixes/verify-comparison.cjs",
+      "Captures/menu-review-fixes/comparison-overflow.txt"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-30T15:25:17.840Z"
+}

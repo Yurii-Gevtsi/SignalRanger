@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "261c01e1-0b45-48b9-9294-ff4a6a49f904",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-job-worker-count",
+      "4",
+      "-projectPath",
+      "C:/Projects/Game/Logs/CompactSwingQA",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactDungeonSwing;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactCampaignSwing",
+      "-testResults",
+      "C:/Projects/Game/Logs/compact-swing.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/compact-swing.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 2,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-21T15:53:10.435Z"
+}

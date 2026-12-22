@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "12304ae9-65d6-49fc-9e08-2d78ecf9c967",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/star-atlas-satin/check-live.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "f4ddfd39fc51b19dcdfdbe9bb55ab163f6aa32937a8e80f71c6ad9856d0a15e5",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-09T17:24:27.776Z"
+}

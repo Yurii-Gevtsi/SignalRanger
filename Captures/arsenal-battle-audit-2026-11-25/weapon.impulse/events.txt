@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=impulse angle=162,2553 renderer=True
+13	pose facing=1 artwork=impulse angle=17,74467 renderer=True
+18	fire input
+18	projectile 1 (-5.74, -0.51) artwork=impulse_shot type=projectile.weapon.impulse
+18	shot weapon.impulse
+19	after trigger held=impulse Battle Mount
+24	exploded 1
+24	damage opponent.archetype.striker.01 30 projectile.weapon.impulse
+24	impact (-2.72, -0.37)
+160	final player=(-6.30, -0.50) enemy=(-2.56, -0.84) projectiles=0

@@ -1,0 +1,19 @@
+{
+  "kind": "behavior-preserving-hardening",
+  "decisionRef": "file:Captures/menu-review-fixes/headwear-testability.json",
+  "baseline": {
+    "publicEntry": "Bridge > Inventory > equipped Centurion helmet or different Pharaoh headwear",
+    "setup": "Two owned hats, Centurion equipped. Repeat at 2340x1080 and 1280x720. Inspect the actual rendered TMP labels.",
+    "command": {
+      "executable": "node",
+      "args": [
+        "Captures/menu-review-fixes/verify-comparison.cjs",
+        "Captures/menu-review-fixes/comparison-overflow.txt"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "One card for the equipped hat and two for a different hat, with no overflowing labels.",
+    "observed": "6 or 12 visible labels, 1 or 2 cards, zero overflowing labels in four captured screens.",
+    "receiptRef": "receipt:d5b2f388-88ad-4d05-861f-a28f756259ee"
+  }
+}

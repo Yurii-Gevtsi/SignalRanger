@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc with the in-progress Hunter encounter and related existing workspace edits. Review scoped to the cage and arena corrections.",
+  "diffRef": "Scoped workspace diff for BattleSimulation.Devices.cs, BattleVisualThemeLibrary.cs and tests, plus arena.hunter.asset and tools/arena-assets/build_hunter.py.",
+  "specStatus": "available",
+  "specSource": "art_source/arenas/hunter/concept_v1/README.md",
+  "standardsFindings": [],
+  "standardsChecks": {
+    "scope": "Simulated contact, exact handover ordering, shared fence behavior, deterministic visual/mask world scale, and tests",
+    "checkedSmellsWithoutFindings": [
+      "Mysterious Name",
+      "Duplicated Code",
+      "Feature Envy",
+      "Data Clumps",
+      "Primitive Obsession",
+      "Repeated Switches",
+      "Shotgun Surgery",
+      "Divergent Change",
+      "Speculative Generality",
+      "Message Chains",
+      "Middle Man",
+      "Refused Bequest"
+    ]
+  },
+  "specFindings": [],
+  "specChecks": "Verified twofold world scale, authored jump route with existing motor, original launch, both attacks, closed cage retention, partial breach replacement, single detonation on hull or beam, and centered renewal on the next player turn.",
+  "verdict": "pass",
+  "evidenceRefs": [
+    "receipt:ef8602d8-6a5c-4cd3-9f3f-16f09a5ca0da",
+    "file:Logs/hunter-scale-playmode.xml",
+    "file:Logs/hunter-cage-check.xml",
+    "file:art_source/arenas/hunter/concept_v1/README.md"
+  ]
+}

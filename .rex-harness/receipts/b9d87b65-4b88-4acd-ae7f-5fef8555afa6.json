@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "b9d87b65-4b88-4acd-ae7f-5fef8555afa6",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/imagegen/droid4/production/flight/run-playmode.mjs",
+      "green",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SpiderPoweredHover_UsesFourSmallJetsAndTheStandingPoseWhileSteering",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "cdc431bd75253f066d035c2392fbf9dd04895b00bd74c29d07ec824cc739e53d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-18T13:45:29.872Z"
+}

@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "096a99d0-9e51-4d00-a13c-f9ace70f38e5",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "star-atlas-shared-ui",
+  "profile": "default",
+  "request": {
+    "message": "Implement the approved Star Atlas visual redesign in Unity. Reuse shared satin components and prove localized labels, navigation and both pages in the running game.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "46fd7268-642c-43cf-9928-4cfe3a01e4c3",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/campaign-map-mission-route-ui.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/campaign-map-mission-route-ui.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/campaign-map-mission-route-ui.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:output/star-atlas-satin/top-row-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "9e0b157d-5bce-4341-a862-9253862d3cb3",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:output/star-atlas-satin/top-row-testability.json",
+        "receipt:af99800d-f85a-4383-b801-10ecca5210bd"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:af99800d-f85a-4383-b801-10ecca5210bd"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:output/star-atlas-satin/top-row-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:12304ae9-65d6-49fc-9e08-2d78ecf9c967"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/MenuSceneController.StarAtlas.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:c9d1ded3-db94-4c53-9161-52ab38ac6236"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:output/star-atlas-satin/check-visual-boundary.mjs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "a1ac1f16-0db7-43ec-90ce-5cb97ce8bb79",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:output/star-atlas-satin/review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:output/star-atlas-satin/review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:output/star-atlas-satin/top-row-testability.json",
+        "receipt:af99800d-f85a-4383-b801-10ecca5210bd"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:output/star-atlas-satin/top-row-testability.json",
+    "redCandidate": {
+      "publicEntry": "Home Map button in Unity Play Mode",
+      "setup": "Reused the pre-change live observation of the same top row from baseline.json. The existing sector and mode plaques and pagination are now explicitly outside the visual change.",
+      "command": {
+        "executable": "node",
+        "args": [
+          "output/star-atlas-satin/check-live.mjs"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The top row of the Atlas uses the shared satin style already visible on Home.",
+      "observed": "The original running atlas used navigation-rounded and wallet_plain while Home used shared-pill.",
+      "receiptRef": "receipt:af99800d-f85a-4383-b801-10ecca5210bd",
+      "failureReason": "The earlier Atlas top row did not opt into the satin skin."
+    }
+  },
+  "requirementsDecision": null,
+  "recoveryHistory": [
+    {
+      "schemaVersion": 1,
+      "kind": "rex.workflow-scenario-replan.v1",
+      "reason": "The user narrowed the scope to the top row and explicitly excluded labels and pagination restyling.",
+      "evidenceRefs": [
+        "file:docs/design/campaign-map-mission-route-ui.md"
+      ],
+      "at": "2026-12-09T17:19:11.174Z",
+      "previousWorkflow": {
+        "schemaVersion": 1,
+        "kind": "rex.software-workflow-activation.v1",
+        "workflowActivationId": "096a99d0-9e51-4d00-a13c-f9ace70f38e5",
+        "workflowId": "adaptive-software-delivery",
+        "workItemKey": "star-atlas-shared-ui",
+        "profile": "default",
+        "request": {
+          "message": "Implement the approved Star Atlas visual redesign in Unity. Reuse shared satin components and prove localized labels, navigation and both pages in the running game.",
+          "explicitIntent": null,
+          "observations": []
+        },
+        "status": "active",
+        "stepIndex": 1,
+        "phaseId": "delivery",
+        "currentCapabilityId": "software.testing.tdd",
+        "completedCapabilities": [
+          "software.testing.design"
+        ],
+        "activationHistory": [
+          {
+            "schemaVersion": 1,
+            "activationId": "6d6691b5-a72c-42d9-8b46-9f89a57d2486",
+            "capabilityId": "software.testing.design",
+            "recipeId": "software.testing.design.recipe",
+            "reasonCode": "behavior-change",
+            "triggerEvidenceRefs": [
+              "request:current"
+            ],
+            "status": "completed",
+            "stageIndex": 2,
+            "stageId": "",
+            "completedStages": [
+              "design-tests",
+              "decide-testability"
+            ],
+            "evidence": [
+              {
+                "kind": "test-scope-contract-recorded",
+                "refs": [
+                  "file:docs/design/campaign-map-mission-route-ui.md"
+                ]
+              },
+              {
+                "kind": "acceptance-test-mapping-recorded",
+                "refs": [
+                  "file:docs/design/campaign-map-mission-route-ui.md"
+                ]
+              },
+              {
+                "kind": "test-seam-recorded",
+                "refs": [
+                  "file:docs/design/campaign-map-mission-route-ui.md"
+                ]
+              },
+              {
+                "kind": "testability-decision-recorded",
+                "refs": [
+                  "file:output/star-atlas-satin/testability.json"
+                ]
+              }
+            ]
+          }
+        ],
+        "currentActivation": {
+          "schemaVersion": 1,
+          "activationId": "49f42135-d2f5-49b0-b17a-1144e5ef8fdd",
+          "capabilityId": "software.testing.tdd",
+          "recipeId": "software.testing.tdd.recipe",
+          "reasonCode": "honest-red-candidate",
+          "triggerEvidenceRefs": [
+            "request:current",
+            "activation:software.testing.design:completed",
+            "file:output/star-atlas-satin/testability.json",
+            "receipt:41da46de-4dfd-4f36-a34f-a7ba344c3634"
+          ],
+          "status": "active",
+          "stageIndex": 2,
+          "stageId": "refactor",
+          "completedStages": [
+            "red",
+            "green"
+          ],
+          "evidence": [
+            {
+              "kind": "failing-test-observed",
+              "refs": [
+                "receipt:41da46de-4dfd-4f36-a34f-a7ba344c3634"
+              ]
+            },
+            {
+              "kind": "red-failure-reason-recorded",
+              "refs": [
+                "file:output/star-atlas-satin/testability.json"
+              ]
+            },
+            {
+              "kind": "passing-test-observed",
+              "refs": [
+                "receipt:ce8a3fe5-6340-433d-b6e7-12a3ecc72613"
+              ]
+            },
+            {
+              "kind": "implementation-diff-recorded",
+              "refs": [
+                "file:Assets/_Game/Runtime/App/MenuSceneController.StarAtlas.cs"
+              ]
+            }
+          ]
+        },
+        "currentCommand": {
+          "schemaVersion": 1,
+          "type": "provider.invoke",
+          "activationId": "49f42135-d2f5-49b0-b17a-1144e5ef8fdd",
+          "capabilityId": "software.testing.tdd",
+          "recipeId": "software.testing.tdd.recipe",
+          "stageId": "refactor",
+          "reasonCode": "honest-red-candidate",
+          "triggerEvidenceRefs": [
+            "request:current",
+            "activation:software.testing.design:completed",
+            "file:output/star-atlas-satin/testability.json",
+            "receipt:41da46de-4dfd-4f36-a34f-a7ba344c3634"
+          ],
+          "provider": {
+            "kind": "skill",
+            "id": "rex-tdd",
+            "source": "bundled",
+            "instructionsRef": "skill-sources/rex-tdd/SKILL.md"
+          },
+          "objective": "保持测试通过，整理实现并审查测试差异没有弱化用户行为约束。",
+          "expectedEvidence": [
+            "refactor-check-recorded",
+            "test-diff-review-recorded"
+          ],
+          "executionToken": "3308f233-3585-4be8-bb32-e0bf1acba8c7"
+        },
+        "facts": [
+          {
+            "kind": "behavior-change",
+            "evidenceRefs": [
+              "request:current"
+            ]
+          },
+          {
+            "kind": "test-scope-confirmed",
+            "evidenceRefs": [
+              "activation:software.testing.design:completed"
+            ]
+          },
+          {
+            "kind": "honest-red-candidate",
+            "evidenceRefs": [
+              "file:output/star-atlas-satin/testability.json",
+              "receipt:41da46de-4dfd-4f36-a34f-a7ba344c3634"
+            ]
+          }
+        ],
+        "promotion": null,
+        "blockedReason": "",
+        "testabilityDecision": {
+          "kind": "behavior-delta",
+          "decisionRef": "file:output/star-atlas-satin/testability.json",
+          "redCandidate": {
+            "publicEntry": "Home Map button in Unity Play Mode",
+            "setup": "Opened Star Atlas with the Home Map button. Unity MCP read the live atlas and home header before edits, preserved under output/star-atlas-satin/baseline.json.",
+            "command": {
+              "executable": "node",
+              "args": [
+                "output/star-atlas-satin/check-live.mjs"
+              ],
+              "cwd": "C:\\Projects\\Game"
+            },
+            "expected": "The opened live Star Atlas uses the Home shell for its title and wallet, the common settings button and a separately drawn back icon.",
+            "observed": "The live atlas opens on 01–04 with the established background, but its title and wallet use navigation-rounded and wallet_plain while Home uses shared-pill.",
+            "receiptRef": "receipt:41da46de-4dfd-4f36-a34f-a7ba344c3634",
+            "failureReason": "The Star Atlas had not opted into the common satin skin."
+          }
+        },
+        "requirementsDecision": null,
+        "executionProfile": {
+          "label": "balanced",
+          "capabilityIds": [
+            "software.testing.design",
+            "software.testing.tdd"
+          ]
+        },
+        "createdAt": "2026-12-09T17:07:02.742Z",
+        "updatedAt": "2026-12-09T17:17:34.595Z"
+      }
+    }
+  ],
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-09T17:07:02.742Z",
+  "updatedAt": "2026-12-09T17:26:54.437Z"
+}

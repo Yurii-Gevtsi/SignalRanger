@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "54408177-1c97-43ba-8132-6845cb8a187c",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "arena-ambient-second-pass",
+  "profile": "default",
+  "request": {
+    "message": "Refine ambient layers and lower-edge coverage with gameplay captures",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.requirements.clarify",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "0682eaf7-8743-45b6-9803-24c1f7002526",
+      "capabilityId": "software.requirements.clarify",
+      "recipeId": "software.requirements.clarify.recipe",
+      "reasonCode": "acceptance-criteria-missing",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "clarify"
+      ],
+      "evidence": [
+        {
+          "kind": "acceptance-criteria-recorded",
+          "refs": [
+            "file:docs/design/animated-arena-background.md"
+          ]
+        },
+        {
+          "kind": "assumptions-recorded",
+          "refs": [
+            "file:docs/design/animated-arena-background.md"
+          ]
+        },
+        {
+          "kind": "first-slice-identified",
+          "refs": [
+            "file:docs/design/animated-arena-background.md"
+          ]
+        },
+        {
+          "kind": "requirements-decision-recorded",
+          "refs": [
+            "artifact:arena-ambient-refinement"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "ad88d9ee-b667-42d0-a24b-c797c67c2dc0",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "artifact:arena-ambient-refinement"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/animated-arena-background.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/animated-arena-background.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.Arena.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Temp/ambient2/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "c957fff1-3035-4e8f-9435-df77f9475efe",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "artifact:arena-ambient-refinement",
+        "activation:software.testing.design:completed",
+        "file:Temp/ambient2/testability.json",
+        "receipt:3d8599a4-9d30-4128-83a7-49261b8e8ced"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:3d8599a4-9d30-4128-83a7-49261b8e8ced"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Temp/ambient2/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:4b381965-2823-47bc-af6a-65376bc4d384"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.Arena.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:4b381965-2823-47bc-af6a-65376bc4d384"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/EditMode/Gameplay/BattleVisualResourceTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "c54981a6-63ce-4857-b238-0cbf2f73f88a",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:Temp/ambient2/review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:Temp/ambient2/review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "artifact:arena-ambient-refinement"
+      ]
+    },
+    {
+      "kind": "requirements-decision-recorded",
+      "evidenceRefs": [
+        "artifact:arena-ambient-refinement"
+      ]
+    },
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Temp/ambient2/testability.json",
+        "receipt:3d8599a4-9d30-4128-83a7-49261b8e8ced"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Temp/ambient2/testability.json",
+    "redCandidate": {
+      "publicEntry": "Running mine battle overview",
+      "setup": "Sample the screen bottom against the dark red boundary.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Temp/ambient2/check.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "At least 85% of bottom pixels are red.",
+      "observed": "The bottom row shows the mine backdrop.",
+      "receiptRef": "receipt:3d8599a4-9d30-4128-83a7-49261b8e8ced",
+      "failureReason": "Transparent padding extends below the short painted band."
+    }
+  },
+  "requirementsDecision": {
+    "schemaVersion": 1,
+    "kind": "rex.requirements-decision.v1",
+    "decisionRef": "artifact:arena-ambient-refinement",
+    "acceptanceCriteria": [
+      "In battle, the visible band reaches the lower camera limit, terrain meets water and the requested scenic layers move on their maps. Record a complete Laguna orbit."
+    ],
+    "nonGoals": [
+      "Third-layer events remain concepts. Preserve gameplay collision and death alignment."
+    ],
+    "firstSlice": {
+      "outcome": "Fill beneath the existing lethal seam.",
+      "verification": "Inspect both zoom endpoints in live battle."
+    },
+    "observations": [
+      {
+        "kind": "change.behavior-requested",
+        "evidenceRefs": [
+          "artifact:arena-ambient-refinement"
+        ]
+      }
+    ]
+  },
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.requirements.clarify",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-07T18:21:13.371Z",
+  "updatedAt": "2026-12-07T18:38:56.353Z"
+}

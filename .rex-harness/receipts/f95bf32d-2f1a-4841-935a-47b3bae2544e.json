@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "f95bf32d-2f1a-4841-935a-47b3bae2544e",
+  "command": {
+    "executable": "node",
+    "args": [
+      "-e",
+      "const s=require('./Logs/BossesQa/menu.json');require('node:assert/strict').deepEqual(s,{primary:true,hp:true,tip:true,disabled:true,noLaunch:true})"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "1ed76a13493c2ef52998a3923db887ff09a0421c00a0279844f98cbcfc04ca72",
+  "observedAt": "2026-12-18T10:48:21.399Z"
+}

@@ -1,0 +1,14 @@
+Inspect robot True
+Crew Profile Close True
+Inspect dragon True
+Crew Profile Close True
+Menu Character True
+Crew Profile Close True
+Profile Title Panel True
+Close Name Dialog True
+Inventory Button True
+Portal Inventory Item ice_boots True
+Portal Comparison Close True
+Crew Gear Back True
+Play Button True
+Campaign Mode Tab Portal True

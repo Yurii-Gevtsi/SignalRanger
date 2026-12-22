@@ -20,7 +20,8 @@ namespace Game.Gameplay.Battle.Simulation
             if (!_terrain.Grid.TryFindSurfaceBelow(x, target.y + 0.7f, 3f, out var floor)) return false;
             var point = new Vector2(x, floor);
             var speed = Mathf.Lerp(weapon.MinPower, weapon.MaxPower, 0.55f);
-            var gravity = Mathf.Abs(_projectileGravityPerScale.y) * LaserFenceGravityScale;
+            var gravity = BattleWind.FlightAcceleration(ProjectileGravity,
+                LaserFenceGravityScale, _state.Wind?.Acceleration ?? 0f);
             if (BallisticsSolver.SolveLaunchVelocities(origin, point, speed, gravity, out var low, out _) == 0)
                 return false;
             var muzzle = origin + low.normalized * 0.45f;
@@ -28,6 +29,17 @@ namespace Game.Gameplay.Battle.Simulation
                 return false;
             aim = new AimState(origin, low, speed, true);
             return true;
+        }
+
+        internal Vector2 BombReleasePoint(Vector2 target)
+        {
+            const float height = 2f;
+            // A dropped bomb starts at rest below the copter. The ratio of
+            // horizontal drift to fall distance is independent of flight time.
+            float gravity = Mathf.Abs(ProjectileGravity.y);
+            float drift = gravity > .001f
+                ? (_state.Wind?.Acceleration ?? 0f) * (height - BombDropOffset) / gravity : 0f;
+            return target + new Vector2(-drift, height);
         }
 
         internal float ActiveDrillRange(WeaponDefinition weapon)
@@ -67,7 +79,7 @@ namespace Game.Gameplay.Battle.Simulation
             foreach (var ally in _state.GetLivingUnits(actor.TeamId))
                 if (ally != actor && Vector2.Distance(ally.Position, placement) < radius + 0.45f) return false;
 
-            var preview = new UnitMotor(_terrain.Grid, motor.Profile, origin, _settings.FallDeathY);
+            var preview = new UnitMotor(_terrain.Grid, motor.Profile, origin, _settings.FallDeathY) { EnvironmentGravity = _state.Gravity };
             var dt = _settings.SimulationTickSeconds;
             var movementFactor = ResolveManualMovementFactor(actor.UnitId);
             var ticks = Mathf.FloorToInt((C4FuseSeconds - 0.4f) / dt);
@@ -85,8 +97,13 @@ namespace Game.Gameplay.Battle.Simulation
             return false;
         }
 
-        internal bool IsHazardousForWalker(Vector2 position)
+        internal bool IsHazardousForWalker(Vector2 position, bool includeWeather = true)
         {
+            if (includeWeather && (Rain != null || Meteors != null) && GetMotor(_state.Turn.ActiveUnitId) is { } motor)
+            {
+                var feet = position - Vector2.up * motor.Profile.HalfHeight;
+                if (Rain?.Contains(feet) == true || Meteors?.Threatens(feet) == true) return true;
+            }
             foreach (var mine in _activeMines)
                 if (!mine.IsGuardian && !mine.IsCarried && Vector2.Distance(position, mine.Position) <= ResolveMineTriggerRange(mine))
                     return true;

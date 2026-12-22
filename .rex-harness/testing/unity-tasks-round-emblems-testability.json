@@ -1,0 +1,19 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/unity-tasks-round-emblems.md",
+  "redCandidate": {
+    "publicEntry": "Actual Unity PlayMode Tasks menu capture with daily reward claimed.",
+    "setup": "Compare the rendered title area of the latest dark Unity capture to the user-selected light Unity frame.",
+    "command": {
+      "executable": "python",
+      "args": [
+        ".rex-harness/testing/unity-tasks-round-emblems.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "The title-area pixels match the selected light frame.",
+    "observed": "The rendered dark panel title-area pixels differ from the selected light frame.",
+    "failureReason": "The latest game UI still uses dark panel art.",
+    "receiptRef": "receipt:a4220d94-dccc-47b2-84d0-bf9be1fa1389"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "5d553d2b-fce0-4685-a2d3-cf19255a3c4d",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/yellow-review/basis.py",
+      "before"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "8cfea790c12acfa5322ebddba7155aeff00fc4e2bd2ea0a26cb6b26c56c156b3",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-15T16:25:25.455Z"
+}

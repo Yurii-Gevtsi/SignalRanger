@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "d1710afc-5678-4331-b859-668700a870b7",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "modular-menu-header",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved shared modular menu header artwork, shared four live balances, title and back treatment, and wide shop breadcrumb. Verify in Unity through player menu entry points.",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "9e636d6a-8301-4aba-93c8-89e7741adc61",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/shared-glass-ui-work-item.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:output/modular-menu-header-verification/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "be38b0b0-7ae1-40a0-9889-6d6f1ed16589",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:output/modular-menu-header-verification/testability.json",
+        "receipt:35f2b272-4372-49ff-9f15-05e40c9a9350"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:35f2b272-4372-49ff-9f15-05e40c9a9350"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:output/modular-menu-header-verification/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:fe4b1e95-3615-4fb9-bf8c-7d29408e44e4"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/GlassMenuHeader.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:5e3e1724-446b-460f-934a-365ae915a3b0"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/GlassMenuScreensTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "4e1eb6fe-5c7d-44fa-b4bc-c77c418d66f3",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:output/modular-menu-header-verification/review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:output/modular-menu-header-verification/review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    },
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:output/modular-menu-header-verification/testability.json",
+        "receipt:35f2b272-4372-49ff-9f15-05e40c9a9350"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:output/modular-menu-header-verification/testability.json",
+    "redCandidate": {
+      "publicEntry": "The PlayMode browser-free game path loads MenuScene, advances onboarding via its visible buttons, then reads the ship home navigation panel.",
+      "setup": "Use the existing NavigationUsesOneHeaderAcrossTheShip Unity test and its isolated commander save. Run the PlayMode test through Unity MCP. The receipt evaluates the actual MCP result saved in the recorded job result.",
+      "command": {
+        "executable": "node",
+        "args": [
+          "output/modular-menu-header-verification/assert-unity-result.mjs",
+          "output/modular-menu-header-verification/red-unity-result.json"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "The main menu navigation panel displays the approved navigation_compact sprite.",
+      "observed": "Unity run 336c9fc98b95480d97ef8cc504cce1ff completed one case and found shared-pill instead of navigation_compact.",
+      "receiptRef": "receipt:35f2b272-4372-49ff-9f15-05e40c9a9350",
+      "failureReason": "The live home menu still uses the earlier SatinMenuStyle header artwork."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-12-13T10:25:36.735Z",
+  "updatedAt": "2026-12-13T10:47:39.808Z"
+}

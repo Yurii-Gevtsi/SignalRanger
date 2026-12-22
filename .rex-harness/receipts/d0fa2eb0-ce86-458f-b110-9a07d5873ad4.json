@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d0fa2eb0-ce86-458f-b110-9a07d5873ad4",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-force-d3d11",
+      "-projectPath",
+      "C:/Projects/Game/Logs/SigmaRoundUnityVerification",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.BossesLobbyTests.MinerSlotStartsMalachiteMineWithPlayerBelowBoss",
+      "-testResults",
+      "C:/Projects/Game/Logs/quarry-miner-red-live.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/quarry-miner-red-live.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "4320d685ac5695d5f7c6bcfe578d8e724754659bb91eb41b0e668f5d7b038753",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-24T16:28:55.725Z"
+}

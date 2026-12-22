@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "dd2bd091-649e-4f03-82df-2c98279ebcae",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/check-jetpack-control-frames.py",
+      "Temp/jetpack-control-before"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "9281013240eb890d3bcf47c3e578f42eef3730f753a526b38f9f70745f713131",
+  "stderrSha256": "68d2f5ce17c3f2983ad3a24b6846bdda2bdb72bedd2797ba4172808c4ca451cc",
+  "observedAt": "2026-11-25T15:27:21.640Z"
+}

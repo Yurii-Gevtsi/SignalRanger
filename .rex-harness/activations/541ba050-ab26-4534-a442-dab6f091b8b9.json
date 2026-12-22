@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "541ba050-ab26-4534-a442-dab6f091b8b9",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "image-reference-resolution-and-cleanup",
+  "profile": "default",
+  "request": {
+    "message": "Audit references for every image inventory row and perform reversible cleanup of confirmed orphaned obsolete assets, preserving live assets and distinct source or evidence files.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-15T11:46:38.781Z",
+  "updatedAt": "2026-12-15T11:46:38.781Z"
+}

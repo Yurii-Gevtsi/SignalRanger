@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "Scoped working tree with the tracked Hunter baseline observed via both Bosses slots in file:Logs/hunter-crimson-baseline.xml. Git HEAD ca6417af3d80ab98f09088ffdf028e5d2e874cbc.",
+  "diffRef": "Review CreateUnitView and EquipBattleWeapon owned hunks, the Hunter case in BossesLobbyTests, Visuals/Species/hunter, and the two Hunter lobby PNGs. Production C# digests: UnitVisuals f5779c54318f4f2b83729bd1d96e1b43617cec0e9ae8ff2885067d26fddcb7a6; Weapons 3013097e3b488bd6490ecf09b81b63d22c326bb2be03745985a1727a5a559dbe.",
+  "specStatus": "available",
+  "specSource": "docs/design/droid-boss-roster.md#мисливець-у-червоній-масці",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:Logs/hunter-crimson-baseline.xml",
+    "file:Logs/hunter-crimson-playmode.xml",
+    "file:Logs/hunter-crimson-current.xml",
+    "file:Captures/hunter-crimson/hunter-map.png",
+    "file:Captures/hunter-crimson/hunter-battle.png",
+    "file:Captures/hunter-crimson/hunter-walk.gif",
+    "file:Captures/hunter-crimson/hunter-action.gif",
+    "receipt:b6db8bae-4215-4773-bbe5-1035b470ba3e",
+    "receipt:7a5f37bd-ae56-48ef-a2d8-c09ef004653d"
+  ]
+}

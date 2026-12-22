@@ -232,13 +232,16 @@ namespace Game.Tests.PlayMode
                 Click("Back Button");
                 Click("Shop Deck Back");
                 yield return null;
+                fixture.Current.inventory.GetOrCreateWeaponProgress("weapon.impulse").blueprints = 25;
                 Click("Architect Button");
                 yield return null;
                 var workshopBalance = fixture.Current.economy.softCurrency;
                 Click("Architect Upgrade Coins");
                 yield return null;
-                Assert.That(Find("Architect Weapon Details Card").GetComponent<Image>().sprite.texture.name, Is.EqualTo("frame"));
-                Assert.That(Find("Architect Purchase Body").GetComponent<Image>().sprite, Is.SameAs(Game.UI.GlassUiStyle.SettingsInset));
+                Assert.That(Find("Architect Weapon Details Card").GetComponent<Image>().sprite,
+                    Is.SameAs(Find("Architect Current Weapon Frame").GetComponent<Image>().sprite));
+                Assert.That(Find("Architect Confirm Chips Icon").GetComponent<Image>().sprite,
+                    Is.SameAs(Find("Architect Required Chips Icon").GetComponent<Image>().sprite));
                 CrewLoungeTests.Capture("mode-workshop-confirmation", modeCaptureDir, "Architect Canvas");
                 Click("Architect Weapon Details Close");
                 Assert.That(GameObject.Find("Architect Confirm Purchase"), Is.Null);
@@ -814,6 +817,113 @@ namespace Game.Tests.PlayMode
             Assert.That(Find("Result Menu").GetComponent<Image>().sprite.texture.name, Is.EqualTo("map-button-base"));
             Assert.That(Find("Result Title").GetComponent<TMP_Text>().text,
                 Is.EqualTo(losingTeam == BattleTeamId.Player ? GameText.DefeatTitle() : GameText.VictoryTitle()));
+        }
+
+        [UnityTest]
+        public IEnumerator WeaponsScreen_ShowsShelfActionsAndDetailsWithoutPurchaseButtons()
+        {
+            AppServices.Initialize();
+            var originalSave = AppServices.SaveService;
+            var originalInventory = AppServices.Inventory;
+            var originalEconomy = AppServices.Economy;
+            var fixture = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath,
+                "shelf-" + Guid.NewGuid() + ".json"));
+            var save = fixture.LoadOrCreate().Data;
+            save.settings.hasSelectedLanguage = true;
+            var inventory = new InventoryService(save);
+            foreach (var entry in WeaponProgressionCatalog.All)
+                inventory.UnlockWeapon(entry.WeaponId);
+            SetService(nameof(AppServices.SaveService), fixture);
+            SetService(nameof(AppServices.Inventory), inventory);
+            SetService(nameof(AppServices.Economy), new EconomyService(save));
+            try
+            {
+                yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
+                yield return null;
+                WeaponsScreenController.Open(null);
+                yield return null;
+                var canvas = Find("Weapons Canvas").transform;
+                RectTransform RequireRect(Transform parent, string name)
+                {
+                    var rect = parent.Find(name) as RectTransform;
+                    Assert.That(rect, Is.Not.Null, name);
+                    return rect;
+                }
+
+                MeasureHeader("Arsenal Header");
+                Assert.IsNotNull(Find("Arsenal Settings").GetComponent<Button>());
+                var bureau = RequireRect(canvas, "Constructor Bureau Button");
+                Assert.AreEqual(new Vector2(320f, 88f), bureau.sizeDelta);
+                Assert.That(bureau.anchoredPosition.x, Is.EqualTo(-35f).Within(0.01f));
+                Assert.That(bureau.anchoredPosition.y, Is.EqualTo(35f).Within(0.01f));
+                Assert.That(bureau.localScale.x, Is.EqualTo(1f).Within(0.01f));
+                Assert.That(bureau.localScale.y, Is.EqualTo(1f).Within(0.01f));
+                Assert.That(bureau.GetComponent<Image>().sprite, Is.SameAs(Game.UI.GlassUiStyle.Sprite(Game.UI.GlassUiStyle.Button)));
+                Assert.IsNotNull(RequireRect(bureau, "Workshop Icon").GetComponent<Image>().sprite);
+                Assert.IsNotNull(bureau.Find("Constructor Bureau Label"));
+
+                var firstWeapon = RequireRect(canvas, "Shelf Weapon 0");
+                Assert.AreEqual(new Vector2(172f, 130f), firstWeapon.sizeDelta);
+                Assert.That(firstWeapon.anchoredPosition.x, Is.EqualTo(-730f).Within(0.01f));
+                Assert.That(firstWeapon.anchoredPosition.y, Is.EqualTo(330f).Within(0.01f));
+                Assert.IsNotNull(firstWeapon.GetComponent<Button>());
+
+                var detailsOverlay = canvas.Find("Weapon Details Overlay");
+                Assert.IsNotNull(detailsOverlay);
+                Assert.IsFalse(detailsOverlay.gameObject.activeSelf);
+
+                firstWeapon.GetComponent<Button>().onClick.Invoke();
+                Assert.IsTrue(detailsOverlay.gameObject.activeSelf);
+                var details = RequireRect(detailsOverlay, "Weapon Details");
+                Assert.AreEqual(new Vector2(580f, 720f), details.sizeDelta);
+                Assert.That(details.anchoredPosition, Is.EqualTo(Vector2.zero));
+                var detailsFrame = RequireRect(details, "Weapon Details Frame");
+                Assert.AreEqual(new Vector2(560f, 720f), detailsFrame.sizeDelta);
+                var detailsHitArea = RequireRect(details, "Weapon Details Hit Area");
+                Assert.AreEqual(new Vector2(580f, 720f), detailsHitArea.sizeDelta);
+                Assert.IsTrue(detailsHitArea.GetComponent<Image>().raycastTarget);
+                var detailChildren = detailsOverlay.GetComponentsInChildren<Transform>(true);
+                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Buy Coins"));
+                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Buy Crystals"));
+                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Weapon Details Icon"));
+                Assert.IsTrue(System.Array.Exists(detailChildren, child => child.name == "Weapon Details Level"));
+                Assert.IsFalse(System.Array.Exists(detailChildren, child => child.name == "Close Weapon Details"));
+                var name = RequireRect(details, "Weapon Details Name");
+                Assert.That(name.anchorMin.x, Is.EqualTo(0.08f).Within(0.01f));
+                Assert.That(name.anchorMax.x, Is.EqualTo(0.92f).Within(0.01f));
+                var description = RequireRect(details, "Weapon Details Description");
+                Assert.That(description.anchoredPosition.y, Is.EqualTo(-20f).Within(0.01f));
+                Assert.That(description.anchorMin.x, Is.EqualTo(0.17f).Within(0.01f));
+                Assert.That(description.anchorMax.x, Is.EqualTo(0.83f).Within(0.01f));
+                for (var i = 0; i < 4; i++)
+                {
+                    var stat = RequireRect(details, i switch
+                    {
+                        0 => "Weapon Details Damage",
+                        1 => "Weapon Details Accuracy",
+                        2 => "Weapon Details Ammo",
+                        _ => "Weapon Details Radius"
+                    });
+                    Assert.AreEqual(new Vector2(70f, 70f), RequireRect(stat, stat.name + " Icon").sizeDelta);
+                }
+
+                Capture("shelf-details", "Weapons Canvas");
+                detailsOverlay.GetComponent<Button>().onClick.Invoke();
+                Assert.IsFalse(detailsOverlay.gameObject.activeSelf);
+                var rightSideWeapon = RequireRect(canvas, "Shelf Weapon 5");
+                rightSideWeapon.GetComponent<Button>().onClick.Invoke();
+                Assert.IsTrue(detailsOverlay.gameObject.activeSelf);
+                Assert.That(details.anchoredPosition, Is.EqualTo(Vector2.zero));
+            }
+            finally
+            {
+                var screen = UnityEngine.Object.FindAnyObjectByType<WeaponsScreenController>();
+                if (screen) UnityEngine.Object.DestroyImmediate(screen.gameObject);
+                SetService(nameof(AppServices.Economy), originalEconomy);
+                SetService(nameof(AppServices.Inventory), originalInventory);
+                SetService(nameof(AppServices.SaveService), originalSave);
+                fixture.Delete();
+            }
         }
 
         private static void SetService(string name, object service) =>

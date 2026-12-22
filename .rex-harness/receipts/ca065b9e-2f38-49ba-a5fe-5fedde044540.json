@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "ca065b9e-2f38-49ba-a5fe-5fedde044540",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/local-pvp-scenario-contract.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "ecfa37077d48eddd8199dda0a84b9dd40232ef34987fa30ccd6e7fc3183ae779",
+  "observedAt": "2026-11-20T08:23:48.381Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "77debfb0-5ab5-4708-a537-bafb897e41d7",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json; from pathlib import Path; d=json.loads(Path('Logs/campaign-sigma-rig-red.json').read_text(encoding='utf-8')); assert (d['Scene'],d['Mode'],d['Tier'])==('BattleScene','Story',1), d; assert d['Controller']=='RaidSigmaAssault' and d['Cradle'],d"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "88aaad6379165554cc84ccd2ad543c705d8b74a32b6c366f29866a9d7e72e21c",
+  "observedAt": "2026-11-17T15:31:54.715Z"
+}

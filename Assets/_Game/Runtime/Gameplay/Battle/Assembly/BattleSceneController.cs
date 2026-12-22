@@ -343,6 +343,7 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void LateUpdate()
         {
+            if (_simulation != null) UpdateSpeciesVisuals();
             if (_aimDragActive && _lastAimTouchFrame != Time.frameCount) EndAimDrag();
             float healthLabelsTop = float.NegativeInfinity;
             for (int i = 0; i < _unitPresenters.Count; i++)
@@ -363,6 +364,8 @@ namespace Game.Gameplay.Battle.Assembly
                     healthLabelsTop = Mathf.Max(healthLabelsTop, labelTop);
             }
             FrameOverheadHealthLabels(healthLabelsTop);
+            if (_camera && (_preMeteorZoom > 0 || _simulation?.Meteors?.Resolving == true))
+                FrameMeteorShower();
             UpdateCameraCoverVisuals();
             // Craters cut during this frame's simulation ticks reach the GPU once, here.
             _battleTerrain?.FlushTextureUploads();
@@ -376,7 +379,8 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void Update()
         {
-            if (_adminTestBattle && !GameSessionContext.IsAdminTestRaid)
+            if ((_adminTestBattle && !GameSessionContext.IsAdminTestRaid) ||
+                GameSessionContext.ExerciseAccessRevoked)
             {
                 enabled = false;
                 ExitToMenu();
@@ -409,7 +413,6 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             RenderHud();
-            UpdateSpeciesVisuals();
             UpdateRopeVisual();
             UpdateElectricHarpoonVisual();
             var inputCovered = _arsenalMenuOpen || _battleSettingsOpen;
@@ -430,6 +433,11 @@ namespace Game.Gameplay.Battle.Assembly
             }
 
             UpdateMovingArenaSurfaces();
+            if (_simulation.ResolvingEnvironment)
+            {
+                _simulation.TickWorld(Time.deltaTime);
+                return;
+            }
 
             if (!inputCovered && _duel == null && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             {
@@ -661,9 +669,12 @@ namespace Game.Gameplay.Battle.Assembly
 
         private const float TurnTransferMarkerWorldWidth = 0.6f;
 
+        public bool AwaitingRaidConfirmation { get; set; }
+        public int CurrentWindLevel => _battleState?.Wind?.Level ?? 0;
+
         private bool IsBattleReady()
         {
-            return _currentArena != null
+            return !AwaitingRaidConfirmation && _currentArena != null
                 && _inventory != null
                 && _opponentInventory != null
                 && _inventory.HasWeapons

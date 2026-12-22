@@ -1,0 +1,23 @@
+{
+  "workItem": "molten-stream-art-direction",
+  "workingTreeBase": "ca6417af3d80ab98f09088ffdf028e5d2e874cbc",
+  "standards": {
+    "scope": "SurfaceFireVisual, MoltenFlow shader, the read-only pose fields, and the live camera test.",
+    "checked": [
+      "Game simulation owns hits, temperature, trajectory and timing; presentation consumes these data.",
+      "Connected air mesh only joins portions of a single stream, the muzzle releases at cutoff, and terrain raycasts clip the join. Pooled columns are keyed by layer and checked for solid geometry.",
+      "Single mesh and shared effect material per battle, explicit lifetime cleanup. Capture restores the menu save slot, camera and render target."
+    ],
+    "findings": []
+  },
+  "spec": {
+    "scope": "User-requested modern continuous jet and coherent pool in two art directions.",
+    "evidence": [
+      "Captures/pve-fire/lava-concepts.webp",
+      "Captures/pve-fire/verification/playmode.xml",
+      "Captures/pve-fire/verification/editmode.xml"
+    ],
+    "measurements": "Coverage in the reference air region improved from 61/117 to 117/117 with zero empty columns. Four menu-to-battle cases verified GPU colours through flight, contact and settling. Previously measured terrain outcomes matched for both weapons. Viewed both finishes together; device-specific mobile performance was not measured.",
+    "findings": []
+  }
+}

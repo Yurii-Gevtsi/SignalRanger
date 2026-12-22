@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "0d56ac24-21d5-4490-9888-08ff54320ebf",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "rope-free-aim",
+  "profile": "default",
+  "request": {
+    "message": "Remove rope angle limits for reticle and hook, preserve saved aim upgrades and verify in campaign.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-01T16:24:11.456Z",
+  "updatedAt": "2026-12-01T16:24:11.456Z"
+}

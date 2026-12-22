@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "eed29d34-02ae-4ff9-b540-fcf954e79a33",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/battle-presentation/shared-silver/verify.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "cb371e0f5e06fdb37461ee36b7a0e290e21406212d7b53e912fa0a21e47e44ee",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-14T15:33:14.011Z"
+}

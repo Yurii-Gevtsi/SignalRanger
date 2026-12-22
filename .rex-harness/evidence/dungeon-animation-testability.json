@@ -1,0 +1,17 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/dungeon-animation-testability.json",
+  "redCandidate": {
+    "publicEntry": "Unity Editor: open DungeonAnimationTestScene and enter Play Mode.",
+    "setup": "The live Unity Editor queried its AssetDatabase for the requested scene at Assets/_Game/Scenes/Dungeon/DungeonAnimationTestScene.unity before implementation.",
+    "command": {
+      "executable": "node",
+      "args": ["Logs/dungeon-scene-check.mjs"],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Unity resolves a scene asset that can be opened to play the requested route.",
+    "observed": "The live Editor reported sceneAvailable=false. No scene could be opened.",
+    "failureReason": "The isolated animation-test scene has not been authored.",
+    "receiptRef": "receipt:11dd502a-c0c2-4e95-a350-8fe1f71f6932"
+  }
+}

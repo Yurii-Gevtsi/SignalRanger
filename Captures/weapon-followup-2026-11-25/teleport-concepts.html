@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анімація телепорту</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111421;color:#faf7ff;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px}h1{margin:0 0 16px;font-size:clamp(26px,6vw,48px)}section{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}article{background:#1a2034;overflow:hidden;border-radius:14px;border:1px solid #394267}canvas{display:block;width:100%;height:auto;background:#242744}h2,p{margin:8px 14px 12px}p{color:#dce4f5}button{margin:0 14px 14px;background:#a6f7f1;color:#112837;border:0;border-radius:7px;font:600 15px system-ui;padding:8px 12px;cursor:pointer}button:focus-visible{outline:3px solid #fdef72}
+</style>
+<main>
+<h1>Анімація телепорту</h1>
+<section>
+<article><canvas width="320" height="205"></canvas><h2>Ірис</h2><p>Дуги розходяться навколо вертикальної щілини. Через отвір видно світло точки виходу. Після перенесення дуги змикаються.</p><button type="button">Відтворити</button></article>
+<article><canvas width="320" height="205"></canvas><h2>Подвійний розлом</h2><p>Дві половини розходяться від сфери. Між ними протягується потік частинок, який вказує напрямок перенесення.</p><button type="button">Відтворити</button></article>
+<article><canvas width="320" height="205"></canvas><h2>Кільця на поверхні</h2><p>Дві хвилі біжать уздовж землі. Між ними підіймається прозорий тунель, гасне згори вниз і лишає короткий слід.</p><button type="button">Відтворити</button></article>
+</section>
+</main>
+<script>
+const compact=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const articles=[...document.querySelectorAll("article")];
+const players=articles.map((article,id)=>{
+  const c=article.querySelector("canvas").getContext("2d");
+  const item={c,id,start:performance.now()+id*260,playing:!compact};
+  article.querySelector("button").onclick=()=>{item.start=performance.now();item.playing=true;};
+  return item;
+});
+function ellipse(c,x,y,rx,ry,col,line=0,a=0,b=2*Math.PI) {
+  c.beginPath();
+  c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,a,b);
+  if(line){c.lineWidth=line;c.strokeStyle=col;c.stroke();}
+  else{c.fillStyle=col;c.fill();}
+}
+function draw({c,id,playing,start},now){
+  const t=playing?Math.max(0,(now-start)/1000)%2.5:.55;
+  const open=Math.max(0,Math.min(1,(t-.12)/.35,(1.54-t)/.37));
+  const p=1-(1-open)**3;
+  c.fillStyle='#262846';c.fillRect(0,0,320,205);
+  c.fillStyle='#373453';c.fillRect(0,167,320,38);
+  c.fillStyle='#6b5783';c.fillRect(0,166,320,2);
+  if(t<.47){const drop=Math.min(1,t/.18);ellipse(c,160,156-54*(1-drop)**2,9,9,'#9ceffa');}
+  if(!p)return;
+  c.shadowColor='#5cf7ff';c.shadowBlur=13*p;
+  if(id===0){
+    ellipse(c,160,110,24*p,57*p,'#0b122e');
+    for(let i=0;i<3;i++){
+      const phase=i*2.094+t*4;
+      ellipse(c,160,110,25*p,57*p,i===1?'#bc92ff':'#9efaff',i===1?4:2,phase,phase+1.55);
+    }
+    ellipse(c,160,110,3*p,51*p,'rgba(190,236,255,.6)');
+  }
+  if(id===1){
+    for(const side of [-1,1]){
+      c.beginPath();
+      c.moveTo(160+side*22*p,161);
+      c.lineTo(160+side*43*p,130);
+      c.lineTo(160+side*28*p,112);
+      c.lineTo(160+side*49*p,61);
+      c.strokeStyle=side<0?'#d3a0ff':'#98fbff';c.lineWidth=3;c.stroke();
+    }
+    for(let i=0;i<14;i++){
+      const step=(t*1.6+i/14)%1;
+      ellipse(c,124+74*step,84+57*(i*.618%1),2,1.1,'#b8faff');
+    }
+  }
+  if(id===2){
+    for(let i=0;i<3;i++){
+      const wave=(t*.86+i/3)%1;
+      ellipse(c,160,164,62*p*wave,15*p*wave,'rgba(133,252,255,'+(1-wave)*p+')',2);
+    }
+    ellipse(c,160,158-42*p,28*p,43*p,'rgba(117,125,250,.24)');
+    for(let i=0;i<7;i++){
+      const y=154-78*p*((t*.9+i/7)%1);
+      ellipse(c,160,y,25*p,6*p,i%2?'#9eb5ff':'#96f7ff',1.1);
+    }
+  }
+  c.shadowBlur=0;
+}
+function frame(now){players.forEach(player=>draw(player,now));requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</html>

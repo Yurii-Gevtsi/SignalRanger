@@ -1,0 +1,107 @@
+{
+  "job_id": "95f45c2ce3ea428cbb9cb9fc90291ff5",
+  "status": "succeeded",
+  "mode": "PlayMode",
+  "started_unix_ms": 1795612590247,
+  "finished_unix_ms": 1795612621422,
+  "last_update_unix_ms": 1795612621422,
+  "progress": {
+    "completed": 8,
+    "total": 8,
+    "current_test_full_name": null,
+    "current_test_started_unix_ms": 1795612618316,
+    "last_finished_test_full_name": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.TitaniumBarrier_TwoTouchesResizeAndFireCommitsTheVisibleShape(4)",
+    "last_finished_unix_ms": 1795612621395,
+    "stuck_suspected": false,
+    "editor_is_focused": true,
+    "blocked_reason": null,
+    "failures_so_far": [],
+    "failures_capped": false
+  },
+  "error": null,
+  "result": {
+    "mode": "PlayMode",
+    "summary": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 24.0599652,
+      "resultState": "Passed"
+    },
+    "results": [
+      {
+        "name": "TitaniumBarrier_TheNextBeamStartsOverTheDroidAgain",
+        "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.TitaniumBarrier_TheNextBeamStartsOverTheDroidAgain",
+        "state": "Passed",
+        "durationSeconds": 2.8764839,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "GuardianDrone_ProductionSceneHidesAStealthDroneOnlyFromTheEnemyObserver",
+        "fullName": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.GuardianDrone_ProductionSceneHidesAStealthDroneOnlyFromTheEnemyObserver",
+        "state": "Passed",
+        "durationSeconds": 1.9520203,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "RepairJammer_ProductionSceneShowsTheNoRepairIconOnTheAffectedDroid",
+        "fullName": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RepairJammer_ProductionSceneShowsTheNoRepairIconOnTheAffectedDroid",
+        "state": "Passed",
+        "durationSeconds": 2.6597818,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_ProductionSceneAnimatesTheBaseOrThePurchasedBodyAndItBlasts(False)",
+        "fullName": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SpiderMine_ProductionSceneAnimatesTheBaseOrThePurchasedBodyAndItBlasts(False)",
+        "state": "Passed",
+        "durationSeconds": 3.264454,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "SpiderMine_ProductionSceneAnimatesTheBaseOrThePurchasedBodyAndItBlasts(True)",
+        "fullName": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SpiderMine_ProductionSceneAnimatesTheBaseOrThePurchasedBodyAndItBlasts(True)",
+        "state": "Passed",
+        "durationSeconds": 3.8323787,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "TitaniumBarrier_TwoTouchesResizeAndFireCommitsTheVisibleShape(-1)",
+        "fullName": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.TitaniumBarrier_TwoTouchesResizeAndFireCommitsTheVisibleShape(-1)",
+        "state": "Passed",
+        "durationSeconds": 2.208256,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "TitaniumBarrier_TwoTouchesResizeAndFireCommitsTheVisibleShape(0)",
+        "fullName": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.TitaniumBarrier_TwoTouchesResizeAndFireCommitsTheVisibleShape(0)",
+        "state": "Passed",
+        "durationSeconds": 4.0579725,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "TitaniumBarrier_TwoTouchesResizeAndFireCommitsTheVisibleShape(4)",
+        "fullName": "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.TitaniumBarrier_TwoTouchesResizeAndFireCommitsTheVisibleShape(4)",
+        "state": "Passed",
+        "durationSeconds": 3.078959,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      }
+    ]
+  }
+}

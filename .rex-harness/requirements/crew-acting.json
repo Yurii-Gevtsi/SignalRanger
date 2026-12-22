@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.requirements-decision.v1",
+  "decisionRef": "artifact:crew-acting-requirements",
+  "acceptanceCriteria": [
+    "Each of five allies chuckles twice instead of surprise. Raccoon retains approved natural blink and snarl, mechanical lens shuts like the bridge camera iris and turns red at fang peak. Alien closes laterally with a vertical seam, retaining existing anger. Mouthless robot uses red V-brow anger and violet arched chuckling eyes. Dragon peaks at red eyes with two cool nasal vapor jets that dissipate."
+  ],
+  "nonGoals": [
+    "Do not change gameplay rules, original bodies, outfits, existing bridge clips or already approved acting apart from the specified optical accents."
+  ],
+  "firstSlice": {
+    "outcome": "Registered face rows, then dragon nasal vapor at peak damage response.",
+    "verification": "Inspect registered RGBA keys, exercise full clip and real HP loss in both player modes/headwear variants, inspect motion GIFs from Unity."
+  },
+  "observations": [
+    {
+      "kind": "change.behavior-requested",
+      "evidenceRefs": [
+        "artifact:crew-acting-requirements"
+      ]
+    }
+  ]
+}

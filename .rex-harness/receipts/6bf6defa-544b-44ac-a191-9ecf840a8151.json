@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "6bf6defa-544b-44ac-a191-9ecf840a8151",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/battle-presentation/verify-campaign-capture.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "d4d7bc92dcc951bf99cfd83a9862b20b1d5b575674791def17175100f18418df",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T12:50:50.135Z"
+}

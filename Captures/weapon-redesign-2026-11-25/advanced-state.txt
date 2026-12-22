@@ -1,0 +1,5 @@
+Hops remaining: 3
+Hops remaining: 2
+Hops remaining: 1
+Hops remaining: 0
+Rope active: True

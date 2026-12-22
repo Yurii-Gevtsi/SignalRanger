@@ -90,6 +90,10 @@ namespace Game.Tests.PlayMode
                 if (!unlocked.Contains(weapon))
                     unlocked.Add(weapon);
             var save = fixture.Current;
+            save.settings.adminModeEnabled = false;
+            var impulse = save.inventory.GetOrCreateWeaponProgress("weapon.impulse");
+            impulse.blueprints = 0;
+            save.inventory.GetOrCreateWeaponProgress("weapon.mortira").blueprints = 250;
             var language = AppServices.Localization.LanguageCode;
             var previousOverride = CommanderProgressionTable.ForceMaxLevel;
             CommanderProgressionTable.ForceMaxLevel = false;
@@ -121,11 +125,13 @@ namespace Game.Tests.PlayMode
                             Is.True, panel + " exceeds the screen safe area");
                 }
                 Assert.That(Find("Architect Current Weapon Frame").GetComponent<Image>().sprite,
-                    Is.SameAs(GlassUiStyle.Sprite(GlassUiStyle.PearlCatalogArt + "detail", GlassUiStyle.PearlDetailsBorder)));
+                    Is.SameAs(GlassUiStyle.Sprite("UI/Generated/MainMenu/Satin/panel-base")));
                 Assert.That(Find("Architect Next Upgrade Frame").GetComponent<Image>().sprite,
                     Is.SameAs(Find("Architect Current Weapon Frame").GetComponent<Image>().sprite));
-                Assert.That(Find("Architect Current Damage").GetComponent<Image>().sprite,
-                    Is.SameAs(GlassUiStyle.Sprite(GlassUiStyle.PearlCatalogArt + "stat-chip")));
+                Assert.That(Find("Architect Current Damage").transform.Find("Icon").GetComponent<Image>().sprite,
+                    Is.SameAs(GlassUiStyle.PearlStatIcon(0)));
+                Assert.That(Find("Architect Current Damage").GetComponent<Graphic>().GetType(),
+                    Is.EqualTo(Find("Upgrade Stat Section").GetComponent<Graphic>().GetType()));
                 var unsupported = Find("Architect Upgrade Card 2").GetComponent<Button>();
                 Assert.That(unsupported.interactable, Is.True);
                 Assert.That(Find("Architect Upgrade Lock 2"), Is.Not.Null);
@@ -145,6 +151,45 @@ namespace Game.Tests.PlayMode
                 CaptureWorkshop("workshop-lock-03-level");
                 Find("Resource Info Close").GetComponent<Button>().onClick.Invoke();
                 CommanderProgressionTable.ForceMaxLevel = true;
+                Button Coins() => Find("Architect Upgrade Coins").GetComponent<Button>();
+                Button Crystals() => Find("Architect Upgrade Crystals").GetComponent<Button>();
+                void RefreshCore() => Find("Architect Upgrade Card 0").GetComponent<Button>().onClick.Invoke();
+                RefreshCore();
+                yield return null;
+                Assert.That(Coins().interactable, Is.False);
+                Assert.That(Crystals().interactable, Is.False);
+                yield return new WaitForSecondsRealtime(.12f);
+                CaptureWorkshop("chips-missing");
+                impulse.blueprints = 25;
+                save.economy.premiumCurrency = 0;
+                RefreshCore();
+                yield return null;
+                Assert.That(Coins().interactable, Is.True);
+                Assert.That(Crystals().interactable, Is.False);
+                save.economy.premiumCurrency = 500;
+                RefreshCore();
+                yield return new WaitForSecondsRealtime(.12f);
+                CaptureWorkshop("chips-ready");
+                foreach (var payment in new[] { Coins(), Crystals() })
+                {
+                    Assert.That(payment.interactable, Is.True);
+                    ExecuteEvents.Execute(payment.gameObject, new PointerEventData(EventSystem.current)
+                        { button = PointerEventData.InputButton.Left }, ExecuteEvents.pointerClickHandler);
+                    yield return null;
+                    Assert.That(Find("Architect Confirm Chips").GetComponent<TMP_Text>().text, Is.EqualTo("10"));
+                    Assert.That(Find("Architect Confirm Purchase Price").GetComponent<TMP_Text>().text,
+                        Is.EqualTo(payment == Coins() ? "300" : "3"));
+                    Assert.That(Find("Architect Confirm Purchase Icon").GetComponent<Image>().sprite,
+                        Is.SameAs(Find(payment.name + " Icon").GetComponent<Image>().sprite));
+                    CaptureWorkshop(payment == Coins() ? "coins" : "crystals");
+                    Find("Architect Weapon Details Close").GetComponent<Button>().onClick.Invoke();
+                    yield return null;
+                    Assert.That(GameObject.Find("Architect Confirm Purchase"), Is.Null);
+                    CaptureWorkshop(payment == Coins() ? "coins-closed" : "crystals-closed");
+                    Assert.That(impulse.blueprints, Is.EqualTo(25));
+                    Assert.That(save.economy.softCurrency, Is.EqualTo(100000));
+                    Assert.That(save.economy.premiumCurrency, Is.EqualTo(500));
+                }
                 var strip = Find("Architect Weapon Strip");
                 var scroll = new PointerEventData(EventSystem.current) { scrollDelta = Vector2.down };
                 var weaponName = Find("Architect Current Weapon Name").GetComponent<TMP_Text>();
@@ -176,6 +221,7 @@ namespace Game.Tests.PlayMode
                     adjacentArt[0].rectTransform.anchoredPosition.y) < .1f));
                 Assert.That(adjacentArt.All(image => image.rectTransform.rect.width < selectedArt.rectTransform.rect.width));
                 Capture("workshop-mortar");
+                CaptureWorkshop("long-description");
                 Find("Architect Upgrade Card 1").GetComponent<Button>().onClick.Invoke();
                 yield return null;
                 Assert.That(Find("Architect Upgrade Card 1").transform.Find("Frame").GetComponent<Image>().sprite.texture.name,
@@ -186,6 +232,8 @@ namespace Game.Tests.PlayMode
                 Assert.That(Find("Architect Confirm Purchase"), Is.Not.Null);
                 Assert.That(Find("Architect Purchase Confirmation Item").GetComponent<TMP_Text>().text,
                     Does.Contain(Find("Architect Selected Upgrade Stat Value").GetComponent<TMP_Text>().text));
+                Assert.That(Find("Architect Confirm Chips").GetComponent<TMP_Text>().text,
+                    Is.EqualTo(Find("Architect Required Chips Value").GetComponent<TMP_Text>().text.Split('/').Last()));
                 CaptureWorkshop("workshop-confirmation");
                 Find("Architect Weapon Details Close").GetComponent<Button>().onClick.Invoke();
                 yield return null;

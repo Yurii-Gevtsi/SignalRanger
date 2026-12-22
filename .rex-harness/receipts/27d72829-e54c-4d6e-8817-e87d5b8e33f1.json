@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "27d72829-e54c-4d6e-8817-e87d5b8e33f1",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-projectPath",
+      "C:/Projects/Game/Logs/AimCircleQA",
+      "-runTests",
+      "-testPlatform",
+      "EditMode",
+      "-testFilter",
+      "Game.Tests.EditMode.Gameplay.AimCalculatorTests;Game.Tests.EditMode.Gameplay.BattleVisualResourceTests.DroidRig_PlatformAnimatesOnlyWhenPresentedPositionChanges",
+      "-testResults",
+      "C:/Projects/Game/Logs/aim-touch-idle.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/aim-touch-idle.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 2,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T16:22:29.934Z"
+}

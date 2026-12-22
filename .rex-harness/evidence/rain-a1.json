@@ -1,0 +1,21 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/rain-a1.json",
+  "redCandidate": {
+    "publicEntry": "Game.Core.GameSessionContext.ConfigureRaid",
+    "setup": "Call the live compiled Game.Core raid setup with fire rain requested, in regular and admin mode in a separate pwsh process.",
+    "command": {
+      "executable": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        ".rex-harness/evidence/rain-route.ps1"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Requested rain is active in regular Raid. In admin mode it waits for manual activation.",
+    "observed": "The regular session selects Raid but rain state is missing.",
+    "receiptRef": "receipt:b72edbb3-6955-4e64-95cd-4a5774c36103",
+    "failureReason": "Raid session cannot route fire rain to simulation."
+  }
+}

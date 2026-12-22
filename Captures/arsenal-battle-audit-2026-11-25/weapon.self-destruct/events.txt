@@ -1,0 +1,13 @@
+6	pose facing=-1 artwork= angle= renderer=False
+13	pose facing=1 artwork= angle= renderer=False
+18	fire input
+18	shot weapon.self-destruct
+19	after trigger held=none
+40	exploded 1
+40	damage player.archetype.striker.01 72 projectile.weapon.self-destruct
+40	damage opponent.archetype.striker.01 33 projectile.weapon.self-destruct
+40	impact (-6.30, -0.50)
+40	damage player.archetype.striker.01 28 weapon.self-destruct
+40	turn Opponent PlayerTimerExpired
+40	turn Player PlayerTimerExpired
+85	final player=(-3.48, -0.56) enemy=(-4.20, -0.50) projectiles=0

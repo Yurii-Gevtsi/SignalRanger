@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "d46e5551-9ec8-4805-9126-b463bb35bad7",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "shuriken-and-one-handed-grip",
+  "profile": "default",
+  "request": {
+    "message": "Підняти аптечку і динаміт та змістити одноручний хват на край. Заміна диска на три окремі кидки сюрикенів за хід без рикошетів зі збереженням прогресу. Підтвердити в бою.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T12:48:32.026Z",
+  "updatedAt": "2026-11-25T12:48:32.026Z"
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "dea59913-8026-4776-b582-dab1cdd82dfc",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/battle-client-turn-contract.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "ab818a5049c85f56d5f8c67255f0257d5200ed39994410b5e25e9532afaa16fc",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T09:12:45.433Z"
+}

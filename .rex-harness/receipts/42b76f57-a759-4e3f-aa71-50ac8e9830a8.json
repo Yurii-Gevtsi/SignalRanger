@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "42b76f57-a759-4e3f-aa71-50ac8e9830a8",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game/Temp/pve-tactics-unity",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.RaidSigmaCombatTests",
+      "-testResults",
+      "C:/Projects/Game/Temp/pve-tactics-unity/raid-scene.xml",
+      "-logFile",
+      "C:/Projects/Game/Temp/pve-tactics-unity/raid-scene.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "97f842672217d66fda3c3701131be3db212f36a3de817f0b0e6e890e5234eedc",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T10:29:47.117Z"
+}

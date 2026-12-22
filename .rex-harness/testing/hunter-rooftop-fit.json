@@ -1,0 +1,20 @@
+{
+  "redCandidate": {
+    "failureReason": "The hideout mask cuts solid structures off at the floor.",
+    "setup": "Read production arena at the authored opponent spawn and compare first physical surface with actual rendered opaque outline",
+    "command": {
+      "executable": "python",
+      "cwd": "C:\\Projects\\Game",
+      "args": [
+        "Logs/check-hunter-roof.py"
+      ]
+    },
+    "observed": "The collision surface is below the visible roof.",
+    "publicEntry": "arena.hunter used in the playable boss lobby",
+    "expected": "Collision coincides with visible roof and anchor is above",
+    "receiptRef": "receipt:b9a534f9-2cc6-4f07-9951-2294be0c79e3"
+  },
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/hunter-rooftop-fit.json",
+  "decision": "behavior-delta"
+}

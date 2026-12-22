@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "674068aa-4425-459a-8b18-5eb8e79b9f62",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "raid-reward-amount-preview",
+  "profile": "default",
+  "request": {
+    "message": "Show dynamically calculated reward amounts next to Raid reward icons for the selected difficulty. Use the existing reward policy and show no names beneath icons.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T14:48:46.127Z",
+  "updatedAt": "2026-11-17T14:48:46.127Z"
+}

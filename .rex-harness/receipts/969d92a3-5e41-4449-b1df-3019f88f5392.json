@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "969d92a3-5e41-4449-b1df-3019f88f5392",
+  "command": {
+    "executable": "python",
+    "args": [
+      "output/resources-review-2026-12-16/baseline.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "16430a830ba62cab0293c1f04df492fb2787d06dcbe0d0433870559e4d72a8f4",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-16T11:26:15.455Z"
+}

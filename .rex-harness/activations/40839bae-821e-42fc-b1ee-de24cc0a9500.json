@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "40839bae-821e-42fc-b1ee-de24cc0a9500",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "droid04-four-compact-jump-trails",
+  "profile": "default",
+  "request": {
+    "message": "Add small animated jet trails at all four D4 leg nozzles during jump or powered flight using the approved standing art and existing rig jet-trail mechanism; keep other droids and gameplay unchanged",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 4,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.implementation.minimize",
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "5c4ad273-23f7-4efa-963b-c8136799ff51",
+      "capabilityId": "software.implementation.minimize",
+      "recipeId": "software.implementation.minimize.recipe",
+      "reasonCode": "new-construct-proposed",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "minimize"
+      ],
+      "evidence": [
+        {
+          "kind": "reuse-ladder-evaluated",
+          "refs": [
+            "path:output/imagegen/droid4/brief.md"
+          ]
+        },
+        {
+          "kind": "minimal-option-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/brief.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "3064f6ab-11cf-469a-b922-b492661e90bf",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/brief.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/brief.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/brief.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:output/imagegen/droid4/production/flight/testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "db497efc-56f0-45ef-9469-65c43b131c75",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:output/imagegen/droid4/production/flight/testability.json",
+        "receipt:7d4b0cc6-3ce4-4f2d-9719-048664d2ea71"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:7d4b0cc6-3ce4-4f2d-9719-048664d2ea71"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:output/imagegen/droid4/production/flight/testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:82913c95-85dd-4d23-967d-f26bbf31448e"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/production/flight/native-authoring.diff"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:061cf0ad-5c42-47f9-8752-292b592c769f"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/production/flight/implementation.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "0008353d-4cab-4139-ab57-8e5435682584",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/production/flight/review.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "path:output/imagegen/droid4/production/flight/review.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "new-construct-proposed",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:output/imagegen/droid4/production/flight/testability.json",
+        "receipt:7d4b0cc6-3ce4-4f2d-9719-048664d2ea71"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:output/imagegen/droid4/production/flight/testability.json",
+    "redCandidate": {
+      "publicEntry": "IBattleCommandTarget.Jump in the production Battle scene",
+      "setup": "Select droid.04 and droid.01 through the real battle regression. Require four distinct small nozzle trails for D4, one existing trail for the starter, and standing pose during thrust. No effect configuration or runtime implementation has been changed.",
+      "command": {
+        "executable": "node",
+        "args": [
+          "output/imagegen/droid4/production/flight/run-playmode.mjs",
+          "red",
+          "Game.Tests.PlayMode.BattlePlaytestRegressionTests.JumpTrail_LightsAtTheSelectedDroidsNozzles"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "D4 shows four compact simultaneous downward nozzle trails and a standing flight pose. The starter retains its single trail.",
+      "observed": "Two production-scene cases completed. The starter passed; D4 failed with Expected: 4, But was: 2. Full result is flight/red.json.",
+      "receiptRef": "receipt:7d4b0cc6-3ce4-4f2d-9719-048664d2ea71",
+      "failureReason": "The D4 prefab registers only the front nozzle pair; the rear pair has no trail renderers."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.implementation.minimize",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-18T13:37:40.971Z",
+  "updatedAt": "2026-11-18T14:00:23.751Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "a739dbb7-967c-4ff3-a8e0-b4ad9d4d9626",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; p=Path('Temp/battle-ui-revision/baseline.txt'); obs=p.read_text().strip(); print(obs); assert obs.split('|')[1:] == ['fire=270','reset=False','hourglass=True'], obs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "d51fd30c4aa54cd39ca868557e903051022390341628bf44e965182bb77b0ab0",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T15:13:38.140Z"
+}

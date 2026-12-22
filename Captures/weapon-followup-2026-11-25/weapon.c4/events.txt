@@ -1,0 +1,11 @@
+6	pose facing=-1 artwork=C4 angle=0 renderer=True
+13	pose facing=1 artwork=C4 angle=0 renderer=True
+18	fire input
+18	charge deployed
+18	shot weapon.c4
+19	after trigger held=none
+63	exploded 1
+63	damage player.archetype.striker.01 35 projectile.weapon.c4
+63	damage opponent.archetype.striker.01 41 projectile.weapon.c4
+63	impact (-5.48, -0.90)
+115	final player=(-8.05, -0.50) enemy=(-2.32, -0.52) projectiles=0

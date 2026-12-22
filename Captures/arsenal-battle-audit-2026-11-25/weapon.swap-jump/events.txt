@@ -1,0 +1,11 @@
+6	pose facing=-1 artwork=teleport_5_10_A angle=0 renderer=True
+13	pose facing=1 artwork=teleport_5_10_A angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.51, -0.82) artwork=teleport_5_10_A type=projectile.weapon.swap-jump
+18	shot weapon.swap-jump
+19	after trigger held=none
+41	exploded 1
+41	repositioned player.archetype.striker.01
+41	exchange owner (-6.30, -0.50) -> (-2.30, -0.54); target (-2.50, -0.36) -> (-6.30, -0.50)
+41	impact (-2.30, -1.01)
+115	final player=(-2.30, -0.54) enemy=(-6.30, -0.50) projectiles=0

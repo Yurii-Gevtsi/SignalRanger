@@ -16,14 +16,181 @@ namespace Game.Tests.PlayMode
 {
     public sealed class StarAtlasTests
     {
+        private sealed class AtlasCalendar : Game.Infrastructure.IServerTimeService, Game.Infrastructure.IRemoteConfigService
+        {
+            public bool IsServerAuthoritative => true;
+            public System.DateTime UtcNow { get; set; } = new(2026, 12, 18, 15, 59, 59, System.DateTimeKind.Utc);
+            public int Arena = 5, Bosses = 6;
+            public bool GetBool(string key, bool fallback) => fallback;
+            public int GetInt(string key, int fallback) => key switch
+            {
+                "arena_unlock_level" => Arena, "bosses_unlock_level" => Bosses, _ => fallback
+            };
+            public float GetFloat(string key, float fallback) => fallback;
+            public string GetString(string key, string fallback) => key switch
+            {
+                "seasonal_event_id" => "ice_signal",
+                "seasonal_event_start_utc" => "2026-12-18T16:00:01Z",
+                "seasonal_event_end_utc" => "2026-12-19T16:00:00Z",
+                _ => fallback
+            };
+        }
+
+        [TestCase(12, 18, 16)]
+        [TestCase(7, 17, 15)]
+        [TestCase(3, 27, 16)]
+        [TestCase(10, 23, 15)]
+        public void PortalOpensAtKyivSixAndRunsFor48Hours(int month, int day, int hourUtc)
+        {
+            var start = new System.DateTime(2026, month, day, hourUtc, 0, 0, System.DateTimeKind.Utc);
+            var window = AtlasEventWindow.WeeklyPortal(start.AddSeconds(-1));
+            Assert.That(window.StartUtc, Is.EqualTo(start));
+            Assert.That(window.Contains(start.AddSeconds(-1)), Is.False);
+            Assert.That(window.Contains(start), Is.True);
+            var end = start.AddHours(48);
+            Assert.That(AtlasEventWindow.WeeklyPortal(end.AddSeconds(-1)).EndUtc, Is.EqualTo(end));
+            Assert.That(window.Contains(end), Is.False);
+            var next = start.AddDays(7).AddHours(month == 3 ? -1 : month == 10 ? 1 : 0);
+            Assert.That(AtlasEventWindow.WeeklyPortal(end).StartUtc, Is.EqualTo(next));
+        }
+
+        [UnityTest]
+        public IEnumerator AccessAndCalendarChangeWhileAtlasIsOpen()
+        {
+            MenuSceneController.EnsureCreated();
+            var previousSave = AppServices.SaveService;
+            var previousEconomy = AppServices.Economy;
+            var previousConfig = AppServices.RemoteConfig;
+            var previousClock = AppServices.ServerTime;
+            var language = AppServices.Localization.LanguageCode;
+            var previousForce = Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel;
+            var save = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid() + ".json"));
+            save.LoadOrCreate().Data.settings.hasSelectedLanguage = true;
+            var calendar = new AtlasCalendar();
+            string captureDir = Path.Combine(Application.dataPath, "../Logs/AtlasQa");
+            void Capture(string name)
+            {
+                if (File.Exists(Path.Combine(captureDir, "capture.enabled")))
+                    CrewLoungeTests.Capture(name, captureDir, width: 1846, height: 852);
+            }
+            bool Can(string mode) => GameObject.Find("Campaign Mode Tab " + mode).GetComponent<Button>().IsInteractable();
+            void Level(int level)
+            {
+                int required = Game.Data.Progression.CommanderProgressionTable.GetExperienceRequiredForLevel(level);
+                int delta = required - AppServices.Economy.CommanderExperience;
+                if (delta > 0)
+                    AppServices.Economy.Grant(new Game.Data.Progression.ProgressionReward(0,delta,0),
+                        "test", "atlas", "atlas-" + level);
+            }
+            void Advance() => calendar.UtcNow = calendar.UtcNow.AddSeconds(1);
+            try
+            {
+                SetService(nameof(AppServices.SaveService), save);
+                SetService(nameof(AppServices.Economy), new Game.Economy.EconomyService(save.Current));
+                SetService(nameof(AppServices.RemoteConfig), calendar);
+                SetService(nameof(AppServices.ServerTime), calendar);
+                Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel = false;
+                save.Current.settings.adminModeEnabled = false;
+                save.Current.campaign.completedMissionIds.Clear();
+                Level(1);
+                AppServices.Localization.SetLanguage("uk");
+                yield return null;
+                DismissDailyLogin();
+                Click("Play Button");
+                yield return null;
+                AssertAtlasHit("Atlas Sector 1");
+                AssertAtlasHit("Atlas Seasonal Dock");
+                Assert.That(Can("Raid") || Can("Arena") || Can("Bosses"), Is.False);
+                Assert.That(GameObject.Find("Atlas Portal Art").GetComponent<Image>().sprite.texture.name, Is.EqualTo("atlas_portal_closed"));
+                string LocalDate(System.DateTime utc) => utc.ToLocalTime().ToString("dd.MM HH:mm",
+                    System.Globalization.CultureInfo.GetCultureInfo("uk"));
+                Assert.That(Text("Atlas Portal Schedule"), Does.Contain(LocalDate(calendar.UtcNow.AddSeconds(1))));
+                Capture("01-start");
+                Click("Atlas Seasonal Dock");
+                yield return null;
+                Assert.That(Text("Dock Message"), Is.EqualTo(AppServices.Localization.Translate("starAtlas.dockInfo")));
+                Capture("02-notice");
+                Click("Close Seasonal Dock");
+                Advance();
+                yield return null;
+                Assert.That(Text("Atlas Portal Schedule"), Does.Contain("48:00:00"));
+                Assert.That(GameObject.Find("Atlas Portal Art").GetComponent<Image>().sprite.texture.name, Is.EqualTo("atlas_portal"));
+                Capture("03-portal");
+                Advance();
+                yield return null;
+                Assert.That(Text("Atlas Portal Schedule"), Does.Contain("47:59:59"));
+                Assert.That(GameObject.Find("Atlas Dock Art").GetComponent<Image>().sprite.texture.name, Is.EqualTo("atlas_dock_ice"));
+                Capture("04-event");
+                Click("Atlas Seasonal Dock");
+                yield return null;
+                Assert.That(GameObject.Find("Ice Signal Window"), Is.Not.Null);
+                Capture("05-window");
+                Click("Close Seasonal Dock");
+                foreach (var mission in AppServices.Missions)
+                    if (mission.ChapterId == "chapter.basics") save.Current.campaign.completedMissionIds.Add(mission.MissionId);
+                Level(5);
+                Advance();
+                yield return null;
+                Assert.That(Can("Raid"), Is.False);
+                Assert.That(Can("Arena"), Is.True);
+                Assert.That(Can("Bosses"), Is.False);
+                calendar.Arena = 7;
+                Level(6);
+                Advance();
+                yield return null;
+                Assert.That(Can("Arena"), Is.False);
+                Assert.That(Can("Bosses"), Is.True);
+                calendar.Arena = 5;
+                foreach (var planet in CampaignPlanetCatalog.Sectors[0].Planets)
+                    foreach (var mission in AppServices.Missions)
+                        if (mission.ChapterId == planet.ChapterId && !save.Current.campaign.completedMissionIds.Contains(mission.MissionId))
+                            save.Current.campaign.completedMissionIds.Add(mission.MissionId);
+                calendar.UtcNow = new System.DateTime(2026,12,20,15,59,59,System.DateTimeKind.Utc);
+                yield return null;
+                Assert.That(Can("Raid") && Can("Arena") && Can("Bosses"), Is.True);
+                Assert.That(Text("Atlas Portal Schedule"), Does.Contain("00:00:01"));
+                Capture("06-unlocked");
+                Advance();
+                yield return null;
+                Assert.That(Text("Atlas Portal Schedule"), Does.Contain(LocalDate(calendar.UtcNow.AddDays(5))));
+                Assert.That(GameObject.Find("Atlas Portal Art").GetComponent<Image>().sprite.texture.name, Is.EqualTo("atlas_portal_closed"));
+                Click("Atlas Next Page");
+                yield return null;
+                Assert.That(Text("Atlas Sector Range"), Is.EqualTo("05–08"));
+                Capture("07-page");
+            }
+            finally
+            {
+                DestroyMenu();
+                SetService(nameof(AppServices.SaveService), previousSave);
+                SetService(nameof(AppServices.Economy), previousEconomy);
+                SetService(nameof(AppServices.RemoteConfig), previousConfig);
+                SetService(nameof(AppServices.ServerTime), previousClock);
+                Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel = previousForce;
+                AppServices.Localization.SetLanguage(language);
+                save.Delete();
+            }
+        }
+
         [UnityTest]
         public IEnumerator PlayOpensLocalizedAtlasAndEachDestinationReturnsToIt()
         {
-            MenuSceneController.EnsureCreated();
+            AppServices.Initialize();
+            DestroyMenu();
             var localization = AppServices.Localization;
             var initialLanguage = localization.LanguageCode;
+            var unlocked = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid() + ".json"));
+            unlocked.LoadOrCreate().Data.settings.hasSelectedLanguage = true;
+            var oldSave = AppServices.SaveService;
+            var oldEconomy = AppServices.Economy;
             try
             {
+                unlocked.Current.profile.commanderExperience = Game.Data.Progression.CommanderProgressionTable.GetExperienceRequiredForLevel(6);
+                foreach (var mission in AppServices.Missions)
+                    unlocked.Current.campaign.completedMissionIds.Add(mission.MissionId);
+                SetService(nameof(AppServices.SaveService), unlocked);
+                SetService(nameof(AppServices.Economy), new Game.Economy.EconomyService(unlocked.Current));
+                MenuSceneController.EnsureCreated();
                 yield return null;
                 DismissDailyLogin();
                 Click("Play Button");
@@ -94,7 +261,9 @@ namespace Game.Tests.PlayMode
                     var name = GameObject.Find("Atlas Sector Name " + (index + 1)).GetComponent<TMP_Text>();
                     var badge = name.transform.parent;
                     Assert.That(name.text, Is.EqualTo(localization.Translate(CampaignPlanetCatalog.AtlasSectors[index].LocalizationKey)));
-                    Assert.That(badge.Find("Atlas Sector Number"), Is.Not.Null);
+                    var medallion = badge.Find("Sector Medallion/Atlas Sector Number");
+                    Assert.That(medallion, Is.Not.Null);
+                    Assert.That(medallion.GetComponent<TMP_Text>().text, Is.EqualTo((index + 1).ToString("00")));
                     name.ForceMeshUpdate();
                     Assert.That(name.textInfo.lineCount, Is.EqualTo(1), name.text);
                     Assert.That(name.isTextTruncated, Is.False, name.text);
@@ -151,6 +320,9 @@ namespace Game.Tests.PlayMode
             finally
             {
                 DestroyMenu();
+                SetService(nameof(AppServices.SaveService), oldSave);
+                SetService(nameof(AppServices.Economy), oldEconomy);
+                unlocked.Delete();
                 localization.SetLanguage(initialLanguage);
             }
         }
@@ -200,7 +372,7 @@ namespace Game.Tests.PlayMode
             var initialLanguage = localization.LanguageCode;
             var save = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath,
                 $"sector-map-{System.Guid.NewGuid():N}.json"));
-            save.LoadOrCreate();
+            save.LoadOrCreate().Data.settings.hasSelectedLanguage = true;
             try
             {
                 SetService(nameof(AppServices.SaveService), save);
@@ -220,13 +392,42 @@ namespace Game.Tests.PlayMode
                 Assert.That(GameObject.Find("Campaign Planet 6"), Is.Null);
                 Assert.That(GameObject.Find("Campaign Planet 5/Planet Skin").GetComponent<Image>().sprite.texture.name, Is.EqualTo("atlas_planet_skelomist"));
                 AssertConstellationSpacing(CampaignPlanetCatalog.Sectors[0]);
-                var firstRing = GameObject.Find("Difficulty Progress Node 1").GetComponent<Image>().color;
-                var currentRing = GameObject.Find("Difficulty Progress Node 2").GetComponent<Image>().color;
-                var lastRing = GameObject.Find("Difficulty Progress Node 3").GetComponent<Image>().color;
-                Assert.That(firstRing, Is.Not.EqualTo(currentRing));
-                Assert.That(lastRing, Is.Not.EqualTo(currentRing));
-                Assert.That(firstRing, Is.Not.EqualTo(lastRing));
-                CrewLoungeTests.Capture("numbered-difficulty", System.Environment.GetEnvironmentVariable("GAME_ATLAS_REVIEW_STILLS"));
+                Assert.That(GameObject.Find("Campaign Mission Card 2").GetComponent<Button>().interactable, Is.True);
+                Assert.That(GameObject.Find("Campaign Mission Card 3").GetComponent<Button>().interactable, Is.False,
+                    "A regular profile must complete Normal before selecting Hard");
+                var destination = System.Environment.GetEnvironmentVariable("GAME_ATLAS_REVIEW_STILLS");
+                void CaptureMap(string name) => CrewLoungeTests.Capture(name, destination, "Menu Canvas", 1846, 852);
+                GameObject Row(int i) => GameObject.Find($"Campaign Mission Card {i}");
+                Assert.That(GameObject.Find("Difficulty Progress Number"), Is.Null);
+                Assert.That(GameObject.Find("Campaign Mission 1 Completed"), Is.Not.Null);
+                Assert.That(GameObject.Find("Selected Mission Marker").transform.parent.gameObject, Is.EqualTo(Row(2)));
+                Assert.That(GameObject.Find("Open Selected Mission"), Is.Not.Null);
+                AssertAtlasHit("Open Selected Mission");
+                for (int i = 1; i <= 2; i++)
+                {
+                    var link = GameObject.Find("Difficulty Progress Arrow " + i).GetComponent<Image>();
+                    Assert.That(link.rectTransform.position.y, Is.LessThan(Row(i).transform.position.y));
+                    Assert.That(link.rectTransform.position.y, Is.GreaterThan(Row(i+1).transform.position.y));
+                }
+                Assert.That(GameObject.Find("Difficulty Progress Arrow 1").GetComponent<Image>().color,
+                    Is.Not.EqualTo(GameObject.Find("Difficulty Progress Arrow 2").GetComponent<Image>().color));
+                CaptureMap("pioneers");
+                CrewLoungeTests.Capture("standard", destination, "Menu Canvas", 1536, 864);
+                Click("Campaign Planet 2");
+                yield return null;
+                Assert.That(Row(1).GetComponent<Button>().interactable, Is.True);
+                Assert.That(Row(2).GetComponent<Button>().interactable, Is.False);
+                CaptureMap("next-planet");
+                Click("Campaign Planet 1");
+                yield return null;
+                CaptureMap("back-planet");
+                save.Current.settings.adminModeEnabled = true;
+                Click("Campaign Planet 1");
+                yield return null;
+                Click("Campaign Mission Card 3");
+                yield return null;
+                Assert.That(GameObject.Find("Selected Mission Marker").transform.parent.gameObject, Is.EqualTo(Row(3)));
+                save.Current.settings.adminModeEnabled = false;
                 foreach (var mission in AppServices.Missions)
                     if (mission != null && mission.ChapterId == CampaignPlanetCatalog.Sectors[0].Planets[0].ChapterId && mission.Difficulty > 0)
                         save.Current.campaign.completedMissionIds.Add(mission.MissionId);
@@ -245,15 +446,16 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 for (var i = 1; i <= 3; i++)
                 {
-                    var node = GameObject.Find($"Difficulty Progress Node {i}").GetComponent<Image>();
-                    Assert.That(node.sprite.texture.name, Is.EqualTo("campaign_mission_node"));
-                    Assert.That(node.GetComponentInChildren<TMP_Text>().text, Is.EqualTo(i.ToString()));
-                    Assert.That(node.rectTransform.anchoredPosition.y, Is.EqualTo(
-                        GameObject.Find($"Campaign Mission Card {i}").GetComponent<RectTransform>().anchoredPosition.y));
+                    var portrait = Row(i).transform.Find("Difficulty Droid").GetComponent<Image>();
+                    Assert.That(portrait.sprite.texture.name, Is.EqualTo(new[] { "raid_scout", "raid_assault", "raid_heavy" }[i-1]));
+                    Assert.That(Row(i).GetComponent<Button>().interactable, Is.False);
+                    Assert.That(Row(i).GetComponentInChildren<TMP_Text>().isTextTruncated, Is.False);
                     Assert.That(GameObject.Find($"Campaign Mission {i} Completed").GetComponent<Image>().sprite.texture.name,
                         Is.EqualTo("liberated-hologram"));
                 }
-                CrewLoungeTests.Capture("cassiopeia", System.Environment.GetEnvironmentVariable("GAME_ATLAS_REVIEW_STILLS"));
+                Assert.That(GameObject.Find("Open Selected Mission"), Is.Null);
+                Assert.That(GameObject.Find("Planet Liberation Seal"), Is.Not.Null);
+                CaptureMap("liberated");
                 Assert.That(GameObject.Find("Campaign Planet 1 Liberated").GetComponent<Image>().sprite.texture.name,
                     Is.EqualTo("liberated-hologram"));
                 var locked = GameObject.Find("Campaign Planet 3");
@@ -265,6 +467,9 @@ namespace Game.Tests.PlayMode
                 Assert.That(Text("Campaign Planet Title"), Is.EqualTo(localization.Translate(CampaignPlanetCatalog.Sectors[0].Planets[1].LocalizationKey)));
                 var halo = GameObject.Find("Planet Selection Halo").GetComponent<Image>();
                 Assert.That(halo.transform.parent.name, Is.EqualTo("Campaign Planet 2"));
+                Assert.That(GameObject.Find("Planet Pointer").transform.parent.name, Is.EqualTo("Campaign Planet 2"));
+                Assert.That(GameObject.Find("Near Orbit").transform.parent.name, Is.EqualTo("Campaign Planet 2"));
+                // Offscreen capture resizes the canvas. Keep the same live objects throughout the pulse check.
                 var minOpacity = halo.color.a;
                 var maxOpacity = minOpacity;
                 var skin = halo.transform.parent.Find("Planet Skin");
@@ -292,12 +497,20 @@ namespace Game.Tests.PlayMode
                 Assert.That(GameObject.Find("Campaign Mission 1 Description"), Is.Null);
                 AssertAtlasHit("Close Campaign Card");
                 AssertAtlasHit("Campaign Planet 2");
+                // Repeat the hit test after the capture camera has restored the live canvas.
+                CaptureMap("valtara");
+                yield return null;
+                AssertAtlasHit("Campaign Planet 2");
                 Click("Close Campaign Card");
                 Click("Atlas Sector 2");
                 yield return null;
                 Assert.That(Text("Campaign Sector Header"), Is.EqualTo(localization.Translate(CampaignPlanetCatalog.Sectors[1].LocalizationKey)));
                 var sectorTwo = CampaignPlanetCatalog.Sectors[1];
                 Assert.That(sectorTwo.Planets.Length, Is.EqualTo(7));
+                Assert.That(GameObject.Find("Campaign Planet Lock Message"), Is.Not.Null);
+                Assert.That(GameObject.Find("Open Selected Mission"), Is.Null);
+                CaptureMap("locked");
+                yield return null;
                 AssertConstellationSpacing(sectorTwo);
                 for (var i = 0; i < sectorTwo.Planets.Length; i++)
                 {
@@ -327,7 +540,9 @@ namespace Game.Tests.PlayMode
                 Assert.That(GameObject.Find("Campaign Mission 2 Completed"), Is.Not.Null);
                 Assert.That(GameObject.Find("Campaign Mission 3 Completed"), Is.Null);
                 Assert.That(GameObject.Find("Campaign Planet 1 Liberated"), Is.Null);
-                CrewLoungeTests.Capture("big-dipper", System.Environment.GetEnvironmentVariable("GAME_ATLAS_REVIEW_STILLS"));
+                Assert.That(Row(3).GetComponent<Button>().interactable, Is.True);
+                Assert.That(GameObject.Find("Selected Mission Marker").transform.parent.gameObject, Is.EqualTo(Row(3)));
+                CaptureMap("storm");
                 foreach (var planet in sectorTwo.Planets)
                     foreach (var mission in AppServices.Missions)
                         if (mission != null && mission.ChapterId == planet.ChapterId && mission.ChapterId != "chapter.robots"
@@ -390,6 +605,7 @@ namespace Game.Tests.PlayMode
             var originalSave = AppServices.SaveService;
             var originalSession = AppServices.Session;
             var originalActivity = AppServices.ActivityProgress;
+            var originalEconomy = AppServices.Economy;
             var path = Path.Combine(Application.temporaryCachePath, $"atlas-{System.Guid.NewGuid():N}.json");
             var save = new JsonFileSaveService(path);
             save.LoadOrCreate();
@@ -399,6 +615,8 @@ namespace Game.Tests.PlayMode
                 SetService(nameof(AppServices.SaveService), save);
                 SetService(nameof(AppServices.Session), new GameSessionService(save.Current, AppServices.Campaign, AppServices.Content));
                 SetService(nameof(AppServices.ActivityProgress), new ActivityProgressService(save.Current));
+                save.Current.profile.commanderExperience = Game.Data.Progression.CommanderProgressionTable.GetExperienceRequiredForLevel(6);
+                SetService(nameof(AppServices.Economy), new Game.Economy.EconomyService(save.Current));
                 campaign.defeatedBossIds = JsonUtility.FromJson<SaveCampaignData>("{}").defeatedBossIds;
                 campaign.EnsureDefaults();
                 Click("Play Button");
@@ -409,14 +627,17 @@ namespace Game.Tests.PlayMode
                 AssertSphere("hunter");
                 AppServices.Session.SelectHunterBoss();
                 BattleActivityBridge.ReportBattleFinished(false, false, false);
+                Assert.That(save.Current.inventory.unlockedWeaponIds, Does.Not.Contain("weapon.laser-fence"));
                 ReopenAtlas();
                 AssertSphere("hunter");
                 BattleActivityBridge.ReportBattleFinished(true, false, false);
+                Assert.That(save.Current.inventory.unlockedWeaponIds, Does.Contain("weapon.laser-fence"));
                 BattleActivityBridge.ReportBattleFinished(true, false, false);
                 Assert.That(campaign.defeatedBossIds, Is.EqualTo(new[] { "hunter" }));
                 var restored = new JsonFileSaveService(path);
                 restored.LoadOrCreate();
                 Assert.That(restored.Current.campaign.defeatedBossIds, Is.EqualTo(new[] { "hunter" }));
+                Assert.That(restored.Current.inventory.unlockedWeaponIds.FindAll(id => id == "weapon.laser-fence").Count, Is.EqualTo(1));
                 SetService(nameof(AppServices.SaveService), restored);
                 campaign = restored.Current.campaign;
                 ReopenAtlas();
@@ -436,6 +657,7 @@ namespace Game.Tests.PlayMode
                 SetService(nameof(AppServices.SaveService), originalSave);
                 SetService(nameof(AppServices.Session), originalSession);
                 SetService(nameof(AppServices.ActivityProgress), originalActivity);
+                SetService(nameof(AppServices.Economy), originalEconomy);
                 originalSession.SelectNextMission();
                 save.Delete();
                 DestroyMenu();

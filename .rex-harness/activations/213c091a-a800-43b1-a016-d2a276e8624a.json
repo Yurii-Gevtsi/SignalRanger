@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "213c091a-a800-43b1-a016-d2a276e8624a",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "quarry-gallery-finish",
+  "profile": "default",
+  "request": {
+    "message": "Finish approved quarry foreground materials without changing silhouette or gameplay; capture Miner battle at max zoom out",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T09:34:17.071Z",
+  "updatedAt": "2026-11-25T09:34:17.071Z"
+}

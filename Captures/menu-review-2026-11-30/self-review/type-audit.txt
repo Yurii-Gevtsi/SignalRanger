@@ -1,0 +1,25 @@
+Portal Comparison Close True
+Crew Gear Back True
+Profile Title Panel True
+Close Name Dialog True
+Crew Button True
+Crew Back True
+Inspect robot True
+Crew Profile Close True
+Shop Button True
+Shop Tab Equipment True
+Back Button True
+Rewards Button True
+Weekly Rewards Tab True
+Rewards Back True
+Play Button True
+Campaign Mode Tab Map True
+Campaign Mode Tab Raid True
+Campaign Mode Tab Arena True
+Campaign Mode Tab Bosses True
+Campaign Mode Tab Portal True
+Enter Portal True
+Portal Page Tab Shop True
+Back Button True
+Portal Back True
+Close Campaign Card True

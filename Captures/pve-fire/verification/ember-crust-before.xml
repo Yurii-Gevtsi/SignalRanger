@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Failed(Child)" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83,860854">
+  <test-suite type="TestSuite" id="1134" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="102" result="Failed" site="Child" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83.860854" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1127" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/.utmp/pve-bot-rope-review/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="102" result="Failed" site="Child" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83.673466" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="37736" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1128" name="Game" fullname="Game" runstate="Runnable" testcasecount="102" result="Failed" site="Child" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83.593874" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1129" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="102" result="Failed" site="Child" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83.531268" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1130" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="102" result="Failed" site="Child" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83.509708" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1060" name="StarterWeaponsBattleSmokeTests" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" testcasecount="58" result="Failed" site="Child" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83.473117" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="ParameterizedMethod" id="1067" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:30:34Z" duration="83.233967" total="6" passed="4" failed="2" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1061" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,MoltenGlass)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,MoltenGlass)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1949502902" result="Passed" start-time="2026-11-20 16:29:10Z" end-time="2026-11-20 16:29:40Z" duration="29.415898" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Smoke above hot ground at frame 130: 877 pixels.
+]]></output>
+                </test-case>
+                <test-case id="1062" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,Obsidian)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,Obsidian)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="89308732" result="Passed" start-time="2026-11-20 16:29:40Z" end-time="2026-11-20 16:29:53Z" duration="13.160737" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Smoke above hot ground at frame 130: 874 pixels.
+]]></output>
+                </test-case>
+                <test-case id="1063" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,2)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.fire-gun&quot;,2)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="9120807" result="Failed" start-time="2026-11-20 16:29:53Z" end-time="2026-11-20 16:30:01Z" duration="8.076860" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Grounded crust must persist throughout the next turn after physical fire expires.
+  Expected: greater than 0
+  But was:  0
+]]></message>
+                    <stack-trace><![CDATA[at Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests+<SurfaceFire_ContactFilmBuildsAndCoolsInBattle>d__0.MoveNext () [0x00e07] in C:\Projects\Game\.utmp\pve-bot-rope-review\Assets\_Game\Tests\PlayMode\StarterWeaponsBattleSmokeTests.SurfaceFire.cs:196
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@f3e6c9a02477\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Smoke above hot ground at frame 130: 877 pixels.
+]]></output>
+                </test-case>
+                <test-case id="1064" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,MoltenGlass)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,MoltenGlass)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1682032994" result="Passed" start-time="2026-11-20 16:30:01Z" end-time="2026-11-20 16:30:09Z" duration="7.416380" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Smoke above hot ground at frame 65: 1751 pixels.
+]]></output>
+                </test-case>
+                <test-case id="1065" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,Obsidian)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,Obsidian)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="916416470" result="Passed" start-time="2026-11-20 16:30:09Z" end-time="2026-11-20 16:30:23Z" duration="14.575044" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Smoke above hot ground at frame 65: 1661 pixels.
+]]></output>
+                </test-case>
+                <test-case id="1066" name="SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,2)" fullname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.SurfaceFire_ContactFilmBuildsAndCoolsInBattle(&quot;weapon.incendiary-grenade&quot;,2)" methodname="SurfaceFire_ContactFilmBuildsAndCoolsInBattle" classname="Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests" runstate="Runnable" seed="1630390586" result="Failed" start-time="2026-11-20 16:30:23Z" end-time="2026-11-20 16:30:34Z" duration="10.353730" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Grounded crust must persist throughout the next turn after physical fire expires.
+  Expected: greater than 0
+  But was:  0
+]]></message>
+                    <stack-trace><![CDATA[at Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests+<SurfaceFire_ContactFilmBuildsAndCoolsInBattle>d__0.MoveNext () [0x00e07] in C:\Projects\Game\.utmp\pve-bot-rope-review\Assets\_Game\Tests\PlayMode\StarterWeaponsBattleSmokeTests.SurfaceFire.cs:196
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@f3e6c9a02477\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+                  </failure>
+                  <output><![CDATA[Smoke above hot ground at frame 65: 1751 pixels.
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,86 @@
+{
+  "runner": "mcp__unityMCP__run_tests",
+  "arguments": {
+    "mode": "PlayMode",
+    "assembly_names": [
+      "Game.Tests.PlayMode"
+    ],
+    "group_names": [
+      "Game\\.Tests\\.PlayMode\\.BattlePlaytestRegressionTests\\.(SelectedBattleDroid_AnimatesAndReturnsToIdle|UnsupportedBattleDroid_UsesStarterRig)"
+    ],
+    "include_details": true,
+    "include_failed_tests": true,
+    "init_timeout": 45000
+  },
+  "observed": {
+    "job_id": "c437fc5a4e7c456fa22064c99d541302",
+    "status": "succeeded",
+    "mode": "PlayMode",
+    "started_unix_ms": 1794915523372,
+    "finished_unix_ms": 1794915549782,
+    "last_update_unix_ms": 1794915549782,
+    "progress": {
+      "completed": 4,
+      "total": 4,
+      "current_test_full_name": null,
+      "current_test_started_unix_ms": 1794915548415,
+      "last_finished_test_full_name": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.UnsupportedBattleDroid_UsesStarterRig",
+      "last_finished_unix_ms": 1794915549746,
+      "stuck_suspected": false,
+      "editor_is_focused": false,
+      "blocked_reason": null,
+      "failures_so_far": [],
+      "failures_capped": false
+    },
+    "error": null,
+    "result": {
+      "mode": "PlayMode",
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "durationSeconds": 18.7185351,
+        "resultState": "Passed"
+      },
+      "results": [
+        {
+          "name": "SelectedBattleDroid_AnimatesAndReturnsToIdle(\"02\")",
+          "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle(\"02\")",
+          "state": "Passed",
+          "durationSeconds": 7.6564496,
+          "message": null,
+          "stackTrace": null,
+          "output": ""
+        },
+        {
+          "name": "SelectedBattleDroid_AnimatesAndReturnsToIdle(\"03\")",
+          "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle(\"03\")",
+          "state": "Passed",
+          "durationSeconds": 5.1057325,
+          "message": null,
+          "stackTrace": null,
+          "output": ""
+        },
+        {
+          "name": "SelectedBattleDroid_AnimatesAndReturnsToIdle(\"04\")",
+          "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SelectedBattleDroid_AnimatesAndReturnsToIdle(\"04\")",
+          "state": "Passed",
+          "durationSeconds": 4.5688634,
+          "message": null,
+          "stackTrace": null,
+          "output": ""
+        },
+        {
+          "name": "UnsupportedBattleDroid_UsesStarterRig",
+          "fullName": "Game.Tests.PlayMode.BattlePlaytestRegressionTests.UnsupportedBattleDroid_UsesStarterRig",
+          "state": "Passed",
+          "durationSeconds": 1.3302346,
+          "message": null,
+          "stackTrace": null,
+          "output": ""
+        }
+      ]
+    }
+  }
+}

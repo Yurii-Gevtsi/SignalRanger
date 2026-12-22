@@ -1,0 +1,16 @@
+Weekly Rewards Tab True
+Rewards Back True
+Shop Button True
+Shop Tab Arena True
+Shop Tab Dungeon True
+Shop Tab Equipment True
+Back Button True
+Inspect robot True
+Crew Profile Close True
+Play Button True
+Campaign Mode Tab Raid True
+Campaign Mode Tab Bosses True
+Campaign Mode Tab Arena True
+Campaign Mode Tab Portal True
+Enter Portal True
+Portal Page Tab Shop True

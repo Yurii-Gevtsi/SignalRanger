@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "a444efec-ba56-404f-8b89-8b80eb1ccafa",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "integrate-approved-arsenal-skins",
+  "profile": "default",
+  "request": {
+    "message": "Інтегрувати вибрані скіни, хват, роздільні бойові спрайти і три індикатори зарядів у серійному дробовику. Перевірити по черзі в Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T14:19:47.875Z",
+  "updatedAt": "2026-11-25T14:19:47.875Z"
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "e043b18a-66fa-4366-9439-f06c1905d3b2",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/star-atlas-result.py",
+      "Logs/star-atlas-baseline.xml"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "50e27301f1a89acdcf9e3a75969b1be8d2b0a86420253847093283f6c82d7c14",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-01T14:09:31.145Z"
+}

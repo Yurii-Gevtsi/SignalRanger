@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "23b3968b-8204-4e71-bd52-cf324948b193",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "matching-shop-payments-profile-surface",
+  "profile": "default",
+  "request": {
+    "message": "Unify purchase button geometry and enlarge payment icons, reuse settings chrome in player profile, and show boss detail concepts for approval",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-15T10:50:23.919Z",
+  "updatedAt": "2026-12-15T10:50:23.919Z"
+}

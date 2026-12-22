@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "5d64bb0b-75a8-446e-a1e1-d95c294bcc7b",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-dungeon-overhead-results.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "22c4342fbc4627f2a7dc3af21f41f5755f6adf028945a0482a8cd5da320ab63d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-19T15:07:08.744Z"
+}

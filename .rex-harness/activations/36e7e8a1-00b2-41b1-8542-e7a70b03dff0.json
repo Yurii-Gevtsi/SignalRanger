@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "36e7e8a1-00b2-41b1-8542-e7a70b03dff0",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "campaign-planet-halo-optical-center",
+  "profile": "default",
+  "request": {
+    "message": "Align selected planet halo with the primary visible planet disk using per-art optical anchors. Verify through the campaign map in Unity.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-17T14:47:23.633Z",
+  "updatedAt": "2026-11-17T14:47:23.633Z"
+}

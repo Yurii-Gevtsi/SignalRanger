@@ -1,0 +1,74 @@
+{
+  "oracle": "Actual on-screen blade segments hit both ends within 2 deg at high sampling, remain clockwise through the cut, wake is on in the cut and off while idle; hand values match prior live route.",
+  "scope": "Keep accepted hand trajectory; player blade goes +120 to -70 relative to forward horizontal. Reuse existing blade wake during attack in dungeon and arena. Enemy overhead and combat timings retained.",
+  "seam": "Play Mode campaign and dungeon through player menu, live sprite, line and hand samples.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/blade-sweep.json",
+  "redCandidate": {
+    "publicEntry": "Enter dungeon through the portal and advance to melee; swing a sword in the campaign.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game/Logs/BladeSweepQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactDungeonSwing;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordCompactCampaignSwing",
+        "-testResults",
+        "C:/Projects/Game/Logs/blade-sweep.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/blade-sweep.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "setup": "Portal route, actual hero sword renderer; campaign fire control.",
+    "expected": "The blade rotates from +120 to -70 degrees and a short light wake appears at the blade edge.",
+    "failureReason": "The player still uses the previous bearings and does not connect its cut to the blade wake.",
+    "receiptRef": "receipt:6e057fb8-548c-428e-91a5-9acdf83e97d7",
+    "observed": "Before changes, actual sprite range was +73.85/-35.98 in the dungeon and +75.32/-34.01 in the arena. Both reported 0 wake frames."
+  },
+  "greenCommand": {
+    "activationId": "f9608f1f-25cc-4784-b02c-831cd949efc2",
+    "commandToken": "17dc3575-28f6-423b-82f0-3f0a985da89d",
+    "capabilityId": "software.testing.tdd",
+    "providerKind": "skill",
+    "providerId": "rex-tdd",
+    "instructionsRef": "skill-sources/rex-tdd/SKILL.md",
+    "stageId": "green",
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ]
+  },
+  "implementation": "Change the player blade headings while retaining the grip keys, and drive the existing blade wake drawing from the swing clock.",
+  "review": "Real dungeon and campaign sweeps sampled from the sprite against the horizontal and wake endpoint compared with its outer blade edge.",
+  "artifact": "Captures/player-sword-air-cut.gif",
+  "status": "completed",
+  "verification": {
+    "bladeDegrees": {
+      "arena": [
+        119.95,
+        -68.99
+      ],
+      "dungeon": [
+        119.73,
+        -69.98
+      ]
+    },
+    "wakeVisibleFrames": {
+      "arena": 7,
+      "dungeon": 12
+    },
+    "dungeonMatchedGripFrames": 155,
+    "playMode": 2,
+    "poseTests": 4,
+    "legacyWakeRigTest": 1,
+    "greenReceipt": "22e0c12d-0c1b-4189-a90d-7194f8c6688d"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "65e6cc92-607d-47e4-bc33-0a94a2c302e6",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/sector-palette-wallets/check-live.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "bc6abaa4cc98f98736bc5b9ec976fa5f8be3b6121ec9ecdf0584cf8e020672c5",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-09T18:32:19.117Z"
+}

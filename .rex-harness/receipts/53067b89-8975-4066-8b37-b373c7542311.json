@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "53067b89-8975-4066-8b37-b373c7542311",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/workshop-currency-confirmation/check-workshop.mjs",
+      "output/workshop-currency-confirmation/before.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "a732cd74011fc4d4e3e0acdfe85575ac12703930902f67e9ab88a2fa58de8b1e",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-24T13:39:33.026Z"
+}

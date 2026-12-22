@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "e51c1db4-e643-4c32-8161-6d510ff14256",
+  "command": {
+    "executable": "powershell",
+    "args": [
+      "-NoProfile",
+      "-Command",
+      "if (Test-Path -LiteralPath 'Assets/_Game/Editor/Devices/Samsung Galaxy A56 5G.device') { exit 0 } else { Write-Output 'A56 profile absent'; exit 1 }"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "0a61f5d973f657cde97a6fb9d33ed2ceee62b3e8251cfafe85f6ddfbda8e8c04",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T08:38:06.061Z"
+}

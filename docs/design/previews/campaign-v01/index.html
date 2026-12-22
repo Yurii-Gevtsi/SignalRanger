@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кампанія · Концепт 01</title>
+<style>
+@font-face{font-family:Exo;src:url(../../../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 10%,#142f52,#030c1b 80%);color:#ecf4ff;font:16px Exo,system-ui,sans-serif;display:grid;place-items:center}
+main{width:min(98vw,1846px,max(780px,calc((100dvh - 155px)*2.1667)))}
+header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+header,footer{justify-content:space-between;padding:14px 6px;gap:12px}
+strong{font-size:21px}small{font-size:13px;color:#9dbad6}footer{color:#adc4df;font-size:15px}
+button{font:inherit;font-weight:600;color:inherit;cursor:pointer;background:#112743;border:1px solid #3a5477;border-radius:30px;padding:9px 17px}
+button[aria-pressed=true]{color:#091f40;background:linear-gradient(#ebfaff,#a6d3ff);border-color:#cde8ff}
+nav button[aria-pressed=true]{background:linear-gradient(#fff4c6,#ffbf55);border-color:#ffda8c}
+button:focus-visible,button:hover{outline:2px solid #66ddff;outline-offset:2px}
+figure{position:relative;margin:0;aspect-ratio:1846/852;border-radius:16px;overflow:hidden;box-shadow:0 16px 36px #0006}
+img{width:100%;display:block}
+.hit{position:absolute;top:13%;left:23%;width:27%;height:37%;border-radius:32%;background:transparent;border:none;padding:0}
+.hit.second{left:51%;width:25%}
+.hit.back{top:2%;left:1%;width:15.5%;height:9%;border-radius:60px}
+@media(max-width:960px){header,footer{justify-content:center}strong,small{display:none}button{font-size:14px;padding:7px 11px}}
+</style>
+<main>
+<header>
+<strong>Кампанія <small> / v01</small></strong>
+<nav aria-label="Екран"><button data-page="0">Зоряна мапа</button><button data-page="1">01 · Пояс Піонерів</button><button data-page="2">02 · Буремний Край</button></nav>
+<div><button data-view="0">Зараз у Unity</button> <button data-view="1">Концепт</button></div>
+</header>
+<figure>
+<img id="shot" src="01-sector-select.png" alt="Вибір сектору">
+<button class="hit" data-page="1" aria-label="Відкрити Пояс Піонерів"></button>
+<button class="hit second" data-page="2" aria-label="Відкрити Буремний Край"></button>
+<button class="hit back" data-page="0" aria-label="Повернутися на мапу" hidden></button>
+</figure>
+<footer><span id="hint"></span><small>← → &nbsp; Екрани &nbsp; · &nbsp; Пробіл &nbsp; Порівняти &nbsp; · &nbsp; Esc &nbsp; На мапу</small></footer>
+</main>
+<script>
+const pictures=[['unity-atlas','unity-sector-1','unity-sector-2'],['01-sector-select','02-pioneers','03-storm']]
+const labels=['Вибір сектору','Пояс Піонерів · Керіон','Буремний Край · Атолія']
+let page=0,view=1
+function show(){
+ const img=document.querySelector('#shot')
+ img.src=pictures[view][page]+'.png'
+ img.alt=labels[page]+(view?' · Концепт':' · Unity')
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.page===page))
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.view===view))
+ document.querySelectorAll('.hit').forEach(b=>b.hidden=(page===0)===b.classList.contains('back'))
+ document.querySelector('#hint').textContent=page?'Стрілка вгорі ліворуч повертає на мапу. Вибір місій показано на ескізі.':'Натисніть на сектор 01 або 02, щоб побачити маршрут.'
+}
+document.addEventListener('click',e=>{
+ let b=e.target.closest('button')
+ if(!b)return
+ if('page' in b.dataset)page=+b.dataset.page
+ if('view' in b.dataset)view=+b.dataset.view
+ show()
+})
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ switch(e.key){
+ case 'ArrowRight':page=(page+1)%3;break
+ case 'ArrowLeft':page=(page+2)%3;break
+ case 'Escape':page=0;break
+ case ' ':view=1-view;break
+ default:return
+ }
+ e.preventDefault();show()
+})
+show()
+</script>
+</html>

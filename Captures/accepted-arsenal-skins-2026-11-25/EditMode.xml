@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Passed" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0,6128026">
+  <test-suite type="TestSuite" id="1000" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="1085" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.612803" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2230" name="Game.Tests.EditMode.dll" fullname="C:/Projects/Game/Library/ScriptAssemblies/Game.Tests.EditMode.dll" runstate="Runnable" testcasecount="1085" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.591921" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="5132" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2231" name="Game" fullname="Game" runstate="Runnable" testcasecount="1085" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.589519" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2232" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="1085" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.587714" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="2233" name="EditMode" fullname="Game.Tests.EditMode" runstate="Runnable" testcasecount="1085" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.586207" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="2240" name="Gameplay" fullname="Game.Tests.EditMode.Gameplay" runstate="Runnable" testcasecount="666" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.553894" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1420" name="BattleSimulationTests" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" testcasecount="374" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.196401" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="1576" name="Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.052917" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1574" name="Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(6)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(6)" methodname="Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="563658808" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.039061" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1575" name="Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(9)" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount(9)" methodname="Blaster_EvolvedQuantityBranchExtendsBurstToConfiguredShotCount" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1864348537" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.004481" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1572" name="Blaster_KeepsBurstAvailableUntilThirdResolvedShot" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_KeepsBurstAvailableUntilThirdResolvedShot" methodname="Blaster_KeepsBurstAvailableUntilThirdResolvedShot" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1258287315" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.004848" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1573" name="Blaster_OutOfAmmoMidBurst_EndsTurnAfterImpact" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_OutOfAmmoMidBurst_EndsTurnAfterImpact" methodname="Blaster_OutOfAmmoMidBurst_EndsTurnAfterImpact" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="208680882" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.003998" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1577" name="Blaster_RicochetEvolutionSetsProjectileBounceLimit" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.Blaster_RicochetEvolutionSetsProjectileBounceLimit" methodname="Blaster_RicochetEvolutionSetsProjectileBounceLimit" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1953309906" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.001879" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1601" name="HoppingGrenade_AHostileDroidInTheWayBlastsItOnContact" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.HoppingGrenade_AHostileDroidInTheWayBlastsItOnContact" methodname="HoppingGrenade_AHostileDroidInTheWayBlastsItOnContact" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="178029736" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.006400" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1599" name="HoppingGrenade_BaseHasOneExtraJumpPressedInFlight" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.HoppingGrenade_BaseHasOneExtraJumpPressedInFlight" methodname="HoppingGrenade_BaseHasOneExtraJumpPressedInFlight" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="685455460" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.004325" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1602" name="HoppingGrenade_RadiusPurchasesBuyJumpsNotBlastRadiusAndFeatureIsAbsent" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.HoppingGrenade_RadiusPurchasesBuyJumpsNotBlastRadiusAndFeatureIsAbsent" methodname="HoppingGrenade_RadiusPurchasesBuyJumpsNotBlastRadiusAndFeatureIsAbsent" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="1637045255" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.026571" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1600" name="HoppingGrenade_TheFirstContactWithGroundBlastsItAndEndsTheTurn" fullname="Game.Tests.EditMode.Gameplay.BattleSimulationTests.HoppingGrenade_TheFirstContactWithGroundBlastsItAndEndsTheTurn" methodname="HoppingGrenade_TheFirstContactWithGroundBlastsItAndEndsTheTurn" classname="Game.Tests.EditMode.Gameplay.BattleSimulationTests" runstate="Runnable" seed="267176624" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:23Z" duration="0.026508" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="2026" name="NewWeaponArtResourceTests" fullname="Game.Tests.EditMode.Gameplay.NewWeaponArtResourceTests" classname="Game.Tests.EditMode.Gameplay.NewWeaponArtResourceTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.343697" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="2027" name="NewWeaponArt_IsImportedWithRealAlpha" fullname="Game.Tests.EditMode.Gameplay.NewWeaponArtResourceTests.NewWeaponArt_IsImportedWithRealAlpha" methodname="NewWeaponArt_IsImportedWithRealAlpha" classname="Game.Tests.EditMode.Gameplay.NewWeaponArtResourceTests" runstate="Runnable" seed="697404103" result="Passed" start-time="2026-11-25 14:40:23Z" end-time="2026-11-25 14:40:24Z" duration="0.339492" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="2235" name="Progression" fullname="Game.Tests.EditMode.Progression" runstate="Runnable" testcasecount="186" result="Passed" start-time="2026-11-25 14:40:24Z" end-time="2026-11-25 14:40:24Z" duration="0.020258" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1191" name="WeaponProgressionCatalogTests" fullname="Game.Tests.EditMode.Progression.WeaponProgressionCatalogTests" classname="Game.Tests.EditMode.Progression.WeaponProgressionCatalogTests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-11-25 14:40:24Z" end-time="2026-11-25 14:40:24Z" duration="0.013174" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1207" name="TitaniumBarrier_SizeFeatureAndFourLaterRadiusPurchasesUseThePaidService" fullname="Game.Tests.EditMode.Progression.WeaponProgressionCatalogTests.TitaniumBarrier_SizeFeatureAndFourLaterRadiusPurchasesUseThePaidService" methodname="TitaniumBarrier_SizeFeatureAndFourLaterRadiusPurchasesUseThePaidService" classname="Game.Tests.EditMode.Progression.WeaponProgressionCatalogTests" runstate="Runnable" seed="778088478" result="Passed" start-time="2026-11-25 14:40:24Z" end-time="2026-11-25 14:40:24Z" duration="0.009772" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

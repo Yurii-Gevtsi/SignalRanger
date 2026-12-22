@@ -1,0 +1,9 @@
+flybys.png: 10480 source bytes, change 10480
+details.png: 646489 source bytes, change 3408
+catalog.json: 26319 source bytes, change 2
+Flyby texture dimensions 256 x 96. Android ETC2 RGBA8 block payload 24576 bytes. iOS ASTC 6x6 block payload 11008 bytes. Cable repair fits inside the original 512 x 1472 atlas.
+Android ARM64 APK: build/outputs/arena-flybys/SignalRanger-ambient.apk
+APK file size: 573476931 bytes
+APK ZIP contents and ARM64 library verified.
+Unity detailed build report flyby payload: 24576 bytes plus 144 bytes of metadata.
+Unity detailed build report backdrop atlas: 753664 bytes plus 144 bytes of metadata.

@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/star-atlas-unity-v01.json",
+  "redCandidate": {
+    "publicEntry": "MenuScene > Play Button > Star Atlas",
+    "setup": "In Unity Play Mode use home navigation then inspect Atlas Seasonal Dock button and Atlas Portal Schedule via Unity MCP, record returned booleans in Logs/AtlasQa/map-state.json.",
+    "command": {
+      "executable": "node",
+      "args": [
+        "-e",
+        "const s=require('./Logs/AtlasQa/map-state.json');require('node:assert/strict').deepEqual(s,{atlas:true,dock:true,interactive:true,schedule:true})"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Atlas shows interactive seasonal dock and portal timing.",
+    "observed": "atlas=true, dock=true, interactive=false, schedule=false",
+    "receiptRef": "receipt:c198fd4d-f594-4df9-a34a-d900f093c0f4",
+    "failureReason": "The dock only has a label and the portal has no schedule label."
+  }
+}

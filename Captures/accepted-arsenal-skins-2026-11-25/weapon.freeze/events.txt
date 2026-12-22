@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=freeze angle=152,2553 renderer=True
+13	pose facing=1 artwork=freeze angle=27,74467 renderer=True
+18	fire input
+18	projectile 1 (-5.80, -0.45) artwork=ice_shot type=projectile.weapon.freeze
+18	shot weapon.freeze
+19	after trigger held=freeze Battle Mount
+24	exploded 1
+24	damage opponent.archetype.striker.01 31 projectile.weapon.freeze
+24	impact (-2.72, -0.37)
+160	final player=(-6.30, -0.50) enemy=(-2.47, -0.70) projectiles=0

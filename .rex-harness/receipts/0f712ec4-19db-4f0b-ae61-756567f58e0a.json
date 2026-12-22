@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "0f712ec4-19db-4f0b-ae61-756567f58e0a",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import sys,xml.etree.ElementTree as E; t=E.parse(sys.argv[1]).find('.//test-case'); print(t.get('fullname'),t.get('result'),t.findtext('./failure/message','')); sys.exit(t.get('result')!='Passed')",
+      "Logs/bridge-crew-main.xml"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "6297efb1d27e7f304b421d9689e083e54d7fbe1eeabeb45ff2e77a699b8e8c0d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-25T20:42:32.433Z"
+}

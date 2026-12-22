@@ -1,0 +1,16 @@
+# Ілюстрації для універсального підсумку бою
+
+Вбудований ImageGen. Стилістичний референс — ігровий кадр арени. Написи, рядки й кнопки зібрано окремо в HTML.
+
+## banner
+
+One single large celebratory scarlet red FABRIC hero title banner game sprite, true transparent alpha, twice-wide landscape actual banner ~4:1 width:height near center with generous outside transparent margins. It belongs to a polished stylized sci-fi Unity mobile game. A broad flat crimson textile middle spans ~76% width and occupies most of the local height, robust shape for an overlay word, subtly curved upward top edge but clear readable dark-to-bright-red smooth fabric. Two short pleated angular tails tuck to the left/right edges behind the flat panel in the same material. Thin warm gold sewn edge and tiny cyan-lit end clasps integrated at the corners, fine satin textile sheen and very clean dark silhouette. Strong red as dominant value. Original shape with diagonally cut angular ends and clean almost flat front face, original restrained style. No old-fashioned rolled paper curl. No props around it. No letters, type, crests, weapons, symbols, motifs, background, environment, or ground shadow. Center horizontally and vertically. Use reference solely for material style. Keep crisp, smooth game-art rendering. Transparent background with pixels fully transparent outside graphic.
+
+## fanfare
+
+One stylized sci-fi Unity VICTORY fanfare prop sprite on genuine transparent background. Compact celebratory cluster formed by exactly THREE stylized BRASS cybernetic fanfare trumpet bells facing forward and outward in a beautiful shallow crescent (one large central bell and two that lean out to sides), warm gold glowing rims, dark bronze interiors, tiny ice-blue seams and handful of small festive golden sparks on sides behind. Original shapes including faceted flared openings and hexagonal hardware, game item illustration consistent with trophy art in supplied reference, which is visual style only. Entire compact composition centered, mostly symmetric, wide 3:2. Lower edges converge in center and will sit behind red cloth banner added separately. Clear silhouettes and beautiful warm materials, premium original celebratory digital game illustration, restrained effects and fully transparent surroundings. No characters, symbols, lettering, trophy cups, labels, banner, environments, opaque background, or shadow on ground.
+
+## truce
+
+Standalone illustrated metal ornament for a stoic defeat state in an original stylized 2D sci-fi mobile game, premium painted game sprite. Wide 3:2 true transparent alpha background. Two stylized silver-blue ceremonial science-fiction swords behind a small plain gunmetal angular insignia, crossed low and pointing sideways and downward out toward corners, cool dim cyan edge lights, balanced horizontally, very subtle brass hardware, slightly scuffed fittings. Compact, horizontally broad, clear silhouette, original shape with blade tips at left/right. It will sit behind a scarlet title banner placed separately in the UI. No character, sparks, salute particles, fanfare, cup, letters, text, banner, gradient backdrop, opaque background, or cast shadow. Alpha 0 outside sprite. Reference for art style only.
+

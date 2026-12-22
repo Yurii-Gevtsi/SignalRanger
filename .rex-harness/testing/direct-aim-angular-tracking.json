@@ -1,0 +1,67 @@
+{
+  "seam": "Campaign touch input and first-to-last rendered direct trajectory dots. Measure from independent commanded gesture points.",
+  "scope": "Direct aiming maps touch angle relative to movable center into a matching world heading. Ballistic pull keeps its prior semantics.",
+  "oracle": "At different pull radii a 15 degree lift over horizontal and small corrections appear on the dotted line with the same angle, including after relocation and release.",
+  "grip": "In the dungeon, the sword hilt and near paw are together left of the hero center during ready and travel, and extend on strike. Keep enemy and ballistic behavior.",
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/direct-aim-angular-tracking.json",
+  "redCandidate": {
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-job-worker-count",
+        "4",
+        "-projectPath",
+        "C:/Projects/Game/Logs/AngularStickQA",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordDirectAngles;Game.Tests.PlayMode.StarterWeaponsBattleSmokeTests.RecordDungeonGrip;Game.Tests.PlayMode.BattlePlaytestRegressionTests.DragAim_CameraMotionKeepsDisplayedShotAndReleaseFreezesIt",
+        "-testResults",
+        "C:/Projects/Game/Logs/angular-stick.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/angular-stick.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "failureReason": "Fixed short lever amplifies direct turns and inverts pointing; generic resting pose overwrites the sword grip of the hero.",
+    "expected": "Direct reticle reproduces screen bearing; ready sword is in the near hand left of body center",
+    "receiptRef": "receipt:c6f3af83-ba05-44c3-b1e4-4da4b26f7fb2",
+    "setup": "Campaign HUD with direct weapon, portal lobby and dungeon route",
+    "observed": "  line follows finger above horizontal\n  Expected: less than 0.300000012f\n  But was:  180.0f\n",
+    "publicEntry": "Turn a direct weapon above horizontal, then carry the stick across the screen; enter dungeon and advance."
+  },
+  "greenCommand": {
+    "activationId": "303b7663-6f31-4a12-84d0-bce742afb482",
+    "commandToken": "aa92ac68-3da9-4215-88d7-f9c8f6889da0",
+    "capabilityId": "software.testing.tdd",
+    "providerKind": "skill",
+    "providerId": "rex-tdd",
+    "instructionsRef": "skill-sources/rex-tdd/SKILL.md",
+    "stageId": "green",
+    "objective": "实施使目标测试通过的最小代码变更，并记录有边界的实现差异。",
+    "expectedEvidence": [
+      "passing-test-observed",
+      "implementation-diff-recorded"
+    ]
+  },
+  "implementation": "Keep the actual direct steering radius; translate an established orbit on outward strokes. Position the hero grip using the ready hand from the artwork.",
+  "review": "Campaign dots compared against an independent joystick angle during motion, relocation and release; dungeon grip and strike extension recorded on the first encounter.",
+  "artifact": "Captures/direct-angle-tracking.gif; Captures/dungeon-right-hand-grip.gif",
+  "status": "completed",
+  "live": {
+    "strikeReach": 0.452,
+    "newGrip": -0.177,
+    "new15": 15,
+    "unit": "Logs/angular-stick-math.xml",
+    "after": "Logs/angular-stick.xml",
+    "oldGrip": 0.19,
+    "fine": 1,
+    "angleCapture": "Logs/RecordDirectAngles.cs",
+    "before": "Logs/angular-stick-before.xml",
+    "old15": 46.49,
+    "dungeonCapture": "Logs/RecordDungeonGrip.cs"
+  }
+}

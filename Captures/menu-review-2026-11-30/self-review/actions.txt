@@ -1,0 +1,12 @@
+Portal Comparison Close True
+Portal Inventory Item ice_boots True
+Portal Comparison Close True
+Portal Inventory Item ice_boots True
+Portal Item Comparison True
+Crew Gear Back True
+Inspect robot True
+Crew Profile Close True
+Crew Button True
+Crew Back True
+Rewards Button True
+Weekly Rewards Tab True

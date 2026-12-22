@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "164d64e8-80d3-496e-a913-c39d165cdf95",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/battle-result-cards/probe.mjs",
+      "hud-baseline"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "f7cb0a0f1000f50ece0ccf767a4c4c44034e3da2b3ac30db4fed98dc85a28fe1",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T13:32:01.077Z"
+}

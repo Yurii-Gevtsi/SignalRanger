@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "ccd5df22-1384-4828-90d6-a0005ac25af3",
+  "command": {
+    "executable": "node",
+    "args": [
+      ".utmp/equipment-audit-oracle.cjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "afcf04ae2b7b73acec61807dea86b3463d5ba03002448966d558cea7c69c0f85",
+  "observedAt": "2026-12-01T16:13:36.963Z"
+}

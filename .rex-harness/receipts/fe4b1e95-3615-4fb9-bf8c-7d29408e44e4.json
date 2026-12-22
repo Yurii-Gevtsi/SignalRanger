@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "fe4b1e95-3615-4fb9-bf8c-7d29408e44e4",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/modular-menu-header-verification/assert-unity-result.mjs",
+      "output/modular-menu-header-verification/red-unity-result.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-13T10:44:40.172Z"
+}

@@ -1,0 +1,244 @@
+var output = @"C:\Projects\Game\output\unified-shop-catalog";
+var app = typeof(Game.App.AppServices);
+var menu = GameObject.Find("Shop Button");
+if (!Application.isPlaying || menu == null || !menu.activeInHierarchy || GameObject.Find("Shop Screen") != null)
+    throw new System.InvalidOperationException("Expected the running Home screen with shop closed.");
+
+var originals = new System.Collections.Generic.Dictionary<System.Reflection.PropertyInfo, object>();
+void Replace(string propertyName, object replacement)
+{
+    var property = app.GetProperty(propertyName);
+    originals.Add(property, property.GetValue(null));
+    property.GetSetMethod(true).Invoke(null, new[] { replacement });
+}
+
+var forceMax = Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel;
+var temp = (Game.Data.Save.ISaveService)System.Activator.CreateInstance(app.Assembly.GetType("Game.App.EditorDuelSaveService"), true);
+temp.LoadOrCreate();
+var save = temp.Current;
+save.settings.adminModeEnabled = false;
+save.profile.commanderExperience = Game.Data.Progression.CommanderProgressionTable.GetExperienceRequiredForLevel(50);
+save.economy.softCurrency = 12000;
+save.economy.premiumCurrency = 240;
+save.economy.arenaGlory = 1200;
+save.economy.arenaTrophies = 17;
+save.economy.dungeonDarkMatter = 56;
+save.inventory.portalGear.tokens = 800;
+Replace("SaveService", temp);
+Replace("Economy", new Game.Economy.EconomyService(save));
+Replace("Inventory", new Game.Inventory.InventoryService(save));
+Replace("HistoricalPower", new Game.Economy.HistoricalPowerService(save));
+Replace("Localization", new Game.Core.Localization.JsonLocalizationService("uk"));
+Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel = false;
+var start = EditorApplication.timeSinceStartup;
+var next = start + .6;
+var steps = new System.Collections.Generic.List<string>();
+var phase = 0;
+string failure = null;
+void Require(bool condition, string detail)
+{
+    if (!condition) throw new System.Exception(detail);
+}
+Transform Find(string objectName, Transform root = null)
+{
+    root = root ?? GameObject.Find("Shop Screen")?.transform;
+    if (root == null) return null;
+    return System.Linq.Enumerable.FirstOrDefault(root.GetComponentsInChildren<Transform>(), child => child.name == objectName);
+}
+void Click(string objectName)
+{
+    var button = Find(objectName)?.GetComponent<UnityEngine.UI.Button>();
+    Require(button != null && button.IsInteractable(), "Missing action " + objectName);
+    button.onClick.Invoke();
+    Canvas.ForceUpdateCanvases();
+}
+string Caption(string name, Transform root = null) => Find(name, root)?.GetComponent<TMPro.TMP_Text>()?.text;
+string[] Wallet()
+{
+    var header = Find("Shop Header");
+    var left = Find("Coins", header);
+    var right = Find("Premium", header);
+    return new[] { Caption("Coins Value", left), Caption("Premium Value", right),
+        Find("Currency Icon", left).GetComponent<UnityEngine.UI.Image>().sprite.texture.name,
+        Find("Currency Icon", right).GetComponent<UnityEngine.UI.Image>().sprite.texture.name };
+}
+void VerifyWallet(string left, string right, string leftIcon, string rightIcon)
+{
+    var wallet = Wallet();
+    var expected = new[] { left, right, leftIcon, rightIcon };
+    Require(System.Linq.Enumerable.SequenceEqual(wallet, expected), "Wallet " + string.Join(", ", wallet));
+}
+void Capture(string name) => ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(output, name + ".png"));
+void Open(string id) => Click("Shop Item " + id);
+
+void Complete()
+{
+    EditorApplication.update -= Tick;
+    try
+    {
+        if (Find("Back Button") != null) Click("Back Button");
+    }
+    finally
+    {
+        foreach (var entry in originals) entry.Key.GetSetMethod(true).Invoke(null, new[] { entry.Value });
+        Game.Data.Progression.CommanderProgressionTable.ForceMaxLevel = forceMax;
+        System.IO.File.WriteAllText(System.IO.Path.Combine(output, "verification.json"),
+            Newtonsoft.Json.JsonConvert.SerializeObject(new { passed = failure == null, failure, steps }, Newtonsoft.Json.Formatting.Indented));
+    }
+}
+
+void Tick()
+{
+    if (!Application.isPlaying)
+    {
+        failure = "Play Mode stopped during the scenario.";
+        Complete();
+        return;
+    }
+    if (EditorApplication.timeSinceStartup < next) return;
+    try
+    {
+        switch (phase++)
+        {
+            case 0:
+                menu.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                break;
+            case 1:
+                VerifyWallet("12000", "240", "coin", "vip_coin");
+                var grid = Find("Catalog Cards").GetComponent<UnityEngine.UI.GridLayoutGroup>();
+                Require(grid.constraintCount == 5 && grid.transform.childCount >= 10, "Expected five columns and at least ten regular listings");
+                var sword = Find("Shop Item weapon.plasma-sword");
+                Require(sword != null && sword.GetComponentsInChildren<UnityEngine.UI.Button>().Length == 1, "Card price must be read-only");
+                steps.Add("Home button opens five-column catalog with standard wallet and read-only card prices.");
+                Capture("01-catalog");
+                break;
+            case 2:
+                Open("weapon.plasma-sword");
+                break;
+            case 3:
+                Require(Find("Hologram Platform") != null && Find("Purchase Primary") != null && Find("Purchase Secondary") != null,
+                    "Item must show platform and both configured payments");
+                Capture("02-weapon");
+                break;
+            case 4:
+                Click("Purchase Secondary");
+                break;
+            case 5:
+                Capture("03-confirm-crystals");
+                break;
+            case 6:
+                Click("Shop Confirmation Close");
+                Require(save.economy.softCurrency == 12000 && save.economy.premiumCurrency == 240, "Cancel debited a currency");
+                Click("Purchase Secondary");
+                Click("Shop Confirm Purchase");
+                Require(save.inventory.unlockedWeaponIds.Contains("weapon.plasma-sword") && save.economy.softCurrency == 12000
+                    && save.economy.premiumCurrency == 141, "Crystal purchase did not debit only the configured 99 crystals");
+                Require(Find("Purchase Secondary") == null && Find("Purchase Primary") == null, "Owned offer still shows purchase actions");
+                steps.Add("Cancel leaves balances alone; one crystal purchase unlocks the sword and updates the catalog.");
+                break;
+            case 7:
+                Capture("04-owned");
+                break;
+            case 8:
+                Click("Shop Details Close");
+                Open("weapon.ion-shotgun");
+                Click("Purchase Primary");
+                Click("Shop Confirm Purchase");
+                Require(save.inventory.unlockedWeaponIds.Contains("weapon.ion-shotgun") && save.economy.softCurrency == 11100
+                    && save.economy.premiumCurrency == 141, "Coin purchase did not debit only the configured 900 coins");
+                Click("Shop Details Close");
+                var scroll = Find("Shop Catalog").GetComponent<UnityEngine.UI.ScrollRect>();
+                scroll.verticalNormalizedPosition = .63f;
+                Open("weapon.heal");
+                Click("Shop Details Close");
+                Require(Mathf.Abs(scroll.verticalNormalizedPosition - .63f) < .025f, "Modal changed the catalog scroll position");
+                steps.Add("Coin purchase debits only coins; closing details retains the catalog scroll.");
+                Click("Shop Tab Arena");
+                break;
+            case 9:
+                VerifyWallet("1200", "17", "arena_token", "arena_cup");
+                Capture("05-arena");
+                break;
+            case 10:
+                Open("weapon.guardian-drone");
+                Require(Find("Purchase Primary") != null && Find("Purchase Secondary") == null, "Arena offer must have one configured payment");
+                Click("Purchase Primary");
+                Click("Shop Confirm Purchase");
+                Require(save.economy.arenaGlory == 900 && save.economy.arenaTrophies == 17 && save.economy.softCurrency == 11100
+                    && save.inventory.unlockedWeaponIds.Contains("weapon.guardian-drone"), "Arena purchase debited the wrong wallet");
+                Click("Shop Details Close");
+                Open("weapon.force-field");
+                Click("Purchase Primary");
+                Require(Find("Shop Confirm Purchase") == null && Find("Resource Info Overlay") != null
+                    && save.economy.arenaGlory == 900, "Insufficient balance should reject purchase");
+                Click("Resource Info Close");
+                Click("Shop Details Close");
+                save.profile.commanderExperience = 0;
+                Open("weapon.grounder");
+                Click("Purchase Primary");
+                Require(Find("Shop Confirm Purchase") == null && Find("Resource Info Overlay") != null
+                    && save.economy.arenaGlory == 900, "Required commander level should reject purchase");
+                Click("Resource Info Close");
+                Click("Shop Details Close");
+                save.profile.commanderExperience = Game.Data.Progression.CommanderProgressionTable.GetExperienceRequiredForLevel(50);
+                steps.Add("Arena wallets switch; one-price purchase debits glory only; level and balance gates reject purchases.");
+                Click("Shop Tab Dungeon");
+                break;
+            case 11:
+                VerifyWallet("56", "800", "portal_balance_matter", "portal_charge");
+                Capture("06-dungeon");
+                break;
+            case 12:
+                Open("weapon.boost");
+                Require(Find("Purchase Primary") != null && Find("Purchase Secondary") == null, "Dungeon offer must have one configured payment");
+                Click("Purchase Primary");
+                Click("Shop Confirm Purchase");
+                Require(save.inventory.portalGear.tokens == 300 && save.economy.dungeonDarkMatter == 56
+                    && save.inventory.unlockedWeaponIds.Contains("weapon.boost"), "Dungeon purchase debited the wrong wallet");
+                Click("Shop Details Close");
+                Click("Shop Tab Equipment");
+                VerifyWallet("56", "300", "portal_balance_matter", "portal_charge");
+                break;
+            case 13:
+                Capture("07-equipment");
+                break;
+            case 14:
+                Open("ice_helmet");
+                Require(Find("Purchase Primary") != null && Find("Purchase Secondary") == null, "Gear has one configured payment");
+                break;
+            case 15:
+                Capture("08-gear");
+                break;
+            case 16:
+                Click("Purchase Primary");
+                Click("Shop Confirm Purchase");
+                Require(save.inventory.portalGear.Owns("ice", 0) && save.inventory.portalGear.tokens == 210
+                    && save.economy.dungeonDarkMatter == 56 && save.inventory.portalGear.equipped[0] != "ice",
+                    "Gear purchase did not preserve equipped state and deduct only tokens");
+                Click("Shop Details Close");
+                Click("Equipment Source Arena");
+                VerifyWallet("900", "17", "arena_token", "arena_cup");
+                Require(Find("Empty Catalog") != null, "Expected empty arena equipment source");
+                break;
+            case 17:
+                Capture("09-empty");
+                Click("Equipment Source Core");
+                VerifyWallet("11100", "141", "coin", "vip_coin");
+                Require(Find("Empty Catalog") != null, "Expected empty regular equipment source");
+                steps.Add("Dungeon weapons and gear spend the existing token wallet. Equipment unifies source filters without changing equipped items.");
+                break;
+            default:
+                Complete();
+                return;
+        }
+        next = EditorApplication.timeSinceStartup + .65;
+    }
+    catch (System.Exception error)
+    {
+        failure = error.ToString();
+        Complete();
+    }
+}
+EditorApplication.update += Tick;
+return "Running shop walkthrough and captures with an isolated in-memory save.";
+

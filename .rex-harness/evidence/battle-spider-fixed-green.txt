@@ -1,0 +1,2 @@
+stationary upper=ready
+workshop booster=ready

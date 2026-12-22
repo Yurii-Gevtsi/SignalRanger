@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d2da00dd-fbb1-4a36-8c2f-2d9369c6423d",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/arena-b2-result.py",
+      "C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger/TestResults.xml"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "06439413ad10990c01eee47362b51fdd498e6fa22f27322fbaf39a522f2a12a9",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-20T12:15:19.441Z"
+}

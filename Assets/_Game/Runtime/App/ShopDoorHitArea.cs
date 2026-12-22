@@ -7,12 +7,16 @@ namespace Game.App
         private Vector2[] _outline;
         private Vector2 _artSize;
         private RectTransform _rect;
+        private RectTransform _title;
+        private RectTransform _emblem;
 
-        internal void SetOutline(Vector2[] outline, Vector2 artSize)
+        internal void SetOutline(Vector2[] outline, Vector2 artSize, RectTransform title, RectTransform emblem)
         {
             _outline = outline;
             _artSize = artSize;
             _rect = (RectTransform)transform;
+            _title = title;
+            _emblem = emblem;
         }
 
         public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
@@ -36,7 +40,10 @@ namespace Game.App
                 if (artPoint.x < crossing)
                     inside = !inside;
             }
-            return inside;
+            // On narrow screens the sign and emblem shift into the safe area independently of the art.
+            return inside
+                || RectTransformUtility.RectangleContainsScreenPoint(_title, screenPoint, eventCamera)
+                || RectTransformUtility.RectangleContainsScreenPoint(_emblem, screenPoint, eventCamera);
         }
     }
 }

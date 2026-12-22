@@ -1,0 +1,691 @@
+{
+  "assetComparison": "RGBA byte equality against the canonical body, all 24 cells.",
+  "gameComparison": "Same-frame RGB on/off; maximum channel difference >8 with 4 source texels for filtering.",
+  "fighters": {
+    "raccoon": {
+      "changedPixelsByCell": [
+        0,
+        2107,
+        2110,
+        2114,
+        0,
+        5983,
+        6021,
+        6044,
+        0,
+        4540,
+        5403,
+        5416,
+        5420,
+        5418,
+        5408,
+        5374,
+        0,
+        717,
+        719,
+        714,
+        0,
+        727,
+        724,
+        722
+      ],
+      "outsideFeatureContours": 0,
+      "worstCellOutside": 0,
+      "raidFramePairs": {
+        "1": {
+          "frame": 24,
+          "changedInsideBody": 945,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 546
+        },
+        "2": {
+          "frame": 26,
+          "changedInsideBody": 1051,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 1011
+        },
+        "3": {
+          "frame": 28,
+          "changedInsideBody": 1058,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 1018
+        },
+        "4": {
+          "frame": 95,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "5": {
+          "frame": 97,
+          "changedInsideBody": 1608,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 977
+        },
+        "6": {
+          "frame": 99,
+          "changedInsideBody": 2049,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 1058
+        },
+        "7": {
+          "frame": 101,
+          "changedInsideBody": 2341,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 979
+        },
+        "8": {
+          "frame": 173,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "9": {
+          "frame": 175,
+          "changedInsideBody": 346,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 285
+        },
+        "10": {
+          "frame": 177,
+          "changedInsideBody": 1166,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 732
+        },
+        "11": {
+          "frame": 179,
+          "changedInsideBody": 1450,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 928
+        },
+        "12": {
+          "frame": 180,
+          "changedInsideBody": 1607,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 1075
+        },
+        "13": {
+          "frame": 182,
+          "changedInsideBody": 1670,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 1230
+        },
+        "14": {
+          "frame": 184,
+          "changedInsideBody": 1668,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 1287
+        },
+        "15": {
+          "frame": 185,
+          "changedInsideBody": 1695,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 1228
+        }
+      }
+    },
+    "robot": {
+      "changedPixelsByCell": [
+        0,
+        2747,
+        2750,
+        2743,
+        0,
+        11480,
+        11452,
+        11460,
+        0,
+        10808,
+        11497,
+        11504,
+        11505,
+        11503,
+        11477,
+        11429,
+        0,
+        1550,
+        1548,
+        1550,
+        0,
+        1539,
+        1542,
+        1541
+      ],
+      "outsideFeatureContours": 0,
+      "worstCellOutside": 0,
+      "raidFramePairs": {
+        "1": {
+          "frame": 24,
+          "changedInsideBody": 1173,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 816
+        },
+        "2": {
+          "frame": 26,
+          "changedInsideBody": 1234,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 1357
+        },
+        "3": {
+          "frame": 28,
+          "changedInsideBody": 1274,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 1399
+        },
+        "4": {
+          "frame": 95,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "5": {
+          "frame": 97,
+          "changedInsideBody": 4357,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 939
+        },
+        "6": {
+          "frame": 99,
+          "changedInsideBody": 4663,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 911
+        },
+        "7": {
+          "frame": 101,
+          "changedInsideBody": 4749,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 1003
+        },
+        "8": {
+          "frame": 173,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "9": {
+          "frame": 175,
+          "changedInsideBody": 1479,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 142
+        },
+        "10": {
+          "frame": 177,
+          "changedInsideBody": 3403,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 6,
+          "outsidePixelsWithAnyDifference": 383
+        },
+        "11": {
+          "frame": 179,
+          "changedInsideBody": 4319,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 600
+        },
+        "12": {
+          "frame": 180,
+          "changedInsideBody": 4748,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 671
+        },
+        "13": {
+          "frame": 182,
+          "changedInsideBody": 4894,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 831
+        },
+        "14": {
+          "frame": 184,
+          "changedInsideBody": 4915,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 758
+        },
+        "15": {
+          "frame": 185,
+          "changedInsideBody": 4925,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 765
+        }
+      }
+    },
+    "alien": {
+      "changedPixelsByCell": [
+        0,
+        4481,
+        4625,
+        4629,
+        0,
+        9629,
+        9780,
+        10031,
+        0,
+        8028,
+        9993,
+        10021,
+        10019,
+        10007,
+        9932,
+        9823,
+        0,
+        2890,
+        2999,
+        3003,
+        0,
+        2854,
+        3045,
+        3059
+      ],
+      "outsideFeatureContours": 0,
+      "worstCellOutside": 0,
+      "raidFramePairs": {
+        "1": {
+          "frame": 24,
+          "changedInsideBody": 1479,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 31
+        },
+        "2": {
+          "frame": 26,
+          "changedInsideBody": 1649,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 35
+        },
+        "3": {
+          "frame": 28,
+          "changedInsideBody": 1666,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 36
+        },
+        "4": {
+          "frame": 95,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "5": {
+          "frame": 97,
+          "changedInsideBody": 2390,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 78
+        },
+        "6": {
+          "frame": 99,
+          "changedInsideBody": 2738,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 81
+        },
+        "7": {
+          "frame": 101,
+          "changedInsideBody": 2930,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 246
+        },
+        "8": {
+          "frame": 173,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "9": {
+          "frame": 175,
+          "changedInsideBody": 529,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 33
+        },
+        "10": {
+          "frame": 177,
+          "changedInsideBody": 1430,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 80
+        },
+        "11": {
+          "frame": 179,
+          "changedInsideBody": 2122,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 121
+        },
+        "12": {
+          "frame": 180,
+          "changedInsideBody": 2405,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 110
+        },
+        "13": {
+          "frame": 182,
+          "changedInsideBody": 2554,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 110
+        },
+        "14": {
+          "frame": 184,
+          "changedInsideBody": 2658,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 117
+        },
+        "15": {
+          "frame": 185,
+          "changedInsideBody": 2660,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 68
+        }
+      }
+    },
+    "dragon": {
+      "changedPixelsByCell": [
+        0,
+        2156,
+        2163,
+        2164,
+        0,
+        14329,
+        14987,
+        15482,
+        0,
+        11441,
+        15642,
+        15821,
+        15838,
+        15804,
+        15641,
+        15439,
+        0,
+        1121,
+        1120,
+        1120,
+        0,
+        1120,
+        1120,
+        1120
+      ],
+      "outsideFeatureContours": 0,
+      "worstCellOutside": 0,
+      "raidFramePairs": {
+        "1": {
+          "frame": 24,
+          "changedInsideBody": 610,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 473
+        },
+        "2": {
+          "frame": 26,
+          "changedInsideBody": 696,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 768
+        },
+        "3": {
+          "frame": 28,
+          "changedInsideBody": 685,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 766
+        },
+        "4": {
+          "frame": 95,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "5": {
+          "frame": 97,
+          "changedInsideBody": 2526,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 217
+        },
+        "6": {
+          "frame": 99,
+          "changedInsideBody": 2889,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 245
+        },
+        "7": {
+          "frame": 101,
+          "changedInsideBody": 3654,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 352
+        },
+        "8": {
+          "frame": 173,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "9": {
+          "frame": 175,
+          "changedInsideBody": 512,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 43
+        },
+        "10": {
+          "frame": 177,
+          "changedInsideBody": 1856,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 136
+        },
+        "11": {
+          "frame": 179,
+          "changedInsideBody": 2559,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 201
+        },
+        "12": {
+          "frame": 180,
+          "changedInsideBody": 2924,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 204
+        },
+        "13": {
+          "frame": 182,
+          "changedInsideBody": 3083,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 230
+        },
+        "14": {
+          "frame": 184,
+          "changedInsideBody": 3159,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 250
+        },
+        "15": {
+          "frame": 185,
+          "changedInsideBody": 3169,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 248
+        }
+      }
+    },
+    "golem": {
+      "changedPixelsByCell": [
+        0,
+        1598,
+        1609,
+        1606,
+        0,
+        12194,
+        12214,
+        12253,
+        0,
+        10519,
+        12292,
+        12310,
+        12309,
+        12308,
+        12277,
+        12248,
+        0,
+        944,
+        946,
+        945,
+        0,
+        933,
+        942,
+        944
+      ],
+      "outsideFeatureContours": 0,
+      "worstCellOutside": 0,
+      "raidFramePairs": {
+        "1": {
+          "frame": 24,
+          "changedInsideBody": 694,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 212
+        },
+        "2": {
+          "frame": 26,
+          "changedInsideBody": 737,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 363
+        },
+        "3": {
+          "frame": 28,
+          "changedInsideBody": 748,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 371
+        },
+        "4": {
+          "frame": 95,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "5": {
+          "frame": 97,
+          "changedInsideBody": 4256,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 70
+        },
+        "6": {
+          "frame": 99,
+          "changedInsideBody": 4522,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 83
+        },
+        "7": {
+          "frame": 101,
+          "changedInsideBody": 4875,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 102
+        },
+        "8": {
+          "frame": 173,
+          "changedInsideBody": 0,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 0,
+          "outsidePixelsWithAnyDifference": 0
+        },
+        "9": {
+          "frame": 175,
+          "changedInsideBody": 631,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 58
+        },
+        "10": {
+          "frame": 177,
+          "changedInsideBody": 2544,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 2,
+          "outsidePixelsWithAnyDifference": 85
+        },
+        "11": {
+          "frame": 179,
+          "changedInsideBody": 3611,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 124
+        },
+        "12": {
+          "frame": 180,
+          "changedInsideBody": 4230,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 121
+        },
+        "13": {
+          "frame": 182,
+          "changedInsideBody": 4668,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 147
+        },
+        "14": {
+          "frame": 184,
+          "changedInsideBody": 4934,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 148
+        },
+        "15": {
+          "frame": 185,
+          "changedInsideBody": 5043,
+          "changedOutsideFeatures": 0,
+          "maxChannelDeltaOutsideFeatures": 1,
+          "outsidePixelsWithAnyDifference": 157
+        }
+      }
+    }
+  }
+}

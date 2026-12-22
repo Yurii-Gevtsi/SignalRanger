@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "879128f3-6f8e-4c35-a716-02e5486eef1b",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-bridge-cues.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "bbc50705105057969591e61bb86823a2693f7244790319e724a4016da699e4dc",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-02T17:32:48.841Z"
+}

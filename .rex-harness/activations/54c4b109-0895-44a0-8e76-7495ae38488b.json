@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "54c4b109-0895-44a0-8e76-7495ae38488b",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "approved-screens-refinement",
+  "profile": "default",
+  "request": {
+    "message": "Finish the approved Workshop, shops, Missions, Atlas, Arena and Boss UI refinements and verify in Unity",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-15T09:49:24.487Z",
+  "updatedAt": "2026-12-15T09:49:24.487Z"
+}

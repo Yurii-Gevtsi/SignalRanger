@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "67b6fb3e-e44c-4741-814e-e8c75379b6fb",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "crew-common-body-20261129",
+  "profile": "default",
+  "request": {
+    "message": "Standardize the five playable body and eye masks, limb and headgear anchors using one source art template; preserve unique materials, existing combat behavior and verified real menu and battle presentation.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-29T11:28:15.601Z",
+  "updatedAt": "2026-11-29T11:28:15.601Z"
+}

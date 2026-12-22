@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "5408c95c-2e76-49ee-849c-c79e8a11555a",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "paired-fire-flight-and-contact",
+  "profile": "default",
+  "request": {
+    "message": "Match recorded game flame cadence and contact erosion for two existing fire weapons, verify in battle.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-26T14:11:09.674Z",
+  "updatedAt": "2026-11-26T14:11:09.674Z"
+}

@@ -406,7 +406,7 @@ namespace Game.Gameplay.Battle.Assembly
             var power01 = fixedPower
                 ? 1f
                 : Mathf.InverseLerp(_aimSettings.MinPower, _aimSettings.MaxPower, _aimState.Power);
-            var gravity = Physics2D.gravity * weapon.GravityScale;
+            var gravity = AimAcceleration(weapon);
             var velocity = _aimState.Direction * _aimState.Power;
             if (gravity.sqrMagnitude > 0f)
             {
@@ -474,7 +474,7 @@ namespace Game.Gameplay.Battle.Assembly
             var length = ResolveTrajectoryPreviewLength(weapon,
                 Mathf.Lerp(MinTrajectoryPreviewLength, MaxBallisticPreviewLength, power01));
             if (GetActivePresenter()?.State.Species == "raccoon") length *= 1.2f;
-            var timeLimit = Mathf.Min(1f, 2f * velocity.magnitude / gravity.magnitude);
+            var timeLimit = Mathf.Min(1f, 2f * velocity.magnitude / Mathf.Abs(gravity.y));
             var endTime = FindBallisticPreviewEndTime(firePoint, weapon, length, timeLimit);
 
             EnsureTrajectoryDotCapacity(BallisticMarkerCount);
@@ -608,11 +608,17 @@ namespace Game.Gameplay.Battle.Assembly
             return timeLimit;
         }
 
+        private Vector2 AimAcceleration(WeaponDefinition weapon) =>
+            BattleWind.FlightAcceleration(_simulation?.ProjectileGravity ?? Physics2D.gravity, weapon.GravityScale,
+                _battleState?.Wind?.ForAim(weapon.WeaponId) ?? 0f);
+
         private Vector2 GetTrajectoryPreviewPointAtTime(Vector2 firePoint, WeaponDefinition weapon, float time)
         {
             var start = weapon.WeaponId == "weapon.rope" ? firePoint : firePoint + _aimState.Direction * ProjectileMuzzleOffset;
             var velocity = _aimState.Direction * _aimState.Power;
-            var gravity = Physics2D.gravity * weapon.GravityScale;
+            var gravity = AimAcceleration(weapon);
+            if ((_battleState?.Wind != null || _battleState?.Gravity.Active == true) && weapon.GravityScale > 0f)
+                return BattleWind.PreviewPoint(start, velocity, gravity, time, SimulationTickSeconds);
             return start + velocity * time + 0.5f * gravity * (time * time);
         }
 

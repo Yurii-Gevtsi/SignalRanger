@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "cf443cf0-ea4c-4655-868a-e21e64eac71b",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import sys,xml.etree.ElementTree as E; r=E.parse('Temp/workshop-projection/baseline.xml').getroot(); m=r.find('.//test-case/failure/message'); assert m is not None and 'workshop_background_v3' in m.text and 'projection_hangar' in m.text; print(m.text); sys.exit(int(r.attrib['failed']!='0'))"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "405daa686bf2cb3a7a396d39ab7bc22481781498cef16122efdf91a9341f6649",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-14T12:14:47.998Z"
+}

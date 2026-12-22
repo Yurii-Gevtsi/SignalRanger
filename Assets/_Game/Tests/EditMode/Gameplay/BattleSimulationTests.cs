@@ -2281,7 +2281,9 @@ namespace Game.Tests.EditMode.Gameplay
                 damage: 0,
                 gravityScale: 0f,
                 timeoutSeconds: 0.15f);
-            var harness = CreateHarness(teleport);
+            var attack = CreateWeapon("weapon.test.arc", gravityScale: 0);
+            var harness = CreateHarness(teleport, attack);
+            Assert.True(harness.Simulation.ActiveInventory.TryAddTemporaryWeapon(attack, 1));
             var player = harness.State.GetUnit("player.test.01");
             var startX = player.Position.x;
 
@@ -2292,7 +2294,13 @@ namespace Game.Tests.EditMode.Gameplay
 
             Assert.Greater(player.Position.x, startX + 0.5f);
             TickMany(harness.Simulation, 400, 1f / 120f);
-            Assert.AreEqual(BattleTeamId.Opponent, harness.State.Turn.ActiveTeam);
+            Assert.AreEqual(BattleTeamId.Player, harness.State.Turn.ActiveTeam);
+            Assert.False(harness.State.Turn.ActionSpent);
+            Assert.False(harness.Simulation.IsPlayerRetreatActive);
+            harness.Simulation.ActiveInventory.Select(1);
+            Assert.AreEqual(BattleFireOutcome.Fired,
+                harness.Simulation.TryFire(new AimState(player.Position, Vector2.right, 9f, true)).Outcome);
+            Assert.True(harness.State.Turn.ActionSpent);
         }
 
         [Test]
@@ -5626,7 +5634,9 @@ namespace Game.Tests.EditMode.Gameplay
             Assert.That(harness.Simulation.CanTriggerTeleportEarly(), Is.False);
             Assert.That(harness.Simulation.ActiveInventory.GetSelectedRemainingAmmo(), Is.EqualTo(ammoBefore));
             TickMany(harness.Simulation, 600, 1f / 120f);
-            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Opponent));
+            Assert.That(harness.State.Turn.ActiveTeam, Is.EqualTo(BattleTeamId.Player));
+            Assert.That(harness.State.Turn.ActionSpent, Is.False);
+            Assert.That(harness.Simulation.IsPlayerRetreatActive, Is.False);
         }
 
         [Test]

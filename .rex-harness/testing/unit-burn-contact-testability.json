@@ -1,0 +1,32 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/unit-burn-contact-testability.json",
+  "decision": "behavior-delta",
+  "redCandidate": {
+    "expected": "Repeated approved flame frames on the hit target.",
+    "publicEntry": "Campaign mission and fire-gun battle controls",
+    "failureReason": "The current unit presenter renders one static lava image.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-force-d3d11",
+        "-projectPath",
+        "C:/Projects/Game/.utmp/burn-contact-live",
+        "-runTests",
+        "-testPlatform",
+        "PlayMode",
+        "-testFilter",
+        "FireGun_CampaignHitAnimatesThenSmoldersAtSameSites",
+        "-testResults",
+        "C:/Projects/Game/Logs/burn-contact-baseline.xml",
+        "-logFile",
+        "C:/Projects/Game/Logs/burn-contact-baseline.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "observed": "The target burned, but zero approved frames appeared in the live game.",
+    "setup": "Enter the first mission, equip the fire gun and hit the enemy.",
+    "receiptRef": "receipt:c42cae1e-6f89-4e74-876e-be592a6b6367"
+  }
+}

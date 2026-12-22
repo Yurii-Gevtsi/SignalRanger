@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "9a73b59e-eed7-4a91-a172-829e0d40e4af",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from pathlib import Path; import sys; lines=Path(sys.argv[1]).read_text(encoding='utf-8').splitlines(); print(chr(10).join(lines)); sys.exit(0 if len(lines)==2 and all(line.endswith('=ready') for line in lines) else 1)",
+      ".rex-harness/evidence/battle-spider-fixed-scenario.txt"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "6d398cc1120cd3bcfda0619266e87e2558d162492e636168fb9ddf636243cabc",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T14:21:46.298Z"
+}

@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "61836b30-5f5e-4698-82d8-49f071df375e",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "steel-boss-tab-runtime",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved modular steel boss roster in Unity mode tab with five slots per page and capture in Play Mode.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "f59c0bee-ab61-4089-87e6-c5afe5ad1952",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "doc:docs/design/droid-boss-roster.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "doc:docs/design/droid-boss-roster.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "doc:docs/design/droid-boss-roster.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/testing/steel-boss-tab.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "a46c1c5d-72d0-4bcb-be1b-4795b0f77ed3",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/testing/steel-boss-tab.json",
+        "receipt:5982751a-adec-4f80-be79-82f5b07bbb25"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:5982751a-adec-4f80-be79-82f5b07bbb25"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/testing/steel-boss-tab.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:97f1e139-fd97-41da-8534-732b46156fff"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/App/MenuSceneController.Bosses.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:39e09a53-e6ef-4a85-893f-a404a785f162"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/BossesLobbyTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "16ec28ca-96a8-4749-89dc-767a1df38f77",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/steel-boss-tab.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/steel-boss-tab.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/testing/steel-boss-tab.json",
+        "receipt:5982751a-adec-4f80-be79-82f5b07bbb25"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/testing/steel-boss-tab.json",
+    "redCandidate": {
+      "publicEntry": "Main menu Play Button > Campaign Mode Tab Bosses",
+      "setup": "Open Bosses through the two normal menu buttons in Play Mode.",
+      "command": {
+        "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+        "args": [
+          "-batchmode",
+          "-force-d3d11",
+          "-projectPath",
+          "C:/Projects/Game/Logs/SteelTabVerification",
+          "-runTests",
+          "-testPlatform",
+          "PlayMode",
+          "-testFilter",
+          "Game.Tests.PlayMode.BossesLobbyTests.BossesTabShowsApprovedRouteAndLocalizedHunter",
+          "-testResults",
+          "C:/Projects/Game/Logs/steel-boss-red.xml",
+          "-logFile",
+          "C:/Projects/Game/Logs/steel-boss-red.log"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "5 selectable spheres per page",
+      "observed": "PlayMode expected 5 slots but saw 8 in Logs/steel-boss-red.xml.",
+      "receiptRef": "receipt:5982751a-adec-4f80-be79-82f5b07bbb25",
+      "failureReason": "Old lobby builds four pages of eight platforms."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-21T08:27:45.542Z",
+  "updatedAt": "2026-11-21T08:43:00.404Z"
+}

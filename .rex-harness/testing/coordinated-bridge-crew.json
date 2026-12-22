@@ -1,0 +1,75 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/coordinated-bridge-crew.json",
+  "redCandidate": {
+    "publicEntry": "Open the ordinary main menu",
+    "setup": "Temporary normal profile with all four hired stations; observe live UI on the bridge",
+    "expected": "Only one blink at a time; all four expressions, five visible reactions and never two actors offscreen",
+    "observed": "The captain's painted eyelid and alien blink were both visible on the same frame.",
+    "failureReason": "The main-menu actor clocks trigger their own blink independently.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "Logs/check-bridge-cues.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "receiptRef": "receipt:4c40e803-cc26-45e5-8d33-4d4f7071c849"
+  },
+  "state": "Implemented and verified with the standard Unity main menu, a hired crew, reload, and a test raid.",
+  "bounds": "Main-menu actors, shared face and palm sampling. Existing authored unique motions and props, no menu text, new assets, progression, or battle timeline changes.",
+  "evidence": {
+    "baseline": "Logs/bridge-cues-baseline.xml",
+    "testResults": "Logs/bridge-cues-acceptance.xml",
+    "cases": {
+      "FaceFramesStayRegisteredInTheRaid(\"alien\")": "Passed",
+      "BridgeCoordinatesSharedExpressionsAndExcursions": "Passed",
+      "BridgeReflectsPurchasedCrewAndSurvivesReload": "Passed"
+    },
+    "log": "Logs/bridge-cues-final.log",
+    "capturedFrames": 1088,
+    "fps": 16,
+    "clips": {
+      "captain-console": {
+        "path": "Captures/bridge-crew-ambient/captain-console.gif",
+        "gifFrames": 89
+      },
+      "crew-reactions": {
+        "path": "Captures/bridge-crew-ambient/crew-reactions.gif",
+        "gifFrames": 151
+      },
+      "crew-departures": {
+        "path": "Captures/bridge-crew-ambient/crew-departures.gif",
+        "gifFrames": 259
+      }
+    }
+  },
+  "timingReview": {
+    "scope": "Local main-thread execution order, ownership of same-expression slots, unique robot anger, trip hand-off, and interruption on menu hide. Heavy CPU/GPU profiling is outside acceptance.",
+    "reviewDomain": "performance-concurrency",
+    "findings": "The coordinator runs after the station poses in Update. The earlier LateUpdate prototype allowed stale facing in the direct camera observation; the final Play Mode pass checked both left-facing cues and the right-facing cues. Only the owner can release the shared excursion lease, and release starts a 3 s cooldown. Tests check actual actor and emotion visuals for 112 seconds and reject overlapping departure or emotion. Disabling the bridge clears the leases.",
+    "severity": "No open timing or state ownership blocker in the tested menu flows.",
+    "references": [
+      "Assets/_Game/Runtime/App/BridgeCrewDirector.cs",
+      "Assets/_Game/Tests/PlayMode/MainMenuBridgeTests.cs",
+      "Logs/bridge-cues-acceptance.xml"
+    ]
+  },
+  "review": {
+    "baseline": "Scoped working tree including relevant untracked files against ca6417af3d80ab98f09088ffdf028e5d2e874cbc and the captured old overlap regression.",
+    "files": {
+      "Assets/_Game/Runtime/App/BridgeCrewDirector.cs": "49e2d48ce6354c7e209de05b25edddfcdb9d9ba5879022792d742d51cacc57b5",
+      "Assets/_Game/Runtime/App/BridgeCrewActivity.cs": "227653ba022b67d5025f21f8c8f0e0fc453cf342da88f48540dec108384e213e",
+      "Assets/_Game/Runtime/App/BridgeHologramGesture.cs": "bf9283fc97f86349f05fa67ab0878e6c015018f65d483304631fe60bd7aac632",
+      "Assets/_Game/Runtime/App/BridgeCrewFigure.cs": "40a045395ed664c0c8f206bb2b9dff37a88fb63579c3a7291ff47d564839f854",
+      "Assets/_Game/Runtime/App/MenuSceneController.Home.cs": "ee2ef8ff450b70a30c3ed88948eb5a4913b93bebac0dc818cf53fc371bf0c3df",
+      "Assets/_Game/Runtime/Core/CombatFaceMotion.cs": "cfef71522429383a53025b1ff1b4663b188d666f0faaf8efceb39cab6dd371b1",
+      "Assets/_Game/Runtime/Core/CombatPalmMotion.cs": "550838f7c9559b2fe2c64c347f3e0ecda7113e6ab8a46dcf0cd692dad4da4ac9",
+      "Assets/_Game/Tests/PlayMode/MainMenuBridgeTests.cs": "336f1896bd3a00158e209b5b66bcf4b405922798b71a42527e31010e1a524383"
+    },
+    "standards": "Shared Unity update ownership, existing sprite assets and renderers, independent scene tests. Restricted to menu presentation plus common unchanged clip sampling. No player-facing strings or dependency changes.",
+    "spec": "Read the actual three Unity case outcomes and corresponding menu renders. Four shared expressions, single expression ownership, five facing-specific captain reactions, four target positions, idle wrist motion, one excursion at a time and the guard interval pass. Original hire and returning menu flow plus the registered alien face test pass.",
+    "limitations": "Unity Play Mode evidence was captured on the desktop test host. No new mobile hardware run.",
+    "verdict": "Accepted for the requested behavior."
+  }
+}

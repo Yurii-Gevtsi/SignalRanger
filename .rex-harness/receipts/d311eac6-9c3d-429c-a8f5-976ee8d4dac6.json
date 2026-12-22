@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d311eac6-9c3d-429c-a8f5-976ee8d4dac6",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/check-ground-smoke.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "69e2563a8b4acac058e9215b7eed5e3d9580be44df32e89f3a8997e846c2d895",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T15:52:32.550Z"
+}

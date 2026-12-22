@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "1d270178-2b05-4448-b9fa-ceabe7928d6f",
+  "command": {
+    "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+    "args": [
+      "-batchmode",
+      "-nographics",
+      "-projectPath",
+      "C:/Projects/Game",
+      "-runTests",
+      "-testPlatform",
+      "PlayMode",
+      "-testFilter",
+      "Game.Tests.PlayMode.RaidSigmaCombatTests.CampaignMissionsUseRoundSigmaDroidsByDifficulty",
+      "-testResults",
+      "C:/Projects/Game/Logs/sigma-round-red.xml",
+      "-logFile",
+      "C:/Projects/Game/Logs/sigma-round-red.log"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "678ceb5948483b6ba81072094ca82ab0e07614b6b4d9fee48fdc102406095140",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-24T13:38:05.127Z"
+}

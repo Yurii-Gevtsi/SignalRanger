@@ -4,6 +4,7 @@ namespace Game.Gameplay.Battle.Domain
     {
         public static BattleResult Evaluate(BattleState state)
         {
+            if (state.Raid != null) return state.Raid.Evaluate();
             var playerAlive = state.GetTeam(BattleTeamId.Player).HasLivingUnits;
             var opponentAlive = state.GetTeam(BattleTeamId.Opponent).HasLivingUnits;
 

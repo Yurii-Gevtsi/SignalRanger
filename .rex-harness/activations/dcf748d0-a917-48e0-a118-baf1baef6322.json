@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "dcf748d0-a917-48e0-a118-baf1baef6322",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "portal-dungeon-integration",
+  "profile": "default",
+  "request": {
+    "message": "Integrate the approved Route Anchor checkpoint and existing Portal and Dungeon features into the playable game, retire replaced preview scene and migrate its verification",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-19T16:28:12.499Z",
+  "updatedAt": "2026-11-19T16:28:12.499Z"
+}

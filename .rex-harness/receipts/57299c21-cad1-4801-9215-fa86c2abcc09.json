@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "57299c21-cad1-4801-9215-fa86c2abcc09",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "from xml.etree import ElementTree as ET; r=ET.parse('Logs/bosses-ui-playmode.xml').getroot(); c=[t for t in r.iter('test-case') if t.get('methodname')=='BossesTabShowsApprovedRouteAndLocalizedHunter']; assert c and c[0].get('result')=='Passed', [(t.get('result'),t.findtext('failure/message')) for t in c]"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T17:25:02.162Z"
+}

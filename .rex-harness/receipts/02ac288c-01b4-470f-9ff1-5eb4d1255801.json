@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "02ac288c-01b4-470f-9ff1-5eb4d1255801",
+  "command": {
+    "executable": "node",
+    "args": [
+      "Temp/crew-equipment-playmode-red.mjs",
+      "Game.Tests.PlayMode.CrewLoungeTests.MainPortraitOpensCrewAndBackReturnsToBridge"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "79b4bddbf6410032b20f90956946ee22a4c61156aa4373008bc757db87a4da0a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-23T06:05:38.851Z"
+}

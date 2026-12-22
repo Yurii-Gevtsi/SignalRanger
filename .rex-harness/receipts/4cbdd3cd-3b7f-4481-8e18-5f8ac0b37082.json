@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "4cbdd3cd-3b7f-4481-8e18-5f8ac0b37082",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Temp/ambient3/check-cables.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "71fba8cff896f901ee7c6025b0b7a547d7a7366b6c26ef184ab0288e6be8ba0e",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-07T19:42:38.269Z"
+}

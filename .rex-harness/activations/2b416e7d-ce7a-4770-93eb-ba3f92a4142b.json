@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "2b416e7d-ce7a-4770-93eb-ba3f92a4142b",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "dungeon-horizontal-plasma",
+  "profile": "default",
+  "request": {
+    "message": "Fire enemy plasma horizontally to the left from the three existing muzzles, verify the flight and refresh the Unity GIF",
+    "explicitIntent": "implement",
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "explicit-intent",
+      "value": "implement",
+      "evidenceRefs": [
+        "intent:implement"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-19T15:57:34.914Z",
+  "updatedAt": "2026-11-19T15:57:34.914Z"
+}

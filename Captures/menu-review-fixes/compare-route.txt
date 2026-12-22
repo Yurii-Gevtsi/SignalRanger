@@ -1,0 +1,4 @@
+Inventory Button True
+Portal Inventory Item centurion_helmet True
+Portal Comparison Close True
+Portal Inventory Item pharaoh_helmet True

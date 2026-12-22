@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=titanium_disc angle=0 renderer=True
+13	pose facing=1 artwork=titanium_disc angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.51, -0.82) artwork=titanium_disc type=projectile.weapon.titanium-disc
+18	shot weapon.titanium-disc
+19	after trigger held=none
+19	ricochet 1 (-6.18, -0.98) velocity=(4.98, 2.39)
+93	exploded 1
+93	impact (18.50, 10.87)
+115	final player=(-6.30, -0.50) enemy=(-2.50, -0.36) projectiles=0

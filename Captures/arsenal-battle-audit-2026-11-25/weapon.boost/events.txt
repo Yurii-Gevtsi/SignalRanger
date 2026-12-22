@@ -1,0 +1,6 @@
+6	pose facing=-1 artwork= angle= renderer=False
+13	pose facing=1 artwork= angle= renderer=False
+18	fire input
+18	shot weapon.boost
+19	after trigger held=none
+130	final player=(-2.24, -0.36) enemy=(-2.50, -0.36) projectiles=0

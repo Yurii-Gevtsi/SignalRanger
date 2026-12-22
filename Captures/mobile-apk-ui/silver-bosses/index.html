@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Магазини, профіль, налаштування й Боси</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101827; color: #ecf3ff; }
+  body { max-width: 1200px; margin: auto; padding: 24px 20px 64px; }
+  h1 { margin-top: 0; }
+  h2 { margin-top: 38px; }
+  nav, .grid { display: flex; gap: 12px; flex-wrap: wrap; }
+  nav a { border: 1px solid #627e9c; border-radius: 6px; padding: 6px 12px; color: #d1eaff; }
+  figure { flex: 1 1 460px; margin: 0; overflow: hidden; border: 1px solid #405774; border-radius: 8px; background: #18263c; }
+  figure img { display: block; width: 100%; }
+  figcaption { padding: 8px 12px; }
+</style>
+<h1>Оновлені екрани гри</h1>
+<nav aria-label="Екрани">
+  <a href="#shop">Магазини</a><a href="#profile">Профіль</a><a href="#settings">Налаштування</a><a href="#bosses">Боси</a>
+</nav>
+<h2 id="shop">Кнопки купівлі</h2>
+<div class="grid">
+  <figure><a href="buy/shop-catalog.png"><img src="buy/shop-catalog.png" alt="Яскраві кнопки за монети й кристали"></a><figcaption>Звичайний магазин</figcaption></figure>
+  <figure><a href="stores/arena-buy.png"><img src="stores/arena-buy.png" alt="Кнопка за жетони Арени" loading="lazy"></a><figcaption>Магазин Арени</figcaption></figure>
+  <figure><a href="stores/gear-dungeon.png"><img src="stores/gear-dungeon.png" alt="Купівля артефакту за жетони Підземелля" loading="lazy"></a><figcaption>Магазин Підземелля</figcaption></figure>
+</div>
+<h2 id="profile">Зміна імені</h2>
+<p><a href="profile.gif">GIF перевірки поля та кнопки «Зберегти»</a></p>
+<div class="grid">
+  <figure><a href="screens/02b-name-editor.png"><img src="screens/02b-name-editor.png" alt="Поле імені та синя кнопка для закороткого імені" loading="lazy"></a><figcaption>Закоротке ім’я</figcaption></figure>
+  <figure><a href="screens/02c-name-valid.png"><img src="screens/02c-name-valid.png" alt="Світла рамка поля імені й активна синя кнопка Зберегти" loading="lazy"></a><figcaption>Допустиме ім’я</figcaption></figure>
+</div>
+<h2 id="settings">Вибір мови</h2>
+<figure><a href="settings/03-language.png"><img src="settings/03-language.png" alt="Світла картка вибору мови в налаштуваннях" loading="lazy"></a></figure>
+<h2 id="bosses">Перламутрова панель Босів</h2>
+<div class="grid">
+  <figure><a href="bosses/selection-1-1.png"><img src="bosses/selection-1-1.png" alt="Мисливець і срібна панель на холодній локації" loading="lazy"></a><figcaption>Мисливець</figcaption></figure>
+  <figure><a href="bosses/selection-1-2.png"><img src="bosses/selection-1-2.png" alt="Утилізатор і срібна панель на теплій локації" loading="lazy"></a><figcaption>Утилізатор</figcaption></figure>
+</div>
+</html>

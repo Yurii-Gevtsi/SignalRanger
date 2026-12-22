@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "36dc97a7-a95e-4619-9cb5-f3725cdf5261",
+  "command": {
+    "executable": "python",
+    "args": [
+      ".rex-harness/testing/raid-v11.py",
+      "C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger/TestResults.xml"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "a00fb22378d00bce86f335541b733eeee5d4ad5fbdb39d9bffadb4067a88d51f",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-20T16:17:39.436Z"
+}

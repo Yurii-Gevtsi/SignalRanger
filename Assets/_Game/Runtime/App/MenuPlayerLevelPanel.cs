@@ -12,6 +12,9 @@ namespace Game.App
     /// </summary>
     public sealed class MenuPlayerLevelPanel : MonoBehaviour
     {
+        internal static int CurrentLevel => CommanderProgressionTable.GetLevel(
+            AppServices.Economy?.CommanderExperience ?? AppServices.SaveService?.Current?.profile?.commanderExperience ?? 0);
+
         private TMP_Text _label;
         private TMP_Text _value;
         private Color _centeredAccent = SciFiTextStyle.GoldText;
@@ -150,10 +153,7 @@ namespace Game.App
                 return;
             }
 
-            var experience = AppServices.Economy?.CommanderExperience
-                ?? AppServices.SaveService?.Current?.profile?.commanderExperience
-                ?? 0;
-            var level = CommanderProgressionTable.GetLevel(experience);
+            var level = CurrentLevel;
             if (_value == null)
             {
                 var accent = ColorUtility.ToHtmlStringRGB(_centeredAccent);

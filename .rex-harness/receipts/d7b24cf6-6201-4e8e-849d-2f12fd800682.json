@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "d7b24cf6-6201-4e8e-849d-2f12fd800682",
+  "command": {
+    "executable": "node",
+    "args": [
+      "Captures/menu-review-2026-11-30/check-boss.cjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "3bd33c26f685c76653a84177bd1c76ddc52fc47f101b4a250d68f014578cb657",
+  "observedAt": "2026-11-30T10:14:28.599Z"
+}

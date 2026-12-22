@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "451dbbcb-d30f-4d1c-8c03-ff954079cf6e",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "currency-wallet-size-and-edge",
+  "profile": "default",
+  "request": {
+    "message": "Restore previous shared currency wallet dimensions and clean the transparent perimeter of the existing wallet artwork",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-12-14T14:51:53.041Z",
+  "updatedAt": "2026-12-14T14:51:53.041Z"
+}

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рейд · Дроїди Сігми</title>
+<style>
+@font-face{font-family:Exo;src:url(../../../../Assets/_Game/Content/Resources/Fonts/Exo2.ttf);font-weight:100 900}
+*{box-sizing:border-box}
+body{margin:0;background:#071326;color:#edf9ff;display:grid;align-content:center;justify-items:center;min-height:100svh;font:600 16px Exo,system-ui}
+nav,footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:12px}
+button{font:inherit;color:inherit;background:#183155;border:1px solid #2a4b70;border-radius:40px;padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button:hover{background:#26517d}button[aria-pressed=true]{color:#062140;background:#8feeff}button:focus-visible{outline:2px solid orange}
+main{width:min(100vw,calc((100svh - 140px)*2.16667),1846px);min-width:min(100vw,700px)}
+svg{display:block;width:100%;height:auto}text{font-family:Exo,system-ui;font-weight:750;fill:#11264b;font-size:32px}
+footer{min-height:64px;color:#bcd7f0;text-align:center}footer button{margin-left:10px}
+.still nav,.still footer{display:none}.still main{width:100vw}
+main{position:relative}#controls button{position:absolute;border:0;background:transparent;padding:0}#controls button:hover{box-shadow:inset 0 0 0 2px #66efff}#controls button:focus-visible{outline:3px solid #f89e17}svg text{user-select:none}
+</style>
+<nav aria-label="Макети Диверсії"></nav>
+<main>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1846 852" role="img" aria-labelledby="desc">
+<title id="desc"></title>
+<defs>
+<filter id="alpha"><feComponentTransfer><feFuncA type="linear" slope="1.03" intercept="-.022"/></feComponentTransfer></filter>
+<linearGradient id="silver" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".15" stop-color="#f1f7ff"/><stop offset=".89" stop-color="#c6dafb"/><stop offset="1" stop-color="#9abadf"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#0e284e"/><stop offset=".65" stop-color="#102951"/><stop offset="1" stop-color="#122d56"/></linearGradient>
+<linearGradient id="divider" x2="0" y2="1"><stop stop-color="#47caff" stop-opacity="0"/><stop offset=".5" stop-color="#47caff"/><stop offset="1" stop-color="#47caff" stop-opacity=".75"/></linearGradient>
+<radialGradient id="ground"><stop stop-color="#17162e" stop-opacity=".85"/><stop offset="1" stop-color="#17162e" stop-opacity="0"/></radialGradient>
+<filter id="depth" x="-40%" width="180%" y="-50%" height="210%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0c1e38" flood-opacity=".36"/></filter>
+<clipPath id="field"><path d="M488 308 H823 L867 276 H1172 V500 H488Z"/></clipPath>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffbcd"/><stop offset=".34" stop-color="#ffe895"/><stop offset=".92" stop-color="#ffbc45"/><stop offset="1" stop-color="#f39d24"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#f8fbff"/><stop offset=".7" stop-color="#d0e0fa"/><stop offset="1" stop-color="#b8d0ef"/></linearGradient>
+<linearGradient id="pearl" x2="1" y2=".18"><stop stop-color="#deebff"/><stop offset=".53" stop-color="#f6faff"/><stop offset="1" stop-color="#dce9ff"/></linearGradient>
+<filter id="rim" width="150%" height="150%" x="-25%" y="-25%"><feDropShadow dx="0" dy="-1.5" stdDeviation="1.2" flood-color="#ffceb1"/><feDropShadow dx="0" dy="4" stdDeviation="3.8" flood-color="#1c102c" flood-opacity=".45"/></filter>
+<linearGradient id="fadeY" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset=".05" stop-color="white"/><stop offset=".95" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="rows" maskUnits="userSpaceOnUse" x="1214" y="203" width="582" height="343"><rect x="1214" y="203" width="582" height="343" fill="url(#fadeY)"/></mask>
+<mask id="line" maskUnits="userSpaceOnUse" x="750" y="312" width="542" height="66"><rect x="750" y="312" width="542" height="66" fill="url(#fadeY)"/></mask>
+</defs>
+<g id="scene"></g>
+</svg>
+<div id="controls"></div></main>
+<footer><span></span><button id="lines">Сховати траєкторію</button></footer>
+<script>
+const A='../../../../Assets/_Game/Content/Resources/';
+const q=s=>document.querySelector(s);
+const layer=(src,x,y,w,h,attr='')=>`<image href="${src}.png" x="${x}" y="${y}" width="${w}" height="${h}" ${src.startsWith('../raid-v09/')?'filter="url(#alpha)"':''} ${attr}/>`;
+const shadow=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="13" fill="url(#ground)"/>`;
+const label=(x,y,str,size=30,fill='white',align='middle')=>`<text x="${x}" y="${y}" style="font-size:${size}px;fill:${fill}" text-anchor="${align}">${str}</text>`;
+function hud(name,icon,goal,w){
+ let n=name.length>14?522:325;
+ return `<g filter="url(#depth)"><rect x="34" y="27" width="${n}" height="80" rx="40" stroke="#789ace" stroke-width="3" fill="url(#silver)"/><rect x="37" y="30" width="${n-6}" height="73" rx="38" stroke="white" stroke-width="2" fill="none"/><circle cx="76" cy="67" r="35" stroke="#89b8db" stroke-width="2" fill="#172d4d"/>${iconArt(icon,76,67,60)}${label(127,79,name,35,'#122953','start')}<rect x="${1812-w}" y="35" width="${w}" height="63" rx="32" fill="#0c2347" fill-opacity=".92" stroke="#c7f4ff" stroke-width="2"/>${label(1812-w/2,77,goal,31)}</g>`
+}
+const kinds=['scout','assault','heavy'],levels=['Легко','Нормально','Важко'],types=['Розвідник','Штурмовик','Важкий дроїд'];
+const dark='#102753',R=A+'Visuals/Species/sigma/',parts=R+'shared/';
+let tier=1,selected=null,lines=false,current='menu';
+// Rest positions in the source coordinate systems from Visuals/Species/*/rig.json.
+const rest=[[["sigma/shared/foot_far",310,383.5,66,29],["sigma/shared/foot_near",163.5,382,75,30],["sigma/scout/sigma_scout",-51,31,482,366]],[["sigma/shared/foot_far",291,383.5,66,29],["sigma/shared/foot_near",142.5,382,75,30],["sigma/assault/sigma_assault",81,31,338,366]],[["sigma/shared/foot_far",310,383.5,66,29],["sigma/shared/foot_near",116.5,382,75,30],["sigma/heavy/sigma_heavy",40.5,31,419,366]],[["raccoon/foot",287.25,372.7408,116,37],["raccoon/foot",154,372.7408,122,39],["raccoon/idle_far",376.6759,273.2677,86.7483,70.2661],["raccoon/body",29.5,-1.2592,441,380],["raccoon/idle_near",112.365,280.9255,97.47,78.9507]]];
+function sprite([src,x,y,w,h]){
+ return layer(A+'Visuals/Species/'+src,x,y,w,h,'preserveAspectRatio="none"');
+}
+function droid(i,x,feet,height,mirror=false){
+ const [back,front,body]=rest[i];
+ // Follow the raccoon’s paw proportions, keeping each droid’s own stance.
+ function sole([src,x,,w],part){
+   const center=(x+w/2-250)*100/body[4];
+   const [, , ,width,h]=rest[3][part],unit=100/rest[3][3][4];
+   return sprite([src,center-width*unit/2,-5-h*unit,width*unit,h*unit]);
+ }
+ const hand=[27,27,30][i],far=[39,33,40][i],near=[-43,-47,-53][i];
+ const tube=(d,t)=>`<path d="${d}" stroke-width="${t+4}" stroke="#10101b"/><path d="${d}" stroke-width="${t}" stroke="#444354"/><path d="${d}" stroke-width="${t*.36}" stroke="#858a9f"/>`;
+ return `<g transform="translate(${x} ${feet}) scale(${(mirror?-1:1)*height/115} ${height/115}) translate(0 5)" fill="none" stroke-linecap="round">
+ ${sole(back,0)}${sole(front,1)}
+ ${tube('M26 -52 L'+(far+11)+' -33',10)}
+ ${layer(parts+'idle_far',far,-45,hand,hand*.93)}
+ ${layer(A+'Visuals/Species/'+body[0],(body[1]-250)*100/366,-115,body[3]*100/366,100)}
+ ${tube('M'+(near+16)+' -51 L'+(near+10)+' -34',11)}
+ ${layer(parts+'idle_near',near,-45,hand,hand*.93)}
+ </g>`;
+}
+function menu(){
+ let out=layer('../raid-v09/preview-lobby04',0,0,1846,852)+`<g clip-path="url(#field)">${layer('../raid-v10/plate',0,0,1846,852)}</g>`;
+ const lineup=[[587,467,119],[763,477,149],[993,473,184]];
+ lineup.forEach(([x,y,h],i)=>{out+=shadow(x,y-2,h*.84)+`<g filter="url(#rim)">${droid(i,x,y,h)}</g>`});
+ out+='<rect x="1214" y="203" width="582" height="343" fill="url(#pearl)" mask="url(#rows)"/>';
+ for(let i=0;i<3;i++){
+   const y=216+i*108,on=i===tier,ht=[73,82,91][i];
+   out+=`<rect x="1221" y="${y+2}" width="567" height="98" rx="49" fill="#9cb5d8"/>
+   <rect x="1221" y="${y}" width="567" height="98" rx="49" fill="url(#${on?'gold':'ice'})" stroke="${on?'#f4910b':'#adc3e0'}" stroke-width="2"/>
+   <rect x="1224" y="${y+3}" width="561" height="92" rx="46" fill="none" stroke="white" stroke-width="2" opacity=".68"/>`;
+   out+=droid(i,1322,y+49+ht/2,ht)+label(1415,y+45,levels[i],39,dark,'start')+label(1416,y+77,types[i],28,dark,'start').replace('font-size','font-weight:540;font-size');
+   if(on)out+=`<g transform="translate(1734 ${y+49})"><circle r="27" fill="#112849"/><path d="M-13 0L-4 9L13 -10" stroke="#ffce54" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`;
+ }
+ if(tier!==1){
+   out+='<rect x="1218" y="587" width="570" height="94" fill="url(#pearl)"/>';
+   const vals=tier===0?[100,40,8]:[220,90,18];
+   ['UI/Shop/coin','UI/Generated/Raid/raid_xp','UI/Common/chip_2'].forEach((file,j)=>{
+      let x=1247+j*186;out+=layer(A+file,x,599,75,74)+label(x+85,650,vals[j],39,dark,'start');
+      if(j===1)out+=label(x+38,644,'XP',24,'#231e60');
+   })
+ }
+ return out
+}
+function unit(x,y,enemy,armed=false,angle=0){
+ return shadow(x,y,77)+`<g transform="translate(${x} ${y})"><g transform="translate(0 ${enemy?[12,0,-12][tier]:-23})"><rect x="-52" y="-154" width="104" height="15" rx="8" fill="#101f39" stroke="#eff8ff" stroke-width="1.5"/><rect x="-49" y="-151" width="98" height="9" rx="4.5" fill="${enemy?'#ff5550':'#44ee90'}"/></g>
+ ${enemy?droid(tier,0,0,[113,126,137][tier],true):'<g transform="scale(.377) translate(-250 -412)">'+rest[3].map(sprite).join('')+'</g>'}
+ ${armed?layer(A+'UI/Weapons/rail_rifle',51,-91,176,62,`transform="rotate(${angle} 51 -59)"`):''}</g>`;
+}
+function shot(d){
+ return `<g fill="none" stroke-linecap="round" stroke-dasharray="1 22">
+ <path d="${d}" stroke="#163452" stroke-width="11" opacity=".84"/><path d="${d}" stroke="#fffae3" stroke-width="7"/></g>`
+}
+const H='../raid-v09/horizontal-05',V='../raid-v09/vertical-04';
+function iconArt(model,x,y,size){
+ const scale=size/(model===H?1450:1165);
+ const [w,h,cx,cy]=model===H?[1536,1024,792,504]:[1254,1254,627,600];
+ return layer(model,x-cx*scale,y-cy*scale,w*scale,h*scale);
+}
+function battle(model,lines){
+ const top=model===V;
+ let out=layer('../raid-v04/atolia',0,0,1846,852)+unit(790,687,true);
+ out+=hud('Диверсія',model,top?'Закинь гранату в шахту':'Влуч у ядро крізь отвір',434);
+ if(top){
+   out+=unit(1088,598,false)+shadow(1362,599,188)+layer(V,1190,276,344,344);
+   if(lines)out+=shot('M1170 532 Q1279 -135 1355 282 L1371 366 L1356 459')+layer(A+'UI/Weapons/granata',1315,175,42,42,'transform="rotate(33 1336 196)"');
+ }else{
+   out+=unit(389,509,false,true,1)+shadow(1360,599,246)+layer(H,1126,301,460.8,307.2);
+   if(lines)out+=shot('M628 453 L1315 468');
+ }
+ return out
+}
+function brief(){
+ const top=selected===V;
+ return battle(selected,false)+'<rect width="1846" height="852" fill="#061736" opacity=".55"/>'+
+ `<svg x="518" y="64" width="810" height="731" viewBox="518 64 810 731" overflow="hidden"><rect x="518" y="64" width="810" height="731" rx="67" fill="url(#pearl)"/><clipPath id="modal"><rect x="518" y="64" width="810" height="731" rx="67"/></clipPath>
+ <g clip-path="url(#modal)">${layer('../raid-v03/raid-modal',0,0,1846,852)}</g>
+ <path d="M525 254V134Q525 71 588 71H1258Q1321 71 1321 134V254Z" fill="url(#pearl)"/>
+ ${iconArt(selected,682,163,top?154:212)}
+ ${label(831,162,'Диверсія',75,dark,'start')}
+ ${label(836,219,'Атолія   ·   '+levels[tier],32,dark,'start')}
+ <rect x="750" y="312" width="542" height="66" mask="url(#line)" fill="#eaf2fd"/>
+ ${label(768,349,top?'Знищ ядро через верхню шахту.':'Знищ ядро через бічний тунель.',30,dark,'start').replace('font-size','font-weight:540;font-size')}
+ </svg>`
+}
+function feetView(){
+ const species=['Єнот','Розвідник','Штурмовик','Важкий дроїд'];
+ let out=layer('../raid-v04/atolia',0,0,1846,852,'transform="translate(-3180 -1254) scale(3.12)"');
+ const centers=[236,711,1140,1574],base=602;
+ for(let n=0;n<4;n++){
+   const x=centers[n];
+   out+=shadow(x,base-2,172);
+   out+=n===0?`<g transform="translate(${x} ${base}) scale(.87) translate(-250 -412)">${rest[3].map(sprite).join('')}</g>`:droid(n-1,x,base,375);
+   out+=`<rect x="${x-155}" y="690" width="310" height="73" rx="36" fill="#10264b" stroke="#bcf5ff" stroke-width="2"/>`+label(x,738,species[n],34);
+ }
+ return out;
+}
+const tabs={menu:'Рейд',feet:'Порівняти з єнотом',brief:'Брифінг',battle:'Мапа',roll:'Нова «Диверсія»'};
+function hit(name,x,y,w,h,fn){
+ const b=document.createElement('button'); b.setAttribute('aria-label',name);
+ b.style.cssText=`left:${100*x/1846}%;top:${100*y/852}%;width:${100*w/1846}%;height:${100*h/852}%`;
+ b.onclick=fn;q('#controls').append(b)
+}
+function start(){selected=Math.random()<.5?V:H;show('brief')}
+function show(view){
+ if(view==='roll'||(!selected&&!['menu','feet'].includes(view)))return start();
+ current=view;
+ q('#scene').innerHTML=view==='feet'?feetView():view==='menu'?menu():view==='brief'?brief():battle(selected,lines);
+ q('#controls').replaceChildren();
+ if(view==='menu'){
+   levels.forEach((name,i)=>hit(name,1221,216+i*108,567,98,()=>{if(tier!==i)selected=null;tier=i;show('menu')}));
+   hit('Почати',1224,693,556,102,start);
+ }else if(view==='brief')hit('До бою',565,649,715,116,()=>show('battle'));
+ const info=view==='feet'?'Положення стоп у спокої. Для порівняння корпуси показано в близькому масштабі.':view==='menu'?'Макет «Диверсії». Обери складність і натисни «Почати», щоб отримати випадкову установку.':
+ (selected===V?'04 · Вертикальна шахта':'05 · Горизонтальний тунель')+'  ·  '+types[tier];
+ q('#desc').textContent=info;
+ q('footer span').textContent=info;
+ q('#lines').hidden=view!=='battle';
+ q('#lines').textContent=lines?'Сховати траєкторію':'Показати траєкторію';
+ for(const b of q('nav').children){b.setAttribute('aria-pressed',b.dataset.view===view);b.disabled=!selected&&['brief','battle'].includes(b.dataset.view)}
+}
+for(const [key,name] of Object.entries(tabs)){
+ const b=document.createElement('button');b.textContent=name;b.dataset.view=key;b.onclick=()=>show(key);q('nav').append(b)
+}
+q('#lines').onclick=()=>{lines=!lines;show('battle')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')show('menu')});
+const still=new URLSearchParams(location.search).get('v');
+if(still){
+ document.body.classList.add('still');
+ tier=still.endsWith('04')?2:still.endsWith('05')?0:1;
+ selected=still.endsWith('05')?H:V;
+}
+show(still?.replace(/0[45]$/,'')||'menu');
+</script></html>

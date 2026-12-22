@@ -37,6 +37,17 @@ namespace Game.Tests.PlayMode
                 Assert.That(GameObject.Find("Arena Dark Matter"), Is.Not.Null);
                 Assert.That(GameObject.Find("Arena Waiting"), Is.Null);
 
+                var summary = FindButton("Arena Personal Rank");
+                Assert.That(summary.transform.Find("My Place").GetComponent<TMP_Text>().text, Is.EqualTo("149"));
+                Assert.That(summary.transform.Find("My Points").GetComponent<TMP_Text>().text, Does.Contain("840"));
+                Click("Arena Personal Rank");
+                yield return null;
+                var direct = GameObject.Find("Standings Viewport").GetComponent<ScrollRect>();
+                Assert.That(direct.verticalNormalizedPosition, Is.LessThan(.1f));
+                Assert.That(direct.content.GetComponentsInChildren<TMP_Text>().Any(t => t.name == "Place" && t.text == "149"), Is.True);
+                Click("Close Standings");
+                yield return null;
+
                 Click("Arena Standings Open");
                 var scroll = GameObject.Find("Standings Viewport").GetComponent<ScrollRect>();
                 Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(1f).Within(.01f));
@@ -77,10 +88,15 @@ namespace Game.Tests.PlayMode
         [UnityTest]
         public IEnumerator ArenaDuel_CanCancelSearchAndEnterBattleAfterMatchmakingChanges()
         {
-            MenuSceneController.EnsureCreated();
+            AppServices.Initialize();
             var matchmakerBefore = AppServices.Matchmaking;
-            var progress = AppServices.SaveService.Current.campaign.completedMissionIds;
-            var progressBefore = progress.ToArray();
+            var saved = AppServices.SaveService;
+            var session = AppServices.Session;
+            var fixture = new Game.Data.Save.JsonFileSaveService(System.IO.Path.Combine(
+                Application.temporaryCachePath, "duel-" + System.Guid.NewGuid() + ".json"));
+            var data = fixture.LoadOrCreate().Data;
+            data.settings.hasSelectedLanguage = true;
+            var progress = data.campaign.completedMissionIds;
             var cancellableSearch = new LocalPvpMatchmakingService(float.PositiveInfinity);
             try
             {
@@ -88,6 +104,16 @@ namespace Game.Tests.PlayMode
                 progress.AddRange(AppServices.Missions
                     .Where(mission => mission.ChapterId == "chapter.tactical-tools")
                     .Select(mission => mission.MissionId));
+                fixture.Save(data);
+                var campaign = new Game.Progression.Missions.CampaignProgressionService(data, AppServices.Missions,
+                    new Game.Economy.EconomyService(data));
+                typeof(AppServices).GetProperty(nameof(AppServices.SaveService)).SetValue(null, fixture);
+                typeof(AppServices).GetProperty(nameof(AppServices.Session)).SetValue(null,
+                    new GameSessionService(data, campaign, AppServices.Content));
+                yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
+                yield return null;
+                foreach (var back in new[] { "Daily Login Close", "Rewards Back", "Arsenal Back" })
+                    if (GameObject.Find(back)) { Click(back); yield return null; }
                 Assert.That(AppServices.Session.AreRepeatableModesUnlocked, Is.True);
                 AppServices.AttachMatchmakingService(cancellableSearch);
                 Click("Play Button");
@@ -140,8 +166,9 @@ namespace Game.Tests.PlayMode
                 DestroyNamed("Menu Canvas");
                 DestroyNamed("Menu Camera");
                 DestroyNamed("Menu EventSystem");
-                progress.Clear();
-                progress.AddRange(progressBefore);
+                typeof(AppServices).GetProperty(nameof(AppServices.SaveService)).SetValue(null, saved);
+                typeof(AppServices).GetProperty(nameof(AppServices.Session)).SetValue(null, session);
+                fixture.Delete();
                 AppServices.AttachMatchmakingService(matchmakerBefore);
                 AppServices.Session.SelectNextMission();
             }

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "9b1ce5b8-0339-43b9-96c8-35408ffc69e9",
+  "command": {
+    "executable": "node",
+    "args": [
+      "tools/run-unity-mcp-editmode-test.mjs",
+      "Game.Tests.EditMode.App.GameSessionServiceTests.StormFrontier_PublishesWindOnlyForSecondSector"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "70810040b99f429547e5cb45f412c3739decc081e10f21fc83597aab25d42a34",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-20T14:35:26.369Z"
+}

@@ -1,4 +1,5 @@
 using Game.Gameplay.Battle.Domain;
+using Game.Core.Localization;
 using Game.Gameplay.Battle.Results;
 using NUnit.Framework;
 
@@ -6,6 +7,18 @@ namespace Game.Tests.EditMode.Gameplay
 {
     public sealed class BattleResultScreenFactoryTests
     {
+        private ILocalizationService _previousLocalization;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _previousLocalization = LocalizationRuntime.Service;
+            LocalizationRuntime.Service = new JsonLocalizationService("uk");
+        }
+
+        [TearDown]
+        public void TearDown() => LocalizationRuntime.Service = _previousLocalization;
+
         [Test]
         public void Create_PlayerWon_ReturnsVictoryStateWithReward()
         {

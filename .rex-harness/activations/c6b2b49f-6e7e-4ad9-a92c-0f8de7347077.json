@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "c6b2b49f-6e7e-4ad9-a92c-0f8de7347077",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "arsenal-combat-visual-audit",
+  "profile": "default",
+  "request": {
+    "message": "Audit forty-two production battle weapons and capture each real action, fix hand placement, projectile visual or grenade timing discrepancies, and add periodic hops for the running spider mine. Preserve scope and verify.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "active",
+  "stepIndex": 3,
+  "phaseId": "assurance",
+  "currentCapabilityId": "software.review.standards-spec",
+  "completedCapabilities": [
+    "software.implementation.minimize",
+    "software.testing.design",
+    "software.testing.tdd"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "ceec2cde-b2fe-4298-bf51-4320d847b419",
+      "capabilityId": "software.implementation.minimize",
+      "recipeId": "software.implementation.minimize.recipe",
+      "reasonCode": "new-construct-proposed",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "minimize"
+      ],
+      "evidence": [
+        {
+          "kind": "reuse-ladder-evaluated",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        },
+        {
+          "kind": "minimal-option-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "42dda09d-1bfc-4500-aaf1-e0c4b9592087",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:Assets/Editor/WeaponAuditCapture.cs"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:Temp/arsenal-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "9c321e7f-9c27-4945-9040-9df80d07c902",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:Temp/arsenal-testability.json",
+        "receipt:a1cba881-e9a6-4c06-a243-0862755cb066"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:a1cba881-e9a6-4c06-a243-0862755cb066"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:Temp/arsenal-testability.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:cd929a0f-ffb8-4eac-aabf-f56b9fe9e4d5"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Simulation/BattleSimulation.Projectiles.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:f290ce00-88b8-498a-8a20-0b2762a8824f"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:docs/design/weapon-range-audit-2026-11-20.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": {
+    "schemaVersion": 1,
+    "activationId": "6ed65bae-a6e3-424e-9c2c-92b91f906df2",
+    "capabilityId": "software.review.standards-spec",
+    "recipeId": "software.review.standards-spec.recipe",
+    "reasonCode": "diff-ready",
+    "triggerEvidenceRefs": [
+      "activation:software.implementation.execute:completed"
+    ],
+    "status": "active",
+    "stageIndex": 0,
+    "stageId": "review",
+    "completedStages": [],
+    "evidence": []
+  },
+  "currentCommand": {
+    "schemaVersion": 1,
+    "type": "provider.invoke",
+    "activationId": "6ed65bae-a6e3-424e-9c2c-92b91f906df2",
+    "capabilityId": "software.review.standards-spec",
+    "recipeId": "software.review.standards-spec.recipe",
+    "stageId": "review",
+    "reasonCode": "diff-ready",
+    "triggerEvidenceRefs": [
+      "activation:software.implementation.execute:completed"
+    ],
+    "provider": {
+      "kind": "skill",
+      "id": "rex-code-review",
+      "source": "bundled",
+      "instructionsRef": "skill-sources/rex-code-review/SKILL.md"
+    },
+    "objective": "独立对照仓库规范和原始规格审查有边界的代码差异。",
+    "expectedEvidence": [
+      "standards-review-recorded",
+      "spec-review-recorded"
+    ],
+    "executionToken": "b3e606b6-b88c-4ae7-bfee-46f4269614c4"
+  },
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "new-construct-proposed",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:Temp/arsenal-testability.json",
+        "receipt:a1cba881-e9a6-4c06-a243-0862755cb066"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:Temp/arsenal-testability.json",
+    "redCandidate": {
+      "publicEntry": "BattleSimulation.TryFire/Tick in the Unity EditMode test runner",
+      "setup": "Throw ordinary and cryo grenades upwards on a flat arena, and let a crawler run with no enemy ahead.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "Temp/check-arsenal-job.py"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Three seconds from terrain contact and two separate airborne arcs.",
+      "observed": "Unity job db323e1edba54d8aaa05d7ca25f1be78 failed all three cases: both grenades expired in initial flight and there were zero hops.",
+      "receiptRef": "receipt:a1cba881-e9a6-4c06-a243-0862755cb066",
+      "failureReason": "The current timer starts on throw and the crawler follows terrain without a jump phase."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.implementation.minimize",
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-25T11:56:41.977Z",
+  "updatedAt": "2026-11-25T12:39:49.243Z"
+}

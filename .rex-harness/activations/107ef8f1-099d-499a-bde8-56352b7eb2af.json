@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "107ef8f1-099d-499a-bde8-56352b7eb2af",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "elemental-combat-effects",
+  "profile": "default",
+  "request": {
+    "message": "Apply the agreed sequential combat visuals for ground fire, cold, toxic effects and EMP in Unity with gameplay proof.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-25T20:26:45.528Z",
+  "updatedAt": "2026-11-25T20:26:45.528Z"
+}

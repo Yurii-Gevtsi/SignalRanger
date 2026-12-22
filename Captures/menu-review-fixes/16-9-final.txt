@@ -1,0 +1,19 @@
+Profile Title Panel True
+Close Name Dialog True
+Crew Button True
+Crew Back True
+Inventory Button True
+Portal Inventory Item centurion_helmet True
+Portal Comparison Close True
+Portal Inventory Item pharaoh_helmet True
+Portal Comparison Close True
+Crew Gear Back True
+Play Button True
+Campaign Mode Tab Arena True
+Campaign Mode Tab Portal True
+Enter Portal True
+Portal Page Tab Shop True
+Back Button True
+Portal Page Tab Cards True
+Portal Back True
+Close Campaign Card True

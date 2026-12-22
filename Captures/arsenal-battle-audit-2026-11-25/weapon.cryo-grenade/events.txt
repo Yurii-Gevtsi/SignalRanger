@@ -1,0 +1,12 @@
+6	pose facing=-1 artwork=cryo_grenade angle=0 renderer=True
+13	pose facing=1 artwork=cryo_grenade angle=0 renderer=True
+18	fire input
+18	projectile 1 (-6.51, -0.82) artwork=cryo_grenade type=projectile.weapon.cryo-grenade
+18	shot weapon.cryo-grenade
+19	after trigger held=none
+26	first terrain contact at tick 104
+71	exploded 1
+71	damage opponent.archetype.striker.01 15 projectile.weapon.cryo-grenade
+71	impact (-2.06, -1.01)
+130	final player=(-6.30, -0.50) enemy=(-3.53, -0.52) projectiles=0
+130	ground fuse 2,983s (104..283 ticks)

@@ -1,0 +1,19 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/battle-client-turn-presentation-testability.json",
+  "redCandidate": {
+    "publicEntry": "BattleScene during the opponent turn, and battle settings during the local turn.",
+    "setup": "User reports from the running two-editor scenario, and source checks of the battle update and UI paths.",
+    "command": {
+      "executable": "python",
+      "args": [
+        "Logs/battle-client-turn-contract.py"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Opponent turns leave camera pan available and camera settings and arsenal do not stop the local turn clock.",
+    "observed": "The running client blocked camera pan on the opponent turn. The source contract failed for that gate and the paused settings clock.",
+    "failureReason": "Battle action authority gates the camera, while menus gate the turn clock and pause the global time scale.",
+    "receiptRef": "receipt:f8172370-88ad-4880-ab27-ea64fc1ae6f7"
+  }
+}

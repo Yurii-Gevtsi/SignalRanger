@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.standards-spec-review.v1",
+  "status": "complete",
+  "fixedPoint": "Working tree at HEAD ca6417af3d80ab98f09088ffdf028e5d2e874cbc. Baseline Play Mode observation: file:Logs/sigma-round-baseline.xml.",
+  "diffRef": "Scoped git diff HEAD for Assets/_Game/Runtime/Gameplay/Battle/Assembly/BattleSceneController.UnitVisuals.cs (CreateUnitView and Sigma rig selection only), plus RaidSigmaCombatTests.cs, Visuals/Species/sigma, and raid scout, assault, heavy and scene art. Reviewed production C# SHA-256: 3c757fd5d6471886fab0936eb0a42564ba7322d35f231fb698bf8da0c11ee54e.",
+  "specStatus": "available",
+  "specSource": "docs/design/raid-sigma-combat-droids.md#округлі-дроїди-сігми",
+  "standardsFindings": [],
+  "specFindings": [],
+  "verdict": "pass",
+  "evidenceRefs": [
+    "file:Logs/sigma-round-baseline.xml",
+    "file:Logs/sigma-round-playmode.xml",
+    "file:Captures/sigma-round-droids/campaign-menu.png",
+    "file:Captures/sigma-round-droids/raid-menu.png",
+    "file:Captures/sigma-round-droids/raid-scout-grip.gif",
+    "file:Captures/sigma-round-droids/raid-assault-grip.gif",
+    "file:Captures/sigma-round-droids/raid-heavy-grip.gif",
+    "receipt:2535cf76-6208-4672-a32e-d0f42f03bc69"
+  ]
+}

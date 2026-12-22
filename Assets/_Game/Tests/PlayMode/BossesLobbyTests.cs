@@ -115,6 +115,8 @@ namespace Game.Tests.PlayMode
                 Assert.That(sky.sprite.texture, Is.SameAs(Resources.Load<Texture2D>("Visuals/Arenas/Backgrounds/Hunter/cloud_fleet")));
                 var simulation = ReadBattleField<BattleSimulation>(battle, "_simulation");
                 var captureDir = System.Environment.GetEnvironmentVariable("GAME_UI_QA_OUTPUT");
+                if (string.IsNullOrEmpty(captureDir) && System.IO.File.Exists("Logs/BossesQa/capture.enabled"))
+                    captureDir = "Logs/BossesQa";
                 if (!string.IsNullOrEmpty(captureDir)) CaptureBattle(battle, System.IO.Path.Combine(captureDir, "hunter-battle.png"));
                 var bot = ReadBattleField<BotTurnController>(battle, "_botTurnController");
                 var nodes = ReadBattleField<Dictionary<int, LaserFenceNodeDeployedEvent>>(battle, "_laserFenceNodes");
@@ -521,15 +523,11 @@ namespace Game.Tests.PlayMode
                 var title = GameObject.Find("Boss Name").GetComponent<TMP_Text>();
                 Assert.That(title.text, Is.EqualTo("Hunter"));
                 Assert.That(title.transform.position.y, Is.GreaterThan(GameObject.Find("Boss Description").transform.position.y));
-                Assert.That(GameObject.Find("Boss Description").GetComponent<TMP_Text>().text,
-                    Is.EqualTo(localization.Translate("bossLobby.hunterDescription") + "\n\n" +
-                        localization.Translate("portalInventory.health") + ": <b>135</b>"));
+                AssertHunterBriefing();
                 localization.SetLanguage("uk");
                 yield return null;
                 Assert.That(GameObject.Find("Boss Name").GetComponent<TMP_Text>().text, Is.EqualTo("Мисливець"));
-                Assert.That(GameObject.Find("Boss Description").GetComponent<TMP_Text>().text,
-                    Is.EqualTo(localization.Translate("bossLobby.hunterDescription") + "\n\n" +
-                        localization.Translate("portalInventory.health") + ": <b>135</b>"));
+                AssertHunterBriefing();
                 CaptureCanvas("bosses-lobby-unity.png");
             }
             finally
@@ -544,12 +542,16 @@ namespace Game.Tests.PlayMode
             MenuSceneController.EnsureCreated();
             var menu = Object.FindAnyObjectByType<MenuSceneController>();
             var language = AppServices.Localization.LanguageCode;
+            using var profile = new BossProfile(42);
+            profile.Save.Current.campaign.defeatedBossIds.AddRange(new[] { "hunter","salvager","miner","echo","relay","guard","barrage" });
             try
             {
                 AppServices.Localization.SetLanguage("uk");
                 Click("Play Button");
                 CrewLoungeTests.Capture("00-mode", System.Environment.GetEnvironmentVariable("GAME_UI_QA_OUTPUT"));
                 Click("Campaign Mode Tab Bosses");
+                if (GameObject.Find("Boss Pagination").GetComponent<TMP_Text>().text == "2/2")
+                    Click("Boss Page Left");
                 yield return null;
                 CaptureCanvas("01-hunter.png");
                 var names = new HashSet<string>();
@@ -563,13 +565,19 @@ namespace Game.Tests.PlayMode
                         var selected = GameObject.Find("Boss Name").GetComponent<TMP_Text>().text;
                         Assert.That(selected, Is.Not.Empty);
                         Assert.That(names.Add(selected), Is.True);
-                        var launch = GameObject.Find("Boss Launch Label").GetComponentInParent<Button>();
-                        Assert.That(launch.interactable, Is.EqualTo(page == 0 || slot == 2 || slot == 3));
-                        Assert.That(launch.transform.parent.name, Is.EqualTo("Boss Details Panel"));
-                        Assert.That(launch.image.sprite.texture.name, Is.EqualTo("primary"));
-                        Assert.That(launch.transform.parent.GetComponent<Image>().sprite.texture.name, Is.EqualTo("pearl-details"));
-                        if (page == 1 || slot > 2)
-                            Assert.That(GameObject.Find("Boss Description").GetComponent<TMP_Text>().text, Is.Empty);
+                        bool playable = page == 0 || slot == 2 || slot == 3;
+                        var launch = GameObject.Find("Boss Launch Label")?.GetComponentInParent<Button>();
+                        Assert.That(launch != null, Is.EqualTo(playable));
+                        Assert.That(GameObject.Find("Boss Development") != null, Is.EqualTo(!playable));
+                        Assert.That(GameObject.Find("Boss Details Panel").GetComponent<Image>().sprite.texture.name, Is.EqualTo("panel-base"));
+                        if (playable)
+                        {
+                            Assert.That(launch.IsInteractable(), Is.True);
+                            Assert.That(launch.transform.parent.name, Is.EqualTo("Boss Details Panel"));
+                            Assert.That(launch.image.sprite.texture.name, Is.EqualTo("primary"));
+                        }
+                        Assert.That(GameObject.Find("Boss Description").GetComponent<TMP_Text>().text, Is.Not.Empty);
+                        Assert.That(GameObject.Find("Boss Tip").GetComponent<TMP_Text>().text, Is.Not.Empty);
                         Assert.That(GameObject.Find("Boss Planet Name"), Is.Null);
                         Assert.That(GameObject.Find("Boss Preview"), Is.Null);
                         Assert.That(FindButton($"Boss Slot {slot + 1}").image.sprite, Is.Not.Null);

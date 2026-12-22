@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "5ebea94a-4af8-4d5d-b339-86435681528d",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8-sig')); print(d); sys.exit(1 if d['empty'] else 0)",
+      "Logs/battle-presentation/apk-ui-second-pass/shop-baseline.json"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "b7080800986fd49452a58768c0147f3b0081e65c6807b65e3520d050d8892fab",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-14T19:22:50.636Z"
+}

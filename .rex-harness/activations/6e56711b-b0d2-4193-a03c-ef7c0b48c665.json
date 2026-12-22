@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "6e56711b-b0d2-4193-a03c-ef7c0b48c665",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "main-menu-bridge",
+  "profile": "default",
+  "request": {
+    "message": "Integrate the approved Unity main-menu layout with six navigation destinations and the bridge crew layers tied to saved ownership. Preserve current purchases and use an isolated Play Mode fixture for visual verification.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 0,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [],
+  "activationHistory": [],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": null,
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "fast",
+    "capabilityIds": []
+  },
+  "createdAt": "2026-11-24T17:17:39.419Z",
+  "updatedAt": "2026-11-24T17:17:39.419Z"
+}

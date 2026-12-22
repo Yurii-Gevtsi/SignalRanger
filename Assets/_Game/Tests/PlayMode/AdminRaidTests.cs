@@ -42,6 +42,7 @@ namespace Game.Tests.PlayMode
             try
             {
                 var data = save.LoadOrCreate().Data;
+                data.settings.hasSelectedLanguage = true;
                 data.settings.adminModeEnabled = true;
                 if (!data.inventory.crew.hired.Contains(species)) data.inventory.crew.hired.Add(species);
                 data.inventory.crew.TryAssign(species, 0);
@@ -79,7 +80,24 @@ namespace Game.Tests.PlayMode
                 var camera = Field<Camera>(controller, "_camera");
                 var observed = new HashSet<int>();
                 bool capture = Environment.GetEnvironmentVariable("GAME_FACE_REGISTRATION_CAPTURE") == "1";
+                var gestureFrames = Environment.GetEnvironmentVariable("GAME_GESTURE_CAPTURE_DIR");
                 Vector3 centre = body.bounds.center;
+                void CapturePose(string name)
+                {
+                    var position = camera.transform.position;
+                    float size = camera.orthographicSize;
+                    try
+                    {
+                        camera.orthographicSize = rig.Height * 1.1f;
+                        camera.transform.position = new Vector3(centre.x, centre.y, position.z);
+                        DungeonCombatPreviewTests.Capture(camera, Path.Combine(gestureFrames, name), 600, 380);
+                    }
+                    finally
+                    {
+                        camera.transform.position = position;
+                        camera.orthographicSize = size;
+                    }
+                }
                 var bodySprite = body.sprite;
                 var restScale = body.transform.localScale;
                 var samples = new List<string>();
@@ -118,6 +136,8 @@ namespace Game.Tests.PlayMode
                             longestHold = Mathf.Max(longestHold, ++hold);
                             if (key == 15)
                             {
+                                if (gloves != null && !string.IsNullOrEmpty(gestureFrames))
+                                    CapturePose("gloves-" + frame.ToString("D3"));
                                 Assert.That(nearPalm.enabled && farPalm.enabled, Is.True);
                                 Assert.That(nearPalm.sprite, Is.SameAs(nearHand.GetComponent<SpriteRenderer>().sprite));
                                 Assert.That(farPalm.sprite, Is.SameAs(farHand.GetComponent<SpriteRenderer>().sprite));
@@ -208,6 +228,8 @@ namespace Game.Tests.PlayMode
                 yield return null;
                 Assert.That(Field<bool>(controller, "_playerWeaponSelected"), Is.True);
                 Assert.That(nearPalm.enabled || farPalm.enabled, Is.False);
+                if (gloves != null && !string.IsNullOrEmpty(gestureFrames))
+                    CapturePose("equipped");
             }
             finally
             {
@@ -232,12 +254,17 @@ namespace Game.Tests.PlayMode
             var save = new JsonFileSaveService(Path.Combine(Application.temporaryCachePath, Guid.NewGuid() + ".json"));
             var data = save.LoadOrCreate().Data;
             data.settings.adminModeEnabled = false;
+            data.settings.hasSelectedLanguage = true;
+            var chapters = CampaignPlanetCatalog.Sectors[0].Planets.Select(p => p.ChapterId);
+            foreach (var mission in AppServices.Missions.Where(m => chapters.Contains(m.ChapterId)))
+                data.campaign.completedMissionIds.Add(mission.MissionId);
 
             try
             {
                 slot.SetValue(null, save);
                 foreach (bool admin in new[] { false, true })
                 {
+                    if (admin) data.campaign.completedMissionIds.Clear();
                     data.settings.adminModeEnabled = admin;
                     yield return SceneManager.LoadSceneAsync(GameSceneNames.Menu);
                     MenuSceneController.EnsureCreated();
@@ -271,6 +298,7 @@ namespace Game.Tests.PlayMode
                     yield return null;
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(GameSceneNames.Battle));
                 yield return null;
+                Assert.That(GameObject.Find("Raid Briefing"), Is.Null);
 
                 var controller = UnityEngine.Object.FindAnyObjectByType<BattleSceneController>();
                 var simulation = Field<BattleSimulation>(controller, "_simulation");

@@ -1,0 +1,10 @@
+6	pose facing=-1 artwork=rail_rifle angle=173,96 renderer=True
+13	pose facing=1 artwork=rail_rifle angle=6,040039 renderer=True
+18	fire input
+18	projectile 1 (-5.71, -0.68) artwork=blaster_shot type=projectile.weapon.rail-rifle
+18	shot weapon.rail-rifle
+19	after trigger held=rail_rifle Battle Mount
+19	bolt penetrated barrier at (-4.18, -0.52)
+20	damage opponent.archetype.striker.01 52 projectile.weapon.rail-rifle
+23	exploded 1
+115	final player=(-6.30, -0.50) enemy=(-2.50, -0.54) projectiles=0

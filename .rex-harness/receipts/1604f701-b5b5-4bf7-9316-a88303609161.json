@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "1604f701-b5b5-4bf7-9316-a88303609161",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import json; from pathlib import Path; d=json.loads(Path('Logs/arena-pvp-lobby-green-test.json').read_text(encoding='utf-8'))['result']['data']; assert d['status']=='succeeded' and d['result']['mode']=='PlayMode'; tests=d['result']['results']; assert len(tests)==1 and tests[0]['fullName']=='Game.Tests.PlayMode.ArenaLobbyTests.ArenaTab_OffersThreeDetailActionsAndPassiveWaitCard' and tests[0]['state']=='Passed'; print(tests[0]['fullName'],tests[0]['state'])"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "0b223330078df3392fbf3a2d92ca9b3dadd1a2f739f4b2ada8d42cfe8e84bd9d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T10:21:19.489Z"
+}

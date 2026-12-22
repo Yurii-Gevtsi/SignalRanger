@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "76983b65-1a19-4eb0-ba33-94dc1f1b4fbe",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-bridge-dream-run.py",
+      "Logs/bridge-dream-baseline.xml"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "6c28bf47ed0ba6e672e4580d299af3269c2e658f353924f9b4b71399248daede",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-03T17:22:47.966Z"
+}

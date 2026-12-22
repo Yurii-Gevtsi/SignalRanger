@@ -72,7 +72,21 @@ namespace Game.Gameplay.Battle.Assembly
             ApplyArenaCamera(_currentArena);
             BuildWorld(_currentArena);
             BuildBattleState(_currentArena);
+            if (GameSessionContext.SelectedBattleMode == BattleMode.Raid && !_weaponAuditRange)
+            {
+                Vector2 min = _camera.ViewportToWorldPoint(Vector3.zero);
+                Vector2 max = _camera.ViewportToWorldPoint(Vector3.one);
+                var view = new Rect(min, max - min);
+                var objective = RaidObjective.Create(_battleState, _battleTerrain.Grid, GameSessionContext.SelectedRaid, view);
+                if (objective != null)
+                {
+                    objective.Reinforcement += BuildUnit;
+                }
+                if (!GameSessionContext.IsAdminTestRaid) AddRaidSquad(view);
+            }
             BuildUnits();
+            if (GameSessionContext.WindSeed is uint seed && !_weaponAuditRange && !_editorDuelRole.HasValue)
+                _battleState.ConfigureWind(seed, GameSessionContext.SelectedAiDifficulty, GameSessionContext.SteadyWind);
             var flybys = ArenaFlybys.Attach(transform, _camera, _currentArena.ArenaId,
                 () => _battleState.GetTeam(BattleTeamId.Player).Units[0].Position);
             if (flybys != null) _arenaObjects.Add(flybys.gameObject);
@@ -98,6 +112,24 @@ namespace Game.Gameplay.Battle.Assembly
             _simulation.ConfigureTitaniumBarrier(Resources.Load<Texture2D>("UI/Weapons/titanium_barrier"));
             RefreshArsenalHudItems();
             SubscribeToSimulation(_simulation);
+            if (GameSessionContext.GravitySeed is uint gravitySeed && !_weaponAuditRange && !_editorDuelRole.HasValue)
+                _simulation.EnableGravity(gravitySeed, GameSessionContext.SteadyGravity);
+            if (GameSessionContext.FrostFrontEnabled && !_weaponAuditRange && !_editorDuelRole.HasValue)
+                _simulation.EnableFrostFront();
+            if (GameSessionContext.ToxicRainEnabled && !_weaponAuditRange && !_editorDuelRole.HasValue)
+                _simulation.EnableToxicRain();
+            if (GameSessionContext.FireRainEnabled && !_weaponAuditRange && !_editorDuelRole.HasValue)
+                _simulation.EnableFireRain();
+            if (_adminTestBattle || _simulation.Rain?.Toxic == false) EnsureSurfaceFireVisual();
+            if (GameSessionContext.MeteorShowerEnabled && !_weaponAuditRange && !_editorDuelRole.HasValue)
+                _simulation.EnableMeteorShower(System.Guid.NewGuid().GetHashCode());
+            if (_adminTestBattle || _simulation.Front != null || _simulation.Rain != null || _simulation.Meteors != null)
+            {
+                var weather = new GameObject("Battle Weather");
+                _arenaObjects.Add(weather);
+                weather.AddComponent<Game.Gameplay.Battle.Runtime.ElementalSurfaceVisual>()
+                    .Watch(_simulation, _aimLine.sharedMaterial);
+            }
             if (GameSessionContext.IsSalvageEncounter)
             {
                 _simulation.EnableSalvageLarvae();
@@ -363,7 +395,8 @@ namespace Game.Gameplay.Battle.Assembly
             var playerUnit = new BattleUnitState(playerId, BattleTeamId.Player, playerSpawn, _playerArchetype.MaxHealth, playerFacing,
                 RoundFighterRig.PlayableId(GameSessionContext.SelectedDroidId), healthOverride: _adminTestBattle ? AdminTestHealth : null);
             var opponentUnit = new BattleUnitState(opponentId, BattleTeamId.Opponent, opponentSpawn, _opponentArchetype.MaxHealth, -playerFacing,
-                GameSessionContext.SelectedBattleMode == BattleMode.Pvp ? RoundFighterRig.PlayableId(GameSessionContext.SelectedPvpOpponent?.DroidId) : null,
+                _adminTestBattle ? "robot" : GameSessionContext.SelectedBattleMode == BattleMode.Pvp
+                    ? RoundFighterRig.PlayableId(GameSessionContext.SelectedPvpOpponent?.DroidId) : null,
                 healthOverride: _adminTestBattle ? AdminTestHealth : null);
 
             if (_weaponAuditRange)
@@ -382,20 +415,82 @@ namespace Game.Gameplay.Battle.Assembly
             return teamId == BattleTeamId.Player ? _playerArchetype : _opponentArchetype;
         }
 
+        public RaidObjective Objective => _battleState?.Raid;
+        public RaidPlan RaidPlan => Objective?.Plan ?? default;
+
+        public bool CanDisableRelay => !AwaitingRaidConfirmation && _simulation?.CanDisableRelay == true;
+        public bool TryDisableRelay() => CanDisableRelay && _simulation.TryDisableRelay();
+
+        private void AddRaidSquad(Rect view)
+        {
+            var plan = GameSessionContext.SelectedRaid;
+            var team = _battleState.GetTeam(BattleTeamId.Opponent);
+            var lead = team.Units[0];
+            var player = _battleState.GetTeam(BattleTeamId.Player).Units[0];
+            var profile = CreateMotionProfile(_opponentArchetype);
+            if (plan.SquadSize <= 1) return;
+
+            // Check all decks below overhangs. Never use an objective as a spawn platform.
+            var grid = _battleTerrain.Grid;
+            var sites = new List<Vector2>();
+            float top = view.yMin + view.height * .84f;
+            float bottom = view.yMin + view.height * .12f;
+            for (float x = view.xMin + view.width * .06f; x < view.xMax - view.width * .06f; x += grid.CellSize.x)
+            {
+                float scan = top;
+                while (scan > bottom && grid.TryFindSurfaceBelow(x, scan, scan - bottom, out var floor, true))
+                {
+                    scan = Mathf.Min(scan - grid.CellSize.y, floor - grid.CellSize.y);
+                    var p = new Vector2(x, floor + profile.HalfHeight);
+                    var uv = Rect.PointToNormalized(view, p);
+                    if (uv.y > .79f || (uv.y < .45f && (uv.x < .18f || uv.x > .82f)) ||
+                        Vector2.Distance(p, player.Position) < 3f ||
+                        Vector2.Distance(p, lead.Position) < 1.5f ||
+                        !new UnitMotor(grid, profile, p, GetFallDeathY()).IsSafeSpawn()) continue;
+                    sites.Add(p);
+                }
+            }
+
+            for (int index = 1; index < plan.SquadSize; index++)
+            {
+                var anchor = Objective?.Plan.Mission == RaidMission.Sabotage
+                    ? Objective.Point(index - 1) : lead.Position;
+                float best = float.PositiveInfinity;
+                Vector2 spot = default;
+                foreach (var p in sites)
+                {
+                    if (team.Units.Any(u => Vector2.Distance(u.Position, p) < 1.5f)) continue;
+                    float score = Vector2.Distance(p, anchor);
+                    if (Objective != null)
+                    {
+                        if (Vector2.Distance(p, Objective.Target) < 2f) score += view.width;
+                        for (int i = 0; i < Objective.Count; i++)
+                            if (Vector2.Distance(p, Objective.Point(i)) < 1.45f) score += view.width;
+                    }
+                    if (score >= best) continue;
+                    best = score;
+                    spot = p;
+                }
+                if (float.IsPositiveInfinity(best)) break;
+                int grade = plan.ClassAt(index);
+                team.AddReinforcement(new BattleUnitState("raid.escort." + index, BattleTeamId.Opponent, spot,
+                    Mathf.Max(1, lead.MaxHealth * (5 + grade) / 10), lead.FacingDirectionX, lead.Species));
+            }
+        }
+
         private void BuildUnits()
         {
-            foreach (var unit in _battleState.Teams.SelectMany(team => team.Units))
-            {
-                var view = CreateUnitView(unit);
-                var presenter = new BattleUnitPresenter(unit, view);
-                presenter.Initialize(unit.TeamId == BattleTeamId.Player ? _playerColor : _opponentColor);
-                _unitPresenters.Add(presenter);
-                _unitMotors[unit.UnitId] = new UnitMotor(
-                    _battleTerrain.Grid,
-                    CreateMotionProfile(ArchetypeFor(unit.TeamId)),
-                    unit.Position,
-                    GetFallDeathY());
-            }
+            foreach (var unit in _battleState.Teams.SelectMany(team => team.Units)) BuildUnit(unit);
+        }
+
+        private void BuildUnit(BattleUnitState unit)
+        {
+            var presenter = new BattleUnitPresenter(unit, CreateUnitView(unit));
+            presenter.Initialize(unit.TeamId == BattleTeamId.Player ? _playerColor : _opponentColor);
+            _unitPresenters.Add(presenter);
+            _unitMotors[unit.UnitId] = new UnitMotor(_battleTerrain.Grid,
+                CreateMotionProfile(ArchetypeFor(unit.TeamId)), unit.Position, GetFallDeathY())
+                { EnvironmentGravity = _battleState.Gravity };
         }
 
         private BattleSimulationSettings CreateSimulationSettings(float fallDeathY)
@@ -451,6 +546,9 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void ClearArenaRuntime()
         {
+            if (_signals) Destroy(_signals.gameObject);
+            _signals = null;
+            _preMeteorZoom = 0;
             ClearJumpWindup();
             StopAllCoroutines();
             _battleTerrain?.Dispose();

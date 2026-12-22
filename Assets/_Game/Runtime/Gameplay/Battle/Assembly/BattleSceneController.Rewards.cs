@@ -346,7 +346,7 @@ namespace Game.Gameplay.Battle.Assembly
         /// </summary>
         private BattleArenaReward GrantArenaReward(BattleResult result)
         {
-            if (_adminTestBattle || !GameSessionContext.SelectedBattleMode.IsArena() || result.Outcome == BattleOutcome.InProgress)
+            if (_adminTestBattle || GameSessionContext.IsRaidExercise || !GameSessionContext.SelectedBattleMode.IsArena() || result.Outcome == BattleOutcome.InProgress)
             {
                 return BattleArenaReward.None;
             }
@@ -413,7 +413,7 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void RecordFinishedBattleActivity(BattleResult result)
         {
-            if (_adminTestBattle || _activityBattleRecorded || result.Outcome == BattleOutcome.InProgress)
+            if (_adminTestBattle || GameSessionContext.IsRaidExercise || _activityBattleRecorded || result.Outcome == BattleOutcome.InProgress)
             {
                 return;
             }
@@ -460,7 +460,7 @@ namespace Game.Gameplay.Battle.Assembly
                 return;
             }
 
-            if (motor.IsJumping || motor.IsStable)
+            if (!GameSessionContext.IsRaidExercise && (motor.IsJumping || motor.IsStable))
             {
                 BattleActivityBridge.ReportPlayerMoved(distance, motor.IsJumping);
             }
@@ -468,6 +468,7 @@ namespace Game.Gameplay.Battle.Assembly
 
         private void CollectNearbyActivityResources()
         {
+            if (GameSessionContext.IsRaidExercise) return;
             var player = GetPresenter(BattleTeamId.Player)?.State;
             if (player == null)
             {

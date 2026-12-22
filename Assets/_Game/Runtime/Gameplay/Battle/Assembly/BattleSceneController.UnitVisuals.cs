@@ -51,19 +51,19 @@ namespace Game.Gameplay.Battle.Assembly
             var opponentSkin = state.TeamId == BattleTeamId.Opponent && GameSessionContext.IsQuarryMinerEncounter
                 ? "quarry_miner"
                 : state.TeamId == BattleTeamId.Opponent && GameSessionContext.IsHunterEncounter
-                    ? "hunter" : GetSigmaFighterSkin(state.TeamId);
-            if (state.TeamId == BattleTeamId.Player || GameSessionContext.SelectedBattleMode == BattleMode.Pvp || opponentSkin != null)
+                    ? "hunter" : GetSigmaFighterSkin(state);
+            if (state.TeamId == BattleTeamId.Player || state.Species == "robot" || GameSessionContext.SelectedBattleMode == BattleMode.Pvp || opponentSkin != null)
             {
                 var id = state.TeamId == BattleTeamId.Player ? state.Species ?? GameSessionContext.SelectedDroidId :
-                    GameSessionContext.SelectedPvpOpponent?.DroidId;
+                    state.Species ?? GameSessionContext.SelectedPvpOpponent?.DroidId;
                 string skinId = opponentSkin ?? RoundFighterRig.PlayableId(id);
                 var (helmet, body) = state.TeamId == BattleTeamId.Player
                     ? PortalHeadwearVisuals.Resolve(PortalHeadwearVisuals.EquippedSet(_equippedGear), skinId)
                     : default;
                 var fighter = RoundFighterRig.Create(unitObject.transform, skinId, bodyHeight,
                     headwear: helmet, helmetedBody: body);
-                if (state.TeamId == BattleTeamId.Player)
-                    fighter.EnableCombatExpressions(skinId, _adminTestBattle
+                if (state.TeamId == BattleTeamId.Player || skinId is "robot" or "alien")
+                    fighter.EnableCombatExpressions(skinId, state.TeamId == BattleTeamId.Opponent ? CombatExpressionMode.DamageOnly : _adminTestBattle
                         ? CombatExpressionMode.RaidPreview : CombatExpressionMode.Ambient);
                 if (state.TeamId == BattleTeamId.Player)
                     PortalEquipmentVisuals.Apply(fighter, _equippedGear);
@@ -75,8 +75,8 @@ namespace Game.Gameplay.Battle.Assembly
                 modularView.SetVisualRoot(fighter.transform);
                 if (opponentSkin == null)
                 {
-                    modularView.SetHealthLabelPositionY(1.3f);
-                    modularView.SetHealthLabelScale(.15f);
+                    modularView.SetHealthLabelPositionY(_adminTestBattle ? .95f : 1.3f);
+                    modularView.SetHealthLabelScale(_adminTestBattle ? .08f : .15f);
                 }
                 return modularView;
             }
@@ -371,6 +371,12 @@ namespace Game.Gameplay.Battle.Assembly
                     ? motor.BackflipStartFacing : 0, motor?.JumpProgress ?? 0f);
                 presenter.Refresh(presenter.State.UnitId == _battleState.Turn.ActiveUnitId, isJumping, jumpTrailScale,
                     isGrounded: motor != null && motor.IsStable);
+                if (presenter.State.Species == "alien")
+                {
+                    bool grip = _simulation.IsClimbing && presenter.State.UnitId == _battleState.Turn.ActiveUnitId;
+                    presenter.View.SetWallPose(grip ? BattleSimulation.ClimbDuration - _simulation.ClimbRemaining : -1,
+                        presenter.State.FallingFromWall);
+                }
                 presenter.View.SetBattleFooting(motor != null && motor.IsStable && !isJumping && !presenter.State.IsDefeated,
                     motor != null ? motor.Position.y - motor.Profile.HalfHeight : 0f);
                 if (presenter.View.HasTracks && motor != null)
@@ -391,8 +397,17 @@ namespace Game.Gameplay.Battle.Assembly
                     }
                     presenter.View.SetTrackFooting(angle, offset, profile.HalfHeight);
                 }
-                presenter.View.SetFrost(!presenter.State.IsDefeated && _simulation.IsUnitChilled(presenter.State.UnitId),
-                    !presenter.State.IsDefeated && _simulation.IsUnitFrozen(presenter.State.UnitId));
+                var chilled = !presenter.State.IsDefeated && _simulation.IsUnitChilled(presenter.State.UnitId);
+                var frozen = !presenter.State.IsDefeated && _simulation.IsUnitFrozen(presenter.State.UnitId);
+                float incline = 0;
+                if ((frozen || chilled) && motor != null && motor.IsStable)
+                {
+                    var p = motor.BodyBounds;
+                    if (_battleTerrain.Grid.TryFindSurfaceBelow(p.center.x-p.width*.3f,p.yMin+.35f,.7f,out var l)
+                        && _battleTerrain.Grid.TryFindSurfaceBelow(p.center.x+p.width*.3f,p.yMin+.35f,.7f,out var r))
+                        incline = Mathf.Atan2(r-l, p.width*.6f) * Mathf.Rad2Deg;
+                }
+                presenter.View.SetFrost(chilled, frozen, motor?.BodyBounds.yMin ?? 0, motor?.BodyBounds.height ?? 0, incline);
                 presenter.View.SetExposure(!presenter.State.IsDefeated && _simulation.IsUnitPoisoned(presenter.State.UnitId),
                     !presenter.State.IsDefeated && _simulation.HasElectricalContactVisual(presenter.State.UnitId));
                 presenter.SetRepairJammerActive(_simulation.IsUnitRepairJammed(presenter.State.UnitId));
@@ -452,9 +467,11 @@ namespace Game.Gameplay.Battle.Assembly
             return LoadSpriteResource(resourcePath);
         }
 
-        private string GetSigmaFighterSkin(BattleTeamId teamId)
+        private string GetSigmaFighterSkin(BattleUnitState unit)
         {
+            var teamId = unit.TeamId;
             if (teamId != BattleTeamId.Opponent) return null;
+            if (_adminTestBattle) return null;
             if (_weaponAuditRange) return "sigma/scout";
 
             var mode = GameSessionContext.SelectedBattleMode;
@@ -464,7 +481,11 @@ namespace Game.Gameplay.Battle.Assembly
                 return null;
             }
 
-            return GameSessionContext.SelectedAiDifficulty switch
+            int grade = GameSessionContext.SelectedAiDifficulty;
+            if (mode == BattleMode.Raid && unit.UnitId.StartsWith("raid.", System.StringComparison.Ordinal)
+                && int.TryParse(unit.UnitId.Substring(unit.UnitId.LastIndexOf('.')+1),out int index))
+                grade = GameSessionContext.SelectedRaid.ClassAt(index);
+            return grade switch
             {
                 0 => "sigma/scout",
                 2 => "sigma/heavy",

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "ab017536-3fa8-489e-822f-4d35091b149e",
+  "command": {
+    "executable": "python",
+    "args": [
+      "-c",
+      "import sys,xml.etree.ElementTree as E; cases=E.parse('.utmp/pve-bot-rope-review/ember-crust-before.xml').findall('.//test-case'); errors=[(c.get('name'),c.findtext('failure/message')) for c in cases if c.get('result')!='Passed']; print(errors); sys.exit(0 if len(cases)==6 and not errors else 1)"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "0831b91510304f02a26008575e4108fcc1a92c5228f24e63f177922717aaf65f",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-20T16:33:52.443Z"
+}

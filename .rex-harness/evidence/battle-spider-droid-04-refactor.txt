@@ -1,0 +1,2 @@
+Visuals/Characters/DroidRig=ready
+Visuals/Characters/DroidRig04=ready

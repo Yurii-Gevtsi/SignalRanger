@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "11dd502a-c0c2-4e95-a350-8fe1f71f6932",
+  "command": {
+    "executable": "node",
+    "args": [
+      "Logs/dungeon-scene-check.mjs"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "38799bf6758c7c292e2e3702793fc9b5420d0618ccd6909a8c0fa743c63f610e",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-17T15:23:18.765Z"
+}

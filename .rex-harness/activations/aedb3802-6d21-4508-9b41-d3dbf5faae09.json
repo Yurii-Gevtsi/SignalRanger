@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.software-workflow-activation.v1",
+  "workflowActivationId": "aedb3802-6d21-4508-9b41-d3dbf5faae09",
+  "workflowId": "adaptive-software-delivery",
+  "workItemKey": "spider-leg-boosters-b",
+  "profile": "default",
+  "request": {
+    "message": "Implement approved variant B for spider droid 04. Fit two compact graphite boosters on the rear edges of its two lower legs on idle and all six walk sprites and use the existing battle jump presentation to show two down-facing exhaust effects aligned with the corresponding nozzles. Preserve stationary head, shell, leg sockets and weapon cradle, the other droids, jump physics, and progression. Update workshop art, source PNGs and focused battle verification.",
+    "explicitIntent": null,
+    "observations": []
+  },
+  "status": "completed",
+  "stepIndex": 3,
+  "phaseId": "completed",
+  "currentCapabilityId": "",
+  "completedCapabilities": [
+    "software.testing.design",
+    "software.testing.tdd",
+    "software.review.standards-spec"
+  ],
+  "activationHistory": [
+    {
+      "schemaVersion": 1,
+      "activationId": "730f72f6-90cc-48d8-83b8-330af88f3d40",
+      "capabilityId": "software.testing.design",
+      "recipeId": "software.testing.design.recipe",
+      "reasonCode": "behavior-change",
+      "triggerEvidenceRefs": [
+        "request:current"
+      ],
+      "status": "completed",
+      "stageIndex": 2,
+      "stageId": "",
+      "completedStages": [
+        "design-tests",
+        "decide-testability"
+      ],
+      "evidence": [
+        {
+          "kind": "test-scope-contract-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "acceptance-test-mapping-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "test-seam-recorded",
+          "refs": [
+            "file:docs/design/droid-workshop.md"
+          ]
+        },
+        {
+          "kind": "testability-decision-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/spider-leg-boosters-b-testability.json"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "4b96c3be-dbfe-4394-b86d-205387a00580",
+      "capabilityId": "software.testing.tdd",
+      "recipeId": "software.testing.tdd.recipe",
+      "reasonCode": "honest-red-candidate",
+      "triggerEvidenceRefs": [
+        "request:current",
+        "activation:software.testing.design:completed",
+        "file:.rex-harness/evidence/spider-leg-boosters-b-testability.json",
+        "receipt:64e819b4-5e2b-425a-aa3b-d77425dc268c"
+      ],
+      "status": "completed",
+      "stageIndex": 3,
+      "stageId": "",
+      "completedStages": [
+        "red",
+        "green",
+        "refactor"
+      ],
+      "evidence": [
+        {
+          "kind": "failing-test-observed",
+          "refs": [
+            "receipt:64e819b4-5e2b-425a-aa3b-d77425dc268c"
+          ]
+        },
+        {
+          "kind": "red-failure-reason-recorded",
+          "refs": [
+            "file:.rex-harness/evidence/spider-leg-boosters-b-red.json"
+          ]
+        },
+        {
+          "kind": "passing-test-observed",
+          "refs": [
+            "receipt:2444826d-3d85-433f-9ebc-de3143a6cdd5"
+          ]
+        },
+        {
+          "kind": "implementation-diff-recorded",
+          "refs": [
+            "file:Assets/_Game/Runtime/Gameplay/Battle/Runtime/BattleUnitView.cs"
+          ]
+        },
+        {
+          "kind": "refactor-check-recorded",
+          "refs": [
+            "receipt:b457386e-06d2-4350-99d3-c40da1e1d389"
+          ]
+        },
+        {
+          "kind": "test-diff-review-recorded",
+          "refs": [
+            "file:Assets/_Game/Tests/PlayMode/BattlePlaytestRegressionTests.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "activationId": "9d5b00c4-855b-4445-afe8-07e68a08a15c",
+      "capabilityId": "software.review.standards-spec",
+      "recipeId": "software.review.standards-spec.recipe",
+      "reasonCode": "diff-ready",
+      "triggerEvidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ],
+      "status": "completed",
+      "stageIndex": 1,
+      "stageId": "",
+      "completedStages": [
+        "review"
+      ],
+      "evidence": [
+        {
+          "kind": "standards-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/spider-leg-boosters-b.json"
+          ]
+        },
+        {
+          "kind": "spec-review-recorded",
+          "refs": [
+            "file:.rex-harness/reviews/spider-leg-boosters-b.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "currentActivation": null,
+  "currentCommand": null,
+  "facts": [
+    {
+      "kind": "behavior-change",
+      "evidenceRefs": [
+        "request:current"
+      ]
+    },
+    {
+      "kind": "test-scope-confirmed",
+      "evidenceRefs": [
+        "activation:software.testing.design:completed"
+      ]
+    },
+    {
+      "kind": "honest-red-candidate",
+      "evidenceRefs": [
+        "file:.rex-harness/evidence/spider-leg-boosters-b-testability.json",
+        "receipt:64e819b4-5e2b-425a-aa3b-d77425dc268c"
+      ]
+    },
+    {
+      "kind": "diff-ready",
+      "evidenceRefs": [
+        "activation:software.implementation.execute:completed"
+      ]
+    }
+  ],
+  "promotion": null,
+  "blockedReason": "",
+  "testabilityDecision": {
+    "kind": "behavior-delta",
+    "decisionRef": "file:.rex-harness/evidence/spider-leg-boosters-b-testability.json",
+    "redCandidate": {
+      "publicEntry": "IBattleCommandTarget.Jump in the production Battle scene",
+      "setup": "Select droid 04 and the starter in the targeted Unity PlayMode regression, with real presentation and motor. No effect assets or runtime edits are applied.",
+      "command": {
+        "executable": "python",
+        "args": [
+          "-c",
+          "import json,sys; from pathlib import Path; data=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')); print(data['status'], data['progress']); sys.exit(0 if data['status']=='succeeded' and data['progress']['completed']==2 and not data['progress']['failures'] else 1)",
+          ".rex-harness/evidence/spider-leg-boosters-b-scenario.json"
+        ],
+        "cwd": "C:\\Projects\\Game"
+      },
+      "expected": "Droid 04 shows two aligned downward trails only while thrust is active. The starter shows its existing single trail.",
+      "observed": "Both Unity scenarios ran. The spider rendered one visible trail during a real jump, producing the only failure. Captured under .rex-harness/evidence/spider-leg-boosters-b-red.json.",
+      "receiptRef": "receipt:64e819b4-5e2b-425a-aa3b-d77425dc268c",
+      "failureReason": "BattleUnitView renders a single central trail for every rig."
+    }
+  },
+  "requirementsDecision": null,
+  "executionProfile": {
+    "label": "balanced",
+    "capabilityIds": [
+      "software.testing.design",
+      "software.testing.tdd",
+      "software.review.standards-spec"
+    ]
+  },
+  "createdAt": "2026-11-17T15:09:44.342Z",
+  "updatedAt": "2026-11-17T15:24:06.018Z"
+}

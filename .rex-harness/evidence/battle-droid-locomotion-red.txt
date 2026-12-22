@@ -1,0 +1,3 @@
+Visuals/Characters/DroidRig=ready
+Visuals/Characters/DroidRig02=missing
+Visuals/Characters/DroidRig03=missing

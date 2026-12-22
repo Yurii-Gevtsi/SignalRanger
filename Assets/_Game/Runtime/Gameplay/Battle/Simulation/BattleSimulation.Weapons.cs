@@ -364,7 +364,7 @@ namespace Game.Gameplay.Battle.Simulation
             _activeShotWeapon = weapon;
             var isHoppingGrenade = weapon.WeaponId == HoppingGrenadeWeaponId;
             _activeShotEndsTurn = weapon.WeaponId == TitaniumDiscWeaponId
-                ? SpendRepeatedShot(unit, activeInventory, weapon) : !isHoppingGrenade;
+                ? SpendRepeatedShot(unit, activeInventory, weapon) : !isHoppingGrenade && weapon.WeaponId != TeleportWeaponId;
             if (_activeShotEndsTurn)
             {
                 _turnService.SpendAction(_state);
@@ -977,7 +977,7 @@ namespace Game.Gameplay.Battle.Simulation
             var grid = _terrain.Grid;
             var point = puddle.Point;
             const float clearance = 0.06f;
-            puddle.FallSpeed += Mathf.Abs(_projectileGravityPerScale.y) * FireFlowTickSeconds;
+            puddle.FallSpeed += Mathf.Abs(ProjectileGravity.y) * FireFlowTickSeconds;
             var fall = puddle.FallSpeed * FireFlowTickSeconds;
             if (!grid.TryFindSurfaceBelow(point.x, point.y + clearance, fall + clearance * 2f, out var floor))
             {
@@ -1018,6 +1018,8 @@ namespace Game.Gameplay.Battle.Simulation
             var grid = _terrain.Grid;
             var incendiary = puddle.Weapon.WeaponId == IncendiaryGrenadeWeaponId;
             var radius = incendiary ? IncendiaryScorchRadius : StreamScorchRadius;
+            Front?.Melt(surface, radius);
+            if (Rain?.Toxic == true) Rain.Extinguish(surface, radius);
             var depth = incendiary ? IncendiaryScorchDepth : StreamScorchDepth;
             var spacing = incendiary ? radius * 0.8f : 0.33f;
             foreach (var previous in _recentFireScorches)
@@ -1063,11 +1065,11 @@ namespace Game.Gameplay.Battle.Simulation
             return puddle.ConsumeDamageForTick();
         }
 
-        private void SpawnIncendiaryPuddles(ProjectileImpact impact, WeaponDefinition weapon)
+        private void SpawnIncendiaryPuddles(ProjectileImpact impact, WeaponDefinition weapon, float shotWind)
         {
             var ownerTeam = ResolveTeamForOwner(impact.OwnerUnitId);
             // The blast and its burn status own all unit damage. These drops erode terrain only.
-            var gravity = _projectileGravityPerScale * IncendiaryDropGravityScale;
+            var gravity = BattleWind.FlightAcceleration(ProjectileGravity, IncendiaryDropGravityScale, shotWind);
             var origin = impact.Point + Vector2.up * 0.06f;
             for (var index = 0; index < IncendiaryPuddleCount; index++)
             {
@@ -1100,7 +1102,7 @@ namespace Game.Gameplay.Battle.Simulation
         {
             // The pulse stays at its contact. Three shorter arcs seed neighboring surfaces.
             var origin = pulse.Point + Vector2.up * 0.04f;
-            var gravity = _projectileGravityPerScale * IncendiaryDropGravityScale;
+            var gravity = BattleWind.FlightAcceleration(ProjectileGravity, IncendiaryDropGravityScale, _state.Wind?.Acceleration ?? 0f);
             for (var i = 0; i < 3; i++)
             {
                 var seed = Mathf.Repeat((pulse.Id + i) * 0.618034f, 1f);
@@ -1131,7 +1133,7 @@ namespace Game.Gameplay.Battle.Simulation
                 effect.Direction.x * cos - effect.Direction.y * sin,
                 effect.Direction.x * sin + effect.Direction.y * cos);
             var initialVelocity = direction * speed;
-            var gravity = _projectileGravityPerScale * FireBlobGravityScale;
+            var gravity = BattleWind.FlightAcceleration(ProjectileGravity, FireBlobGravityScale, _state.Wind?.Acceleration ?? 0f);
             TraceFireBlobTrajectory(
                 effect.OwnerUnitId,
                 effect.Origin,

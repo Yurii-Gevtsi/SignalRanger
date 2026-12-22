@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:42Z" duration="84,2280574">
+  <test-suite type="TestSuite" id="1229" name="Signal Ranger" fullname="Signal Ranger" runstate="Runnable" testcasecount="180" result="Passed" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:42Z" duration="84.228057" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1222" name="Game.Tests.PlayMode.dll" fullname="C:/Projects/Game/Logs/CrewLimbsQA/Library/ScriptAssemblies/Game.Tests.PlayMode.dll" runstate="Runnable" testcasecount="180" result="Passed" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:42Z" duration="84.196674" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="25928" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1223" name="Game" fullname="Game" runstate="Runnable" testcasecount="180" result="Passed" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:42Z" duration="84.189787" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1224" name="Tests" fullname="Game.Tests" runstate="Runnable" testcasecount="180" result="Passed" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:42Z" duration="84.182240" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1225" name="PlayMode" fullname="Game.Tests.PlayMode" runstate="Runnable" testcasecount="180" result="Passed" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:42Z" duration="84.174824" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1087" name="BossesLobbyTests" fullname="Game.Tests.PlayMode.BossesLobbyTests" classname="Game.Tests.PlayMode.BossesLobbyTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:16Z" duration="58.198561" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1090" name="PharaohPawGearFitsInEquipmentAndCampaign" fullname="Game.Tests.PlayMode.BossesLobbyTests.PharaohPawGearFitsInEquipmentAndCampaign" methodname="PharaohPawGearFitsInEquipmentAndCampaign" classname="Game.Tests.PlayMode.BossesLobbyTests" runstate="Runnable" seed="1968756182" result="Passed" start-time="2026-12-02 17:18:18Z" end-time="2026-12-02 17:19:16Z" duration="58.081256" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Multiplayer] Duel matchmaking and transport attached.
+[UGS] Online services attached. Provider: Anonymous. PlayerId: bxuaJBxMvncfLyCLHzlF6uNvWwHT
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1108" name="CrewLoungeTests" fullname="Game.Tests.PlayMode.CrewLoungeTests" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 17:19:16Z" end-time="2026-12-02 17:19:42Z" duration="25.930098" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1111" name="EveryPawEquipmentSetFitsEachCrewMember" fullname="Game.Tests.PlayMode.CrewLoungeTests.EveryPawEquipmentSetFitsEachCrewMember" methodname="EveryPawEquipmentSetFitsEachCrewMember" classname="Game.Tests.PlayMode.CrewLoungeTests" runstate="Runnable" seed="1067561375" result="Passed" start-time="2026-12-02 17:19:16Z" end-time="2026-12-02 17:19:42Z" duration="25.921278" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: C:/Users/Yurii/AppData/LocalLow/GY Signal Studio/Signal Ranger\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

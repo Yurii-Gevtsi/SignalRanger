@@ -1,0 +1,20 @@
+{
+  "kind": "behavior-delta",
+  "decisionRef": "file:.rex-harness/evidence/bosses-v01-unity.json",
+  "redCandidate": {
+    "publicEntry": "Unity Play Mode, MenuScene > Play Button > Campaign Mode Tab Bosses > first slot and next page",
+    "setup": "Unity MCP records presence of Hunter action, independent health, tactic, development notice and absence of launch at slot 06 in Logs/BossesQa/menu.json.",
+    "command": {
+      "executable": "node",
+      "args": [
+        "-e",
+        "const s=require('./Logs/BossesQa/menu.json');require('node:assert/strict').deepEqual(s,{primary:true,hp:true,tip:true,disabled:true,noLaunch:true})"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "Separate Hunter health and tip and an unavailable status in place of a launch action for Tugs.",
+    "observed": "primary true, hp false, tip false, disabled false, noLaunch false",
+    "receiptRef": "receipt:f95bf32d-2f1a-4841-935a-47b3bae2544e",
+    "failureReason": "Legacy description combines stats and text and unimplemented fights retain launch control."
+  }
+}

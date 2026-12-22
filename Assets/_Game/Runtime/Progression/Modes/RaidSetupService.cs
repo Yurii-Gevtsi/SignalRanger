@@ -15,8 +15,12 @@ namespace Game.Progression.Modes
             RaidDifficultyRules rules,
             string[] opponentWeaponIds,
             int[] opponentWeaponRanks,
-            int[] opponentWeaponBranches)
+            int[] opponentWeaponBranches,
+            uint environmentSeed = 0, RaidPlan plan = default, RaidModifier? testModifier = null)
         {
+            Plan = plan;
+            TestModifier = testModifier;
+            EnvironmentSeed = environmentSeed;
             IsAvailable = isAvailable;
             ArenaId = arenaId ?? string.Empty;
             Rules = rules;
@@ -27,6 +31,9 @@ namespace Game.Progression.Modes
 
         /// <summary>False when no planet has been liberated yet; the arena id is then empty.</summary>
         public bool IsAvailable { get; }
+        public uint EnvironmentSeed { get; }
+        public RaidModifier? TestModifier { get; }
+        public RaidPlan Plan { get; }
         public string ArenaId { get; }
         public RaidDifficultyRules Rules { get; }
         public string[] OpponentWeaponIds { get; }
@@ -76,7 +83,7 @@ namespace Game.Progression.Modes
             int commanderLevel,
             RaidDifficulty difficulty,
             string seed,
-            string adminTestArenaId = null)
+            string adminTestArenaId = null, RaidMission? previous = null)
         {
             var rules = RaidDifficultyRules.For(difficulty);
             if (difficulty == RaidDifficulty.Test)
@@ -91,14 +98,31 @@ namespace Game.Progression.Modes
             }
 
             var arenaId = unlocked[DeterministicSeed.Index(DeterministicSeed.Hash(seed), unlocked.Length)];
-            var loadout = OpponentLoadoutBuilder.Build(
-                commanderLevel,
-                rules.RankBonus,
-                rules.RankCap,
-                DeterministicSeed.Hash(seed, arenaId, difficulty.ToString()).ToString());
+            int count = Enum.GetValues(typeof(RaidMission)).Length;
+            int roll = DeterministicSeed.Index(DeterministicSeed.Hash("raid.objective.v1", seed),
+                previous.HasValue ? count - 1 : count);
+            if (previous.HasValue && roll >= (int)previous.Value) roll++;
+            var plan = new RaidPlan((RaidMission)roll, (int)difficulty, DeterministicSeed.Hash("raid.squad", seed));
+            return Build(arenaId, commanderLevel, rules, seed, plan, null);
+        }
 
-            return new RaidBattleSetup(
-                true, arenaId, rules, loadout.WeaponIds, loadout.WeaponRanks, loadout.WeaponBranches);
+        public static RaidBattleSetup CreateExercise(string arenaId, int commanderLevel, RaidDifficulty difficulty,
+            RaidMission mission, RaidModifier modifier, string seed)
+        {
+            if (string.IsNullOrEmpty(arenaId) || (uint)difficulty > (uint)RaidDifficulty.Hard ||
+                !Enum.IsDefined(typeof(RaidMission), mission) || !Enum.IsDefined(typeof(RaidModifier), modifier))
+                return default;
+            var plan = new RaidPlan(mission, (int)difficulty, DeterministicSeed.Hash("raid.squad", seed));
+            return Build(arenaId, commanderLevel, RaidDifficultyRules.For(difficulty), seed, plan, modifier);
+        }
+
+        private static RaidBattleSetup Build(string arenaId, int commanderLevel, RaidDifficultyRules rules,
+            string seed, RaidPlan plan, RaidModifier? modifier)
+        {
+            var loadout = OpponentLoadoutBuilder.Build(commanderLevel, rules.RankBonus, rules.RankCap,
+                DeterministicSeed.Hash(seed, arenaId, rules.Difficulty.ToString()).ToString());
+            return new RaidBattleSetup(true, arenaId, rules, loadout.WeaponIds, loadout.WeaponRanks,
+                loadout.WeaponBranches, DeterministicSeed.Hash("raid.environment.v1", seed), plan, modifier);
         }
     }
 }

@@ -1,0 +1,32 @@
+{
+  "kind": "behavior-delta",
+  "decision": "behavior-delta",
+  "decisionRef": "file:.rex-harness/testing/pve-tactical-ai-testability.json",
+  "redCandidate": {
+    "publicEntry": "BotTurnController.Tick and BattleSimulation.Tick on the configured Unity terrain and motors.",
+    "setup": "Easy stationary mob with drill only, target six units away on open ground.",
+    "command": {
+      "executable": "C:/Program Files/Unity/Hub/Editor/6000.5.1f1/Editor/Unity.exe",
+      "args": [
+        "-batchmode",
+        "-nographics",
+        "-projectPath",
+        "C:/Projects/Game/Temp/pve-tactics-unity",
+        "-runTests",
+        "-testPlatform",
+        "EditMode",
+        "-testFilter",
+        "EasyBotDoesNotDrillEmptyAirBeyondReach",
+        "-testResults",
+        "C:/Projects/Game/Temp/pve-tactics-unity/baseline.xml",
+        "-logFile",
+        "C:/Projects/Game/Temp/pve-tactics-unity/baseline.log"
+      ],
+      "cwd": "C:\\Projects\\Game"
+    },
+    "expected": "No drill effect starts and control returns to the player.",
+    "observed": "Unity observed LinearWeaponEffectStarted; expected false, was true. One test failed.",
+    "failureReason": "The controller interprets a drill as a general ranged projectile.",
+    "receiptRef": "receipt:2b6bfa00-b903-4642-91b1-890575f62937"
+  }
+}

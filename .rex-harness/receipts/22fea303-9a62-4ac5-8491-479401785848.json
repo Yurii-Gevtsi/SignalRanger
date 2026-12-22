@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "22fea303-9a62-4ac5-8491-479401785848",
+  "command": {
+    "executable": "python",
+    "args": [
+      "Logs/check-bridge-polish.py"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 0,
+  "stdoutSha256": "49119aa86ea160bc8c4c895df385840076a5716450d888ca601158ed04375748",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-12-03T11:06:19.543Z"
+}

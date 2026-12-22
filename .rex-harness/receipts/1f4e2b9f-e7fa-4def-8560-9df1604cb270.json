@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "1f4e2b9f-e7fa-4def-8560-9df1604cb270",
+  "command": {
+    "executable": "pwsh",
+    "args": [
+      "-NoProfile",
+      "-File",
+      ".rex-harness/testing/unity-tasks-check.ps1",
+      "-Label",
+      "tasks-hub-red"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "39d12a1ba5269cb680f7364f9342524567827d727460fce01751228668490b65",
+  "stderrSha256": "5b4b4eaa50d496f134f616c7ea48548266bed3edc92738bdc4d6b4357b75b05e",
+  "observedAt": "2026-12-02T20:10:06.695Z"
+}

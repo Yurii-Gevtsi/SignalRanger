@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "rex.execution-receipt.v1",
+  "receiptId": "2ac2e872-300f-4fa6-92b7-5b6527940c55",
+  "command": {
+    "executable": "node",
+    "args": [
+      "output/imagegen/droid4/production/flight/run-playmode.mjs",
+      "hover_green",
+      "Game.Tests.PlayMode.BattlePlaytestRegressionTests.SpiderPoweredHover_UsesFourSmallJetsAndTheStandingPoseWhileSteering"
+    ],
+    "cwd": "C:\\Projects\\Game"
+  },
+  "exitCode": 1,
+  "stdoutSha256": "9a8477134fe8706a4e5e05718b9cebbfc9ca9b5e52f8ee9b82caa59870581367",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observedAt": "2026-11-18T13:47:51.792Z"
+}

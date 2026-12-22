@@ -61,7 +61,7 @@ namespace Game.App
         private const float WorkshopCheckpointSpacing = 23f;
         private const float WorkshopCheckpointTrackHeight = 8f;
         private const float ProjectionSpacing = .1235f;
-        private const float WorkshopSideMargin = .061f;
+        private const float WorkshopSideMargin = .049f;
         private const float CarouselFadeEdge = 3.65f;
         private const string WorkshopUpgradeGreenHex = "236A30";
         // Artwork that carries enough empty margin to read far smaller than the rest once
@@ -115,6 +115,10 @@ namespace Game.App
         private TMP_Text _detailsNameText;
         private RectTransform _workshopPurchaseContent;
         private TMP_Text _workshopPurchaseItem;
+        private TMP_Text _workshopPurchaseName;
+        private TMP_Text _workshopPurchaseChips;
+        private Image _workshopPurchaseIcon;
+        private Material _workshopPearl;
         private (Button Button, TMP_Text Price, Image Icon) _workshopConfirmation;
         private (string WeaponId, int TargetRank, WeaponUpgradeCost Cost, bool UseCrystals) _workshopPurchase;
         private RectTransform _detailsDescriptionViewport;
@@ -447,13 +451,38 @@ namespace Game.App
             float right, float top) => CreateRect(name, parent, new Vector2(left, bottom), new Vector2(right, top),
                 Center, Vector2.zero, Vector2.zero);
 
-        private static Image WorkshopSurface(RectTransform rect, string art, Vector4 border = default)
+        private void ApplyWorkshopPanel(Image image)
         {
-            var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = GlassUiStyle.Sprite(CatalogArt + art, border);
-            image.type = border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+            image.sprite = GlassUiStyle.Sprite(SatinMenuStyle.LargePanel);
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
             image.raycastTarget = false;
-            return image;
+            image.color = Color.white;
+            image.material = _workshopPearl;
+        }
+
+        private static void AddWorkshopDivider(RectTransform parent, float y, float right)
+        {
+            var line = SatinMenuStyle.Detail(parent, "Title Divider", new(.076f, y), new(right, y),
+                new Color32(105, 177, 244, 196));
+            line.rectTransform.sizeDelta = new Vector2(0f, 2f);
+        }
+
+        private RectTransform WorkshopPanel(Transform root, string name, float dividerEnd)
+        {
+            var panel = WorkshopRegion(name + " Panel", root, 0f, 0f, 1f, 1f);
+            ApplyWorkshopPanel(WorkshopRegion(name + " Frame", panel, 0f, 0f, 1f, 1f).gameObject.AddComponent<Image>());
+            AddWorkshopDivider(panel, .8f, dividerEnd);
+            return panel;
+        }
+
+        private static (Image Icon, TMP_Text Label, TMP_Text Value) WorkshopStat(RectTransform root,
+            Sprite icon, string label, int size = 26)
+        {
+            root.gameObject.AddComponent<StarAtlasPlaque>().raycastTarget = false;
+            var stat = GlassUiStyle.BuildPearlStatContent(root, icon, label, size, 38);
+            stat.Label.color = stat.Value.color = SatinMenuStyle.Ink;
+            return stat;
         }
 
         private TMP_Text WorkshopLabel(string name, Component parent, float left, float bottom, float right,
@@ -472,61 +501,62 @@ namespace Game.App
         private static void ApplyWorkshopPearlText(TMP_Text label, GameTextRole role, int size, TextAlignmentOptions alignment)
         {
             SciFiTextStyle.ApplyPearlCatalog(label, role, size, alignment);
+            label.color = SatinMenuStyle.Ink;
             if (label.TryGetComponent<Shadow>(out var shadow))
                 shadow.enabled = false;
         }
 
         private void BuildWorkshopSidePanels(Transform root)
         {
-            var leftPanel = _workshopLeftPanel = WorkshopRegion("Architect Current Weapon Panel", root, 0f, 0f, 1f, 1f);
-            WorkshopSurface(WorkshopRegion("Architect Current Weapon Frame", leftPanel, 0f, 0f, 1f, 1f),
-                "detail", GlassUiStyle.PearlDetailsBorder);
-            WorkshopSurface(WorkshopRegion("Weapon Description Section", leftPanel, .035f, .367f, .965f, .968f), "description");
+            var shader = Resources.Load<Shader>("UI/Generated/Bosses/SteelTable/map-glass");
+            if (shader != null && shader.isSupported)
+            {
+                _workshopPearl = new Material(shader) { name = "Workshop Pearl" };
+                _workshopPearl.SetFloat("_PearlOnly", 1f);
+            }
+            var leftPanel = _workshopLeftPanel = WorkshopPanel(root, "Architect Current Weapon", .924f);
             _workshopCurrentName = WorkshopLabel("Architect Current Weapon Name", leftPanel,
-                .085f, .832f, .915f, .942f, 40, GameTextRole.Button);
+                .075f, .818f, .925f, .95f, 48, GameTextRole.Button);
             _workshopCurrentDescription = CreateWorkshopDescriptionScroll("Architect Current Weapon Description",
-                leftPanel, new Vector2(.09f, .398f), new Vector2(.91f, .823f), 26, out _workshopCurrentDescriptionScroll);
-            ApplyWorkshopPearlText(_workshopCurrentDescription, GameTextRole.Body, 26, TextAlignmentOptions.TopLeft);
+                leftPanel, new Vector2(.075f, .477f), new Vector2(.925f, .76f), 28, out _workshopCurrentDescriptionScroll);
+            ApplyWorkshopPearlText(_workshopCurrentDescription, GameTextRole.Body, 28, TextAlignmentOptions.TopLeft);
             _workshopCurrentDescription.enableAutoSizing = false;
             _workshopCurrentStats = new TMP_Text[4];
             var stats = new[] { "Damage", "Accuracy", "Ammo", "Radius" };
             for (var i = 0; i < stats.Length; i++)
             {
                 var column = i % 2;
-                var left = .053f + column * .458f;
-                var bottom = i < 2 ? .193f : .05f;
-                var chip = WorkshopRegion("Architect Current " + stats[i], leftPanel, left, bottom, left + .436f, bottom + .132f);
-                _workshopCurrentStats[i] = GlassUiStyle.BuildPearlStatChip(chip, GlassUiStyle.PearlStatIcon(i),
+                var left = .05f + column * .465f;
+                var bottom = i < 2 ? .288f : .077f;
+                var chip = WorkshopRegion("Architect Current " + stats[i], leftPanel, left, bottom, left + .435f, bottom + .166f);
+                _workshopCurrentStats[i] = WorkshopStat(chip, GlassUiStyle.PearlStatIcon(i),
                     GameText.Localized("architect.detail.stat" + stats[i], string.Empty)).Value;
             }
 
-            var rightPanel = _workshopRightPanel = WorkshopRegion("Architect Next Upgrade Panel", root, 0f, 0f, 1f, 1f);
-            WorkshopSurface(WorkshopRegion("Architect Next Upgrade Frame", rightPanel, 0f, 0f, 1f, 1f),
-                "detail", GlassUiStyle.PearlDetailsBorder);
-            WorkshopSurface(WorkshopRegion("Upgrade Description Section", rightPanel, .035f, .398f, .965f, .968f), "description");
+            var rightPanel = _workshopRightPanel = WorkshopPanel(root, "Architect Next Upgrade", .67f);
             _workshopNextName = WorkshopLabel("Architect Next Upgrade Name", rightPanel,
-                .085f, .816f, .686f, .94f, 38, GameTextRole.Button);
+                .075f, .818f, .69f, .95f, 48, GameTextRole.Button);
             _workshopNextLevel = WorkshopLabel("Architect Next Upgrade Level", rightPanel,
-                .085f, .744f, .677f, .815f, 24, GameTextRole.Body);
+                .075f, .694f, .68f, .768f, 28, GameTextRole.Button);
             _workshopNextLevel.richText = true;
-            _workshopNextIcon = CreateImage("Architect Selected Upgrade Icon", rightPanel, new Vector2(.68f, .737f),
-                new Vector2(.924f, .94f), Center, Vector2.zero, Vector2.zero, string.Empty, true, Color.white).GetComponent<Image>();
+            _workshopNextIcon = CreateImage("Architect Selected Upgrade Icon", rightPanel, new Vector2(.695f, .73f),
+                new Vector2(.93f, .965f), Center, Vector2.zero, Vector2.zero, string.Empty, true, Color.white).GetComponent<Image>();
             _workshopNextDescription = CreateWorkshopDescriptionScroll("Architect Next Upgrade Description",
-                rightPanel, new Vector2(.09f, .425f), new Vector2(.91f, .72f), 25, out _workshopNextDescriptionScroll);
-            ApplyWorkshopPearlText(_workshopNextDescription, GameTextRole.Body, 25, TextAlignmentOptions.TopLeft);
+                rightPanel, new Vector2(.075f, .477f), new Vector2(.925f, .672f), 27, out _workshopNextDescriptionScroll);
+            ApplyWorkshopPearlText(_workshopNextDescription, GameTextRole.Body, 27, TextAlignmentOptions.TopLeft);
             _workshopNextDescription.enableAutoSizing = false;
 
-            _workshopNextStatRow = WorkshopRegion("Upgrade Stat Section", rightPanel, .053f, .251f, .489f, .383f);
+            _workshopNextStatRow = WorkshopRegion("Upgrade Stat Section", rightPanel, .05f, .288f, .485f, .454f);
             (_workshopNextStatIcon, _workshopNextStatLabel, _workshopNextStatValue) =
-                GlassUiStyle.BuildPearlStatChip(_workshopNextStatRow, null, string.Empty);
+                WorkshopStat(_workshopNextStatRow, null, string.Empty);
             _workshopNextStatIcon.name = "Architect Selected Upgrade Stat Icon";
             _workshopNextStatLabel.name = "Architect Selected Upgrade Stat Label";
             _workshopNextStatValue.name = "Architect Selected Upgrade Stat Value";
             _workshopNextStatValue.richText = true;
 
-            _workshopNextChipRow = WorkshopRegion("Required Chips Section", rightPanel, .511f, .251f, .947f, .383f);
-            var chips = GlassUiStyle.BuildPearlStatChip(_workshopNextChipRow, LoadSprite("UI/Common/chip_2"),
-                GameText.Localized("architect.requiredChips", string.Empty));
+            _workshopNextChipRow = WorkshopRegion("Required Chips Section", rightPanel, .515f, .288f, .95f, .454f);
+            var chips = WorkshopStat(_workshopNextChipRow, LoadSprite("UI/Common/chip_2"),
+                GameText.Localized("architect.requiredChips", string.Empty), 23);
             chips.Icon.name = "Architect Required Chips Icon";
             chips.Label.name = "Architect Required Chips Label";
             _workshopNextChips = chips.Value;
@@ -534,58 +564,47 @@ namespace Game.App
             _resourceInfoPopup.BindResourceIcon(chips.Icon, ResourceInfoKind.Chips);
 
             _workshopNextCostLabel = WorkshopLabel("Architect Upgrade Cost Label", rightPanel,
-                .06f, .15f, .94f, .241f, 28, GameTextRole.Button,
+                .06f, .198f, .94f, .278f, 30, GameTextRole.Button,
                 GameText.Localized("architect.upgradeButton", string.Empty), TextAlignmentOptions.Center);
-            var paymentSize = new Vector2(180f, 67f);
-            _workshopNextCoinPayment = CreateWorkshopPaymentButton("Architect Upgrade Coins", rightPanel,
-                new Vector2(.27f, .093f), paymentSize, Vector2.zero, false, () => ShowUpgradeConfirmation(false));
-            _workshopNextCrystalPayment = CreateWorkshopPaymentButton("Architect Upgrade Crystals", rightPanel,
-                new Vector2(.73f, .093f), paymentSize, Vector2.zero, true, () => ShowUpgradeConfirmation(true));
-            PlacePayment(_workshopNextCoinPayment.Button, .055f, .484f);
-            PlacePayment(_workshopNextCrystalPayment.Button, .516f, .945f);
+            _workshopNextCoinPayment = CreateWorkshopPaymentButton(
+                WorkshopRegion("Architect Upgrade Coins", rightPanel, .05f, .077f, .485f, .194f),
+                false, () => ShowUpgradeConfirmation(false));
+            _workshopNextCrystalPayment = CreateWorkshopPaymentButton(
+                WorkshopRegion("Architect Upgrade Crystals", rightPanel, .515f, .077f, .95f, .194f),
+                true, () => ShowUpgradeConfirmation(true));
             _workshopNextMaxLevelText = WorkshopLabel("Architect Upgrade Max Level", rightPanel,
                 .07f, .065f, .93f, .204f, 24, GameTextRole.Body, alignment: TextAlignmentOptions.Center);
             _workshopNextMaxLevelText.textWrappingMode = TextWrappingModes.Normal;
             _workshopNextMaxLevelText.gameObject.SetActive(false);
         }
 
-        private static void PlacePayment(Button button, float left, float right)
+        private (Button Button, TMP_Text Price, Image Icon) CreateWorkshopPaymentButton(
+            RectTransform rect, bool useCrystals, Action onClick, bool confirmation = false)
         {
-            var rect = (RectTransform)button.transform;
-            rect.anchorMin = new Vector2(left, .053f);
-            rect.anchorMax = new Vector2(right, .153f);
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-        }
-
-        private (Button Button, TMP_Text Price, Image Icon) CreateWorkshopPaymentButton(string name,
-            Component parent, Vector2 anchor, Vector2 size, Vector2 position, bool useCrystals, Action onClick)
-        {
-            var center = new Vector2(0.5f, 0.5f);
-            var iconAnchor = new Vector2(0f, 0.5f);
-            var rect = CreateImageButton(name, parent, anchor, anchor, center, size, position,
-                string.Empty, onClick);
-            var plate = rect.GetComponent<Image>();
-            plate.sprite = useCrystals
-                ? GlassUiStyle.Sprite("UI/Generated/Shop/shop_purchase_plate", Vector4.one * 32f)
-                : GlassUiStyle.Sprite(CatalogArt + "tab-selected", GlassUiStyle.PearlTabBorder);
-            plate.preserveAspect = false;
-            plate.type = Image.Type.Sliced;
-            plate.pixelsPerUnitMultiplier = .9f;
-            var icon = CreateImage(name + " Icon", rect, iconAnchor, iconAnchor, iconAnchor,
-                Vector2.one * Mathf.Min(PurchaseIconSize.x, size.x * 0.28f), new Vector2(size.x * 0.13f, 0f),
+            var plate = rect.gameObject.AddComponent<StarAtlasPlaque>();
+            plate.Surface = useCrystals ? StarAtlasPlaque.Finish.Ice : StarAtlasPlaque.Finish.Amber;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = plate;
+            var colors = CreateButtonColors();
+            colors.disabledColor = new Color(1f, 1f, 1f, .28f);
+            button.colors = colors;
+            button.onClick.AddListener(() => onClick());
+            var icon = CreateImage(rect.name + " Icon", rect, new Vector2(confirmation ? .54f : .12f, .12f),
+                new Vector2(confirmation ? .70f : .36f, .88f), Center, Vector2.zero, Vector2.zero,
                 ShopResourceRoot + (useCrystals ? "vip_coin" : "coin"), true, Color.white).GetComponent<Image>();
             icon.raycastTarget = false;
-            var price = CreateText(name + " Price", rect, new Vector2(0.38f, 0.12f), new Vector2(0.9f, 0.88f),
-                center, Vector2.zero, Vector2.zero, 32, TextAlignmentOptions.Center, string.Empty,
-                useCrystals ? GameTextRole.CurrencyCrystal : GameTextRole.CurrencyGold);
-            price.enableAutoSizing = true;
-            price.fontSizeMin = 18f;
-            price.fontSizeMax = Mathf.Min(32f, size.x * 0.16f);
-            price.fontStyle = FontStyles.Bold;
-            ApplyWorkshopPearlText(price, GameTextRole.Button, 32, TextAlignmentOptions.Center);
-            price.color = useCrystals ? Color.white : SatinMenuStyle.Ink;
-            price.raycastTarget = false;
-            return (rect.GetComponent<Button>(), price, icon);
+            var price = WorkshopLabel(rect.name + " Price", rect, confirmation ? .7f : .37f, .07f, .91f, .93f,
+                36, GameTextRole.Button, alignment: TextAlignmentOptions.Center);
+            return (button, price, icon);
+        }
+
+        private static void SetPaymentState((Button Button, TMP_Text Price, Image Icon) payment,
+            int amount, bool available)
+        {
+            payment.Price.text = amount.ToString();
+            payment.Button.interactable = available;
+            payment.Price.color = available ? SatinMenuStyle.Ink : new Color32(71, 88, 112, 255);
+            payment.Icon.color = available ? Color.white : new Color(1f, 1f, 1f, .52f);
         }
 
         private void ShowWorkshopCard(int cardIndex)
@@ -763,15 +782,16 @@ namespace Game.App
                 (.5f - bounds.xMin) / 3.53f));
             PositionWorkshopCards();
             ApplyPage();
+            RefreshWorkshopDescriptionScrolls();
         }
 
         internal static Rect WorkshopPanelBounds(Rect safe, float headerHeight)
         {
             // Mirror the larger inset around the fixed projector so either landscape direction has the same layout.
             var side = Mathf.Max(WorkshopSideMargin, Mathf.Max(safe.xMin, 1f - safe.xMax) + .012f);
-            var width = Mathf.Min(.24f, Mathf.Max(0f, .5f - side) * .55f);
-            var bottom = Mathf.Max(.298f, safe.yMin + .205f);
-            var top = Mathf.Min(.865f, safe.yMax - headerHeight);
+            var width = Mathf.Min(.263f, Mathf.Max(0f, .312f - side));
+            var bottom = Mathf.Max(.288f, safe.yMin + .205f);
+            var top = Mathf.Min(.868f, safe.yMax - headerHeight);
             return new Rect(side, bottom, width, Mathf.Max(0f, top - bottom));
         }
 
@@ -967,10 +987,10 @@ namespace Game.App
             _workshopNextChips.text = GameText.WorkshopChipProgress(progress.blueprints, cost.Blueprints);
             _workshopNextChips.color = progress.blueprints >= cost.Blueprints
                 ? new Color32(38, 106, 36, 255) : new Color32(155, 42, 36, 255);
-            _workshopNextCoinPayment.Price.text = cost.Credits.ToString();
-            _workshopNextCrystalPayment.Price.text = cost.Crystals.ToString();
-            _workshopNextCoinPayment.Button.interactable = canOpen;
-            _workshopNextCrystalPayment.Button.interactable = canOpen;
+            SetPaymentState(_workshopNextCoinPayment, cost.Credits,
+                canOpen && CanPayWorkshopPrice(cost, progress.blueprints, false));
+            SetPaymentState(_workshopNextCrystalPayment, cost.Crystals,
+                canOpen && CanPayWorkshopPrice(cost, progress.blueprints, true));
         }
 
         private void SetWorkshopUpgradeCostVisible(bool visible)
@@ -1565,26 +1585,33 @@ namespace Game.App
             var center = new Vector2(0.5f, 0.5f);
             _workshopPurchaseContent = CreateRect("Architect Purchase Confirmation", _detailsCard,
                 Vector2.zero, Vector2.one, center, Vector2.zero, Vector2.zero);
-            var purchaseBody = CompactDialogStyle.AddBody(_workshopPurchaseContent, "Architect Purchase Body");
-            var title = CreateText("Architect Purchase Confirmation Title", _workshopPurchaseContent,
-                CompactDialogStyle.HeadingMin, CompactDialogStyle.HeadingMax, center, Vector2.zero, Vector2.zero,
-                42, TextAlignmentOptions.Center, GameText.Localized("shop.confirmPurchase", string.Empty),
-                GameTextRole.DisplayTitle);
-            title.enableAutoSizing = true;
-            title.fontSizeMin = 25f;
-            title.fontSizeMax = 42f;
-            title.raycastTarget = false;
-            GlassUiStyle.ApplyPearlInk(title);
-            _workshopPurchaseItem = CreateText("Architect Purchase Confirmation Item", purchaseBody,
-                new Vector2(.105f, .42f), new Vector2(.895f, .94f), center, Vector2.zero, Vector2.zero,
-                30, TextAlignmentOptions.Center, string.Empty, GameTextRole.Body);
-            _workshopPurchaseItem.enableAutoSizing = true;
-            _workshopPurchaseItem.fontSizeMin = 22f;
-            _workshopPurchaseItem.fontSizeMax = 30f;
-            _workshopPurchaseItem.raycastTarget = false;
-            GlassUiStyle.ApplyPearlInk(_workshopPurchaseItem);
-            _workshopConfirmation = CreateWorkshopPaymentButton("Architect Confirm Purchase", purchaseBody,
-                new Vector2(.5f, .26f), PurchaseButtonSize, Vector2.zero, false, ConfirmWorkshopPurchase);
+            var body = _workshopPurchaseContent;
+            WorkshopLabel("Architect Purchase Confirmation Title", body, .145f, .76f, .855f, .936f,
+                42, GameTextRole.Button, GameText.Localized("shop.confirmPurchase", string.Empty), TextAlignmentOptions.Center);
+            AddWorkshopDivider(body, .755f, .924f);
+            _workshopPurchaseIcon = WorkshopRegion("Architect Confirmation Module", body, .19f, .43f, .34f, .69f)
+                .gameObject.AddComponent<Image>();
+            _workshopPurchaseIcon.preserveAspect = true;
+            _workshopPurchaseIcon.raycastTarget = false;
+            _workshopPurchaseName = WorkshopLabel("Architect Confirmation Weapon", body, .375f, .55f,
+                .935f, .686f, 34, GameTextRole.Button);
+            _workshopPurchaseItem = WorkshopLabel("Architect Purchase Confirmation Item", body, .375f, .424f,
+                .935f, .55f, 30, GameTextRole.Body);
+            _workshopPurchaseItem.richText = true;
+            var confirm = WorkshopRegion("Architect Confirm Purchase", body, .222f, .158f, .778f, .373f);
+            _workshopConfirmation = CreateWorkshopPaymentButton(confirm, false,
+                ConfirmWorkshopPurchase, confirmation: true);
+            var chip = WorkshopRegion("Architect Confirm Chips Icon", confirm, .085f, .15f, .24f, .85f)
+                .gameObject.AddComponent<Image>();
+            chip.sprite = LoadSprite("UI/Common/chip_2");
+            chip.preserveAspect = true;
+            chip.raycastTarget = false;
+            _workshopPurchaseChips = WorkshopLabel("Architect Confirm Chips", confirm, .24f, .07f, .412f, .93f,
+                36, GameTextRole.Button, alignment: TextAlignmentOptions.Center);
+            var plus = WorkshopRegion("Cost Plus", confirm, .476f, .5f, .476f, .5f);
+            plus.sizeDelta = Vector2.one * 18f;
+            SatinMenuStyle.Detail(plus, "Horizontal", new(0f,.42f), new(1f,.58f), SatinMenuStyle.Ink);
+            SatinMenuStyle.Detail(plus, "Vertical", new(.42f,0f), new(.58f,1f), SatinMenuStyle.Ink);
             _workshopPurchaseContent.gameObject.SetActive(false);
 
             _detailsOwnedCheckmark = CreateImage("Architect Details Owned Checkmark", _detailsCard,
@@ -1862,21 +1889,23 @@ namespace Game.App
             }
 
             _workshopPurchase = (weapon.WeaponId, targetRank, cost, useCrystals);
-            _workshopPurchaseItem.text = WeaponDisplayNames.Get(weapon.WeaponId);
-            if (!string.IsNullOrEmpty(_workshopNextStatLabel.text) && !string.IsNullOrEmpty(_workshopNextStatValue.text))
-                _workshopPurchaseItem.text += "\n" + _workshopNextStatLabel.text + "  " + _workshopNextStatValue.text;
-            else if (!string.IsNullOrEmpty(_workshopNextName.text))
-                _workshopPurchaseItem.text += "\n" + _workshopNextName.text;
+            _workshopPurchaseName.text = WeaponDisplayNames.Get(weapon.WeaponId);
+            _workshopPurchaseIcon.sprite = _workshopNextIcon.sprite;
+            _workshopPurchaseItem.text = !string.IsNullOrEmpty(_workshopNextStatValue.text)
+                ? _workshopNextStatLabel.text + "  " + _workshopNextStatValue.text
+                : _workshopNextName.text;
             var payment = useCrystals ? _workshopNextCrystalPayment : _workshopNextCoinPayment;
-            ((Image)_workshopConfirmation.Button.targetGraphic).sprite = ((Image)payment.Button.targetGraphic).sprite;
+            ((StarAtlasPlaque)_workshopConfirmation.Button.targetGraphic).Surface =
+                ((StarAtlasPlaque)payment.Button.targetGraphic).Surface;
             _workshopConfirmation.Icon.sprite = payment.Icon.sprite;
             _workshopConfirmation.Price.text = (useCrystals ? cost.Crystals : cost.Credits).ToString();
-            _workshopConfirmation.Price.color = payment.Price.color;
+            _workshopPurchaseChips.text = cost.Blueprints.ToString();
 
             _detailsOverlay.transform.SetAsLastSibling();
-            _detailsCard.sizeDelta = new Vector2(720f, 352f);
+            _detailsOverlay.GetComponent<Image>().color = new Color32(4, 22, 49, 166);
+            _detailsCard.sizeDelta = new Vector2(766f, 424f);
             _detailsCard.anchoredPosition = Vector2.zero;
-            CompactDialogStyle.ApplyFrame(_detailsCard.GetComponent<Image>());
+            ApplyWorkshopPanel(_detailsCard.GetComponent<Image>());
             _detailsNameText.gameObject.SetActive(false);
             _detailsDescriptionViewport.gameObject.SetActive(false);
             _detailsArtImage.gameObject.SetActive(false);
@@ -2060,11 +2089,12 @@ namespace Game.App
 
         private void RefreshWorkshopDescriptionScrolls()
         {
-            RefreshWorkshopDescriptionScroll(_workshopCurrentDescriptionScroll, _workshopCurrentDescription, false);
-            RefreshWorkshopDescriptionScroll(_workshopNextDescriptionScroll, _workshopNextDescription, false);
+            RefreshWorkshopDescriptionScroll(_workshopCurrentDescriptionScroll, _workshopCurrentDescription, false, 28);
+            RefreshWorkshopDescriptionScroll(_workshopNextDescriptionScroll, _workshopNextDescription, false, 27);
         }
 
-        private static void RefreshWorkshopDescriptionScroll(ScrollRect scroll, TMP_Text description, bool centerShortText)
+        private static void RefreshWorkshopDescriptionScroll(ScrollRect scroll, TMP_Text description,
+            bool centerShortText, int cardSize = 0)
         {
             if (scroll == null || description == null || scroll.content == null || scroll.viewport == null)
             {
@@ -2072,7 +2102,15 @@ namespace Game.App
             }
 
             Canvas.ForceUpdateCanvases();
-            var preferredHeight = description.GetPreferredValues(description.text, scroll.viewport.rect.width, 0f).y;
+            var viewport = scroll.viewport.rect;
+            if (cardSize > 0) description.fontSize = cardSize;
+            var preferredHeight = description.GetPreferredValues(description.text, viewport.width, 0f).y;
+            // Keep ordinary descriptions at their full size. Longer localizations can still scroll.
+            while (cardSize > 23 && preferredHeight > viewport.height)
+            {
+                description.fontSize = --cardSize;
+                preferredHeight = description.GetPreferredValues(description.text, viewport.width, 0f).y;
+            }
             description.verticalAlignment = centerShortText && preferredHeight <= scroll.viewport.rect.height
                 ? VerticalAlignmentOptions.Middle : VerticalAlignmentOptions.Top;
             scroll.content.sizeDelta = new Vector2(0f, Mathf.Max(scroll.viewport.rect.height, preferredHeight));
@@ -2216,7 +2254,12 @@ namespace Game.App
             if (_detailsOverlay != null)
             {
                 if (_workshopPurchaseContent.gameObject.activeSelf)
-                    GlassUiStyle.ApplyPearlSurface(_detailsCard.GetComponent<Image>(), GlassUiStyle.PearlDetails);
+                {
+                    _detailsOverlay.GetComponent<Image>().color = WorkshopDialogStyle.Scrim;
+                    var frame = _detailsCard.GetComponent<Image>();
+                    frame.material = null;
+                    GlassUiStyle.ApplyPearlSurface(frame, GlassUiStyle.PearlDetails);
+                }
                 _detailsOverlay.SetActive(false);
             }
         }
@@ -2766,6 +2809,8 @@ namespace Game.App
 
         private void OnDestroy()
         {
+            if (_workshopPearl != null)
+                Destroy(_workshopPearl);
             foreach (var sprite in new[] { _workshopCheckpointTrack, _workshopCheckpoint, _workshopLitCheckpoint, _carouselRing })
             {
                 if (sprite == null)
